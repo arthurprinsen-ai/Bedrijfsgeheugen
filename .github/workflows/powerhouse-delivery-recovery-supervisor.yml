@@ -100,8 +100,18 @@ jobs:
             [ -n "$head_branch" ] && [[ "$head_sha" =~ ^[0-9a-f]{40}$ ]] && [[ "$current_main_sha" =~ ^[0-9a-f]{40}$ ]] || return 1
 
             if [ "$head_branch" = "main" ]; then
-              [ "$head_sha" != "$current_main_sha" ] && return 0
-              return 1
+              [ "$head_sha" != "$current_main_sha" ] || return 1
+              local run_event run_path
+              run_event="$(jq -er '.event | select(type=="string" and length>0)' <<<"$run_json")" || return 1
+              run_path="$(jq -er '.path | select(type=="string" and length>0)' <<<"$run_json")" || return 1
+              # Main advancement does not supersede immutable historical obligations.
+              if [ "$run_event" = workflow_dispatch ]; then
+                case "$run_path" in
+                  .github/workflows/powerhouse-skill-projection.yml|.github/workflows/obligation-terminal-closure.yml|.github/workflows/unified-brain-delivery.yml)
+                    return 1 ;;
+                esac
+              fi
+              return 0
             fi
 
             encoded_branch="$(jq -rn --arg v "$head_branch" '$v|@uri')"

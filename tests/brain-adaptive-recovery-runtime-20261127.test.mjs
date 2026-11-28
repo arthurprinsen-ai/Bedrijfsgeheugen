@@ -137,3 +137,31 @@ test('reservation journal charges attempted dispatches before provider result an
  assert.ok(y.indexOf('if ! reserve_recovery_capacity; then')<y.indexOf('emit_metric "$number" CAS_REQUEST'));
  assert.ok(y.indexOf('ADAPTIVE_TERMINAL_RESERVATION')<y.indexOf('gh workflow run obligation-terminal-closure.yml'));
 });
+
+test('historical protected dispatch survives fresh cancellation recheck on main drift',()=>{
+ const y=fs.readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+ const start=y.indexOf('          is_run_obsolete() {'),end=y.indexOf('          cancel_stale_runs() {',start);
+ assert.ok(start>=0&&end>start);
+ const defs=y.slice(start,end);
+ const dir=fs.mkdtempSync(join(tmpdir(),'bg-historical-cancel-'));
+ try {
+  for(const flow of ['powerhouse-skill-projection','obligation-terminal-closure','unified-brain-delivery','unrelated'])
+   for(const event of ['workflow_dispatch','push'])
+    for(const mode of ['stable','fresh_unknown','fresh_historical']){
+     const run=JSON.stringify({id:42,head_sha:'a'.repeat(40),head_branch:'main',status:'in_progress',event,path:'.github/workflows/'+flow+'.yml'});
+     const expected=mode==='stable'&&(event==='push'||flow==='unrelated');
+     const calls=join(dir,flow+'-'+event+'-'+mode);
+     const script=['set -euo pipefail','repo=example/repo; now_epoch=0; current_main_sha="$MAIN"',
+       'gh(){',
+       ' if [[ "$*" == *"--method"* ]]; then echo MUTATION >> "$CALLS"; return 0; fi',
+       ' case "$MODE" in fresh_unknown) jq "del(.event)" <<<"$RUN";; fresh_historical) jq ".event=\\"workflow_dispatch\\"|.path=\\".github/workflows/powerhouse-skill-projection.yml\\"" <<<"$RUN";; *) printf "%s" "$RUN";; esac',
+       '}',defs,
+       'if cancel_obsolete_run 42 "$RUN" >/dev/null 2>&1; then echo CANCEL; else echo RETAIN; fi'
+     ].join('\n');
+     const result=spawnSync('bash',['-c',script],{encoding:'utf8',env:{...process.env,MAIN:'b'.repeat(40),RUN:run,MODE:mode,CALLS:calls}});
+     assert.equal(result.status,0,result.stderr);
+     assert.equal(result.stdout.trim(),expected?'CANCEL':'RETAIN',flow+event+mode);
+     assert.equal(fs.existsSync(calls)?fs.readFileSync(calls,'utf8').trim():'',expected?'MUTATION':'',flow+event+mode);
+    }
+ } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
