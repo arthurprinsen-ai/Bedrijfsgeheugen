@@ -232,13 +232,19 @@ jobs:
           pr="$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')"
           if [ -z "$pr" ]; then
             base_sha="$(git rev-parse origin/main)"
-            body="$(printf '%s\n\n%s\n%s\n%s\n%s\n%s\n' \
+            git merge-base --is-ancestor "$base_sha" HEAD || { echo "::error::BLOG_SCOPE_BASE_NOT_ANCESTOR"; exit 78; }
+            scope_json="$(git diff --name-only -z "$base_sha" HEAD | node -e 'const s=require("fs").readFileSync(0,"utf8");const p=s.split("\0");if(p.pop()!==""||p.length<1||p.length>128||new Set(p).size!==p.length||p.some(x=>!x||x.length>512||x.startsWith("/")||x.includes("..")||x.includes("\\")||x.includes(",")||/[\u0000-\u001f]/u.test(x)||x.trim()!==x))process.exit(78);process.stdout.write(JSON.stringify({paths:p.sort(),budget:p.length}));')"
+            scope="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).paths.join(", "))' "$scope_json")"
+            budget="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).budget))' "$scope_json")"
+            body="$(printf '%s\n\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' \
               'Canonical Supabase-first daily blog. Source: powerhouse_content_artifacts. One candidate per business date. Required checks, protected merge, Netlify and public readback remain authoritative.' \
               "Obligation-ID: content-publication:$DATE:blog" \
               'Delivery-Lane: website' \
               'Candidate-Type: implementation' \
               "Base-SHA: $base_sha" \
-              'Supersedes: none')"
+              'Supersedes: none' \
+              "Scope-Budget: $budget" \
+              "Change-Scope: $scope")"
             gh pr create --base main --head "$branch" \
               --title "Powerhouse daily blog $DATE" \
               --body "$body"

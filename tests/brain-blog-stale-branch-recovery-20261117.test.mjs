@@ -77,3 +77,21 @@ test('unapproved and already live originals never update GitHub branches',()=>{
  assert.equal(result.action,'NO_SAFE_UPDATE');
  assert.equal(writes.length,0);
 });
+
+test('new original blog candidates declare one exact bounded scope before creating the PR',async()=>{
+ const {spawnSync}=await import('node:child_process');
+ const yml=readFileSync(new URL('../.github/workflows/powerhouse-daily-blog.yml',import.meta.url),'utf8');
+ const marker=yml.split('\n').find(x=>x.includes('scope_json="$(git diff --name-only -z'));
+ assert.ok(marker);
+ const code=marker.split("node -e '")[1].split("'")[0];
+ const run=input=>spawnSync(process.execPath,['-e',code],{input,encoding:'utf8'});
+ const paths=['sitemap.xml','blog/index.html','blog/rss.xml','blog/example/index.html','config/bg-static-i18n-en.d/powerhouse-blog-2026-11-28.json','config/bg-static-i18n-en.d/powerhouse-blog-2026-11-28-committed.json'];
+ const r=run(paths.join('\0')+'\0');
+ assert.equal(r.status,0,r.stderr);
+ assert.deepEqual(JSON.parse(r.stdout),{paths:paths.sort(),budget:6});
+ for(const input of ['', 'blog/index.html', 'blog/index.html\0blog/index.html\0','../secret\0','blog/a,b\0','blog/a\nfile\0',' blog/a\0',Array.from({length:129},(_,i)=>'blog/'+i).join('\0')+'\0']) assert.notEqual(run(input).status,0);
+ const creation=yml.slice(yml.indexOf(marker),yml.indexOf('gh pr create --base main --head "$branch"',yml.indexOf(marker)));
+ assert.equal(creation.match(/Change-Scope:/g).length,1);
+ assert.equal(creation.match(/Scope-Budget:/g).length,1);
+ assert.ok(yml.includes('git merge-base --is-ancestor "$base_sha" HEAD'));
+});
