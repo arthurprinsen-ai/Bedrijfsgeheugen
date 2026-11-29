@@ -1,0 +1,5 @@
+# Edge HTTP regression in existing backend CI lane
+
+Obligation delivery|security|edge-http-native-ci|20261130-v1; related #4198 and #4661. Existing required-test aggregate selects lane-backend.yml. Add one fail-closed, three-minute step to that existing lane; no new workflow, schedule or deployment authority. Retrieve exact Deno 2.5.6 Linux x64 package from npm registry and verify pinned SHA-512 before executing; extract only binary, temporary directory cleaned on exit. Run typecheck without remote imports and real loopback HTTP test restricted to 127.0.0.1 and two fixture environment variables. Existing backend checks remain unchanged.
+
+YAML parsed, shell syntax checked, actual extracted CI shell step executed successfully through Composio (log_gd__ZMM88GTu). Native provider execution of this new commit remains unverified. Existing open-PR body scope scan showed #6057 broad SEO overlap candidate; full file-level review remains pending. Main protection false and current candidate not merged. Full Netlify parity, fresh CodeQL and browser proof remain open. No new PR or production deployment.

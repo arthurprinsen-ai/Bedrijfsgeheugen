@@ -1,0 +1,34 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|edge-http-native-ci|20261130-v1",
+  "root_cause": "Edge HTTP replay existed as sandbox evidence only, without a mandatory existing backend release gate.",
+  "prevention_rule": "Run exact pinned Deno typecheck and loopback HTTP replay in the selected backend lane; never bypass failure or use production credentials.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-runtime-edge-http-replay.test.ts"
+    ],
+    "shadow": [
+      ".github/workflows/lane-backend.yml"
+    ],
+    "canary": [
+      ".github/workflows/lane-backend.yml"
+    ],
+    "invariants": [
+      "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane."
+    ]
+  },
+  "evidence": {
+    "yaml_parsed": true,
+    "shell_syntax_passed": true,
+    "exact_step_replayed": true,
+    "native_ci_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_gd__ZMM88GTu"
+  }
+}
