@@ -16,6 +16,9 @@ export const NETLIFY_GOVERNANCE_PREFIXES = Object.freeze([
 // They must execute full production-parity CI even when under tools/ci/.
 export const NETLIFY_BUILD_RUNTIME_EXACT = Object.freeze(new Set([
   'tools/ci/netlify-build-entry.mjs',
+  // Modifies shipped Portal V2 browser assets during the same original Netlify build.
+  // Governance-only classification here would skip the real security-scoped fix.
+  'tools/ci/build-portal-public-runtime.mjs',
 ]));
 
 export const NETLIFY_GOVERNANCE_EXACT = Object.freeze(new Set([
@@ -48,6 +51,8 @@ export const NETLIFY_RUNTIME_PREFIXES = Object.freeze([
 // These modules are imported transitively by Netlify's tenant-ai-inference and
 // data-sovereignty functions. Backend lane != no hosted runtime impact.
 export const NETLIFY_RUNTIME_EXACT = Object.freeze(new Set([
+  // Portal V2 regulatory-baseline.js fetches this public projection at runtime.
+  'data/regulatory-source-state.json',
   // Changing function bundling/runtime config requires a real Netlify build.
   'netlify.toml',
   'platform/runtime/attested-cloud-ai.mjs',

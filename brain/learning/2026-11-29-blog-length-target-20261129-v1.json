@@ -1,0 +1,31 @@
+{
+  "fingerprint": "content|blog|author-undershoots-requested-length|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "content|blog|author-undershoots-requested-length|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "GENERATOR_CONTRACT_GAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "root_cause": "Het auteursmodel levert ruim onder de gevraagde lengte: 836 en 879 woorden bij een gevraagde 1100-1250 (run 46297328242).",
+  "correction": "Streeflengte verhoogd naar 1250-1400 met zes secties van 190-220 woorden; het aantal woorden van de laatste poging wordt gelogd. De poort 900-1500 is ongewijzigd.",
+  "prevention": [
+    "Vraag een model met aantoonbare onderschrijding een streeflengte met marge boven de poort; meet elke poging."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-length-target-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-blog-length-target-20261129.test.mjs"
+    ],
+    "outcome": "Lokaal getest. Een geslaagde productierun is nog niet bewezen."
+  }
+}
