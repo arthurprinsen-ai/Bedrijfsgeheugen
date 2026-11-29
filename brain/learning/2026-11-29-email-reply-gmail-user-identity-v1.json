@@ -21,12 +21,18 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
     ]
   },
   "evidence": {
     "tests": [
       "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
     ],
-    "outcome": "Productie op 29 nov 2026: 327 foutregels in bg_gezondheid na 21 nov, geen ok; log GMAIL_FETCH_FAILED_400. Herstel in productie nog niet bewezen."
+    "outcome": "Productie op 29 nov 2026: 327 foutregels in bg_gezondheid na 21 nov, geen ok; log GMAIL_FETCH_FAILED_400. Herstel in productie nog niet bewezen. De shadow- en canarytests zijn CI-tests, geen productiecanary."
   }
 }
