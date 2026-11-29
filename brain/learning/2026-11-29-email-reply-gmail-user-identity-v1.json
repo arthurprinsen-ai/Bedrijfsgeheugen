@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|email-reply|composio-user-identity-missing|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "powerhouse-email-reply-loop",
+  "obligation_id": "powerhouse|email-reply|composio-user-identity-missing|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "PROVIDER_REQUEST_CONTRACT_GAP",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "root_cause": "GMAIL_FETCH_EMAILS werd uitgevoerd met connected_account_id zonder user_id, anders dan de andere Gmail-aanroepers. Dit is de sterkste verklaring voor de aanhoudende 400; de providerfouttekst is niet vastgelegd.",
+  "correction": "Gedeelde opbouw van de Composio-aanroep met connected_account_id en user_id; zonder eigenaar faalt de run voor elke provideraanroep.",
+  "prevention": [
+    "Elke Composio Gmail-aanroep stuurt de eigenaar van de connectie mee.",
+    "Technisch gedeployd is niet werkend: lees na release de eerste natuurlijke run in bg_gezondheid terug."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-email-reply-gmail-user-identity-20261129.test.mjs"
+    ],
+    "outcome": "Productie op 29 nov 2026: 327 foutregels in bg_gezondheid na 21 nov, geen ok; log GMAIL_FETCH_FAILED_400. Herstel in productie nog niet bewezen."
+  }
+}
