@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { authorizePowerhouseScheduler } from '../_shared/powerhouse-scheduler-auth.ts';
 import {extractVisibleEmailReply,isExplicitUnsubscribeReply} from '../_shared/email-reply-visible-text.mjs';
-import {gmailAccountIdentity,gmailExecuteBody} from '../_shared/composio-gmail-request.mjs';
+import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody} from '../_shared/composio-gmail-request.mjs';
 
 const CONTRACT='powerhouse-email-reply-learning-v1';
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
@@ -37,7 +37,7 @@ async function gmailFetch(apiKey:string,account:{id:string,userId:string},query:
     }))
   });
   const b:any=await r.json().catch(()=>({}));
-  if(!r.ok||b?.successful!==true)throw new Error('GMAIL_FETCH_FAILED_'+r.status);
+  if(!r.ok||b?.successful!==true)throw new Error(['GMAIL_FETCH_FAILED_'+r.status,gmailErrorCode(b)].filter(Boolean).join(':'));
   const d=b?.data||b;
   return Array.isArray(d?.messages)?d.messages:[];
 }

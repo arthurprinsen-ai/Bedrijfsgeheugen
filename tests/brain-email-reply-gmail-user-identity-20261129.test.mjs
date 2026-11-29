@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {gmailAccountIdentity,gmailExecuteBody} from '../supabase/functions/_shared/composio-gmail-request.mjs';
+import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody} from '../supabase/functions/_shared/composio-gmail-request.mjs';
 
 test('execute body carries the owning Composio user next to the connection id',()=>{
   const identity=gmailAccountIdentity({id:'ca_1',user_id:'owner-1'});
@@ -20,4 +20,11 @@ test('the reply loop builds its Gmail fetch through the shared contract',()=>{
   assert.match(source,/return gmailAccountIdentity\(pinnedActive\)/);
   assert.match(source,/return gmailAccountIdentity\(active\[0\]\)/);
   assert.doesNotMatch(source,/connected_account_id:accountId/);
+});
+
+test('only a bare provider error code reaches the log',()=>{
+  assert.equal(gmailErrorCode({error:{slug:'ActionExecute_BadRequest'}}),'ActionExecute_BadRequest');
+  assert.equal(gmailErrorCode({error:{code:1810}}),'1810');
+  assert.equal(gmailErrorCode({error:{code:'from:person@example.com'}}),'');
+  assert.equal(gmailErrorCode({error:'free text'}),'');
 });
