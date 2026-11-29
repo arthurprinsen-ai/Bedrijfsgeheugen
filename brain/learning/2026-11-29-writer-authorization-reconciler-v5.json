@@ -1,0 +1,55 @@
+{
+  "fingerprint": "delivery|writer-authorization-reconciler|20261129-v5",
+  "date": "2026-11-29",
+  "owner": "powerhouse-terminal-delivery",
+  "obligation_id": "delivery|writer-authorization-reconciler|20261129-v5",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "WRITER_AUTHORITY_EVIDENCE_GAP",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 35,
+    "security_sensitive": true
+  },
+  "root_cause": "Supervisor reported 35 LEASE_DENIED and zero CAS_PROVEN in run 46277562058; independent owner authorization and native lease evidence are not yet established. Not all denials are proven database lease failures.",
+  "correction": "Advisory reconciliation with exact protected grant, native identity, read-only lease inventory and revalidation; no mutation authority.",
+  "prevention": [
+    "Fail closed on missing evidence, active lease or changed identity.",
+    "Never equate isolated tests or detached commit with production recovery."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tools/delivery/writer-authorization-reconciler.test.mjs",
+      "tools/delivery/writer-protected-grant-reader.test.mjs",
+      "tools/delivery/writer-reconciler-adapters.test.mjs",
+      "tools/delivery/writer-reconciler-handoff.test.mjs",
+      "tools/delivery/writer-reconciler-integration.test.mjs"
+    ],
+    "shadow": [
+      "tools/delivery/writer-authorization-reconciler.test.mjs",
+      "tools/delivery/writer-protected-grant-reader.test.mjs",
+      "tools/delivery/writer-reconciler-adapters.test.mjs",
+      "tools/delivery/writer-reconciler-handoff.test.mjs",
+      "tools/delivery/writer-reconciler-integration.test.mjs"
+    ],
+    "canary": [
+      "tools/delivery/writer-authorization-reconciler.test.mjs",
+      "tools/delivery/writer-protected-grant-reader.test.mjs",
+      "tools/delivery/writer-reconciler-adapters.test.mjs",
+      "tools/delivery/writer-reconciler-handoff.test.mjs",
+      "tools/delivery/writer-reconciler-integration.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tools/delivery/writer-authorization-reconciler.test.mjs",
+      "tools/delivery/writer-protected-grant-reader.test.mjs",
+      "tools/delivery/writer-reconciler-adapters.test.mjs",
+      "tools/delivery/writer-reconciler-handoff.test.mjs",
+      "tools/delivery/writer-reconciler-integration.test.mjs"
+    ],
+    "outcome": "52 isolated mock regression tests passed in Composio on integration predecessor; syntax checks passed for entrypoint and SQL adapter. Shadow/canary listed are test fixtures, not production evaluations. Native database, protected CI, authorizer and runtime proof remain open.",
+    "review_commit": "a9728a270e82b8271857cb53feebdf71609d5f63"
+  }
+}

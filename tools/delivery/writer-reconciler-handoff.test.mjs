@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareOriginalWriterHandoff as prepare,revalidateOriginalWriterHandoff as verify} from './writer-reconciler-handoff.mjs';
+const c={repository:'arthurprinsen-ai/Bedrijfsgeheugen',prNumber:6212,owner:'owner',obligation:'ob',branch:'fix/a',head:'a'.repeat(40),main:'b'.repeat(40),revision:'r1'};
+const fixture=()=>({candidate:c,clock:()=>1000,github:{readReviewedPR:async()=>({number:6212,branch:c.branch,headSha:c.head,obligation:c.obligation,open:true}),readHead:async b=>b==='main'?c.main:c.head},readApprovedOwnerGrant:async()=>({...c,state:'AUTHORIZED',receipt:'r',validUntil:2000}),readOnlyQuery:async()=>[]});
+test('stable handoff and revalidation without write authority',async()=>{const f=fixture(),a=await prepare(f),b=await prepare(f);assert.equal(a.idempotencyKey,b.idempotencyKey);const r=await verify(a,f);assert.equal(r.state,'ORIGINAL_WRITER_REVIEW_REQUIRED');assert.equal(r.mutationAuthority,false);assert.equal(r.dispatched,false);assert.equal(r.brainAck,false)});
+test('tampered identity rejected',async()=>{const f=fixture(),a=await prepare(f);assert.equal((await verify({...a,identity:{...a.identity,owner:'other'}},f)).state,'INVALID_HANDOFF')});
+test('changed receipt requires new handoff',async()=>{const f=fixture(),a=await prepare(f);f.readApprovedOwnerGrant=async()=>({...c,state:'AUTHORIZED',receipt:'r2',validUntil:2000});assert.equal((await verify(a,f)).state,'HANDOFF_EVIDENCE_CHANGED')});
+test('new lease generation requires new handoff',async()=>{const f=fixture(),a=await prepare(f);f.readOnlyQuery=async()=>[{obligation:'ob',generation:'2',holder:null,branch:null,branch_sha:null,main_sha:null,expires_ms:null}];assert.equal((await verify(a,f)).state,'HANDOFF_EVIDENCE_CHANGED')});
+test('revoked grant blocks revalidation',async()=>{const f=fixture(),a=await prepare(f);f.readApprovedOwnerGrant=async()=>null;assert.equal((await verify(a,f)).state,'OWNER_AUTHORITY_UNPROVEN')});
+test('changed main blocks revalidation',async()=>{const f=fixture(),a=await prepare(f);f.github.readHead=async b=>b==='main'?'c'.repeat(40):c.head;assert.equal((await verify(a,f)).state,'NATIVE_IDENTITY_DRIFT')});
