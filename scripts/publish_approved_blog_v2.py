@@ -38,8 +38,16 @@ def select_due_slug():
         print('NO_DUE_BLOG')
         return None
 
+    rejected = 0
     for row in rows:
-        q = core.queue_contract(row)
+        try:
+            q = core.queue_contract(row)
+        except SystemExit:
+            # One invalid row must not starve later valid ones. It stays Pending
+            # and unpublished; the contract error is already on stderr.
+            rejected += 1
+            print(f"QUEUE_ROW_REJECTED:{row.get('id')}", file=core.sys.stderr)
+            continue
         if is_redirected_blog_slug(q['slug']):
             print(f"CANONICAL_REDIRECT_DUPLICATE:{q['slug']}: skipped by original publisher", file=core.sys.stderr)
             continue
@@ -54,6 +62,8 @@ def select_due_slug():
         print(q['slug'])
         return q['slug']
 
+    if rejected:
+        print(f"::warning::QUEUE_ROWS_REJECTED:{rejected}", file=core.sys.stderr)
     print('NO_DUE_BLOG')
     return None
 
