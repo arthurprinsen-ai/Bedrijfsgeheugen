@@ -1,0 +1,34 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|seo-locale-metadata|20261130-v1",
+  "root_cause": "Chained decoding can decode HTML entities twice and regex head extraction can count markup-like text as metadata.",
+  "prevention_rule": "Use existing HTML parser for structural title and meta extraction with single decoding; retain first matching metadata and validate locale estate before production.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-locale-metadata-parser.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-locale-metadata-parser.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-locale-metadata-parser.test.mjs"
+    ],
+    "invariants": [
+      "Metadata is decoded once; inert markup cannot provide the tested locale metadata evidence."
+    ]
+  },
+  "evidence": {
+    "new_tests_passed": 7,
+    "combined_seo_tests_passed": 58,
+    "existing_tests_passed": 13,
+    "full_estate_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_Rfar6XeBp4kh"
+  }
+}

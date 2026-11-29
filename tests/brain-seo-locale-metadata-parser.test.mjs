@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readLocaleMetadata as read} from '../tools/seo-order-engine/validate-locales.mjs';
+const doc=head=>`<!doctype html><html><head>${head}</head><body></body></html>`;
+test('metadata and title entities decode once',()=>{const r=read(doc('<title>A &amp; B &amp;lt;</title><meta name="description" content="A &amp; B &amp;quot;">'));assert.equal(r.title,'A & B &lt;');assert.equal(r.values.description,'A & B &quot;')});
+test('title RCDATA preserves literal tag text',()=>assert.equal(read(doc('<title>A &lt;script&gt; B</title>')).title,'A <script> B'));
+test('fake metadata in comments, scripts and templates excluded',()=>{const r=read(doc('<!-- <meta name="description" content="fake"> --><script>const s=\'<meta name="description" content="fake">\';</script ><template><meta name="description" content="fake"></template><meta name="description" content="real">'));assert.equal(r.values.description,'real')});
+test('attribute name case, spaces, quoting and character references',()=>assert.equal(read(doc('<META NAME = DESCRIPTION CONTENT = "Data &#38; AI">')).values.description,'Data & AI'));
+test('first matching metadata retained',()=>assert.equal(read(doc('<meta name="description" content="first"><meta name="DESCRIPTION" content="second">')).values.description,'first'));
+test('no prototype injection from arbitrary metadata name',()=>{const r=read(doc('<meta name="__proto__" content="x">'));assert.equal(Object.getPrototypeOf(r.values),null);assert.equal(r.values.__proto__,'x')});
+test('missing metadata remains empty',()=>{const r=read('');assert.equal(r.title,'');assert.equal(r.values.description,undefined)});
