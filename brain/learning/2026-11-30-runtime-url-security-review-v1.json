@@ -1,8 +1,8 @@
 {
   "status": "CANDIDATE_TEST_ONLY",
   "fingerprint": "delivery|security|runtime-url-review|20261130-v1",
-  "root_cause": "Substring URL matching permitted non-LinkedIn hosts; ungrouped regex classified arbitrary TOKEN text as auth failure.",
-  "prevention_rule": "Parse and allowlist exact URL authority and direct content path; classify explicit OIDC error prefix; independently validate runtime before deployment.",
+  "root_cause": "Substring URL validation, ambiguously anchored auth classification and two remote script loads without integrity attributes.",
+  "prevention_rule": "Validate exact URL authority and OIDC error prefix; pin remote executable bytes with verified SRI and CORS without changing library versions. Require native CI and browser validation before release.",
   "compiler": {
     "failure_class": "SECURITY",
     "scope": "delivery",
@@ -11,23 +11,28 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-runtime-url-security-review.test.mjs"
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
     ],
     "shadow": [
-      "tests/brain-runtime-url-security-review.test.mjs"
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
     ],
     "canary": [
-      "tests/brain-runtime-url-security-review.test.mjs"
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
     ],
     "invariants": [
-      "No non-allowlisted host is valid LinkedIn post evidence; no unrelated TOKEN substring implies caller auth error."
+      "No non-allowlisted host is valid post evidence; arbitrary TOKEN substring is not caller authentication failure; exact two CDN scripts require matching integrity."
     ]
   },
   "evidence": {
-    "tests_passed": 20,
-    "syntax_checked": true,
-    "deno_runtime_verified": false,
+    "tests_passed": 23,
+    "reported_findings_addressed": 4,
+    "cdn_registry_hash_match": true,
+    "second_distribution_byte_match": true,
+    "browser_verified": false,
     "production_verified": false,
-    "composio_receipt": "log_YI1zE_SxS3-0"
+    "composio_receipt": "log_pApSe9ejxnx1"
   }
 }
