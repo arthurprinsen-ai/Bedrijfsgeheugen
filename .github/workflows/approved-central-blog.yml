@@ -245,6 +245,9 @@ jobs:
         if: steps.render.outputs.changed == 'true'
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
+          SLUG: ${{ steps.resolve.outputs.slug }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          VERIFICATION_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.verification_mode || false }}
         run: |
           set -euo pipefail
           mapfile -t changed < /tmp/validated-approved-blog-files
@@ -254,6 +257,35 @@ jobs:
             [ -n "$path" ] && git add -- "$path"
           done
           git commit -m "blog: publish approved central article"
+          # Production builds require a complete English cache (netlify.toml).
+          # Same two passes as powerhouse-daily-blog: production-transformed tree
+          # first, committed tree second. Only the scoped patches join the commit.
+          if [ "$VERIFICATION_MODE" != "true" ]; then
+            npm install --ignore-scripts --prefer-offline --no-audit --no-fund --silent
+            # Patch names are limited to 80 characters before ".json".
+            patch="config/bg-static-i18n-en.d/approved-blog-${SLUG:0:50}.json"
+            patch2="config/bg-static-i18n-en.d/approved-blog-${SLUG:0:50}-committed.json"
+            STATIC_I18N_NETWORK=1 node tools/ci/netlify-build-entry.mjs \
+              --prepare-i18n-cache="$(basename "$patch")"
+            for extra in "$patch" "$patch2"; do
+              if [ "$extra" = "$patch2" ]; then
+                git reset --hard HEAD
+                git clean -fd
+                STATIC_I18N_NETWORK=1 node tools/site-shell/build-localized-routes.mjs \
+                  --prepare-cache="$(basename "$patch2")"
+              fi
+              STATIC_I18N_NETWORK=0 STATIC_I18N_REQUIRE_CACHE=1 \
+                node tools/site-shell/build-localized-routes.mjs --validate-cache
+              if [ -f "$extra" ]; then
+                git add -- "$extra"
+                git diff --cached --quiet || git commit --amend --no-edit
+                changed+=("$extra")
+              fi
+            done
+            git reset --hard HEAD
+            git clean -fd
+            printf '%s\n' "${changed[@]}" > /tmp/validated-approved-blog-files
+          fi
           export CHANGED_FILES="$(printf '%s\n' "${changed[@]}")"
           CANDIDATE_BRANCH=$(node --input-type=module - <<'NODE'
           import { createWriterCandidate, validateWriterCandidate } from './scripts/ci/repo-writer-candidate.mjs';
@@ -313,7 +345,7 @@ jobs:
           source_hash=str(q.get('source_hash') or '').strip()
           base=str(os.environ.get('SOURCE_SHA') or '')
           paths=[p for p in pathlib.Path('/tmp/validated-approved-blog-files').read_text().splitlines() if p.strip()]
-          if not (source and re.fullmatch(r'[0-9a-f-]{36}',page) and re.fullmatch(r'[a-f0-9]{64}',source_hash) and re.fullmatch(r'[a-f0-9]{40}',base) and len(paths) == 7):
+          if not (source and re.fullmatch(r'[0-9a-f-]{36}',page) and re.fullmatch(r'[a-f0-9]{64}',source_hash) and re.fullmatch(r'[a-f0-9]{40}',base) and 7 <= len(paths) <= 9):
               raise SystemExit('CANONICAL_PR_BODY_SOURCE_OR_CLOSURE_INVALID')
           print('Obligation-ID: approved-central-blog|'+source+'|'+page)
           print('Delivery-Lane: website')

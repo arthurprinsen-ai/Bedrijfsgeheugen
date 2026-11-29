@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { inspectRenderedSeoPage, summarizeRenderedSeoAudit } from './seo-site-audit-intelligence.mjs';
 import { visibilityRetryPolicy } from './visibility-retry-policy.mjs';
 import { formatClsFailure } from './layout-shift-evidence.mjs';
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 
 const baseUrl = process.env.UI_VR_BASE_URL || process.argv[2];
 if (!baseUrl) throw new Error('UI_VR_BASE_URL/base URL is required');
@@ -198,6 +199,7 @@ const seoIntelligencePages = [];
 try {
   const runViewport = async viewport => {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    await serveHeavyMediaLocally(context);
     const workerCount = Math.min(routeConcurrency, routes.length);
     try {
       await Promise.all(Array.from({ length: workerCount }, async (_, workerIndex) => {
