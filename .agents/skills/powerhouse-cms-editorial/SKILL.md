@@ -95,3 +95,5 @@ The original `.github/workflows/weekblog.yml` scheduled workflow #41451022810 **
 ## Blogwachtrij: één contract voor producent en publisher (29 november 2026)
 
 De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `tools/content-growth/openai-approved-blog.mjs`; wijzig ze in dezelfde wijziging. De producent corrigeert zichzelf binnen drie aanroepen. Een afgekeurde wachtrijregel wordt overgeslagen, nooit gepubliceerd. Regressie: `tests/brain-blog-producer-publisher-contract-20261129.test.mjs`.
+
+- Blog regeneration must feed back the measured value and direction (e.g. word count, too short or too long), never only a rejection code; quality limits stay unchanged.
