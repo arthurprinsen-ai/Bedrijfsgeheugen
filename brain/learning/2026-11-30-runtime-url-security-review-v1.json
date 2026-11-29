@@ -1,8 +1,8 @@
 {
   "status": "CANDIDATE_TEST_ONLY",
   "fingerprint": "delivery|security|runtime-url-review|20261130-v1",
-  "root_cause": "Substring URL validation, ambiguously anchored auth classification and two remote script loads without integrity attributes.",
-  "prevention_rule": "Validate exact URL authority and OIDC error prefix; pin remote executable bytes with verified SRI and CORS without changing library versions. Require native CI and browser validation before release.",
+  "root_cause": "Substring URL validation, ambiguously anchored auth classification and remote script loads without integrity attributes.",
+  "prevention_rule": "Validate exact URL authority and OIDC error prefix; pin remote executable bytes with verified SRI and CORS without changing library versions. Distinguish free-text deny filters from URL authorization. Require native CI and browser validation before release.",
   "compiler": {
     "failure_class": "SECURITY",
     "scope": "delivery",
@@ -23,16 +23,17 @@
       "tests/brain-scan-external-script-integrity.test.mjs"
     ],
     "invariants": [
-      "No non-allowlisted host is valid post evidence; arbitrary TOKEN substring is not caller authentication failure; exact two CDN scripts require matching integrity."
+      "No non-allowlisted host is valid post evidence; arbitrary TOKEN substring is not caller authentication failure; three external CDN scripts require matching integrity."
     ]
   },
   "evidence": {
-    "tests_passed": 23,
+    "tests_passed": 24,
     "reported_findings_addressed": 4,
-    "cdn_registry_hash_match": true,
-    "second_distribution_byte_match": true,
+    "contextual_false_positive_candidates": 1,
+    "additional_chart_hardening": true,
+    "chart_independent_publisher_provenance": false,
     "browser_verified": false,
     "production_verified": false,
-    "composio_receipt": "log_pApSe9ejxnx1"
+    "composio_receipt": "log_WEVJzQBP0Nj2"
   }
 }
