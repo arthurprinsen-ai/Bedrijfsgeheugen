@@ -1,4 +1,6 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { PUBLIC_PORTAL_BROWSER_SOURCES } from '../ci/build-portal-public-runtime.mjs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,6 +97,50 @@ export async function waitForRenderedBody(page,{timeout=10_000}={}){
   },undefined,{timeout});
 }
 
+/** Verify an actual mounted Portal V2 shell, not its HTML, loading text, or the watchdog's error panel. */
+export async function waitForPortalAppBoot(page,{timeout=25_000}={}){
+  if(!Number.isSafeInteger(timeout)||timeout<5_000||timeout>30_000)
+    throw new RangeError('PORTAL_BOOT_READBACK_TIMEOUT_INVALID');
+  return page.waitForFunction(() => {
+    const html=document.documentElement;
+    return html?.dataset?.bgPortalAppBoot==='ready'
+      && html?.dataset?.bgPortalBootState!=='failed'
+      && !html.classList.contains('v2-hydrating')
+      && !document.getElementById('portalStartupFailure');
+  },undefined,{timeout});
+}
+
+/** Prove the precise read-only public dependency set, never loosen /brain or /platform. */
+export async function verifyPortalPublicRuntime(page,{baseUrl,sourceRoot=process.cwd()}={}){
+  if(!baseUrl)throw new Error('PORTAL_PUBLIC_RUNTIME_BASE_URL_REQUIRED');
+  const manifestUrl=new URL('/portal-v2/browser-runtime/manifest.json',baseUrl).toString();
+  const response=await page.request.get(manifestUrl,{timeout:12_000});
+  if(!response.ok())throw new Error('PORTAL_PUBLIC_RUNTIME_MANIFEST_NOT_LIVE:'+response.status());
+  const manifest=await response.json();
+  if(manifest?.contract!=='PUBLIC_PORTAL_READ_ONLY_MODULE_V1'
+    || !Array.isArray(manifest.sources)
+    || manifest.sources.length!==PUBLIC_PORTAL_BROWSER_SOURCES.length
+    || manifest.imports_rewritten<1)
+    throw new Error('PORTAL_PUBLIC_RUNTIME_MANIFEST_CONTRACT_INVALID');
+  for(const source of PUBLIC_PORTAL_BROWSER_SOURCES){
+    const item=manifest.sources.find(row=>row.source===source);
+    const expected='/portal-v2/browser-runtime/'+source;
+    if(!item||item.url!==expected||!/^[0-9a-f]{64}$/.test(String(item.sha256||'')))
+      throw new Error('PORTAL_PUBLIC_RUNTIME_ENTRY_INVALID:'+source);
+    const sourceBytes=await readFile(sourceRoot+'/'+source);
+    const nativeHash=createHash('sha256').update(sourceBytes).digest('hex');
+    if(item.sha256!==nativeHash)
+      throw new Error('PORTAL_PUBLIC_RUNTIME_SOURCE_IDENTITY_MISMATCH:'+source);
+    const moduleResponse=await page.request.get(new URL(expected,baseUrl).toString(),{timeout:12_000});
+    if(!moduleResponse.ok())
+      throw new Error('PORTAL_PUBLIC_RUNTIME_MODULE_NOT_LIVE:'+source+':'+moduleResponse.status());
+    const deployedHash=createHash('sha256').update(await moduleResponse.body()).digest('hex');
+    if(deployedHash!==nativeHash)
+      throw new Error('PORTAL_PUBLIC_RUNTIME_MODULE_BYTES_MISMATCH:'+source);
+  }
+  return {contract:'PORTAL_PUBLIC_RUNTIME_PROVEN',count:PUBLIC_PORTAL_BROWSER_SOURCES.length};
+}
+
 async function observeRouteAttempt(browser, baseUrl, route, viewport) {
   const page = await browser.newPage({ viewport });
   const observedPageErrors = [];
@@ -113,7 +159,32 @@ async function observeRouteAttempt(browser, baseUrl, route, viewport) {
     const target = `${baseUrl.replace(/\/$/, '')}${route === '/' ? '/' : route}`;
     const response = await navigateWithRetry(page, target);
     await page.locator('body').waitFor({ state:'attached', timeout:10_000 });
-    await waitForRenderedBody(page,{timeout:10_000});
+    try {
+      if((route==='/portal-v2/'||route==='/portal-v2')){
+        await verifyPortalPublicRuntime(page,{baseUrl});
+        await waitForPortalAppBoot(page,{timeout:25_000});
+      }
+      await waitForRenderedBody(page,{timeout:10_000});
+    } catch(error) {
+      if((route==='/portal-v2/'||route==='/portal-v2')){
+        const boot=await page.evaluate(()=>({
+          hydrating:document.documentElement.classList.contains('v2-hydrating'),
+          appMounted:document.documentElement.dataset.bgPortalAppBoot==='ready',
+          recoveryShown:document.documentElement.dataset.bgPortalBootState==='failed',
+          recoveryVisible:Boolean(document.getElementById('portalStartupFailure')),
+          bodyTextLength:String(document.body?.innerText||'').length
+        })).catch(()=>({unavailable:true}));
+        // Only public shell-state booleans and counts. No tenant fields,
+        // provider tokens, HTML, private DOM or pageerror messages.
+        console.error('PORTAL_BOOT_READBACK_DIAGNOSTIC',JSON.stringify({
+          route,viewport_width:viewport.width,boot,
+          page_error_count:observedPageErrors.length,
+          failed_asset_count:failedAssets.length,
+          failure_class:error?.name==='TimeoutError'?'PORTAL_STARTUP_TIMEOUT':'PORTAL_STARTUP_ERROR'
+        }));
+      }
+      throw error;
+    }
     await page.waitForTimeout(750);
     const canonical = await page.locator('link[rel="canonical"]').first().getAttribute('href').catch(() => null);
     const title = await page.title();

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {generateApprovedBlog} from '../tools/content-growth/openai-approved-blog.mjs';
 
 const sentence='Controleer de oorspronkelijke bron, wijs een verantwoordelijke eigenaar aan, meet het resultaat en bespreek concrete verbeterstappen met het team.';
-const blogtext=['Een bedrijf heeft dagelijks beslissingen nodig.', '## Onderzoek de huidige situatie', Array(40).fill(sentence).join(' '), '## Voer verbeteringen uit', Array(20).fill(sentence).join(' '), 'Start met een Frisse Blik.'].join('\n\n');
+const blogtext=['Een bedrijf heeft dagelijkse verbeteringen en beslissingen nodig.', '## Onderzoek de huidige situatie', Array(40).fill(sentence).join(' '), '## Aanpak voor dagelijkse verbeteringen', Array(20).fill(sentence).join(' '), 'Start met een Frisse Blik.', 'FAQ: Waar begin je? || Bij de bron.', 'FAQ: Wie is eigenaar? || Eén persoon.'].join('\n\n');
 const good={
   title:'Maak dagelijkse verbeteringen aantoonbaar',
   slug:'dagelijkse-verbeteringen-aantoonbaar',
   keyword:'dagelijkse verbeteringen',
-  meta:'Maak de oorzaken van terugkerende fouten zichtbaar, verbind betrouwbare gegevens aan eigenaarschap en verbeter beslissingen stap voor stap in je bedrijf.',
+  meta:'Dagelijkse verbeteringen: maak de oorzaken van terugkerende fouten zichtbaar, verbind betrouwbare gegevens aan eigenaarschap en verbeter beslissingen stap voor stap in je bedrijf.',
   blogtext,
   brain_reason:'Only sanitized aggregate marketing signals are supplied; no customer-specific claims.'
 };
@@ -39,11 +39,21 @@ test('terminal word-count failure does not exceed three generation attempts',asy
   assert.equal(count,3);
 });
 
-test('non-word-count quality failures still fail closed without retry',async()=>{
+test('a correctable quality failure is fed back and still fails closed after three attempts',async()=>{
+  const requests=[];
+  await assert.rejects(
+    generateApprovedBlog({learning,apiKey:'fixture-test-key',fetchImpl:async(_url,options)=>{requests.push(JSON.parse(options.body));return completed({...good,title:'x'});}}),
+    /OPENAI_BLOG_TITLE_INVALID/
+  );
+  assert.equal(requests.length,3);
+  assert.match(requests[1].instructions,/OPENAI_BLOG_TITLE_INVALID/);
+});
+
+test('provider failures are not retried',async()=>{
   let count=0;
   await assert.rejects(
-    generateApprovedBlog({learning,apiKey:'fixture-test-key',fetchImpl:async()=>{count++;return completed({...good,title:'x'});}}),
-    /OPENAI_BLOG_TITLE_INVALID/
+    generateApprovedBlog({learning,apiKey:'fixture-test-key',fetchImpl:async()=>{count++;return {ok:false,status:429};}}),
+    /OPENAI_BLOG_HTTP_429/
   );
   assert.equal(count,1);
 });

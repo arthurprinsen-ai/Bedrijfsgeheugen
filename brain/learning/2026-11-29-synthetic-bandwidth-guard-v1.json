@@ -1,0 +1,31 @@
+{
+  "fingerprint": "hosting|netlify|synthetic-tests-consumed-credits|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "website-cross-browser-assurance",
+  "obligation_id": "hosting|netlify|synthetic-tests-consumed-credits|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Automatische tests haalden bij elke paginalading de herovideo van productie op. In 7 dagen was circa 24,5 van 30 GB dataverkeer afkomstig van tooling; de video 15,3 GB. Het Netlify-tegoed raakte op en de site ging offline.",
+  "correction": "Browsercontroles serveren video uit de checkout; de k6-probe vraagt compressie.",
+  "prevention": [
+    "Elke browsercontrole tegen productie installeert serveHeavyMediaLocally; kijk na wijzigingen in Netlify observability naar dataverkeer per user agent."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-synthetic-bandwidth-guard-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-synthetic-bandwidth-guard-20261129.test.mjs"
+    ],
+    "outcome": "Daling in dataverkeer nog niet gemeten."
+  }
+}
