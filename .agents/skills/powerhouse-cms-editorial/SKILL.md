@@ -98,3 +98,4 @@ De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `t
 
 - Blog regeneration must feed back the measured value and direction (e.g. word count, too short or too long), never only a rejection code; quality limits stay unchanged.
 - The blog author model undershoots: request a target well above the 900 word gate and measure every attempt.
+- Every producer of public HTML must ship the English translation cache in the same candidate (production build requires it).

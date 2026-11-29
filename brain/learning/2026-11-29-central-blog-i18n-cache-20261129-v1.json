@@ -1,0 +1,31 @@
+{
+  "fingerprint": "content|blog|central-publisher-without-english-cache|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "content|blog|central-publisher-without-english-cache|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "GENERATOR_CONTRACT_GAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "approved-central-blog leverde geen Engelse vertaalcache mee, terwijl de productiebuild STATIC_I18N_REQUIRE_CACHE=1 eist. Preview van kandidaat #6234 faalde.",
+  "correction": "De publisher draait dezelfde twee vertaalpasses als powerhouse-daily-blog en neemt alleen de cachepatches op in de kandidaatcommit.",
+  "prevention": [
+    "Elke producent van publieke HTML levert de vertaalcache in dezelfde kandidaat."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-central-blog-i18n-cache-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-central-blog-i18n-cache-20261129.test.mjs"
+    ],
+    "outcome": "Structuur lokaal getest. Een geslaagde preview-build van een nieuwe kandidaat is nog niet bewezen."
+  }
+}
