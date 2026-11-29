@@ -1,0 +1,17 @@
+{
+  "fingerprint": "content|blog|producer-weaker-than-publisher-contract|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "content|blog|producer-weaker-than-publisher-contract|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {"failure_class": "GENERATOR_CONTRACT_GAP", "scope": "CI", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "De blogproducent controleerde minder dan de publisher (titel tot 80 i.p.v. 60 tekens, geen zoekwoord-, aanpak- of FAQ-eis) en herstelde alleen woordaantal. De selector brak bovendien de hele run af op de eerste afgekeurde wachtrijregel.",
+  "correction": "De producent valideert hetzelfde contract als de publisher en geeft de afkeurcode terug aan het model, maximaal drie pogingen. De selector slaat een afgekeurde regel over (blijft Pending, niet gepubliceerd) en meldt QUEUE_ROW_REJECTED.",
+  "prevention": [
+    "Producent en consument van een wachtrij delen dezelfde eisen; een nieuwe publisher-eis komt in dezelfde wijziging in de producent.",
+    "Een ongeldige wachtrijregel mag latere geldige regels niet blokkeren."
+  ],
+  "evaluation": {"historical_replay": ["tests/brain-blog-producer-publisher-contract-20261129.test.mjs"]},
+  "evidence": {"tests": ["tests/brain-blog-producer-publisher-contract-20261129.test.mjs"], "outcome": "Lokaal 200 bestaande blogtests groen. Productie-aanmaak en publicatie nog niet bewezen."}
+}
