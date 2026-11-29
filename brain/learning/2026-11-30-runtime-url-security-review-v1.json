@@ -1,0 +1,33 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|runtime-url-review|20261130-v1",
+  "root_cause": "Substring URL matching permitted non-LinkedIn hosts; ungrouped regex classified arbitrary TOKEN text as auth failure.",
+  "prevention_rule": "Parse and allowlist exact URL authority and direct content path; classify explicit OIDC error prefix; independently validate runtime before deployment.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-runtime-url-security-review.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-runtime-url-security-review.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-runtime-url-security-review.test.mjs"
+    ],
+    "invariants": [
+      "No non-allowlisted host is valid LinkedIn post evidence; no unrelated TOKEN substring implies caller auth error."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 20,
+    "syntax_checked": true,
+    "deno_runtime_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_YI1zE_SxS3-0"
+  }
+}

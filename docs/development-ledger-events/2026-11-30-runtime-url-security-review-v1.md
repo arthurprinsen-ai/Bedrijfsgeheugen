@@ -1,0 +1,7 @@
+# Runtime URL and authentication classification security review
+
+Obligation delivery|security|runtime-url-review|20261130-v1; related #4661 and #4198. Independent SARIF review of run 46321699234 found 63 JavaScript results, including a URL substring check in powerhouse-runtime and an ambiguously anchored auth-error regex in control-plane evidence. This review candidate replaces substring URL acceptance with parsed HTTPS URLs, exact linkedin.com/www.linkedin.com host allowlist, direct post path, and no credentials or non-default port. Authentication classification now recognizes only the OIDC_ prefix rather than arbitrary TOKEN text. Existing authorization is not bypassed. Regional LinkedIn hosts are intentionally not accepted until their use is verified.
+
+20 isolated regression tests passed (log_2ZCbtyeOYCPa); Netlify MJS syntax passed; full runtime syntax passed after Node type stripping (log_YI1zE_SxS3-0). Deno runtime/type checking and native CI have not been performed. Source files were retrieved from pinned main d66d7344274dcb2d0473e8104ae692af1a41750d. Open PR body scope scan found no declared exact path overlap; complete file-level overlap not yet verified. Review branch only; no production mutation or extra PR. Remaining scan findings and provider entitlement require separate review.
+
+Evidence: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46321699234
