@@ -1,0 +1,39 @@
+{
+  "fingerprint": "native-brain-blog:2026-11-29:voorbereiden-op-een-twinfield-koppeling|voorbereiden-op-een-twinfield-koppeling|candidate-delivery|46298936106",
+  "observed_at": "2026-11-29",
+  "obligation_id": "approved-central-blog|native-brain-blog:2026-11-29:voorbereiden-op-een-twinfield-koppeling|427da36a-ac8a-8120-98b1-c2a8edd4ee48",
+  "source": {
+    "content_id": "native-brain-blog:2026-11-29:voorbereiden-op-een-twinfield-koppeling",
+    "queue_page": "427da36a-ac8a-8120-98b1-c2a8edd4ee48",
+    "source_hash": "4957c485b4ddfc3581f8311196f3f13029e2fc4692482af4f1a94130fcffdde5",
+    "writer_run_id": "46298936106",
+    "source_base_sha": "073bf6e83310b5019cfc4b43209d8f290d8eb640",
+    "slug": "voorbereiden-op-een-twinfield-koppeling"
+  },
+  "root_causes": [
+    "An approved queue article is only a source candidate; creation of HTML, PR, and CI do not constitute public publication."
+  ],
+  "prevention": [
+    "Preserve the exact approved source, queue page, immutable hash and producer run across the original candidate, protected BG169 release and public readback.",
+    "Keep the original queue Pending until independently verified exact production URL and release SHA, then reconcile ONE BRAIN and Heartbeat.",
+    "Never duplicate canonical or redirected pages."
+  ],
+  "evidence": {
+    "candidate_url": "https://www.bedrijfsgeheugen.nl/blog/voorbereiden-op-een-twinfield-koppeling/",
+    "writer_source_base_sha": "073bf6e83310b5019cfc4b43209d8f290d8eb640",
+    "provider_readback": "NOT_YET_PROVEN"
+  },
+  "compiler": {
+    "failure_class": "GITHUB_DELIVERY",
+    "scope": "GITHUB",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-central-blog-candidate-contract-20261123.test.mjs"
+    ]
+  },
+  "current_state": "CANDIDATE_NOT_LIVE"
+}
