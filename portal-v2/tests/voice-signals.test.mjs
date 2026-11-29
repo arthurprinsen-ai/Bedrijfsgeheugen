@@ -76,3 +76,34 @@ test('cash alert reads the actual V2 financing source, not an orphan KPI field',
   assert.equal(found.triggered,true);
   assert.equal(found.evidence.sourcePath,'portal.valueFinance.cash');
 });
+
+test('original Heartbeat proof is visible only after authenticated on-demand tenant readback',async()=>{
+  const ui=await readFile(new URL('../voice-signals.js',import.meta.url),'utf8');
+  const css=await readFile(new URL('../experience.css',import.meta.url),'utf8');
+  assert.match(ui,/\/api\/portal-signal-status/);
+  assert.match(ui,/data-vs-proof-refresh/);
+  assert.match(ui,/lastOriginalHeartbeatAt/);
+  assert.match(ui,/lastTenantScanAt/);
+  assert.match(ui,/proofEpoch\+\+/);
+  assert.match(ui,/String\(authenticated\(\)\?\.user\?\.id/);
+  assert.match(ui,/eligibleVoiceField\(target\)&&visibleVoiceControl\(target\)/);
+  assert.match(ui,/stageVoiceFieldValue\(target,dictation\[1\]\)/);
+  assert.match(css,/\.vs-proof/);
+  assert.doesNotMatch(ui,/new Worker|setInterval|Notification\.requestPermission/);
+  assert.doesNotMatch(ui,/GMAIL_SEND_EMAIL|service_role/);
+});
+
+
+test('late speech/assistant callbacks are invalidated on identity or dialog boundary',async()=>{
+  const ui=await readFile(new URL('../voice-signals.js',import.meta.url),'utf8');
+  for(const invariant of [
+    'const requestEpoch=++assistantEpoch',
+    "requestEpoch!==assistantEpoch||String(authenticated()?.user?.id||'')!==owner||!dialog.open",
+    'recognizer===r&&voiceRequestEpoch===voiceEpoch',
+    "voiceOwner===String(authenticated()?.user?.id||'')&&dialog.open",
+    'if(!voiceStillCurrent())return',
+    "dialog.addEventListener('close',()=>{assistantEpoch++;",
+    'proofEpoch++;connectorEpoch++;assistantEpoch++;',
+    'destroy(){assistantEpoch++;'
+  ])assert.ok(ui.includes(invariant),invariant);
+});
