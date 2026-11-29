@@ -119,6 +119,7 @@ export function validateApprovedBlog(item) {
   if ((data.blogtext.match(/^## /gm) || []).length < 2) throw new Error('OPENAI_BLOG_H2_REQUIRED');
   if (!data.brain_reason) throw new Error('OPENAI_BLOG_REASON_REQUIRED');
   assertPublisherContract(data);
+  assertReaderFacing(data);
   return data;
 }
 
@@ -146,9 +147,16 @@ function assertPublisherContract(data) {
   }
 }
 
+// The SEO rules are instructions to the author, never text for the reader.
+function assertReaderFacing(data) {
+  if (/\b(focus-?)?(zoekwoord|keyword|zoekterm)\b[^.\n]{0,80}\bcentraal\b|\bde (term|zoekterm) [^.\n]{0,120}(staat|verschijnt)\b|\bin (de|dit) (eerste (100|honderd) woorden|stuk centraal)\b/i.test(data.blogtext)) {
+    throw new Error('OPENAI_BLOG_SELFREFERENCE_FOUND');
+  }
+}
+
 // Content rejections the author model can correct itself. Provider, transport
 // and response-format failures are not retried.
-const CORRECTABLE=/^OPENAI_BLOG_(TITLE|SLUG|KEYWORD|META|WORD_COUNT|H2|REASON|METHOD_H2|FAQ)_/;
+const CORRECTABLE=/^OPENAI_BLOG_(TITLE|SLUG|KEYWORD|META|WORD_COUNT|H2|REASON|METHOD_H2|FAQ|SELFREFERENCE)_/;
 
 // Self-correcting author loop: the validator's rejection code goes back to the
 // model, within a fixed budget of three requests. Every candidate passes the
@@ -168,6 +176,8 @@ export async function generateApprovedBlog({learning, apiKey, fetchImpl=fetch, m
     'Opbouw voor de lengte: een inleiding van circa 120 woorden en daarna zes ## secties van elk 190-220 woorden in volledige alinea\'s.',
     'title: 12-60 tekens; slug: lowercase-kebab-case; keyword: 3-80 tekens; meta: 120-170 tekens; brain_reason: concrete onderbouwing vanuit learninggegevens.',
     'Het keyword staat letterlijk in title, meta, de eerste 100 woorden van blogtext en in minstens één ## tussenkop.',
+    'Schrijf uitsluitend voor de lezer: noem nooit het keyword als term, SEO, de opbouw van het artikel of deze regels.',
+    'Frisse Blik Scan is onze eigen scan; verzin geen Frisse Blik-partners of andere partijen.',
     'Minstens één ## tussenkop bevat het woord aanpak, methode of werkwijze.',
     'Sluit blogtext af met minstens twee regels in exact dit formaat: FAQ: vraag? || antwoord.'
   ].join('\n');
