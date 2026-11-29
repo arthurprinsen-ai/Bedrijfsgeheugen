@@ -1,8 +1,8 @@
 {
   "status": "CANDIDATE_TEST_ONLY",
   "fingerprint": "delivery|recovery|provider-entitlement-diagnostics|20261129-v1",
-  "root_cause": "Private repository protection entitlement denial was indistinguishable from general control-plane 403.",
-  "prevention_rule": "Classify explicit entitlement 403 separately and defer until provider access is restored; never weaken protection.",
+  "root_cause": "Provider entitlement HTTP 403 was reported as generic protection failure; unavailable rulesets were treated as empty.",
+  "prevention_rule": "Fail closed on unavailable native inventory; classify exact entitlement from immutable workflow code, restore private repository protection and verify native required checks before promotion.",
   "compiler": {
     "failure_class": "RECOVERY",
     "scope": "delivery",
@@ -11,20 +11,22 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs"
     ],
     "shadow": [
-      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs"
     ],
     "canary": [
-      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs"
     ],
     "invariants": [
-      "No entitlement classification grants mutation authority."
+      "No failed provider inventory grants production authority; private visibility and branch protection preserved."
     ]
   },
   "evidence": {
-    "tests_passed": 5,
+    "tests_passed": 13,
+    "yaml_parse_passed": true,
+    "composio_receipt": "log_9KgXA9EgSfJ0",
     "production_verified": false
   }
 }
