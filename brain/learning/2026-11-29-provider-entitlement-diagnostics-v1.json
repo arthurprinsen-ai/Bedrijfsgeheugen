@@ -1,0 +1,30 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|provider-entitlement-diagnostics|20261129-v1",
+  "root_cause": "Private repository protection entitlement denial was indistinguishable from general control-plane 403.",
+  "prevention_rule": "Classify explicit entitlement 403 separately and defer until provider access is restored; never weaken protection.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-provider-entitlement-diagnostics.test.mjs"
+    ],
+    "invariants": [
+      "No entitlement classification grants mutation authority."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 5,
+    "production_verified": false
+  }
+}

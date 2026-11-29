@@ -7,6 +7,13 @@ const details=error=>[
 
 export function classifyGitHubAdmissionReadError(error){
  const message=details(error);
+ if(/\b(?:HTTP(?:Error)?[ :]+403|403 Client Error|status(?: code)?[ :]+403)\b/i.test(message)&&/upgrade to GitHub Pro or make this repository public/i.test(message))return Object.freeze({
+   state:'CONTROL_PLANE_PROVIDER_ENTITLEMENT_REQUIRED',
+   fingerprint:'github-private-branch-protection-entitlement-v1',
+   retry_immediately:false,
+   next_action:'RESTORE_PRIVATE_REPOSITORY_PROTECTION_ENTITLEMENT',
+   category:'PROVIDER_ENTITLEMENT'
+ });
  const rate=/\b(?:API rate limit exceeded(?: for installation)?|secondary rate limit|rate limit exceeded|exceeded (?:a|the) secondary rate limit|abuse detection mechanism)\b/i.test(message);
  const tooMany=/\b(?:HTTP(?:Error)?[ :]+429|status(?: code)?[ :]+429)\b/i.test(message);
  if(rate||tooMany)return Object.freeze({
