@@ -2,7 +2,6 @@
 // Security incidents and failed recovery operations must remain in the existing
 // canonical Brain/Powerhouse incident lineage; never disclose credentials in logs.
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "npm:postgres@3.4.7";
 import { isAuthorizedRepairRequest, matchesPrivateRecoveryToken } from "./security.mjs";
 const REF="adhjwmvyoixzjtmiroln", POOLER="aws-0-eu-central-1.pooler.supabase.com";
