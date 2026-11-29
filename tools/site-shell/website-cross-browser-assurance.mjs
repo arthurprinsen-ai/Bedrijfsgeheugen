@@ -4,6 +4,7 @@ import path from 'node:path';
 import { planMobileClsReplay, summarizeMobileClsReplay } from './mobile-cls-repeatability.mjs';
 import { filterSettledCoreFailures } from './core-request-recovery.mjs';
 import { replayTransportFailures } from './transport-replay.mjs';
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 
 const contractPath=process.env.WEBSITE_ASSURANCE_CONTRACT||'config/powerhouse-website-cross-browser-assurance-v1.json';
 const contract=JSON.parse(await fs.readFile(contractPath,'utf8'));
@@ -144,6 +145,7 @@ function basicViolations(state,status,pageErrors,failedCore){
 
 async function checkOne({browserName,browser,viewportName,route,screenshotAlways=false}){
   const context=await browser.newContext({viewport:contract.viewports[viewportName]});
+  await serveHeavyMediaLocally(context);
   const page=await context.newPage();
   await installCls(page);
   const pageErrors=[],failedCore=[],consoleErrors=[];
@@ -180,6 +182,7 @@ async function checkOne({browserName,browser,viewportName,route,screenshotAlways
 async function runInteraction(browserName,browser,interaction,route){
   const viewportName=interaction.viewport;
   const context=await browser.newContext({viewport:contract.viewports[viewportName]});
+  await serveHeavyMediaLocally(context);
   const page=await context.newPage();
   await gotoSettled(page,base+route);
   const found=await page.evaluate(candidates=>candidates.find(selector=>document.querySelector(selector))||null,interaction.selectorCandidates);
