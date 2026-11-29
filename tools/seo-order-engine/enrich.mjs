@@ -1,3 +1,4 @@
+import { extractHtmlEvidenceText } from './html-evidence-text.mjs';
 import { injectSeoGraph } from './schema.mjs';
 import { markPrimaryConversions, injectConversionTracker } from './conversion.mjs';
 import { ORIGIN } from './registry.mjs';
@@ -7,7 +8,7 @@ function attr(tag, name) {
   const m = String(tag || '').match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, 'i'));
   return m ? (m[1] ?? m[2] ?? '') : '';
 }
-function stripTags(value) { return String(value || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); }
+function stripTags(value) { return extractHtmlEvidenceText(value); }
 function headOf(html) { return String(html).match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || ''; }
 function bodyOf(html) { return String(html).match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || ''; }
 function mainOf(html) { return String(html).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || bodyOf(html); }

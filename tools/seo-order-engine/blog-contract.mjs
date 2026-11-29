@@ -1,9 +1,8 @@
+import { extractHtmlEvidenceText } from './html-evidence-text.mjs';
 import { ORIGIN } from './registry.mjs';
 import { injectSeoGraph } from './schema.mjs';
 
-function stripTags(value) {
-  return String(value || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
+function stripTags(value) { return extractHtmlEvidenceText(value); }
 
 function naamVeilig(value) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
