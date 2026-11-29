@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadRegistry } from '../tools/seo-order-engine/registry.mjs';
-import { validateLocaleRevenueMap } from '../tools/seo-order-engine/validate-locales.mjs';
+import { validateLocaleRevenueMap, readLocaleMetadata } from '../tools/seo-order-engine/validate-locales.mjs';
 import { maakSitemap } from '../tools/genereer-sitemap.mjs';
 
 const ORIGIN='https://www.bedrijfsgeheugen.nl';
@@ -72,9 +72,9 @@ test('revenue linker projects localized inbound, cluster and conversion links',a
 
 
 test('HTML entity serialization does not create false locale SEO mismatches',async()=>{
-  const source=await readFile('tools/seo-order-engine/validate-locales.mjs','utf8');
-  assert.match(source,/function decodeHtml/);
-  assert.match(source,/replace\(\/&amp;\/g,'&'\)/);
+  const parsed=readLocaleMetadata('<head><title>Data &amp; AI &amp;lt;</title><meta name="description" content="Data &amp; AI &amp;quot;"></head>');
+  assert.equal(parsed.title,'Data & AI &lt;');
+  assert.equal(parsed.values.description,'Data & AI &quot;');
   const map=JSON.parse(await readFile('site/seo-locale-revenue-map.json','utf8'));
   assert.ok(map.pages.some(x=>String(x.en?.title||'').includes('&')));
 });
