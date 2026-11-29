@@ -223,3 +223,7 @@ Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD
 ## 29 november 2026 — transportfouten in de browsersweep
 
 - Herkans een aaneengesloten reeks navigatie-transportfouten eenmaal, serieel en na afkoeling; aanhoudende en inhoudelijke fouten blijven rood.
+
+## 29 november 2026 — testverkeer kost geld
+
+- Browsercontroles tegen productie halen video niet van de live site (`serveHeavyMediaLocally`). Controleer dataverkeer per user agent voor je een volledige sweep handmatig start.
