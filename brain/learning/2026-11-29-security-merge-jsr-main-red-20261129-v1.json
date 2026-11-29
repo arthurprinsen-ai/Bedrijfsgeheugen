@@ -19,12 +19,14 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs"
+      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs",
+      "tests/brain-security-repair-functions-no-jsr-20261129.test.mjs"
     ]
   },
   "evidence": {
     "tests": [
-      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs"
+      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs",
+      "tests/brain-security-repair-functions-no-jsr-20261129.test.mjs"
     ],
     "outcome": "Tested locally. A successful promotion is not yet proven."
   }
