@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {transformHome,transformProduct,ensureHomeFreeWorkbook} from '../tools/site-shell/apply-money-page-order-conversion.mjs';
+const home='<main id="view-home"><a href="/zelfscan">Doe de gratis zelfscan</a><a href="/bereken">Bereken je verlies</a></main>';
+const product='<main><p class="intro">Product</p></main>';
+test('homepage replay is byte-identical, including free workbook',()=>{const once=ensureHomeFreeWorkbook(transformHome(home));assert.equal(ensureHomeFreeWorkbook(transformHome(once)),once);assert.equal((once.match(/data-money-risk-reversal=/g)||[]).length,1);assert.equal((once.match(/data-bg-free-seven-leaks-v1/g)||[]).length,1)});
+test('homepage replay rejects incomplete prior projection',()=>{const once=transformHome(home);assert.throws(()=>transformHome(once.replace('data-money-secondary','data-missing-secondary')),/incomplete prior homepage projection/)});
+test('homepage replay does not trust markers outside home scope',()=>{const outside=transformHome(home).replace('id="view-home"','id="other"');const missing='<main id="view-home">no CTAs</main>';assert.throws(()=>transformHome(outside+missing),/primary CTA anchor not found/)});
+test('product replay is byte-identical',()=>{const once=transformProduct(product);assert.equal(transformProduct(once),once)});
+test('product replay recognizes normalized absolute CTA',()=>{const once=transformProduct(product).replace('href="/frisse-blik"','href="https://www.bedrijfsgeheugen.nl/frisse-blik"');assert.equal(transformProduct(once),once);assert.equal((once.match(/data-money-order-path=/g)||[]).length,1)});
+test('product incomplete projection fails closed',()=>assert.throws(()=>transformProduct(transformProduct(product).replace('30 minuten, geen verplichting','missing')),/incomplete prior product projection/));
+test('workbook replay recognizes normalized absolute first-party asset',()=>{const once=ensureHomeFreeWorkbook(transformHome(home)).replace('href="/assets/downloads/7-verborgen-bedrijfslekken.pdf"','href="https://www.bedrijfsgeheugen.nl/assets/downloads/7-verborgen-bedrijfslekken.pdf"');assert.equal(ensureHomeFreeWorkbook(once),once)});
+test('workbook replay rejects an external asset and unrelated valid link',()=>{const once=ensureHomeFreeWorkbook(transformHome(home)).replace('href="/assets/downloads/7-verborgen-bedrijfslekken.pdf"','href="https://evil.example/assets/downloads/7-verborgen-bedrijfslekken.pdf"').replace('</main>','<a href="/assets/downloads/7-verborgen-bedrijfslekken.pdf">Other link</a></main>');assert.throws(()=>ensureHomeFreeWorkbook(once),/existing marker has no valid download asset/)});
