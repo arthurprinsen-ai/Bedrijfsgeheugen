@@ -1,0 +1,31 @@
+{
+  "fingerprint": "ci|cross-browser|transport-error-burst-counted-as-page-defect|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "website-cross-browser-assurance",
+  "obligation_id": "ci|cross-browser|transport-error-burst-counted-as-page-defect|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "root_cause": "Hypothese: na veel paginaladingen vanaf een runner volgt een tijdelijk blok ERR_SSL_PROTOCOL_ERROR (168 routes op 27, 28 en 29 nov, desktopronde). Het script telde elke route als paginafout.",
+  "correction": "Een begrensde seriele herkansing na afkoeling, alleen voor navigatie-transportfouten. Aanhoudende fouten blijven rood.",
+  "prevention": [
+    "Tel een transportfoutreeks pas als defect na een afgekoelde herkansing; bewaar de eerste fout als bewijs."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-crossbrowser-transport-replay-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-crossbrowser-transport-replay-20261129.test.mjs"
+    ],
+    "outcome": "Nog niet bewezen in een echte run. Andere fouten (CLS, mislukte core-requests) blijven bestaan."
+  }
+}

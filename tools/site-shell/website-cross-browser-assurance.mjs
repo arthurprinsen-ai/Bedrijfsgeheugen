@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { planMobileClsReplay, summarizeMobileClsReplay } from './mobile-cls-repeatability.mjs';
 import { filterSettledCoreFailures } from './core-request-recovery.mjs';
+import { replayTransportFailures } from './transport-replay.mjs';
 
 const contractPath=process.env.WEBSITE_ASSURANCE_CONTRACT||'config/powerhouse-website-cross-browser-assurance-v1.json';
 const contract=JSON.parse(await fs.readFile(contractPath,'utf8'));
@@ -262,6 +263,7 @@ async function runInteraction(browserName,browser,interaction,route){
 const routes=await readRoutes();
 const results=[],interactions=[];
 const failures=[];
+const transportReplays=[];
 
 // Full sitemap responsive sweep in Chromium using bounded parallel workers.
 const configuredAllRouteViewports=(process.env.ASSURANCE_MODE==='daily'?contract.daily_all_route_viewports:contract.pr_all_route_viewports);
@@ -277,12 +279,23 @@ for(const viewportName of allRouteViewports){
         if(index>=routes.length)break;
         const route=routes[index];
         const result=await checkOne({browserName:'chromium',browser,viewportName,route,screenshotAlways:contract.screenshot_matrix.routes.includes(route)});
-        results.push(result);if(result.violations.length)failures.push(result);
+        results.push(result);
         completed++;
         if(completed%25===0||completed===routes.length)console.log(`all-route chromium ${viewportName}: ${completed}/${routes.length}`);
       }
     }finally{await browser.close();}
   }));
+  const sweep=results.filter(result=>result.viewport===viewportName);
+  const browser=await chromium.launch({headless:true});
+  try{
+    const summary=await replayTransportFailures(sweep,first=>checkOne({browserName:'chromium',browser,viewportName,route:first.route,screenshotAlways:contract.screenshot_matrix.routes.includes(first.route)}));
+    transportReplays.push({viewport:viewportName,...summary});
+    console.log(`transport replay chromium ${viewportName}: ${JSON.stringify(summary)}`);
+  }finally{await browser.close();}
+  for(const result of sweep){
+    results[results.findIndex(r=>r.viewport===viewportName&&r.route===result.route)]=result;
+    if(result.violations.length)failures.push(result);
+  }
 }
 
 // Critical screenshot matrix on all engines and all viewports.
@@ -345,7 +358,7 @@ async function replayMobileClsForDailyProduction(){
 }
 const mobileClsRepeatability=await replayMobileClsForDailyProduction();
 
-const report={version:contract.version,generatedAt:new Date().toISOString(),baseUrl:base,routeCount:routes.length,resultCount:results.length,interactionCount:interactions.length,failures:failures.length,results,interactions,mobileClsRepeatability};
+const report={version:contract.version,generatedAt:new Date().toISOString(),baseUrl:base,routeCount:routes.length,resultCount:results.length,interactionCount:interactions.length,failures:failures.length,results,interactions,mobileClsRepeatability,transportReplays};
 await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({version:report.version,routeCount:report.routeCount,resultCount:report.resultCount,interactionCount:report.interactionCount,failures:failures.length,failed:failures.slice(0,50).map(x=>({browser:x.browser,viewport:x.viewport,route:x.route,interaction:x.interaction||null,violations:x.violations,failedCore:x.failedCore||[],clsEntries:x.state?.clsEntries||[]}))},null,2));
 if(failures.length)process.exitCode=1;
