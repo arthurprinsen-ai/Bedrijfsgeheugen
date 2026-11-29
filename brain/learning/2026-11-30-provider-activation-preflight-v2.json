@@ -1,0 +1,31 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|provider-activation-preflight|20261130-v2",
+  "root_cause": "Caller-supplied review state and readiness flags cannot establish provider authority.",
+  "prevention_rule": "Validate the exact canonical proposal and scope/epoch consistency; every outcome remains review-only. Require separate authenticated provider evidence.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-reviewed-activation-preflight.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-reviewed-activation-preflight.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-reviewed-activation-preflight.test.mjs"
+    ],
+    "invariants": [
+      "No preflight outcome authorizes activation or mutation."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 16,
+    "composio_receipt": "log_kD4oJwQcDAQk",
+    "production_verified": false
+  }
+}
