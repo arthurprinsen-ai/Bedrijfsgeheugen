@@ -1,3 +1,4 @@
+import { proveReviewedPath } from './reviewed-path-proof.mjs';
 const SHA=/^[a-f0-9]{40}$/;
 function assertSha(value){if(!SHA.test(value||''))throw Error('INVALID_SHA');return value;}
 // The writer only operates on the canonical repository, never on manifest-defined origins.
@@ -7,6 +8,7 @@ const GITHUB_ROUTES=Object.freeze({
   /^\/pulls\/[1-9]\d*$/,
   /^\/git\/ref\/heads\/[A-Za-z0-9._~%\/-]+$/,
   /^\/git\/commits\/[a-f0-9]{40}$/,
+  /^\/git\/trees\/[a-f0-9]{40}$/,
   /^\/compare\/[a-f0-9]{40}\.\.\.[a-f0-9]{40}$/,
   /^\/contents\/[A-Za-z0-9._~%\/-]+\?ref=[a-f0-9]{40}$/,
  ],
@@ -56,6 +58,9 @@ export function createGitHubWriterAdapter({owner,repo,token,fetchImpl=globalThis
        (ancestor===descendant?c.status==='identical'&&c.ahead_by===0:c.status==='ahead'&&c.ahead_by>0);
    },
    async readHead(branch){const r=await api('GET',`/git/ref/heads/${branchPath(branch)}`);return assertSha(r.object.sha);},
+   async provePath(path,ref){
+     return proveReviewedPath({path,ref,readCommit:sha=>this.readCommit(sha),readTree:sha=>api('GET',`/git/trees/${assertSha(sha)}`)});
+   },
    async readFile(path,ref){
      if(!ref)throw Error('IMMUTABLE_REF_REQUIRED');
      const r=await api('GET',`/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(assertSha(ref))}`);

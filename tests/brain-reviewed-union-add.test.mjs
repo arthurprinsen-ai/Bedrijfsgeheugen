@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {prepareReviewedUnion as prepare} from '../tools/delivery/reviewed-union.mjs';
+const hash=s=>createHash('sha256').update(s).digest('hex');
+function fixture(t,collision){
+ const cwd=mkdtempSync(join(tmpdir(),'union-add-test-'));t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+ const git=(...a)=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const write=(p,s)=>{if(p.includes('/'))mkdirSync(join(cwd,p.slice(0,p.lastIndexOf('/'))),{recursive:true});writeFileSync(join(cwd,p),s);};
+ const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};
+ git('init','-q','-b','main');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture');
+ write('base.txt','base');const base=commit();
+ git('checkout','-qb','candidate');write('candidate.txt','candidate');if(collision==='candidate')write('tests/new.test.mjs','existing');const head=commit();
+ git('checkout','-q','main');write('incoming.txt','incoming');if(collision==='main')write('tests/new.test.mjs','existing');if(collision==='ancestor')write('tests','collision');const main=commit();
+ const content='new regression test';
+ const declaredPaths=collision==='candidate'?['candidate.txt','tests/new.test.mjs']:['candidate.txt'];
+ const manifest={expectedHead:head,expectedBase:base,obligation:'fixture',branch:'candidate',candidatePaths:declaredPaths,files:[{path:'tests/new.test.mjs',operation:'add',expectedMainSha256:null,expectedOldSha256:null,content,contentSha256:hash(content)}]};
+ const args=()=>{const manifestBytes=JSON.stringify(manifest);return {cwd,manifest,manifestBytes,declaredPaths,preflight:{headSha:head,prBaseSha:base,executionMainSha:main,obligation:'fixture',branch:'candidate',writeAuthorized:false,manifestSha256:hash(manifestBytes)}};};
+ return {args,manifest,git,main,head};
+}
+test('real git union adds approved file and preserves refs and both parents',t=>{const f=fixture(t);const r=prepare(f.args());assert.equal(r.writeAuthorized,false);assert.equal(f.git('show',r.commit+':tests/new.test.mjs'),'new regression test');assert.equal(f.git('show',r.commit+':incoming.txt'),'incoming');assert.equal(f.git('show',r.commit+':candidate.txt'),'candidate');assert.equal(f.git('rev-parse','main'),f.main);assert.equal(f.git('rev-parse','candidate'),f.head);assert.deepEqual(f.git('show','-s','--format=%P',r.commit).split(' '),[f.head,f.main]);});
+for(const c of ['candidate','main','ancestor'])test('reject '+c+' collision',t=>{const f=fixture(t,c);assert.throws(()=>prepare(f.args()),/UNION_ADD_ABSENCE_UNPROVEN|FILE_DIRECTORY_COLLISION/);});
+test('reject content digest drift',t=>{const f=fixture(t);f.manifest.files[0].content='changed';assert.throws(()=>prepare(f.args()),/UNAPPROVED_UNION_PATCH/);});
+test('reject protected addition',t=>{const f=fixture(t);f.manifest.files[0].path='.github/workflows/new.yml';assert.throws(()=>prepare(f.args()),/UNAPPROVED_UNION_PATCH/);});
+test('reject nonnull old digest',t=>{const f=fixture(t);f.manifest.files[0].expectedOldSha256=hash('');assert.throws(()=>prepare(f.args()),/UNION_ADD_ABSENCE_UNPROVEN/);});
+test('reject invalid path',t=>{const f=fixture(t);f.manifest.files[0].path='../new';assert.throws(()=>prepare(f.args()),/UNION_ADD_ABSENCE_UNPROVEN/);});

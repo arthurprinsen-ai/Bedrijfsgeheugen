@@ -37,14 +37,21 @@ export function prepareReviewedUnion({cwd,manifest,manifestBytes,preflight,decla
  if(!eqPaths(scope,[...manifest.candidatePaths].sort()))throw Error('ACTUAL_CANDIDATE_SCOPE_MISMATCH');
  const patches=new Map();
  for(const f of manifest.files??[]){
-  if(!scope.includes(f.path)||patches.has(f.path)||protectedPath(f.path)||typeof f.content!=='string'||hash(f.content)!==f.contentSha256)throw Error('UNAPPROVED_UNION_PATCH');
+  if((f.operation!=='add'&&!scope.includes(f.path))||patches.has(f.path)||protectedPath(f.path)||typeof f.content!=='string'||hash(f.content)!==f.contentSha256)throw Error('UNAPPROVED_UNION_PATCH');
   const old=candidate.get(f.path),current=incoming.get(f.path);
+  if(f.operation==='add'){
+   if(!safe(f.path)||old||current||base.has(f.path)||f.expectedOldSha256!==null||f.expectedMainSha256!==null)throw Error('UNION_ADD_ABSENCE_UNPROVEN');
+   patches.set(f.path,f);
+   continue;
+  }
+  if(f.operation!==undefined&&f.operation!=='replace')throw Error('INVALID_PATCH_OPERATION');
   if(old?.mode!=='100644'||current?.mode!=='100644'||old.type!=='blob'||current.type!=='blob')throw Error('UNSUPPORTED_PATCH_MODE');
   if(hash(git(cwd,['cat-file','blob',old.sha]))!==f.expectedOldSha256||hash(git(cwd,['cat-file','blob',current.sha]))!==f.expectedMainSha256)throw Error('UNION_SOURCE_DIGEST_DRIFT');
   patches.set(f.path,f);
  }
  const result=new Map(incoming);
- for(const p of scope){
+ const effectiveScope=[...new Set([...scope,...patches.keys()])].sort();
+ for(const p of effectiveScope){
   const b=base.get(p),m=incoming.get(p),h=candidate.get(p),patch=patches.get(p);
   if(patch){
    const sha=git(cwd,['hash-object','-w','--stdin'],{input:Buffer.from(patch.content,'utf8')}).toString().trim();
@@ -56,7 +63,7 @@ export function prepareReviewedUnion({cwd,manifest,manifestBytes,preflight,decla
  // Never silently overwrite paths through file/directory collisions.
  for(const p of result.keys()){const bits=p.split('/');for(let i=1;i<bits.length;i++)if(result.has(bits.slice(0,i).join('/')))throw Error('FILE_DIRECTORY_COLLISION');}
  const delta=changed(incoming,result);
- if(delta.some(p=>!scope.includes(p)))throw Error('UNION_SCOPE_EXPANSION');
+ if(delta.some(p=>!effectiveScope.includes(p)))throw Error('UNION_SCOPE_EXPANSION');
  const dir=mkdtempSync(join(tmpdir(),'reviewed-union-'));
  try{
   const env={GIT_INDEX_FILE:join(dir,'index')};

@@ -4,7 +4,7 @@ const SHA=/^[a-f0-9]{40}$/;
 const HASH=/^[a-f0-9]{64}$/;
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const fail=code=>{throw new Error(code)};
-export async function resolveReviewedEpoch({manifest,manifestBytes,policy,invocationSha,checkoutSha,readMain,readPR,readFile,verifyAncestor}) {
+export async function resolveReviewedEpoch({manifest,manifestBytes,policy,invocationSha,checkoutSha,readMain,readPR,readFile,verifyAncestor,provePath}) {
   // Values and manifest bytes must come from the trusted protected-main checkout,
   // never from a PR or untrusted dispatch input. This module is not that trust boundary.
   if(!SHA.test(invocationSha||'')||checkoutSha!==invocationSha)fail('UNTRUSTED_EXECUTION_REVISION');
@@ -24,6 +24,15 @@ export async function resolveReviewedEpoch({manifest,manifestBytes,policy,invoca
     const p=f.path;
     if(typeof p!=='string'||!p||p.startsWith('/')||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')||p.startsWith('.git/')||p.startsWith('.github/workflows/')||p.startsWith('supabase/migrations/')||p==='supabase/migration-history.lock.json'||p.startsWith('config/brain-writer-approved-')||!policy.paths.includes(p)||seen.has(p))fail('PATH_NOT_APPROVED');
     seen.add(p);
+    if(f.operation==='add'){
+      if(f.expectedMainSha256!==null||f.expectedOldSha256!==null||!HASH.test(f.contentSha256||'')||typeof f.content!=='string'||hash(f.content)!==f.contentSha256||typeof provePath!=='function')fail('INVALID_ADD_CONTRACT');
+      for(const ref of new Set([manifest.reviewedMainSha,invocationSha,manifest.expectedHead])){
+        const proof=await provePath(p,ref);
+        if(proof?.state!=='ABSENT'||proof.path!==p||proof.ref!==ref||proof.mutationAuthority!==false||!SHA.test(proof.root||''))fail('ADD_ABSENCE_UNPROVEN');
+      }
+      continue;
+    }
+    if(f.operation!==undefined&&f.operation!=='replace')fail('INVALID_PATCH_OPERATION');
     if(![f.expectedMainSha256,f.expectedOldSha256,f.contentSha256].every(v=>HASH.test(v||''))||typeof f.content!=='string'||hash(f.content)!==f.contentSha256)fail('INVALID_PATCH_DIGEST');
     const reviewed=await readFile(p,manifest.reviewedMainSha), current=await readFile(p,invocationSha), old=await readFile(p,manifest.expectedHead);
     if(typeof reviewed!=='string'||typeof current!=='string'||hash(reviewed)!==f.expectedMainSha256||hash(current)!==f.expectedMainSha256)fail('APPROVED_MAIN_SOURCE_DRIFT');

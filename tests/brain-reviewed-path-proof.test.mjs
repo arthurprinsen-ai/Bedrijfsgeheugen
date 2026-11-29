@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {proveReviewedPath as prove} from '../tools/delivery/reviewed-path-proof.mjs';
+const ref='a'.repeat(40),root='b'.repeat(40),dir='c'.repeat(40),blob='d'.repeat(40);
+const entry=(path,sha,type='blob',mode='100644')=>({path,sha,type,mode});
+const fixture=()=>({path:'tests/new.test.mjs',ref,readCommit:async()=>({sha:ref,tree:root}),readTree:async sha=>({sha,truncated:false,tree:sha===root?[entry('tests',dir,'tree','040000')]:[]})});
+test('absence from complete immutable tree grants no authority',async()=>{const r=await prove(fixture());assert.equal(r.state,'ABSENT');assert.equal(r.mutationAuthority,false);});
+test('present empty or regular blob is not absence',async()=>{const f=fixture();const read=f.readTree;f.readTree=async s=>s===dir?{sha:s,truncated:false,tree:[entry('new.test.mjs',blob)]}:read(s);assert.equal((await prove(f)).state,'PRESENT');});
+test('missing directory is proven from complete root',async()=>{const f=fixture();f.readTree=async sha=>({sha,truncated:false,tree:[]});assert.equal((await prove(f)).missingAt,'tests');});
+for(const status of [401,403,404,429,500])test('provider '+status+' never becomes absence',async()=>{const f=fixture();f.readTree=async()=>{throw Error('GITHUB_API_'+status)};await assert.rejects(prove(f),new RegExp(String(status)));});
+test('truncated tree denied',async()=>{const f=fixture();f.readTree=async sha=>({sha,truncated:true,tree:[]});await assert.rejects(prove(f),/TREE_UNPROVEN/);});
+test('wrong tree identity denied',async()=>{const f=fixture();f.readTree=async()=>({sha:blob,truncated:false,tree:[]});await assert.rejects(prove(f),/TREE_UNPROVEN/);});
+test('wrong commit identity denied',async()=>{const f=fixture();f.readCommit=async()=>({sha:blob,tree:root});await assert.rejects(prove(f),/COMMIT_UNPROVEN/);});
+test('file ancestor collision denied',async()=>{const f=fixture();f.readTree=async sha=>({sha,truncated:false,tree:[entry('tests',blob)]});await assert.rejects(prove(f),/ANCESTOR_COLLISION/);});
+test('duplicate tree entries denied',async()=>{const f=fixture();f.readTree=async sha=>({sha,truncated:false,tree:[entry('tests',blob),entry('tests',dir,'tree','040000')]});await assert.rejects(prove(f),/ENTRY_INVALID/);});
+test('invalid paths denied',async()=>{for(const path of ['../x','/x','x//y','.git/config','x/./y'])await assert.rejects(prove({...fixture(),path}),/INPUT_INVALID/);});
+test('symlink ancestor denied',async()=>{const f=fixture();f.readTree=async sha=>({sha,truncated:false,tree:[entry('tests',blob,'blob','120000')]});await assert.rejects(prove(f),/ANCESTOR_COLLISION/);});

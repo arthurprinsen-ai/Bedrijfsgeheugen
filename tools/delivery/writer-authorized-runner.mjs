@@ -41,5 +41,5 @@ export async function preflightReviewedWriterHandoff({
  if(nativeManifest!==manifestBytes||nativePolicy!==policyBytes)throw Error('PROTECTED_REVIEW_BYTES_MISMATCH');
  return resolveReviewedEpoch({manifest,manifestBytes,policy,invocationSha,checkoutSha,
    readMain:()=>github.readHead('main'),readPR:n=>github.readReviewedPR(n),
-   readFile:(p,ref)=>github.readFile(p,ref),verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)});
+   readFile:(p,ref)=>github.readFile(p,ref),provePath:(p,ref)=>github.provePath(p,ref),verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)});
 }
