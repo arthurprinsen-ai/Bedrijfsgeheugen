@@ -1,8 +1,8 @@
 {
   "status": "CANDIDATE_TEST_ONLY",
   "fingerprint": "delivery|recovery|provider-entitlement-diagnostics|20261129-v1",
-  "root_cause": "Provider entitlement HTTP 403 was reported as generic protection failure; unavailable rulesets were treated as empty.",
-  "prevention_rule": "Fail closed on unavailable native inventory; classify exact entitlement from immutable workflow code, restore private repository protection and verify native required checks before promotion.",
+  "root_cause": "Provider entitlement HTTP 403; unavailable rulesets treated as empty; CodeQL API access denied and scanning not enabled; workflow lacked explicit actions read permission.",
+  "prevention_rule": "Fail closed on unavailable native inventory; classify exact entitlement using immutable workflow; grant only narrow actions metadata read to CodeQL and preserve security scan gates. Independently verify paid protection and code scanning before promotion.",
   "compiler": {
     "failure_class": "RECOVERY",
     "scope": "delivery",
@@ -20,13 +20,13 @@
       "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs"
     ],
     "invariants": [
-      "No failed provider inventory grants production authority; private visibility and branch protection preserved."
+      "No failed provider inventory grants production authority; private visibility and security gates preserved; CodeQL does not continue on error."
     ]
   },
   "evidence": {
-    "tests_passed": 13,
+    "tests_passed": 14,
     "yaml_parse_passed": true,
-    "composio_receipt": "log_9KgXA9EgSfJ0",
+    "composio_receipt": "log_AY8EFrJNANbU",
     "production_verified": false
   }
 }

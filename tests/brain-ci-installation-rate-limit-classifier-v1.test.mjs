@@ -139,3 +139,13 @@ test('promotion inventory failures are never converted into empty ruleset proof'
   }
  }finally{rmSync(tmp,{recursive:true,force:true});}
 });
+
+
+test('CodeQL retains narrow workflow permissions including Actions metadata read',()=>{
+ const yaml=readFileSync('.github/workflows/codeql.yml','utf8');
+ const block=yaml.match(/^permissions:\n((?:  [a-z-]+: [a-z]+\n)+)/m);assert.ok(block);
+ const entries=Object.fromEntries(block[1].trim().split('\n').map(line=>line.trim().split(': ')));
+ assert.deepEqual(entries,{'actions':'read','contents':'read','security-events':'write','packages':'read','pull-requests':'read'});
+ assert.match(yaml,/uses: github\/codeql-action\/analyze@v4/);
+ assert.doesNotMatch(yaml,/continue-on-error:\s*true/);
+});
