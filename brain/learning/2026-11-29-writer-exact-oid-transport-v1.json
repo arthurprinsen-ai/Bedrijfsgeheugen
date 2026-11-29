@@ -1,0 +1,38 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|exact-oid-transport|20261129-v1",
+  "root_cause": "Candidate creation omitted required metadata, used an unclassified test filename, and omitted mandatory material closure artifacts; native admission rejected each defect in succession.",
+  "prevention_rule": "Validate candidate path classification, metadata and complete material closure before opening a PR. Retain exact-head provider authorization and fail-closed native gates; do not infer production authority from test success.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-writer-exact-oid-transport.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-writer-exact-oid-transport.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-writer-exact-oid-transport.test.mjs"
+    ],
+    "invariants": [
+      "Denied authority, stale head and invalid digest prevent mutation; no direct main write; no merge or production proof inferred from candidate tests.",
+      "Existing admission gates must validate scope and all material closure artifacts."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 8,
+    "test_mode": "isolated mocked tests before byte-identical rename",
+    "test_blob_sha": "9afa8e4a9237c00b4efff1b4adb4630495618396",
+    "native_runtime_verified": false,
+    "admission_failure_runs": [
+      46302384165,
+      46304648837
+    ],
+    "closure_prevention_enforced_by_existing_gate": true
+  }
+}
