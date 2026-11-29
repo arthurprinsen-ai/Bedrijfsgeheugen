@@ -3,7 +3,6 @@
 // never log credentials, provider configuration, access tokens or stack details.
 // SECURITY: server-only authorization must precede ALL provider and database access.
 // This recovery inspector was formerly guarded by a static literal in the request header.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isAuthorizedRepairRequest } from "./security.mjs";
 
