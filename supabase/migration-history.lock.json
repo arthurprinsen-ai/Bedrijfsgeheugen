@@ -3596,6 +3596,10 @@
     {
       "version": "20261130063100",
       "name": "growth_traffic_quality_v1"
+    },
+    {
+      "version": "20261130111000",
+      "name": "company_name_lookup_indexes_v2"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
