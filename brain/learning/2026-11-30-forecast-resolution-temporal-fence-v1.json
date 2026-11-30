@@ -20,8 +20,13 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "tests/brain-forecast-resolution-temporal-fence.test.mjs",
-      "tests/brain-forecast-resolution-temporal-fence.sh"
+      "tests/brain-forecast-resolution-temporal-fence.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-forecast-resolution-temporal-fence.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-forecast-resolution-temporal-fence.test.mjs"
     ]
   },
   "evidence": {
@@ -29,6 +34,6 @@
       "tests/brain-forecast-resolution-temporal-fence.test.mjs",
       "tests/brain-forecast-resolution-temporal-fence.sh"
     ],
-    "outcome": "Local contract replay and PostgreSQL 17 synthetic replay are separate gates; production proof pending."
+    "outcome": "Candidate-only contract checks in historical replay, shadow and canary evaluation modes. Separate exact PostgreSQL 17 replay and production readback remain required; no live shadow/canary or production proof asserted."
   }
 }
