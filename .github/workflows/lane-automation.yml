@@ -35,9 +35,15 @@ jobs:
             tests/brain-janitor-archive-incident-readback-20261103.test.mjs \
             tests/brain-growth-learning-store-atomic-cutover-v1.test.mjs \
             tests/agent-skill-execution-evidence.test.mjs \
+            tests/brain-attested-agent-run-payload.test.mjs \
+            tests/brain-trusted-skill-loader.test.mjs \
             tests/required-check-reconciliation.test.mjs \
             tests/brain-skill-byte-audit.test.mjs \
             tests/brain-agent-skill-execution-evidence.test.mjs \
+            tests/brain-innovation-original-code-delivery-20261115.test.mjs \
+            tests/brain-innovation-original-evidence-reconciliation-20261117.test.mjs \
+            tests/brain-innovation-quality-next-action-continuity-20261117.test.mjs \
+            tests/brain-innovation-original-code-production-receipt-20261115.test.mjs \
             tests/powerhouse-one-loop-*.test.mjs \
             tests/powerhouse-organism-propagation.test.mjs \
             tests/regulatory-organism-feed.test.mjs \

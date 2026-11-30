@@ -187,6 +187,28 @@ jobs:
           tests/brain-supabase-migration-lock-provider-20261029.test.mjs
           tests/brain-migration-lock-pr-gate-20261105.test.mjs
           tests/brain-protected-supabase-pr-migration-tests.test.mjs
+      - name: Verify GitHub error lessons stay in the delivery preflight
+        run: node --test tests/brain-github-error-register-20261106.test.mjs
+      - name: Verify site and CI error lessons stay in the delivery preflight
+        run: node --test tests/brain-site-error-lessons-20261106.test.mjs
+      - name: Verify planned-action triggers fire and stay precise
+        run: node --test tests/brain-planned-action-triggers-wave2-20261106.test.mjs tests/brain-planned-action-real-pr-hard-negatives-20261106.test.mjs tests/brain-planned-action-recall-evidence-20261106.test.mjs tests/brain-planned-action-live-recorder-20261106.test.mjs tests/brain-planned-action-trusted-main-capture-20261106.test.mjs tests/brain-planned-action-independent-review-queue-20261106.test.mjs
+      - name: Verify the daily blog renderer keeps markdown out of headings and paragraphs
+        run: node --test tests/brain-blog-markdown-render-20261106.test.mjs
+      - name: Verify no published blog article carries markdown or invalid structured data
+        run: node --test tests/brain-blog-articles-clean-20261106.test.mjs
+      - name: Verify every path the daily blog workflow stages is a runtime closure path
+        run: node --test tests/brain-daily-blog-closure-exemption-20261107.test.mjs
+      - name: Verify the daily blog prepares the English cache for the committed tree
+        run: node --test tests/brain-daily-blog-i18n-committed-tree-20261107.test.mjs
+      - name: Verify git file listings used by the build set an explicit buffer
+        run: node --test tests/brain-artifact-id-git-buffer-20261108.test.mjs
+      - name: Verify the required test install survives the ffmpeg download
+        run: node --test tests/brain-required-test-npm-install-20261108.test.mjs
+      - name: Verify the blog SEO focus keyword is never a pronoun and no title is truncated
+        run: node --test tests/brain-blog-seo-focus-pronoun-20261108.test.mjs
+      - name: Enforce system error lessons and the planned-action guard
+        run: node --test tests/brain-system-error-register-20261106.test.mjs tests/brain-planned-action-guard-20261106.test.mjs tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs tests/brain-mira-original-pristine-claim-20261106.test.mjs tests/brain-weekly-cron-health-74h-false-positive-20261022.test.mjs
       - name: Enforce ONE BRAIN portal change-impact and canonical writeback contract
         run: |
           node --test portal-v2/tests/one-brain-impact-contract.test.mjs portal-v2/tests/portal-impact-engine.test.mjs portal-v2/tests/portal-causal-propagation.test.mjs portal-v2/tests/domain-state.test.mjs
@@ -255,6 +277,7 @@ jobs:
           import { deriveRequiredTestSuites } from './tools/delivery-required-test-suites.mjs';
           import { deriveNetlifyDeploymentApplicability } from './tools/delivery/netlify-deployment-applicability.mjs';
           import { normalizeGitHubDeliveryEvent } from './tools/delivery-github-event-context.mjs';
+          import { reconcileLivePrScope } from './tools/delivery/live-pr-scope-reconciliation.mjs';
           import { evaluateBranchHygiene, resolvePRScopeMergeBase } from './tools/delivery-branch-hygiene-guard.mjs';
           import { resolveDeliveryMetadataAuthority } from './tools/delivery/delivery-metadata-authority.mjs';
           const fallbackBaseSha=execFileSync('git',['rev-parse','HEAD^'],{encoding:'utf8'}).trim();
@@ -275,9 +298,19 @@ jobs:
               } : undefined,
             },
           });
-          const livePrBody = process.env.PR_BODY_INPUT || (context.prNumber
-            ? JSON.parse(execFileSync('gh',['api',`repos/${process.env.GITHUB_REPOSITORY}/pulls/${context.prNumber}`],{encoding:'utf8'})).body || ''
-            : '');
+          const livePr=context.prNumber && ['pull_request','workflow_dispatch'].includes(process.env.EVENT_NAME)
+            ? JSON.parse(execFileSync('gh',['api',`repos/${process.env.GITHUB_REPOSITORY}/pulls/${context.prNumber}`],{encoding:'utf8'}))
+            : null;
+          const livePrScope=livePr ? reconcileLivePrScope({
+            eventName:process.env.EVENT_NAME,
+            prNumber:context.prNumber,
+            eventBaseSha:context.baseSha,
+            eventHeadSha:context.changeHeadSha,
+            livePr,
+          }) : null;
+          const livePrBody = process.env.PR_BODY_INPUT || livePr?.body || '';
+          if(livePrScope?.baseDrift) console.log('REQUIRED_PR_EVENT_BASE_STALE:verified_live_base='+livePrScope.baseSha);
+
           const oneLoopPolicy=JSON.parse(await readFile('config/powerhouse-one-loop-v1.json','utf8'));
           const metadataAuthority=resolveDeliveryMetadataAuthority({
             prBody: livePrBody,
@@ -293,7 +326,7 @@ jobs:
           // For a diverged PR, GitHub's merge base is the scope authority.
           // A two-dot diff from today's main includes unrelated main edits.
           // Non-PR and merge-group delivery retain their event-base scope.
-          const providerBaseSha=context.prNumber && context.baseSha ? context.baseSha : comparisonBaseSha;
+          const providerBaseSha=livePrScope?.baseSha || comparisonBaseSha;
           const prComparison=context.prNumber && ['pull_request','workflow_dispatch'].includes(process.env.EVENT_NAME)
             ? JSON.parse(execFileSync('gh',[
                 'api',
@@ -388,7 +421,37 @@ jobs:
         run: node --test tests/brain-material-writeback-closure-guard.test.mjs
       - name: Install runtime dependencies for the unwired contracts
         if: steps.integration.outputs.full_shared_suite == 'true'
-        run: npm install --prefer-offline --no-audit --no-fund --silent
+        # The unwired contracts never run the root ffmpeg-static binary; its postinstall
+        # download (HTTP 504 from GitHub releases) turned this required check red.
+        run: |
+          set -euo pipefail
+          install_log="$(mktemp)"
+          trap 'rm -f "$install_log"' EXIT
+          if npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error >"$install_log" 2>&1; then
+            echo "NPM_INSTALL_SUCCEEDED"
+          else
+            install_status=$?
+            # An observed ETARGET can be caused by stale cached registry metadata.
+            # Retry once with revalidation; no changed pins, registry, or lifecycle policy.
+            if grep -Eq '^(npm error|npm ERR!) code ETARGET[[:space:]]*$' "$install_log"; then
+              echo "NPM_INSTALL_ETARGET_REVALIDATE_ONCE"
+              if npm install --ignore-scripts --prefer-online --no-audit --no-fund --loglevel=error >"$install_log" 2>&1; then
+                echo "NPM_INSTALL_SUCCEEDED_AFTER_REVALIDATION"
+                exit 0
+              else
+                install_status=$?
+              fi
+            fi
+            # Never print raw npm output: only allowlisted, bounded error codes.
+            node --input-type=module - "$install_log" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const log=readFileSync(process.argv[2],'utf8').slice(0,262144);
+          const allowed=new Set(['EAI_AGAIN','ENOTFOUND','ECONNRESET','ECONNREFUSED','ETIMEDOUT','E401','E403','E404','E429','E500','E502','E503','E504','ETARGET','ERESOLVE','EINTEGRITY','EBADENGINE','EACCES','EPERM','ENOSPC','ELOCKVERIFY','EJSONPARSE','ENOTEMPTY','ENOENT','EEXIST','ERR_INVALID_URL','ERR_INVALID_ARG_TYPE']);
+          const codes=[...new Set(Array.from(log.matchAll(/^(?:npm error|npm ERR!) code ([A-Z][A-Z0-9_]{1,31})\s*$/gm),m=>m[1]).filter(code=>allowed.has(code)))].slice(0,5);
+          console.log('NPM_INSTALL_ERROR_CODES:'+(codes.join(',')||'UNCLASSIFIED'));
+          NODE
+            exit "$install_status"
+          fi
       - name: Validate fail-closed static English cache before merge
         if: steps.integration.outputs.full_shared_suite == 'true'
         env:
@@ -706,7 +769,9 @@ jobs:
           restore-keys: |
             static-i18n-render-v1-${{ runner.os }}-
       - name: Install exact Netlify build dependencies
-        run: npm install --prefer-offline --no-audit --no-fund --silent
+        # The build never runs the root ffmpeg-static binary; its postinstall download of
+        # linux-x64.README returns HTTP 504 from GitHub releases (persistent on 8 Nov).
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --silent
       - name: Run exact Netlify production build command once
         env:
           COMMIT_REF: ${{ needs.preflight.outputs.change_head_sha }}
