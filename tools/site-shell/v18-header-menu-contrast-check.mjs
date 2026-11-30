@@ -164,7 +164,7 @@ let lastError;
 try {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await serveHeavyMediaLocally(page);
+    await serveHeavyMediaLocally(page, { pageUrl: baseUrl, reuse: true });
     try {
       const measured = await inspect(page);
       assertReadable(measured);

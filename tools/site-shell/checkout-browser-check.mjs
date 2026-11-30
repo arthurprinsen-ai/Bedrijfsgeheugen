@@ -1,3 +1,4 @@
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=String(process.env.UI_VR_BASE_URL||'').replace(/\/$/,'');
@@ -7,6 +8,7 @@ try{
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   for(const path of ['/afsluiten','/en/afsluiten']){
    const page=await browser.newPage({viewport});
+   await serveHeavyMediaLocally(page,{pageUrl:base,reuse:true});
    let ready=false,billingAvailable=true,createCalls=0;
    // Fixture-only API responses: never create a payment, growth event or customer record.
    await page.route('**/api/**',async route=>{

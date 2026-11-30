@@ -1,3 +1,4 @@
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { PUBLIC_PORTAL_BROWSER_SOURCES } from '../ci/build-portal-public-runtime.mjs';
@@ -143,6 +144,7 @@ export async function verifyPortalPublicRuntime(page,{baseUrl,sourceRoot=process
 
 async function observeRouteAttempt(browser, baseUrl, route, viewport) {
   const page = await browser.newPage({ viewport });
+  await serveHeavyMediaLocally(page, { pageUrl: baseUrl });
   const observedPageErrors = [];
   const failedAssets = [];
   page.on('pageerror', error => observedPageErrors.push(String(error?.message || error)));

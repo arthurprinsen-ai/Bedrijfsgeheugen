@@ -138,7 +138,8 @@ export async function runVisualRegression({ baseUrl, registryPath = 'config/ui-v
       if (routeFilter && !routeFilter.includes(pageContract.route)) continue;
       for (const viewport of registry.defaults.viewports) {
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
-        await serveHeavyMediaLocally(context);
+        // Measures CLS with a fresh context per page: no reuse.
+        await serveHeavyMediaLocally(context, { pageUrl: baseUrl });
         const page = await context.newPage();
         await installClsObserver(page);
         const url = routeUrl(baseUrl, pageContract.route);

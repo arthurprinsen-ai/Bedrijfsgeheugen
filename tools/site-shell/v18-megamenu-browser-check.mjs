@@ -155,7 +155,7 @@ try {
       const routeResults = [];
       for (const route of routes) {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-        await serveHeavyMediaLocally(page);
+        await serveHeavyMediaLocally(page, { pageUrl: baseUrl, reuse: true });
         pages.push(page);
         const result = await inspectMegamenu(page, route);
         assertMegamenu(result);
