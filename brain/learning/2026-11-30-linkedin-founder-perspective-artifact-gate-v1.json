@@ -1,0 +1,60 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-11-30",
+  "status": "CANDIDATE_UNVERIFIED",
+  "obligation_id": "content|linkedin-personal|founder-perspective-artifact-gate|20261130-v1",
+  "fingerprint": "content|linkedin-personal|source-class-missing-in-artifact-gate|20261130-v1",
+  "canonical_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4215",
+  "compiler": {
+    "failure_class": "GATE_CONTRACT_DRIFT_BETWEEN_PRODUCER_AND_DATABASE",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "root_cause": "The trusted-advisor founder-perspective source class was added to the materializer and pre-publish gate on 23 November but not to the artifact trigger. Reviewed and provider-acknowledged posts stayed content_ready and the hourly full-cycle proof rolled back.",
+  "observed_evidence": {
+    "source": "production read-only 2026-11-30",
+    "blocked_run_dates": [
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-28",
+      "2026-11-30"
+    ],
+    "independent_review_status_200": 6,
+    "reviewed_hash_equals_body": 6
+  },
+  "fix": "One extra acceptance path that requires the founder-perspective source contract and the recorded independent review of the exact text.",
+  "prevention_rule": "A new source class must be added to every gate that enforces source classes, including database triggers, in the same change.",
+  "tests": [
+    "tests/brain-linkedin-founder-perspective-artifact-gate.test.mjs",
+    "tests/brain-linkedin-founder-perspective-artifact-gate.sh"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-founder-perspective-artifact-gate.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-founder-perspective-artifact-gate.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-founder-perspective-artifact-gate.test.mjs"
+    ],
+    "invariants": [
+      "no review receipt blocks",
+      "edited text blocks",
+      "source flags alone block",
+      "existing paths unchanged",
+      "no data change"
+    ]
+  },
+  "test_evidence": {
+    "required": null,
+    "codeql": null,
+    "production": null,
+    "local_postgres16_behaviour_replay": "PASS"
+  }
+}
