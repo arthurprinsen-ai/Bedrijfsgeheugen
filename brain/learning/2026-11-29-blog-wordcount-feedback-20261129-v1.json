@@ -1,0 +1,31 @@
+{
+  "fingerprint": "content|blog|retry-without-measured-length|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "content|blog|retry-without-measured-length|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "GENERATOR_CONTRACT_GAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "root_cause": "Na merge van #6227 keurde de producent drie kandidaten achter elkaar af op woordaantal (run 46295928447). Het model kreeg alleen de afkeurcode, niet de gemeten lengte of de richting.",
+  "correction": "De hergeneratie meldt het gemeten woordaantal en of het te kort of te lang was; de opdracht geeft een sectie-opbouw. De kwaliteitspoort (900-1500) is niet versoepeld.",
+  "prevention": [
+    "Een zelfcorrigerende lus geeft de gemeten waarde en richting terug, niet alleen een foutcode."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-wordcount-feedback-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-blog-wordcount-feedback-20261129.test.mjs"
+    ],
+    "outcome": "Lokaal getest. Een geslaagde productierun is nog niet bewezen."
+  }
+}

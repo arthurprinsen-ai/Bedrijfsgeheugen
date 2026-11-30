@@ -3,6 +3,10 @@
    blauw alleen voor de primaire actie. Alleen vorm, ritme en toon; geen tekst, route of gedrag verandert.
    Zelf gehost: Fraunces en Instrument Sans (SIL Open Font License, zie assets/fonts). */
 
+/* Fallback with the same metrics as Fraunces, so the font swap keeps the line breaks (CLS). */
+@font-face{font-family:"Fraunces R Fallback";src:local("Georgia"),local("Gelasio"),local("Gelasio Regular"),local("Gelasio-Regular");size-adjust:105.28%;ascent-override:92.89%;descent-override:24.22%;line-gap-override:0%}
+@font-face{font-family:"Fraunces R Fallback Noto";src:local("Noto Serif"),local("NotoSerif");size-adjust:97.18%;ascent-override:100.64%;descent-override:26.24%;line-gap-override:0%}
+@font-face{font-family:"Fraunces R Fallback Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("LiberationSerif");size-adjust:114.74%;ascent-override:85.24%;descent-override:22.22%;line-gap-override:0%}
 @font-face{font-family:"Fraunces R";src:url("/assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces R";src:url("/assets/fonts/fraunces-latin-wght-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Instrument Sans R";src:url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
@@ -10,7 +14,7 @@
 :root{
   --rit-papier:#FBFAF7;--rit-inkt:#14171A;--rit-blauw:#2742D6;--rit-goud:#FFE86B;
   --rit-lijn:rgba(20,23,26,.12);--rit-zacht:rgba(20,23,26,.66);
-  --rit-serif:"Fraunces R","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --rit-serif:"Fraunces R","Fraunces R Fallback","Fraunces R Fallback Noto","Fraunces R Fallback Times","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --rit-sans:"Instrument Sans R","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --rit-tempo:.55s cubic-bezier(.22,.61,.36,1);
 }

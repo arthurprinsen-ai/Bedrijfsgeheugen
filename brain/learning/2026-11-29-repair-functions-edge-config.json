@@ -1,0 +1,32 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-11-29",
+  "status": "CODE_ONLY_UNVERIFIED",
+  "obligation_id": "security-repair-functions-edge-config-20261129",
+  "fingerprint": "supabase|edge-authority|function-not-declared-in-config|20261129-v1",
+  "owner": "Canonical Powerhouse Security Operations and Supabase backend",
+  "compiler": {
+    "failure_class": "SUPABASE_EDGE_FUNCTION_NOT_DECLARED_IN_CONFIG",
+    "scope": "BACKEND_DELIVERY",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "root_cause": "PRs #6089, #6090 and #6091 added four Edge Function sources without a supabase/config.toml declaration; Supabase Edge Production Authority failed on main (run 46306818301).",
+  "prevention_rule": "A new supabase/functions/<name> source gets its [functions.<name>] block with the live verify_jwt value in the same pull request.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-repair-functions-edge-config-20261129.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-repair-functions-edge-config-20261129.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-repair-functions-edge-config-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "failed_run": 46306818301,
+    "error": "SUPABASE_EDGE_FUNCTION_NOT_DECLARED_IN_CONFIG:db-recovery-inspect"
+  }
+}

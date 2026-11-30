@@ -160,3 +160,5 @@ Fingerprint: security|guardian|one-original-owner|20261120.
 ## Historical coach route alias — 2026-11-24
 
 - The original veldplanner bookmark now permanently redirects to the verified unified zaal/veld application after CoachOne PR #22. Only that exact registered source, 301/308 and exact target are allowed one manually validated hop. Require the final HTTP 200, exact destination URL and strict coach headers; reject foreign URLs, additional hops, query variants and relaxed security. Keep every other redirect unverified. No inventory reduction or arbitrary redirect following.
+
+- Edge functions never import `jsr:` (not even type-only): bundling then depends on jsr.io and `tests/brain-supabase-bundle-no-jsr-20261028.test.mjs` fails the whole backend lane. Run that test for every change under `supabase/functions` (learned 2026-11-29, #6089-#6091).
