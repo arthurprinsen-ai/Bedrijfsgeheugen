@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { inspectRenderedSeoPage, summarizeRenderedSeoAudit } from './seo-site-audit-intelligence.mjs';
 import { visibilityRetryPolicy } from './visibility-retry-policy.mjs';
 import { formatClsFailure } from './layout-shift-evidence.mjs';
+import { collectHeadlineFontEvidence } from './headline-font-evidence.mjs';
 import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 
 const baseUrl = process.env.UI_VR_BASE_URL || process.argv[2];
@@ -320,6 +321,7 @@ try {
                 seoIntelligencePages.push(inspectRenderedSeoPage({route,meta:state.seo}));
                 for (const finding of hrefAudit.failures) failures.push(`${route} desktop href: ${finding}`);
               }
+              if (state.cls > 0.1) console.log(`CLS_HEADLINE_FONT ${route} ${viewport.name} ${JSON.stringify(await collectHeadlineFontEvidence(context, url))}`);
               if (state.cls > 0.1) failures.push(`${route} ${viewport.name}: CLS ${state.cls.toFixed(3)} exceeds 0.100; layout-shift sources=${JSON.stringify(state.clsSources || []).slice(0, 1800)}; attribution=${formatClsFailure(route, viewport.name, state.cls, state.layoutShifts) || 'UNAVAILABLE'}`);
             } catch (error) {
               failures.push(`${route} ${viewport.name}: ${error.message || error}`);
