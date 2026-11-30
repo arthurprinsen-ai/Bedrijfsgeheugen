@@ -1,0 +1,34 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|seo-evidence-text|20261130-v1",
+  "root_cause": "Regex-based HTML text stripping can misclassify inert markup as commercial and SEO evidence.",
+  "prevention_rule": "Use structural parse5 extraction for text-only evidence; exclude inert subtrees and decode entities once; run full estate and provider validation before rollout.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-html-evidence-text.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-html-evidence-text.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-html-evidence-text.test.mjs"
+    ],
+    "invariants": [
+      "Inert script/template text cannot satisfy tested commercial evidence checks."
+    ]
+  },
+  "evidence": {
+    "new_tests_passed": 18,
+    "combined_tests_passed": 38,
+    "syntax_checks_passed": 5,
+    "full_estate_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_jtJAqIrHvT7E"
+  }
+}

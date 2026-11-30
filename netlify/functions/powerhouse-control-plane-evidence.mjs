@@ -163,7 +163,7 @@ export default async function handler(request){
     }
   }catch(error){
     const message=String(error?.message||error);
-    const authError=/^OIDC_|TOKEN/.test(message);
+    const authError=message.startsWith('OIDC_');
     return json({ok:false,error:message},authError?401:422);
   }
 }

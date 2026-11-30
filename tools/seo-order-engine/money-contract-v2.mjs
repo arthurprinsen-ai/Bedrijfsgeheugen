@@ -1,8 +1,9 @@
+import { extractHtmlEvidenceText } from './html-evidence-text.mjs';
 const ORIGIN = 'https://www.bedrijfsgeheugen.nl';
 
 function bodyOf(html){return String(html).match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]||'';}
 function mainOf(html){return String(html).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||bodyOf(html);}
-function textOf(html){return String(html).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('nl-NL');}
+function textOf(html){return extractHtmlEvidenceText(html).toLocaleLowerCase('nl-NL');}
 function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function hasHeading(html,words){const t=textOf(html);return words.some(w=>t.includes(w));}
 function anchors(html){return [...String(html).matchAll(/<a\b[^>]*href=(?:"([^"]+)"|'([^']+)')[^>]*>/gi)].map(m=>m[1]??m[2]??'');}

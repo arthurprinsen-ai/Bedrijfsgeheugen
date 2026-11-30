@@ -1,0 +1,9 @@
+# Edge post evidence binding and native diagnostic proof
+
+Obligation delivery|security|edge-post-evidence-binding|20261130-v1; related #4198 and #4661. Native Canonical brand shell full build on exact parent head c4e38aa7da3f32f84353c7994a1f7a97903ea9e1, run 46325192077, job 141542242878, independently read back completed success including all 18 reported steps (log_tIKwvMNUKloa). This is the existing shell diagnostic, not full required Netlify production-build parity, not production deployment.
+
+Deno 2.5.6 executable verified against npm distribution SHA-512 metadata; original exact edge source typecheck succeeded (log_YQwyWzmOtky4). Real loopback HTTP integration with in-memory PostgREST double reproduced missing-token rejection, five invalid post URL rejections and one valid suggested action (log_z89eWzGFml49). Extended regression exposed an actual mismatch: a valid post URL could be overwritten by unrelated threadUrl in action persistence (log_-Uy1Xl7RnaDQ). The post decision now carries its validated source_url and ingest stores exactly that source for reply_post; other channels unchanged. Expanded test verifies valid post, invalid posts, conflicting threadUrl and sourceUrl-only fallback. Deno typecheck and actual loopback HTTP test passed (log_wHHDUtUgSUL6). No real service keys, external HTTP execution or production data used.
+
+Test invocation: deno test --no-config --allow-net=127.0.0.1 --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY tests/brain-runtime-edge-http-replay.test.ts. New test is not wired into native CI yet. Native shell diagnostic is proof for the parent commit; changed runtime must receive its own native admission and code scanning. Main protection unavailable and account plan free per log_ZgPE0If-xWMu. No new PR, production mutation or deployment.
+
+Native diagnostic: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46325192077

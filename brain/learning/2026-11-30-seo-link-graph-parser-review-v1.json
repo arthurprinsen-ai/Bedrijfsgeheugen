@@ -1,0 +1,34 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|seo-link-graph-parser|20261130-v1",
+  "root_cause": "Regex stripping and anchor matching can count markup-like strings inside comments, scripts, attributes or templates as real internal links.",
+  "prevention_rule": "Use existing HTML parser to extract actual HTML anchors; exclude inert subtrees; retain exact-origin and graph semantics; verify full estate before release.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-link-graph-html-parser.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-link-graph-html-parser.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-link-graph-html-parser.test.mjs"
+    ],
+    "invariants": [
+      "Inert or text-only anchors do not satisfy money-page inbound evidence."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 20,
+    "parser_version": "8.1.1",
+    "registry_integrity_verified": true,
+    "native_ci_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_dtfQKhmqeORZ"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|seo-candidate-validation|20261130-v1",
+  "root_cause": "Source-shape assertion tracked obsolete implementation; locale validation before generated artifacts produced misleading failures.",
+  "prevention_rule": "Test actual single decoding behavior; run generated locale/revenue/sitemap phases before locale validation; pin and verify candidate blob identities.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
+    ],
+    "invariants": [
+      "Single entity decoding remains required; generated locale validation remains mandatory."
+    ]
+  },
+  "evidence": {
+    "seo_tests_passed": 110,
+    "verified_source_files": 12978,
+    "locale_routes": 128,
+    "untranslated_refs": 0,
+    "indexed_pages": 263,
+    "sitemap_canonicals": 269,
+    "production_verified": false,
+    "composio_receipt": "log_SS_hCK3wYm2y",
+    "canonical_test_path_repaired": true
+  }
+}

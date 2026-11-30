@@ -1,0 +1,7 @@
+# Shared structural SEO text extraction — review candidate
+
+Obligation delivery|security|seo-evidence-text|20261130-v1; related #4198 and #4661. Four existing SEO text extractors used regex stripping vulnerable to malformed script closing tags and inert markup being counted as textual evidence. Reuse existing parse5 8.1.1 via shared iterative tree extraction; skip script/style/template/noscript and comments, normalize whitespace, decode HTML entities once. Enrich, blog contract, live readback and money contract now consume the helper. This is text extraction, not a general HTML sanitizer or browser visibility engine; CSS-hidden text and other regex-based metadata/evidence checks are not covered. Entity decoding and inert-template removal intentionally change the old behavior.
+
+18 new tests and 20 previous link graph tests passed (38/38 total), exercising actual modules and representative adversarial and ordinary fixtures. Five module syntax checks passed (log_jtJAqIrHvT7E). Existing parser dependency already declared; no package changes. Full estate comparison, native CI, fresh CodeQL and production readback remain unperformed. Prior open-PR body scope scan found no declared exact overlap but full file-level review remains pending. No new PR or production mutation. Main protection remains unavailable per last readback.
+
+Evidence: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46321699234

@@ -1,0 +1,65 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|edge-http-native-ci|20261130-v1",
+  "root_cause": "Edge HTTP replay existed as sandbox evidence only, without a mandatory existing backend release gate.",
+  "prevention_rule": "Run exact pinned Deno typecheck and loopback HTTP replay in the selected backend lane; never bypass failure or use production credentials.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
+    ],
+    "invariants": [
+      "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane.",
+      "Portal DOM HTTP denials remain failed evidence; diagnostic classification never authorizes a request or logs raw response bodies.",
+      "The isolated website static lane installs declared parser dependencies without lifecycle scripts before testing; failure remains blocking."
+    ]
+  },
+  "evidence": {
+    "yaml_parsed": true,
+    "shell_syntax_passed": true,
+    "exact_step_replayed": true,
+    "native_ci_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_gd__ZMM88GTu",
+    "canonical_test_path_repaired": true,
+    "preflight_dependency_order_regression_passed": true,
+    "parent_native_admission_passed": true,
+    "parent_native_preflight_passed": false,
+    "portal_dom_http_diagnostics": {
+      "status": "CANDIDATE_TEST_ONLY",
+      "production_failure_run": 46328774028,
+      "attempt": 2,
+      "tests_passed": 12,
+      "receipt": "log_HKbEPyDUx89-",
+      "provider_cause_proven": false,
+      "production_verified": false
+    },
+    "website_static_dependency_recovery": {
+      "status": "CANDIDATE_TEST_ONLY",
+      "failed_native_job": 141560522255,
+      "static_tests_passed": 110,
+      "targeted_tests_passed": 12,
+      "scope_audit_receipt": "log_68px_rPzyJNd",
+      "prior_owner_pr": 3760,
+      "prior_owner_state": "CLOSED_UNMERGED_LEASE_RELEASED",
+      "production_verified": false
+    }
+  }
+}
