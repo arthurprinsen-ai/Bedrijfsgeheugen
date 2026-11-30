@@ -2211,3 +2211,11 @@ After an owner provider decision, work through every listed caller, including re
 ## Model values in regulation data (2026-11-30)
 
 The regulation updater never takes statistics or fines from the model, strips citations and rejects dropped future deadlines. Always read the candidate diff before promotion.
+
+## Published regulation data (2026-11-30)
+
+Verify deadlines at official sources and check every figure against the year and size class shown on /frisse-blik.
+
+## Legal register review (2026-11-30)
+
+Check the legislative status of every proposal at its source, not only its review date. Use the phased status when an adopted act has a fixed future commencement date.

@@ -65,7 +65,7 @@ export const REGELGEVING = Object.freeze([
     ],
     letop: 'De hoog-risicodata zijn op 27 juli 2026 verschoven door de Digital Omnibus, Verordening (EU) 2026/1744. Bronnen van vóór augustus 2026 noemen nog 2 augustus 2026 en zijn dus onjuist.',
     bron: 'EUR-Lex / Digital Omnibus on AI', url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
-    peildatum: '2026-09-10', herzienUiterlijk: '2026-12-15'
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-03-01'
   }),
   regel({
     id: 'ai-geletterdheid', categorie: 'ai', naam: 'AI-geletterdheid (artikel 4 AI Act)',
@@ -112,10 +112,11 @@ export const REGELGEVING = Object.freeze([
     wat: 'Verplichte cybereisen voor producten met digitale elementen: veilig ontwerp, updates gedurende de levensduur en kwetsbaarhedenbeheer.',
     raakt: 'Fabrikanten, importeurs en distributeurs van hardware en software op de EU-markt.',
     status: STATUS.GEFASEERD,
-    mijlpalen: [{ datum: '2026-09-11', wat: 'Meldplicht voor actief misbruikte kwetsbaarheden en ernstige incidenten, via het meldloket van het NCSC.' }],
+    mijlpalen: [{ datum: '2026-09-11', wat: 'Meldplicht voor actief misbruikte kwetsbaarheden en ernstige incidenten, via het meldloket van het NCSC.' },
+      { datum: '2027-12-11', wat: 'De overige verplichtingen van de verordening gaan gelden.' }],
     letop: 'De meldplicht geldt ook voor producten die al op de markt staan.',
     bron: 'Rijksinspectie Digitale Infrastructuur', url: 'https://www.rdi.nl/onderwerpen/draadloze-apparatuur/handel-en-apparatuur/cra',
-    peildatum: '2026-09-10', herzienUiterlijk: '2026-12-15'
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-03-01'
   }),
   regel({
     id: 'schijnzelfstandigheid', categorie: 'arbeid', naam: 'Handhaving schijnzelfstandigheid',
@@ -127,7 +128,7 @@ export const REGELGEVING = Object.freeze([
                 { datum: '2027-01-01', wat: 'Einde van de gedeeltelijk verlengde zachte landing.' }],
     letop: 'Naast de fiscus is er een tweede route: de zzp\'er zelf kan bij de rechter een dienstverband claimen, met terugwerkende kracht tot vijf jaar en bij pensioen langer.',
     bron: 'Belastingdienst, Handhavingsplan arbeidsrelaties', url: 'https://www.belastingdienst.nl',
-    peildatum: '2026-09-10', herzienUiterlijk: '2026-12-15'
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-02-01'
   }),
   regel({
     id: 'rechtsvermoeden-uurtarief', categorie: 'arbeid', naam: 'Wet invoering rechtsvermoeden van arbeidsovereenkomst op basis van uurtarief (36.783)',
@@ -135,9 +136,9 @@ export const REGELGEVING = Object.freeze([
     raakt: 'Opdrachtgevers en zelfstandigen met een laag uurtarief; het rechtsvermoeden kan door de werkende worden ingeroepen.',
     status: STATUS.VERWACHT,
     mijlpalen: [{ datum: '2026-12-31', wat: 'Vastgestelde inwerkingtreding volgens Staatsblad 2026, 207 (koninklijk besluit van 13 juli 2026).' }],
-    letop: 'De wet is op 18 juni 2026 vastgesteld en gepubliceerd in Staatsblad 2026, 158; de ingangsdatum is niet langer onzeker of 1 januari 2027, maar bij koninklijk besluit (Staatsblad 2026, 207) vastgesteld op 31 december 2026. De Eerste Kamer noemt minder dan 38 euro per uur als peilbedrag op 1 januari 2026; het eerste toepasselijke bedrag wordt volgens de wet bij ministeriële regeling bepaald. Dit is een civielrechtelijk bewijsvermoeden voor de werkende, geen zelfstandige handhavingsnorm voor de Belastingdienst.',
+    letop: 'De wet is op 18 juni 2026 vastgesteld en gepubliceerd in Staatsblad 2026, 158; de ingangsdatum is niet langer onzeker of 1 januari 2027, maar bij koninklijk besluit (Staatsblad 2026, 207) vastgesteld op 31 december 2026. De Eerste Kamer noemt minder dan 38 euro per uur als peilbedrag op 1 januari 2026; het eerste toepasselijke bedrag wordt volgens de wet bij ministeriële regeling bepaald. Dit is een civielrechtelijk bewijsvermoeden voor de werkende, geen zelfstandige handhavingsnorm voor de Belastingdienst. Op 30 november 2026 is geen gepubliceerde ministeriële regeling met het eerste bedrag gevonden.',
     bron: 'Staatsblad 2026, 207 en Eerste Kamer dossier 36.783', url: 'https://zoek.officielebekendmakingen.nl/stb-2026-207.html',
-    peildatum: '2026-11-16', herzienUiterlijk: '2026-12-15'
+    peildatum: '2026-11-30', herzienUiterlijk: '2026-12-30'
   }),
   regel({
     id: 'zelfstandigenwet', categorie: 'arbeid', naam: 'Zelfstandigenwet (voorstel voor meer duidelijkheid over zelfstandigheid)',
@@ -145,40 +146,45 @@ export const REGELGEVING = Object.freeze([
     raakt: 'Zelfstandigen, opdrachtgevers en intermediairs; de beoogde toetscriteria kunnen nog veranderen.',
     status: STATUS.VOORSTEL,
     mijlpalen: [{ datum: '2028-01-01', wat: 'Uitsluitend beoogde, niet vastgestelde invoeringsdatum; parlementaire behandeling is voorzien in 2027.' }],
-    letop: 'De officiële internetconsultatie liep van 1 tot en met 29 oktober 2026 en is gesloten. De minister bevestigde op 9 november 2026 dat de inhoud nog niet definitief is en consultatie-inbreng wordt verwerkt. Dit voorstel is niet hetzelfde als de reeds vastgestelde afzonderlijke Wet rechtsvermoeden uurtarief. Inwerkingtreding in 2028 is een streven, geen verplichting en niet bij KB vastgesteld.',
+    letop: 'De officiële internetconsultatie liep van 1 tot en met 29 oktober 2026 en is gesloten. De minister bevestigde op 9 november 2026 dat de inhoud nog niet definitief is en consultatie-inbreng wordt verwerkt. Het Adviescollege toetsing regeldruk adviseerde op 29 oktober 2026 het voorstel niet in te dienen. Dit voorstel is niet hetzelfde als de reeds vastgestelde afzonderlijke Wet rechtsvermoeden uurtarief. Inwerkingtreding in 2028 is een streven, geen verplichting en niet bij KB vastgesteld.',
     bron: 'Overheid.nl wetgevingskalender WGK029502 en Tweede Kamer 2026Z22529 (9 november 2026)', url: 'https://wetgevingskalender.overheid.nl/Regeling/WGK029502',
-    peildatum: '2026-11-16', herzienUiterlijk: '2026-12-15'
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-02-01'
   }),
   regel({
     id: 'wtta', categorie: 'arbeid', naam: 'Wet toelating terbeschikkingstelling arbeidskrachten (Wtta)',
     wat: 'Uitleners van arbeidskrachten moeten toegelaten zijn. Inleners mogen alleen met toegelaten uitleners werken.',
     raakt: 'Elke organisatie die uitzendkrachten of gedetacheerden inleent.',
-    status: STATUS.VERWACHT,
+    status: STATUS.GEFASEERD,
     mijlpalen: [{ datum: '2027-01-01', wat: 'Van kracht.' },
                 { datum: '2028-01-01', wat: 'Boete mogelijk bij inlenen van een niet-toegelaten uitlener.' }],
-    bron: 'AWVN, overzicht wet- en regelgeving', url: 'https://www.awvn.nl/publicaties/veranderende-wet-en-regelgeving-2026/',
-    peildatum: '2026-09-10', herzienUiterlijk: '2026-12-15'
+    bron: 'Nederlandse Autoriteit Uitleenmarkt, over de Wtta', url: 'https://www.toelatinguitleenmarkt.nl/over-de-wtta',
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-02-15'
   }),
   regel({
     id: 'loontransparantie', categorie: 'arbeid', naam: 'Loontransparantie (EU-richtlijn 2023/970; Nederlandse implementatie nog voorstel)',
     wat: 'Voorgestelde Nederlandse regels over transparante salarisschalen bij werving, inzicht in beloning en rapportage van beloningsverschillen tussen mannen en vrouwen.',
     raakt: 'Werkgevers; voorgestelde rapportageverplichtingen verschillen naar personeelsomvang en zijn nog afhankelijk van de nationale wet.',
     status: STATUS.VOORSTEL,
-    mijlpalen: [{ datum: '2027-01-01', wat: 'Beoogde Nederlandse inwerkingtreding, alleen indien Tweede en Eerste Kamer het wetsvoorstel tijdig aannemen.' },
-                { datum: '2028-06-07', wat: 'Volgens het voorstel eerste rapportage uiterlijk deze datum voor werkgevers met ten minste 150 werknemers, over 2027.' }],
-    letop: 'De omzettingstermijn van de Europese richtlijn verstreek op 7 juni 2026. De Nederlandse implementatie is op 16 november 2026 nog niet definitief aangenomen, aldus Rijksoverheid. Een voorstel is geen geldende Nederlandse plicht; bij te late omzetting kan verticale directe werking in specifieke situaties relevant zijn. Voor werkgevers met 100 tot 149 werknemers is de eerste rapportage volgens de plannen voorzien in 2031.',
-    bron: 'Rijksoverheid, plannen kabinet loontransparantie en nieuwsbericht 21 mei 2026', url: 'https://www.rijksoverheid.nl/themas/werk/gelijke-behandeling-op-het-werk/plannen-kabinet-meer-openheid-over-loonkloof-tussen-mannen-en-vrouwen',
-    peildatum: '2026-11-16', herzienUiterlijk: '2026-12-15'
+    mijlpalen: [
+      { datum: '2027-07-01', wat: 'Nieuwe beoogde Nederlandse inwerkingtreding, alleen indien Tweede en Eerste Kamer het wetsvoorstel tijdig aannemen.' }
+    ],
+    letop: 'De omzettingstermijn van de Europese richtlijn verstreek op 7 juni 2026 en het wetsvoorstel is nog niet definitief aangenomen. De minister meldde dat 1 januari 2027 niet haalbaar is en mikt op 1 juli 2027; de Tweede Kamer behandelt het voorstel op 14 december 2026. Volgens berichtgeving van 30 november 2026 over de Kamerbrief is 2028 het eerste verplichte verslagjaar bij 150 of meer werknemers (2027 vrijwillig) en 2030 bij 100 tot 149; die brief zelf is nog niet geraadpleegd.',
+    bron: 'Tweede Kamer wetsvoorstel 36.949, Rijksoverheid en berichtgeving over de Kamerbrief van 30 november 2026', url: 'https://www.rijksoverheid.nl/themas/werk/gelijke-behandeling-op-het-werk/plannen-kabinet-meer-openheid-over-loonkloof-tussen-mannen-en-vrouwen',
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-01-15'
   }),
   regel({
-    id: 'flexwerkers', categorie: 'arbeid', naam: 'Wet meer zekerheid flexwerkers',
-    wat: 'Verbod op nulurencontracten, invoering van bandbreedtecontracten met een marge van dertig procent.',
-    raakt: 'Werkgevers met oproep- of min-maxcontracten.',
-    status: STATUS.VOORSTEL,
-    mijlpalen: [{ datum: '2027-01-01', wat: 'Verwachte inwerkingtreding.' }],
-    letop: 'Wetsvoorstel: de bandbreedte van dertig procent en het verbod op nulurencontracten kunnen tijdens de behandeling nog wijzigen. Niet als vaststaand presenteren.',
-    bron: 'AWVN, overzicht wet- en regelgeving', url: 'https://www.awvn.nl/publicaties/veranderende-wet-en-regelgeving-2026/',
-    peildatum: '2026-09-10', herzienUiterlijk: '2026-12-15'
+    id: 'flexwerkers', categorie: 'arbeid', naam: 'Wet meer zekerheid flexwerkers (36.746)',
+    wat: 'Aangenomen wet met meer zekerheid voor flexwerkers: gelijkwaardige arbeidsvoorwaarden voor uitzendkrachten, strengere regels voor tijdelijke contracten en een bandbreedtecontract in plaats van nulurencontracten.',
+    raakt: 'Werkgevers met oproep-, min-max- of tijdelijke contracten, uitzendbureaus en inleners.',
+    status: STATUS.GEFASEERD,
+    mijlpalen: [
+      { datum: '2026-12-31', wat: 'Wettelijk recht op gelijkwaardige arbeidsvoorwaarden voor uitzendkrachten.' },
+      { datum: '2027-01-01', wat: 'Aanvullende wijzigingen in de Waadi gaan in.' },
+      { datum: '2028-01-01', wat: 'Het grootste deel van de wet gaat in, waaronder het bandbreedtecontract (maximaal dertig procent verschil).' }
+    ],
+    letop: 'De Eerste Kamer nam de wet aan op 7 juli 2026; de ingangsdata staan in Staatsblad 2026, 206. Nulurencontracten verdwijnen per 1 januari 2028, met een uitzondering voor onder meer scholieren, studenten en AOW-gerechtigden.',
+    bron: 'Staatsblad 2026, 206 en Eerste Kamer dossier 36.746', url: 'https://zoek.officielebekendmakingen.nl/stb-2026-206.html',
+    peildatum: '2026-11-30', herzienUiterlijk: '2027-02-01'
   }),
   regel({
     id: 'wia-bedrijfsarts', categorie: 'arbeid', naam: 'Advies bedrijfsarts leidend bij WIA',
@@ -336,4 +342,4 @@ export function regelsVoorBranche(brancheWetten = []) {
 }
 
 export const REGELGEVING_PEILDATUM = VANDAAG;
-export const REGELGEVING_VERSION = '2026-09-10-v1';
+export const REGELGEVING_VERSION = '2026-11-30-v1';
