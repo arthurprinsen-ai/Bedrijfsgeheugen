@@ -87,6 +87,11 @@ jobs:
           test -s docs/delivery/sql/repository-writer-fenced-lease.sql
           test -s tests/postgres-lease-replay.sh
           bash tests/postgres-lease-replay.sh
+      - name: Replay forecast resolution temporal fence in PostgreSQL 17
+        shell: bash
+        env:
+          DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+        run: bash tests/postgres-forecast-resolution-temporal-fence.sh
   hygiene:
     uses: ./.github/workflows/powerhouse-delivery-hygiene.yml
     with:

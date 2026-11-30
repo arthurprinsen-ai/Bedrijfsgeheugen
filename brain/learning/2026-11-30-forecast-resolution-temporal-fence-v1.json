@@ -1,0 +1,32 @@
+{
+  "fingerprint": "learning|forecast-resolution|post-creation-outcome-fence|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "learning|forecast-resolution|post-creation-outcome-fence|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "FORECAST_TEMPORAL_EVIDENCE_LEAKAGE",
+    "scope": "backend",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "root_cause": "Calendar-date horizon matching alone can accept an outcome that occurred before the prediction was created. This is a potential integrity defect, not evidence of a historically misclassified outcome.",
+  "correction": "Require strictly post-creation observed timestamps in the existing first-party candidate view; retain security invoker, topic, identity, horizon, outcome classes and existing calibration exclusion.",
+  "prevention": [
+    "A forecast may never be calibrated positive from an outcome timestamp at or before its original creation.",
+    "No source evidence or historical calibration is rewritten."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/postgres-forecast-resolution-temporal-fence.sh"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/postgres-forecast-resolution-temporal-fence.sh"
+    ],
+    "outcome": "PostgreSQL 17 candidate replay pending; no production proof claimed."
+  }
+}
