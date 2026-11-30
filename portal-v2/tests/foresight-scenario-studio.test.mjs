@@ -18,6 +18,9 @@ const state={
   }
 };
 
+// Fixed observation cutoff: the fixture ends 2026-09-01 and a forecast needs data from the last 90 days.
+const asOf='2026-10-15T00:00:00Z';
+
 test('empty tenant has no fabricated forecast, no scenario and seven accountable domains',()=>{
  const model=buildForesightStudioModel({});
  assert.equal(model.available,0);
@@ -27,7 +30,7 @@ test('empty tenant has no fabricated forecast, no scenario and seven accountable
 });
 
 test('uses only chronological customer history and retains metadata',()=>{
- const model=buildForesightStudioModel(state,{metric:'revenue_growth',days:90});
+ const model=buildForesightStudioModel(state,{metric:'revenue_growth',days:90,asOf});
  assert.equal(model.available,1);
  assert.equal(model.active.history.length,4);
  assert.equal(model.active.evidenceCount,4);
@@ -38,7 +41,6 @@ test('uses only chronological customer history and retains metadata',()=>{
 });
 
 test('scenario sensitivity is explicit and does not change baseline forecast',()=>{
- const asOf='2026-10-15T00:00:00Z'; // compare exactly the same observation cutoff
  const base=buildForesightStudioModel(state,{metric:'revenue_growth',days:90,sensitivity:0,asOf});
  const downside=buildForesightStudioModel(state,{metric:'revenue_growth',days:90,sensitivity:-10,asOf});
  const upside=buildForesightStudioModel(state,{metric:'revenue_growth',days:90,sensitivity:10,asOf});
@@ -46,12 +48,12 @@ test('scenario sensitivity is explicit and does not change baseline forecast',()
  assert.equal(base.scenario.baseline,upside.scenario.baseline);
  assert.ok(downside.scenario.simulated<base.scenario.baseline);
  assert.ok(upside.scenario.simulated>base.scenario.baseline);
- assert.equal(buildForesightStudioModel(state,{sensitivity:500}).scenario.sensitivity,30);
+ assert.equal(buildForesightStudioModel(state,{sensitivity:500,asOf}).scenario.sensitivity,30);
 });
 
 test('different horizon changes projection without changing observed data',()=>{
- const near=buildForesightStudioModel(state,{metric:'revenue_growth',days:30});
- const later=buildForesightStudioModel(state,{metric:'revenue_growth',days:365});
+ const near=buildForesightStudioModel(state,{metric:'revenue_growth',days:30,asOf});
+ const later=buildForesightStudioModel(state,{metric:'revenue_growth',days:365,asOf});
  assert.notEqual(near.scenario.baseline,later.scenario.baseline);
  assert.deepEqual(near.active.history,later.active.history);
 });
@@ -81,7 +83,7 @@ test('no cross-tenant global Powerhouse and no raw platform Heartbeat promotion'
   brain:{forecast:{expected:1000000}},
   portal:{...state.portal,foresight:{heartbeat:{tenantId:'another-tenant',status:'GREEN_VERIFIED'}}}
  };
- const model=buildForesightStudioModel(alien,{metric:'revenue_growth'});
+ const model=buildForesightStudioModel(alien,{metric:'revenue_growth',asOf});
  assert.equal(model.available,1);
  assert.equal(model.intelligence.heartbeat,'Tenantgebonden Heartbeat nog niet geverifieerd');
  assert.equal(model.active.source,'Klantgebonden historie in bestaande portaalcontext');
@@ -140,4 +142,10 @@ test('positive scenario improves a negative baseline instead of making it more n
  const upside=buildForesightStudioModel(loss,{...options,sensitivity:20});
  assert.ok(baseline.scenario.baseline<0);
  assert.ok(upside.scenario.simulated>baseline.scenario.baseline);
+});
+
+test('stale history older than 90 days gives no forecast',()=>{
+ const model=buildForesightStudioModel(state,{metric:'revenue_growth',asOf:'2026-12-01T00:00:00Z'});
+ assert.equal(model.active.forecast,null);
+ assert.equal(model.scenario,null);
 });

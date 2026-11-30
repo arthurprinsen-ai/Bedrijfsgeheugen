@@ -1,0 +1,32 @@
+{
+  "fingerprint": "content|blog|candidate-not-reader-ready|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "content|blog|candidate-not-reader-ready|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "GENERATOR_CONTRACT_GAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Kandidaat #6236 toonde ruwe FAQ-regels en SEO-zelfpraat; de writer-shadow weigerde de vertaalcache die #6235 toevoegde.",
+  "correction": "FAQ-regels worden als vraag en antwoord gerenderd, zelfpraat wordt afgekeurd en teruggekoppeld, en het writerbeleid staat uitsluitend de eigen cachepatches toe.",
+  "prevention": [
+    "Een groene preview is geen leesbewijs: lees de gerenderde tekst vóór publicatie.",
+    "Nieuwe writer-uitvoer gaat in dezelfde wijziging in het padbeleid."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-reader-facing-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-blog-reader-facing-20261129.test.mjs"
+    ],
+    "outcome": "Lokaal getest. Publicatie nog niet bewezen."
+  }
+}
