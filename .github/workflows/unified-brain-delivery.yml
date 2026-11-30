@@ -291,10 +291,33 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .artifacts
-          gh api "repos/${GITHUB_REPOSITORY}/branches/main" > .artifacts/main-branch-promotion.json
-          if ! gh api "repos/${GITHUB_REPOSITORY}/rulesets" > .artifacts/main-rulesets-promotion.json; then
-            printf '[]\n' > .artifacts/main-rulesets-promotion.json
-          fi
+          # BEGIN PROTECTED_PROVIDER_INVENTORY_READ
+          # Unavailable inventory is not evidence of an empty ruleset inventory.
+          read_promotion_inventory() {
+            local endpoint="$1" output="$2"
+            if gh api "repos/${GITHUB_REPOSITORY}/${endpoint}" > "$output" 2> .artifacts/promotion-inventory-error.txt; then
+              return 0
+            fi
+            # Load diagnostics from the immutable workflow revision, not candidate code.
+            [[ "${GITHUB_WORKFLOW_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || return 78
+            local classifier="${RUNNER_TEMP}/promotion-classifier-${GITHUB_WORKFLOW_SHA}.mjs"
+            git show "${GITHUB_WORKFLOW_SHA}:tools/delivery/github-admission-rate-limit.mjs" > "$classifier" || return 78
+            INVENTORY_ENDPOINT="$endpoint" TRUSTED_PROMOTION_CLASSIFIER="$classifier" node --input-type=module - <<'PROVIDER'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {pathToFileURL} from 'node:url';
+          const {classifyGitHubAdmissionReadError}=await import(pathToFileURL(process.env.TRUSTED_PROMOTION_CLASSIFIER).href);
+          const diagnostic=classifyGitHubAdmissionReadError({stderr:readFileSync('.artifacts/promotion-inventory-error.txt','utf8')});
+          const evidence={contract:'BRAIN-DELIVERY-v2',proof:'github-main-protection',purpose:'main-protection-promotion-block',repository:process.env.GITHUB_REPOSITORY,workflow_run_id:process.env.GITHUB_RUN_ID,endpoint:process.env.INVENTORY_ENDPOINT,mainProtectionReady:false,truth_status:'BLOCKED',blockers:[diagnostic.state],provider_recovery:diagnostic.next_action,failure_fingerprint:diagnostic.fingerprint,retry_immediately:false};
+          writeFileSync('.artifacts/main-protection-promotion-block.json',JSON.stringify(evidence,null,2)+'\n');
+          console.error('::error::MAIN_PROTECTION_BLOCKED:'+diagnostic.state+':'+diagnostic.next_action);
+          PROVIDER
+            rm -f .artifacts/promotion-inventory-error.txt "$output"
+            return 78
+          }
+          read_promotion_inventory branches/main .artifacts/main-branch-promotion.json
+          read_promotion_inventory rulesets .artifacts/main-rulesets-promotion.json
+          rm -f .artifacts/promotion-inventory-error.txt
+          # END PROTECTED_PROVIDER_INVENTORY_READ
           node --input-type=module - <<'NODE'
           import { readFile, writeFile } from 'node:fs/promises';
           import { certifyMainProtection } from './scripts/brain/main-protection-certification.mjs';
