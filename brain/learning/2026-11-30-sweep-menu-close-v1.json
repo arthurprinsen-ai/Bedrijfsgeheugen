@@ -1,0 +1,14 @@
+{
+  "fingerprint": "ci|cross-browser|stale-menu-close-expectation|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "website-cross-browser-screenshot-assurance",
+  "obligation_id": "ci|cross-browser|stale-menu-close-expectation|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {"failure_class": "ASSURANCE", "scope": "WEBSITE", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The sweep still required a separate close button that the one-button navigation of 11 November removes. The menu therefore stayed open and the header, fixed while the menu is open, also failed the sticky check.",
+  "correction": "The sweep closes the menu with its toggle, rejects a duplicate close button and measures the header after a settled scroll.",
+  "prevention": ["When a UI contract changes, update every gate that asserts it, including scheduled ones that do not run on the pull request."],
+  "evaluation": {"historical_replay": ["tests/brain-website-sweep-menu-close-20261130.test.mjs"]},
+  "evidence": {"tests": ["tests/brain-website-sweep-menu-close-20261130.test.mjs"], "outcome": "Run 46474323434 failed only on this check (15 of 709). New check passes on five live routes in Chromium; full sweep pending."}
+}

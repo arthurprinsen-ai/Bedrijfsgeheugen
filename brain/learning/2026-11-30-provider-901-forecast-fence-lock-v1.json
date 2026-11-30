@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|provider-901-forecast-fence-lock-one-behind|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "canary": [
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ]
+  },
+  "root_cause": "Merging #6259 applied migration 20261130111124 in production while the source lock still ended at 900, so lock parity tests on main fail until the applied identity is recorded.",
+  "evidence": {
+    "native_project": "adhjwmvyoixzjtmiroln",
+    "source_pr": 6259,
+    "source_version": "20261130111124",
+    "source_name": "forecast_resolution_temporal_fence_v1",
+    "prior_lock": 900,
+    "native_total": 901,
+    "view_fence_read_back": true,
+    "anon_select": false
+  },
+  "prevention": {
+    "reconcile_lock_directly_after_each_applied_migration": true,
+    "merge_migration_prs_one_at_a_time": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "fingerprint": "automation|regulation-updater|unverified-model-values|20261130-v1",
+  "obligation_id": "automation|regulation-updater|unverified-model-values|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "regelgeving-bijwerken",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": { "failure_class": "ASSURANCE", "scope": "AUTOMATION", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "The shape check accepted any model value. The first live OpenAI run replaced CBS statistics with unsourced figures and put search citations into labels (candidate PR #6274, closed unpromoted).",
+  "correction": "The script never takes statistics or fine amounts from the model, strips citations, and rejects an answer with a remaining link or a dropped future deadline.",
+  "prevention": [
+    "Published figures change only from a verified source, never from model output",
+    "A passing shape check is not content review: read the candidate diff before promotion"
+  ],
+  "evaluation": { "historical_replay": ["tests/brain-regulation-updater-openai-20261130.test.mjs"] },
+  "evidence": { "tests": ["tests/brain-regulation-updater-openai-20261130.test.mjs"], "outcome": "Live run on the guarded script pending." }
+}

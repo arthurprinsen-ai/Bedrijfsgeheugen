@@ -238,3 +238,7 @@ Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD
 ## Webfont layout shift: container units (2026-11-30)
 
 Do not size containers of webfont text in `ch` or `ex`: both follow the font that is currently rendered. Use `em`. CI has no Georgia, so it exercises the Times fallback; locally Gelasio hides that difference.
+
+## Scheduled gates follow UI contracts (2026-11-30)
+
+The mobile menu has one button that opens and closes it. When a UI contract changes, update the scheduled cross-browser sweep too: it does not run on every pull request, so a stale expectation stays red unnoticed.

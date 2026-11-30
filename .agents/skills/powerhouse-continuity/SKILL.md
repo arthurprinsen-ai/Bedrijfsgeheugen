@@ -2203,3 +2203,11 @@ De originele reliability-owner controleert drie afzonderlijke toestanden: (1) ex
 
 ## 24 November — exact historical security replay
 For the original 896 source recovery, use the existing exact Git-blob historical mirror recognition only for the three already-applied 63737/63938/64859 SQL files, after native statement hashes and actual function privileges are read back. Original 20261105080000 SQL revokes PUBLIC/anon/authenticated EXECUTE for the three existing functions; native ACL confirms only postgres/service_role and fixed empty search_path. Never edit historical SQL, use a generic exception, mark pending Mira applied, or grant browser rights. Negative tests must reject altered bytes and unlisted paths. Keep full security scanner, immutable history tests, hosted preview and provider ACL readback. Exact source-contract failure and evidence: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6145#issuecomment-7131653098 . This is source admission repair, not production deployment or completed agent autonomy.
+
+## Provider debt (2026-11-30)
+
+After an owner provider decision, work through every listed caller, including repository tools run by schedules. The regulation updater stayed on the old provider and failed weekly. Print the provider error body before failing.
+
+## Model values in regulation data (2026-11-30)
+
+The regulation updater never takes statistics or fines from the model, strips citations and rejects dropped future deadlines. Always read the candidate diff before promotion.
