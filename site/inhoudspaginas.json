@@ -30,6 +30,10 @@
       { "kop": "Artikelen en analyses", "tekst": "Wat kost een koppeling werkelijk, waarom mislukken AI-projecten, wat gebeurt er met kennis bij vergrijzing en bedrijfsopvolging. De uitwerkingen staan in de kennisbank." }
     ],
     "cta": { "tekst": "Naar de benchmark", "href": "/benchmark" },
+    "cta2": {
+      "tekst": "Naar het kwartaalmagazine De Kloof No. 04",
+      "href": "/de-kloof"
+    },
     "slot": "Wil je meedoen aan het onderzoek of de ruwe uitkomsten voor je eigen sector? Vraag ze op via contact."
   },
   {
