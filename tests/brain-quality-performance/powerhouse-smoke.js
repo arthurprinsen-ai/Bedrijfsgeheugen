@@ -16,7 +16,8 @@ const routes = (__ENV.QUALITY_K6_ROUTES || '/,/prijzen,/due-diligence').split(',
 
 export default function () {
   const route = routes[__ITER % routes.length];
-  const response = http.get(`${base}${route}`, { tags: { quality_route: route } });
+  // Ask for compression like a browser does; uncompressed pages are about five times larger.
+  const response = http.get(`${base}${route}`, { headers: { 'Accept-Encoding': 'br, gzip' }, tags: { quality_route: route } });
   check(response, {
     'status is below 400': r => r.status < 400,
     'body exists': r => Boolean(r.body && r.body.length),

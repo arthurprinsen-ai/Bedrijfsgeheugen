@@ -91,3 +91,12 @@ The original `.github/workflows/weekblog.yml` scheduled workflow #41451022810 **
 - Stale source timestamps, pending source revisions, missing consumer ACK, code-only green operations and commercially degraded handoff telemetry remain **EVIDENCE_DUE** with the original owner and retry lineage. Zero eligible outreach must not be promoted to successful sends. Preserve suppression and consent; no speculative customer, revenue or traffic data.
 - Agent owner: original `agent-governance-ai-act` with existing Trusted Advisor role. Continue the existing Portal V2 / ONE BRAIN / Powerhouse / Heartbeat / CRO chain, not an independent monitoring job. This is a fail-closed quality/diagnosis contract, not proof that all runtime transfers have happened.
 - Regression: `tests/brain-trusted-advisor-runtime-handoff-proof-20261112.test.mjs`. Every actual failure gets same-fingerprint cause, independent proof, repair, regression and prevention in original ONE BRAIN. Protected Required/BRAIN/CodeQL and real exact-SHA release readback remain separate from verified customer impact.
+
+## Blogwachtrij: één contract voor producent en publisher (29 november 2026)
+
+De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `tools/content-growth/openai-approved-blog.mjs`; wijzig ze in dezelfde wijziging. De producent corrigeert zichzelf binnen drie aanroepen. Een afgekeurde wachtrijregel wordt overgeslagen, nooit gepubliceerd. Regressie: `tests/brain-blog-producer-publisher-contract-20261129.test.mjs`.
+
+- Blog regeneration must feed back the measured value and direction (e.g. word count, too short or too long), never only a rejection code; quality limits stay unchanged.
+- The blog author model undershoots: request a target well above the 900 word gate and measure every attempt.
+- Every producer of public HTML must ship the English translation cache in the same candidate (production build requires it).
+- A green preview is not a read-through: check the rendered article for raw source markup and SEO self-talk, and register every new writer output in the writer path policy.
