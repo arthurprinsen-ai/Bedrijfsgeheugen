@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|cls|fraunces-preload|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|cls|fraunces-preload|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "LAYOUT_SHIFT_FONT_SWAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "root_cause": "The Fraunces headline font was only discovered after the stylesheet was parsed, so it could arrive after first paint and shift headlines. Metric matched fallbacks alone do not cover every device font.",
+  "correction": "Preload the Fraunces latin font once in the head of every page that loads the stylesheet using it. font-display stays swap.",
+  "prevention": [
+    "A webfont used above the fold is preloaded on the pages that use it."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-fraunces-preload-cls-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-fraunces-preload-cls-20261130.test.mjs"
+    ],
+    "outcome": "Local build shows one preload on the four failing pages. Throttled local run measured layout shift 0 with preload and 0.006 without; the CI values above 0.1 were not reproduced locally. Production effect is not yet proven."
+  }
+}
