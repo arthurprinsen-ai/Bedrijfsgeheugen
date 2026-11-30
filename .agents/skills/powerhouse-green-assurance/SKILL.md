@@ -227,3 +227,10 @@ Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD
 ## 29 november 2026 — testverkeer kost geld
 
 - Browsercontroles tegen productie halen video niet van de live site (`serveHeavyMediaLocally`). Controleer dataverkeer per user agent voor je een volledige sweep handmatig start.
+
+## Synthetic traffic: local candidates and request interception (2026-11-30)
+
+- Pages of a local candidate still link to production asset URLs. Pass `pageUrl` to `serveHeavyMediaLocally` so those come from the checkout; from 127.0.0.1 the production fonts are downloaded and then rejected by CORS, so the check also renders fallback fonts.
+- `context.route`/`page.route` disables the browser HTTP cache. Set `reuse: true` for checks that do not measure loading behaviour, and keep it off for fresh-context CLS gates and the production baseline comparison.
+- Ad hoc browser audits from agent sessions use the same helper; they count as hosting traffic too.
+- Prove a reduction with Netlify observability (bandwidth per user agent and referrer) before calling it done.

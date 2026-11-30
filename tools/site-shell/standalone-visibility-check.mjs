@@ -203,7 +203,7 @@ const seoIntelligencePages = [];
 try {
   const runViewport = async viewport => {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
-    await serveHeavyMediaLocally(context);
+    await serveHeavyMediaLocally(context, { pageUrl: baseUrl, reuse: true });
     const workerCount = Math.min(routeConcurrency, routes.length);
     try {
       await Promise.all(Array.from({ length: workerCount }, async (_, workerIndex) => {
