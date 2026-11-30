@@ -91,7 +91,7 @@ jobs:
         shell: bash
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
-        run: bash tests/postgres-forecast-resolution-temporal-fence.sh
+        run: bash tests/brain-forecast-resolution-temporal-fence.sh
   hygiene:
     uses: ./.github/workflows/powerhouse-delivery-hygiene.yml
     with:

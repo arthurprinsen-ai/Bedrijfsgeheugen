@@ -20,12 +20,12 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "tests/postgres-forecast-resolution-temporal-fence.sh"
+      "tests/brain-forecast-resolution-temporal-fence.sh"
     ]
   },
   "evidence": {
     "tests": [
-      "tests/postgres-forecast-resolution-temporal-fence.sh"
+      "tests/brain-forecast-resolution-temporal-fence.sh"
     ],
     "outcome": "PostgreSQL 17 candidate replay pending; no production proof claimed."
   }
