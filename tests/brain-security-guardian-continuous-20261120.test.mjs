@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,sign} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {validateInventory,classifyResponse,runSecurityGuardian,sha} from '../tools/security/site-guardian.mjs';
+import {validateInventory,classifyResponse,probeSite,runSecurityGuardian,sha} from '../tools/security/site-guardian.mjs';
 import {assertGitHubClaims,verifyGitHubActionsOidc,OIDC_AUDIENCE} from '../netlify/functions/_security-guardian-oidc.mjs';
 import {validateSecurityGuardianReport} from '../netlify/functions/security-guardian-ingest.mjs';
 import {classifyGuardianHeartbeat} from '../portal-v2/modules/security-trust-workspace.js';
@@ -42,6 +42,27 @@ test('critical CSP regression fails and protected site may not return public 200
  const weakened=new Headers(headers);weakened.delete('content-security-policy');
  assert.equal(classifyResponse({mode:'coach'},fakeResponse(200,'https://pw-mo14-1.netlify.app/zaalplanner/',weakened)).status,'FAIL');
 });
+test('exact historical coach alias validates one permanent hop and destination headers; rejects substitutions',async()=>{
+ const site=cfg.sites.find(s=>s.id==='pw-veldcoach'),target=cfg.sites.find(s=>s.id==='pw-zaalcoach').url;
+ const alias=(location,status=301)=>fakeResponse(status,site.url,new Headers({location}));
+ let calls=[];
+ const probe=async(location,status=301,destination=fakeResponse(200,target))=>{
+  calls=[];
+  return probeSite(site,async(url,options)=>{calls.push(url);assert.equal(options.redirect,'manual');return url===site.url?alias(location,status):destination;});
+ };
+ for(const location of ['/zaalplanner/',target]){
+  assert.equal((await probe(location)).status,'VERIFIED');assert.deepEqual(calls,[site.url,target]);
+ }
+ for(const location of ['https://attacker.example/zaalplanner/','//pw-mo14-1.netlify.app/zaalplanner/','/zaalplanner/?x=1','/other/']){
+  assert.equal((await probe(location)).code,'UNVERIFIED_REDIRECT');assert.deepEqual(calls,[site.url]);
+ }
+ assert.equal((await probe('/zaalplanner/',302)).status,'WARN');assert.equal(calls.length,1);
+ assert.equal((await probe('/zaalplanner/',301,alias('/other/'))).status,'WARN');
+ assert.equal((await probe('/zaalplanner/',301,fakeResponse(200,target,new Headers()))).status,'FAIL');
+ assert.equal((await probe('/zaalplanner/',301,fakeResponse(200,'https://attacker.example/'))).status,'WARN');
+ const unrelated=cfg.sites.find(s=>s.id==='pw-zaalcoach');
+ assert.equal((await probeSite(unrelated,async()=>alias('/zaalplanner/'))).status,'WARN');
+});
 test('all-site report only green with every exact response and all private source paths 404',async()=>{
  const fetcher=async url=>{
   const u=String(url);if(u.includes('/supabase/migrations/')||u.includes('/scripts/')||u.includes('/config/')||u.endsWith('/package.json'))return fakeResponse(404,u,businessHeaders);
@@ -66,8 +87,18 @@ test('OIDC pinned to official GitHub Actions main workflow, expiry, issuer, repo
  const jwk=publicKey.export({format:'jwk'});jwk.kid='test-key';jwk.use='sig';
  const t=Math.floor(now/1000),payload={iss:'https://token.actions.githubusercontent.com',aud:OIDC_AUDIENCE,repository:'arthurprinsen-ai/Bedrijfsgeheugen',
   workflow_ref:'arthurprinsen-ai/Bedrijfsgeheugen/.github/workflows/security-operations-proof.yml@refs/heads/main',
-  ref:'refs/heads/main',event_name:'schedule',run_id:'123456',sub:'repo:arthurprinsen-ai/Bedrijfsgeheugen:ref:refs/heads/main',iat:t-10,exp:t+120};
+  ref:'refs/heads/main',event_name:'schedule',run_id:'123456',repository_id:'1303700955',repository_owner_id:'236997948',sub:'repo:arthurprinsen-ai@236997948/Bedrijfsgeheugen@1303700955:ref:refs/heads/main',iat:t-10,exp:t+120};
  assert.doesNotThrow(()=>assertGitHubClaims(payload,t));
+ for(const event_name of ['push','workflow_dispatch','schedule'])assert.doesNotThrow(()=>assertGitHubClaims({...payload,event_name},t));
+ for(const changes of [
+  {sub:'repo:arthurprinsen-ai/Bedrijfsgeheugen:ref:refs/heads/main'},
+  {repository_id:'1303700956'},{repository_owner_id:'236997949'},
+  {repository_id:undefined},{repository_owner_id:undefined},
+  {sub:'repo:arthurprinsen-ai@236997948/Bedrijfsgeheugen@1303700956:ref:refs/heads/main'},
+  {sub:'repo:arthurprinsen-ai@236997949/Bedrijfsgeheugen@1303700955:ref:refs/heads/main'},
+  {workflow_ref:'arthurprinsen-ai/Bedrijfsgeheugen/.github/workflows/other.yml@refs/heads/main'},
+  {aud:'https://example.invalid'},{event_name:'pull_request'}
+ ])assert.throws(()=>assertGitHubClaims({...payload,...changes},t),/UNAUTHORIZED/);
  assert.throws(()=>assertGitHubClaims({...payload,ref:'refs/heads/attacker'},t),/UNAUTHORIZED/);
  assert.throws(()=>assertGitHubClaims({...payload,exp:t-1},t),/UNAUTHORIZED/);
  const base64=s=>Buffer.from(JSON.stringify(s)).toString('base64url');

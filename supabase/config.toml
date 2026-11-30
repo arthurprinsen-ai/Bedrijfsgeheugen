@@ -261,3 +261,34 @@ entrypoint = "./functions/powerhouse-dataforseo-intelligence/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/bg-analytics-sync-composio/index.ts"
+
+[functions.bg-l]
+# Existing public campaign redirect, provider v10 has verify_jwt=false.
+# Keep native authentication mode; no new route or privilege grant.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/bg-l/index.ts"
+
+[functions.db-pooler-repair-v1]
+# Server-only authorization inside the function; mirrors live verify_jwt=false.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/db-pooler-repair-v1/index.ts"
+
+[functions.db-recovery-inspect]
+# Server-only authorization inside the function; mirrors live verify_jwt=false.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/db-recovery-inspect/index.ts"
+
+[functions.netlify-live-repair-inspector]
+# Server-only authorization inside the function; mirrors live verify_jwt=false.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/netlify-live-repair-inspector/index.ts"
+
+[functions.powerhouse-composio-instagram-auth-repair]
+# Server-only authorization inside the function; mirrors live verify_jwt=false.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/powerhouse-composio-instagram-auth-repair/index.ts"
