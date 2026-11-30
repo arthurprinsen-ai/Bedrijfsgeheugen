@@ -1,0 +1,43 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|provider-entitlement-diagnostics|20261129-v1",
+  "root_cause": "Provider entitlement HTTP 403; unavailable rulesets treated as empty; CodeQL API access denied and scanning not enabled; workflow lacked explicit actions read permission.",
+  "prevention_rule": "Fail closed on unavailable native inventory; classify exact entitlement using immutable workflow; grant only narrow actions metadata read to CodeQL and preserve security scan gates. Independently verify paid protection and code scanning before promotion.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs",
+      "tests/brain-main-protection-promotion-gate.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs",
+      "tests/brain-main-protection-promotion-gate.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-ci-installation-rate-limit-classifier-v1.test.mjs",
+      "tests/brain-main-protection-promotion-gate.test.mjs"
+    ],
+    "invariants": [
+      "No failed provider inventory grants production authority; private visibility and security gates preserved; CodeQL does not continue on error.",
+      "Real extracted Bash inventory block accepts successful reads, rejects denied rulesets with exit 78, deletes incomplete output and uses immutable classifier, never candidate classifier."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 14,
+    "yaml_parse_passed": true,
+    "composio_receipt": "log_AY8EFrJNANbU",
+    "production_verified": false,
+    "native_release_gate_repair": {
+      "failed_run": 46333634348,
+      "failed_job": 141569137553,
+      "targeted_tests_passed": 8,
+      "receipt": "log_1MxS3M4_D7X7",
+      "native_verified": false
+    }
+  }
+}

@@ -60,9 +60,10 @@ test('the original protected workflow consumes the helper and keeps the two requ
  const file=readFileSync('.github/workflows/powerhouse-delivery-hygiene.yml','utf8');
  assert.match(file,/classifyGitHubAdmissionReadError/);
  assert.match(file,/const transientApiFailure = error => classifyGitHubAdmissionReadError\(error\)\.retry_immediately/);
- assert.match(file,/failure_fingerprint: classifyGitHubAdmissionReadError\(error\)\.fingerprint/);
+ assert.match(file,/failure_fingerprint: firstTimeRightFailure\?\.fingerprint \|\| classifyGitHubAdmissionReadError\(error\)\.fingerprint/);
  assert.match(file,/provider_recovery: classifyGitHubAdmissionReadError\(error\)\.next_action/);
- assert.match(file,/const state = classifyGitHubAdmissionReadError\(error\)\.state/);
+ assert.match(file,/const state = String\(error\?\.message \|\| ''\)\.startsWith\('FIRST_TIME_RIGHT_PREBUILD_BLOCKED:'\)/);
+ assert.match(file,/\? 'FIRST_TIME_RIGHT_PREBUILD_BLOCKED' : classifyGitHubAdmissionReadError\(error\)\.state/);
  assert.match(file,/Require canonical learning evidence at protected admission/);
  assert.match(file,/Enforce canonical integration closure at protected admission/);
  assert.doesNotMatch(file,/retry_immediately=true|sleep\(10000\)|sleep\(60000\)/);
@@ -109,4 +110,42 @@ test('immutable workflow classifier remains available for older PR heads; invali
  }finally{
    rmSync(tmp,{recursive:true,force:true});
  }
+});
+
+
+test('private repository entitlement 403 is a distinct non-retryable provider blocker',()=>{
+ for(const msg of ['gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)','403 Client Error: Upgrade to GitHub Pro or make this repository public']){
+  const r=classifyGitHubAdmissionReadError({message:msg});
+  assert.equal(r.state,'CONTROL_PLANE_PROVIDER_ENTITLEMENT_REQUIRED');
+  assert.equal(r.next_action,'RESTORE_PRIVATE_REPOSITORY_PROTECTION_ENTITLEMENT');
+  assert.equal(r.retry_immediately,false);
+ }
+});
+
+test('promotion inventory failures are never converted into empty ruleset proof',()=>{
+ const workflow=readFileSync('.github/workflows/unified-brain-delivery.yml','utf8');
+ const match=workflow.match(/          # BEGIN PROTECTED_PROVIDER_INVENTORY_READ\n([\s\S]*?)          # END PROTECTED_PROVIDER_INVENTORY_READ/);
+ assert.ok(match);
+ const script=match[1].split('\n').map(line=>line.startsWith('          ')?line.slice(10):line).join('\n');
+ const tmp=mkdtempSync(join(tmpdir(),'promotion-inventory-'));
+ try{
+  mkdirSync(join(tmp,'.artifacts'));mkdirSync(join(tmp,'tools','delivery'),{recursive:true});
+  writeFileSync(join(tmp,'tools','delivery','github-admission-rate-limit.mjs'),readFileSync('tools/delivery/github-admission-rate-limit.mjs'));
+  for(const [mode,expected] of [['entitlement','CONTROL_PLANE_PROVIDER_ENTITLEMENT_REQUIRED'],['permission','CONTROL_PLANE_ADMISSION_ERROR'],['success',null]]){
+   const mock='git(){ cat tools/delivery/github-admission-rate-limit.mjs; }\n'+'gh(){ if [[ "$2" == */rulesets && "$MODE" != success ]]; then if [[ "$MODE" == entitlement ]]; then echo "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)" >&2; else echo "gh: Resource not accessible by integration (HTTP 403)" >&2; fi; return 1; fi; echo "[]"; }\n';
+   const result=spawnSync('bash',['-e','-c',mock+script],{cwd:tmp,env:{...process.env,MODE:mode,GITHUB_REPOSITORY:'fixture/repo',GITHUB_RUN_ID:'1',GITHUB_WORKFLOW_SHA:'a'.repeat(40),RUNNER_TEMP:tmp},encoding:'utf8'});
+   if(expected){assert.equal(result.status,78,result.stderr);const e=JSON.parse(readFixture(join(tmp,'.artifacts','main-protection-promotion-block.json'),'utf8'));assert.equal(e.mainProtectionReady,false);assert.deepEqual(e.blockers,[expected]);assert.equal(e.retry_immediately,false);assert.equal(existsSync(join(tmp,'.artifacts','main-rulesets-promotion.json')),false);}
+   else {assert.equal(result.status,0,result.stderr);assert.equal(readFixture(join(tmp,'.artifacts','main-rulesets-promotion.json'),'utf8').trim(),'[]');}
+  }
+ }finally{rmSync(tmp,{recursive:true,force:true});}
+});
+
+
+test('CodeQL retains narrow workflow permissions including Actions metadata read',()=>{
+ const yaml=readFileSync('.github/workflows/codeql.yml','utf8');
+ const block=yaml.match(/^permissions:\n((?:  [a-z-]+: [a-z]+\n)+)/m);assert.ok(block);
+ const entries=Object.fromEntries(block[1].trim().split('\n').map(line=>line.trim().split(': ')));
+ assert.deepEqual(entries,{'actions':'read','contents':'read','security-events':'write','packages':'read','pull-requests':'read'});
+ assert.match(yaml,/uses: github\/codeql-action\/analyze@v4/);
+ assert.doesNotMatch(yaml,/continue-on-error:\s*true/);
 });

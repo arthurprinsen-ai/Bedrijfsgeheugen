@@ -7,12 +7,13 @@ import {generateApprovedBlog, validateApprovedBlog, publicBlogLearningSignals} f
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const article={
-  title:'Bedrijfskennis verbinden met dagelijkse beslissingen',
+  title:'Bedrijfskennis borgen en verbinden met beslissingen',
   slug:'bedrijfskennis-en-dagelijkse-beslissingen',
   keyword:'bedrijfskennis borgen',
-  meta:'Zo verbind je bedrijfskennis met dagelijkse beslissingen, concrete processen en meetbare opvolging in het MKB, zonder onnodige systemen of losse lijstjes.',
-  blogtext:'## Hoe ontstaat het probleem\n\n'+('Een organisatie borgt kennis met duidelijke processen en controleerbaar eigenaarschap. '.repeat(60))+
-    '\n\n## Welke stappen werken\n\n'+('Kies een verbeteractie en controleer een concreet resultaat met de proceseigenaar. '.repeat(60)),
+  meta:'Bedrijfskennis borgen: zo verbind je kennis met dagelijkse beslissingen, concrete processen en meetbare opvolging in het MKB, zonder onnodige systemen of losse lijstjes.',
+  blogtext:'## Bedrijfskennis borgen: hoe ontstaat het probleem\n\n'+('Een organisatie borgt kennis met duidelijke processen en controleerbaar eigenaarschap. '.repeat(60))+
+    '\n\n## De aanpak die werkt\n\n'+('Kies een verbeteractie en controleer een concreet resultaat met de proceseigenaar. '.repeat(60))+
+    '\n\nFAQ: Waar begin je? || Bij de bron.\nFAQ: Wie is eigenaar? || Eén persoon.',
   brain_reason:'Bron: BRAIN learning met bewijs; nog geen commercieel resultaat geclaimd.'
 };
 test('OpenAI native blog candidate uses only Responses structured output',async()=>{
@@ -52,7 +53,7 @@ test('both blog publication lanes have OpenAI keys and no Claude/Anthropic depen
   assert.match(daily,/gh pr merge "\$pr" --auto --squash/);
   for (const workflow of ['weekblog.yml','blog-bijwerken.yml']) {
     const source=fs.readFileSync(path.join(root,'.github/workflows',workflow),'utf8');
-    assert.ok(source.includes('uses: openai/codex-action@v1'));
+    assert.ok(/uses: openai\/codex-action@[0-9a-f]{40}\b/.test(source));
     assert.ok(source.includes('openai-api-key: ${{ secrets.OPENAI_API_KEY }}'));
     assert.ok(source.includes('permission-profile: ":workspace"'));
     assert.doesNotMatch(source,/ANTHROPIC_API_KEY|anthropics\/claude-code-action/);

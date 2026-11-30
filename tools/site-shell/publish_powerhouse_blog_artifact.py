@@ -3,6 +3,7 @@
 import datetime as dt
 import html
 import json
+import os
 import pathlib
 import re
 import sys
@@ -22,11 +23,29 @@ def fail(message):
 
 def fetch(date):
     try:
-        with urllib.request.urlopen(f"{EXPORT}?date={date}", timeout=30) as response:
+        token = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        if not token:
+            fail("BLOG_EXPORT_SERVICE_AUTH_NOT_CONFIGURED")
+        request = urllib.request.Request(
+            f"{EXPORT}?date={date}",
+            headers={"Authorization": f"Bearer {token}"},
+            method="GET",
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
             data = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
+        if error.code == 403:
+            # The service-only exporter correctly rejects non-approved drafts.
+            # This expected pending editorial approval is NOT a token failure;
+            # never loop a traceback or bypass approval. Other 403 errors fail.
+            try:
+                reason = json.loads(error.read().decode('utf-8')).get('error')
+            except (ValueError, UnicodeDecodeError):
+                reason = None
+            if reason == 'BLOG_PUBLIC_EXPORT_NOT_APPROVED':
+                return None
         raise
     if not data.get("ok"):
         if data.get("error") == "NO_APPROVED_BLOG_ARTIFACT":
@@ -39,6 +58,23 @@ def replace_one(text, pattern, replacement, label, flags=re.S):
     if count != 1:
         fail(f"{label}: expected one replacement, got {count}")
     return updated
+
+def upsert_publication_entry(text, entry, identities, kind):
+    pattern = r'<a\b[^>]*>.*?</a>' if kind == 'card' else r'<item\b[^>]*>.*?</item>'
+    def matches(block):
+        if kind == 'card':
+            return any(f'href="{identity}"' in block.split('>', 1)[0] for identity in identities)
+        return any(f'<link>{identity}</link>' in block for identity in identities)
+    found = [m for m in re.finditer(pattern, text, re.S) if matches(m.group(0))]
+    if len(found) > 1:
+        fail('BLOG_DUPLICATE_PUBLICATION_REGISTRY_ENTRY')
+    if found:
+        m = found[0]
+        return text[:m.start()] + entry + text[m.end():]
+    marker = '<div class="artikelen">\n' if kind == 'card' else '<channel>\n'
+    if text.count(marker) != 1:
+        fail('BLOG_PUBLICATION_REGISTRY_MARKER_INVALID')
+    return text.replace(marker, marker + entry + '\n\n', 1)
 
 def inline_markdown(value):
     escaped = html.escape(value)
@@ -61,21 +97,56 @@ def seo_focus(data):
     # one-word fallback that is merely a question/article/preposition.
     words = re.findall(r"[A-Za-zÀ-ÿ0-9]+", title)
     starters = {"hoe", "wat", "waarom", "wanneer", "welke", "wie",
-                "de", "het", "een", "dit", "die", "als", "voor"}
+                "de", "het", "een", "dit", "die", "als", "voor",
+                # Pronouns are not a search topic either: "je Twinfield" and
+                # "jouw MKB" were published as titles, keywords and headings.
+                "je", "jij", "jouw", "jullie", "u", "uw", "zich", "mijn",
+                "ons", "onze", "we", "wij"}
     leading = 0
     while leading < len(words) and words[leading].casefold() in starters:
         leading += 1
     meaningful = words[leading:]
+    # A pronoun inside the first words is no topic either ("MKB zich").
+    meaningful = [word for word in meaningful if word.casefold() not in {"je", "jij", "jouw", "jullie", "u", "uw", "zich", "mijn", "ons", "onze", "we", "wij"}]
+    # "Hoe bereid je je MKB-boekhouding ..." begins with an action verb,
+    # not the topic. Keep the actual noun phrase and its hyphenation.
+    generic_actions = {"bereid", "bereiden", "voorbereiden", "voorbereid", "maak", "maken", "zorg", "zorgen"}
+    while meaningful and meaningful[0].casefold() in generic_actions:
+        meaningful = meaningful[1:]
     # Editorial verbs + prepositions are not a meaningful search topic.
     if [word.casefold() for word in meaningful[:2]] == ["publiceren", "voor"]:
         meaningful = meaningful[2:]
         while meaningful and meaningful[0].casefold() in {"de", "het", "een"}:
             meaningful = meaningful[1:]
     raw_words = re.findall(r"[A-Za-zÀ-ÿ0-9]+", raw)
-    raw_ok = raw_words and raw_words[0].casefold() not in starters and raw_words[-1].casefold() not in starters
+    generic_focus = {"stap", "stappen", "stappenplan", "plan", "tips", "update", "gids",
+                     "praktisch", "voorbereid", "voorbereiden", "introductie", "uitleg"}
+    raw_ok = (raw_words and raw_words[0].casefold() not in starters | generic_focus | generic_actions
+              and raw_words[-1].casefold() not in starters | generic_focus | generic_actions)
     candidates = [raw] if raw_ok else []
-    if len(meaningful) >= 2:
-        candidates.append(" ".join(meaningful[:2]))
+    # Prefer the actual connected business subjects when a title explicitly
+    # describes an integration BETWEEN two systems. "Stap" or "MKB" alone is
+    # not a customer search intent; both subjects must be present in source.
+    if re.search(r"\b(?:integratie|koppeling|koppelen)\b", title, re.I):
+        pair = re.search(
+            r"\btussen\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 -]{0,35}?)\s+en\s+"
+            r"([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 -]{0,35})(?:[.,:;!?]|$)",
+            title, re.I
+        )
+        if pair:
+            exact_pair = f"{pair.group(1).strip()} en {pair.group(2).strip()}"
+            if 15 <= len(exact_pair) <= 55:
+                candidates.append(exact_pair)
+    if len(meaningful) >= 2 and meaningful[1].casefold() not in (starters | {"op", "met", "aan", "en", "of"}):
+        # Preserve the exact original hyphenated subject ONLY for an
+        # action-verb question. Do not silently rewrite older Twinfield
+        # and other already certified noun-phrase selection contracts.
+        source_question = bool(re.match(r"(?i)^hoe bereid (?:je|jij|u)\b", title))
+        pair = re.search(
+            r"(?<!\w)" + re.escape(meaningful[0]) + r"[\s-]+" + re.escape(meaningful[1]) + r"(?!\w)",
+            title, flags=re.I
+        )
+        candidates.append(pair.group(0) if source_question and pair else " ".join(meaningful[:2]))
     if meaningful and meaningful[0].casefold() not in starters:
         candidates.append(meaningful[0])
     haystack = (title + " " + body).casefold()
@@ -84,18 +155,57 @@ def seo_focus(data):
             return candidate
     return "Bedrijfsgeheugen"
 
-def seo_title(title, focus):
+def _seo_title_raw(title, focus):
     title = re.sub(r"\s+", " ", title).strip()
+    # Source-bound question-title normalization: do not turn the first verb
+    # ("bereid") into a generic "wat verandert er voor jou" SEO headline.
+    # The pattern only rearranges explicit subject and target from the source.
+    source_title = re.sub(r"\s*\([^)]*\)\s*\??$", "", title).rstrip(" ?")
+    preparation = re.fullmatch(
+        r"hoe bereid (?:je|jij|u) (?:je|jouw|uw) (.+?) voor op (?:integratie|koppeling) met (.+)",
+        source_title, re.I
+    )
+    if preparation:
+        candidate = f"{preparation.group(1).strip()} koppelen aan {preparation.group(2).strip()}"
+        if len(candidate) <= 60 and focus.casefold() in candidate.casefold():
+            return candidate[0].upper() + candidate[1:]
+    # Preserve a complete source-bound influence relation, not a truncated question.
+    influence = re.fullmatch(
+        r"hoe (.+?) (?:jouw|je|uw) (.+?) moeten? beïnvloeden(?:\s*:\s*.+)?",
+        source_title, re.I
+    )
+    if influence:
+        candidate = f"{influence.group(1).strip()}: invloed op {influence.group(2).strip()}"
+        if 30 <= len(candidate) <= 60 and focus.casefold() in candidate.casefold():
+            return candidate[0].upper() + candidate[1:]
     if focus.casefold() not in title.casefold():
         title = f"{focus}: {title}"
     if len(title) <= 60:
         return title
-    suffixes = ["wat verandert er voor jou?", "wat moet je weten?", "praktisch uitgelegd"]
-    for suffix in suffixes:
-        candidate = f"{focus}: {suffix}"
-        if len(candidate) <= 60:
+    # Replacing an 80-character title with "Stap: wat verandert er voor jou?"
+    # destroyed the actual topic and produced a misleading SEO keyword.
+    # Keep the original source-verified subjects rather than inventing a
+    # generic question, date, vendor API capability or measured outcome.
+    if ("integratie" in title.casefold() or "koppel" in title.casefold()) and " en " in focus.casefold():
+        candidate = f"{focus[0].upper() + focus[1:]} koppelen: stappenplan mkb"
+        if 30 <= len(candidate) <= 60:
             return candidate
-    return focus[:60].rstrip(" :-")
+    substantive = re.sub(
+        r"(?i)^(?:stap[ -]?voor[ -]?stap|voorbereid op|praktische gids|stappenplan)\s*:\s*",
+        "", title
+    ).strip()
+    compact = substantive[:61].rsplit(" ", 1)[0].rstrip(" ,.;:-")
+    while compact and re.search(r"(?i)\s+(?:en|of|tussen|voor|met|in|op|de|het|een)$", compact):
+        compact = compact.rsplit(" ", 1)[0]
+    if 30 <= len(compact) <= 60 and focus.casefold() in compact.casefold():
+        return compact
+    return (focus[0].upper() + focus[1:] + ": praktische aanpak")[:60].rstrip(" ,.;:-")
+
+def seo_title(title, focus):
+    # A published title never starts lowercase: the focus keyword is lowercase,
+    # and "focus: suffix" / "focus: title" were published as-is (20261120).
+    value = _seo_title_raw(title, focus)
+    return value[:1].upper() + value[1:] if value else value
 
 def seo_meta(meta, focus):
     value = re.sub(r"\s+", " ", meta).strip()
@@ -148,6 +258,9 @@ def faq_items(data):
                 if nxt != "---":
                     answer = nxt
                     break
+        # List markers in an answer are structure, not text: drop them so the
+        # schema.org answer and the visible FAQ never start with or contain "- ".
+        answer = re.sub(r"(?m)^\s*-\s+", "", answer)
         answer = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1", answer)
         answer = re.sub(r"\*\*([^*]+)\*\*", r"\1", answer)
         answer = re.sub(r"\s+", " ", answer).strip()
@@ -208,31 +321,61 @@ def body_html(data):
     focus_plain = seo_focus(data)
     result = [f"<h2>{html.escape(focus_plain)}: de kern</h2>"]
     lead_written = False
-    for block in blocks:
+
+    def emit_block(block):
+        nonlocal lead_written
         if block == "---":
-            continue
+            return
         if block.startswith("# "):
-            continue
-        if block.startswith("## "):
-            result.append(f"<h2>{inline_markdown(block[3:].strip())}</h2>")
-            continue
-        if block.startswith("### "):
-            result.append(f"<h3>{inline_markdown(block[4:].strip())}</h3>")
-            continue
+            return
+        # A heading is only its first line. Source text often continues on the
+        # next line without a blank line (the same shape faq_items accepts), so
+        # the rest of the block is rendered as its own paragraph or list instead
+        # of being swallowed into the heading.
+        for marker, tag in (("## ", "h2"), ("### ", "h3")):
+            if block.startswith(marker):
+                head, _, rest = block.partition("\n")
+                result.append(f"<{tag}>{inline_markdown(head[len(marker):].strip())}</{tag}>")
+                if rest.strip():
+                    emit_block(rest.strip())
+                return
         lines = [line.strip() for line in block.splitlines() if line.strip()]
         if lines and all(line.startswith("- ") for line in lines):
             result.append("<ul>" + "".join(f"<li>{inline_markdown(line[2:].strip())}</li>" for line in lines) + "</ul>")
-            continue
+            return
         if len(lines) > 1 and lines[0].startswith("**") and all(line.startswith("- ") for line in lines[1:]):
             result.append(f"<p>{inline_markdown(lines[0])}</p>")
             result.append("<ul>" + "".join(f"<li>{inline_markdown(line[2:].strip())}</li>" for line in lines[1:]) + "</ul>")
-            continue
+            return
+        if any(line.startswith("- ") for line in lines):
+            # Text and list lines mixed in one block: keep each run in its own
+            # element instead of leaking "- " markdown into a paragraph.
+            run, is_list = [], False
+            def flush():
+                if not run:
+                    return
+                if is_list:
+                    result.append("<ul>" + "".join(f"<li>{inline_markdown(x[2:].strip())}</li>" for x in run) + "</ul>")
+                else:
+                    result.append(f"<p>{inline_markdown(' '.join(run))}</p>")
+            for line in lines:
+                item = line.startswith("- ")
+                if run and item != is_list:
+                    flush()
+                    run = []
+                is_list = item
+                run.append(line)
+            flush()
+            return
         css = ' class="lead"' if not lead_written else ""
         paragraph = block
         if not lead_written and focus_plain.casefold() not in paragraph.casefold():
             paragraph = f"{focus_plain}: {paragraph}"
         result.append(f"<p{css}>{inline_markdown(paragraph)}</p>")
         lead_written = True
+
+    for block in blocks:
+        emit_block(block)
     result.append(functional_figures(focus_plain))
     # Visible, verified source links are required for claims about laws and
     # external events; never synthesize a citation or remove the SEO proof gate.
@@ -254,6 +397,26 @@ def body_html(data):
             + ' <a href="/frisse-blik">Bekijk de Frisse blik &rarr;</a></p>'
         )
     return "\n".join(result)
+
+def card_excerpt(text, limit=220):
+    """Cut a blog card excerpt at a word boundary instead of in the middle of a word."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if not text[limit].isspace() and " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:-") + "…"
+
+
+def assert_rendered_body_clean(markup):
+    """Fail closed when markdown list syntax or a whole section ends up inside a heading or paragraph."""
+    for tag, text in re.findall(r"<(h[23]|p)(?:\s[^>]*)?>(.*?)</\1>", markup, re.S):
+        plain = re.sub(r"<[^>]+>", "", text)
+        if re.search(r"(?m)^\s*-\s+\S", plain):
+            fail("BLOG_ARTIFACT_NOT_READER_READY:MARKDOWN_LIST_IN_" + tag.upper())
+        if tag != "p" and len(plain) > 160:
+            fail("BLOG_ARTIFACT_NOT_READER_READY:HEADING_TOO_LONG")
+
 
 def assert_reader_ready(data, business_date=None):
     """Fail closed on author/editor instructions accidentally exported as customer copy.
@@ -304,7 +467,10 @@ def main():
     business_date = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", business_date):
         fail("INVALID_BUSINESS_DATE")
-    data = fetch(business_date)
+    source_snapshot = __import__("os").environ.get("POWERHOUSE_BLOG_SOURCE_SNAPSHOT", "")
+    data = json.loads(pathlib.Path(source_snapshot).read_text(encoding="utf-8")) if source_snapshot else fetch(business_date)
+    if source_snapshot and data is not None and data.get("run_date") != business_date:
+        fail("BLOG_SOURCE_SNAPSHOT_DATE_MISMATCH")
     if data is None:
         print(f"NO_ACTION:NO_APPROVED_BLOG_ARTIFACT:{business_date}")
         return
@@ -435,12 +601,14 @@ def main():
         rf'\1{title}\2',
         "breadcrumb",
     )
+    body_markup = body_html(data)
+    assert_rendered_body_clean(body_markup)
     article = (
         f'<article class="artikel" data-content-id="{html.escape(data["content_id"], quote=True)}">'
         f'<div class="artikelkop"><span class="eyebrow">Powerhouse · Dagelijkse learning</span>'
         f'<h1>{title}</h1><div class="artikelmeta"><span>{business_date[8:10]}-{business_date[5:7]}-{business_date[:4]}</span>'
         f' · <span>Arthur Prinsen</span></div></div>'
-        + body_html(data)
+        + body_markup
         + faq_html(data)
         + "</article>"
     )
@@ -450,26 +618,22 @@ def main():
 
     index_text = BLOG_INDEX.read_text(encoding="utf-8")
     href = f"/blog/{slug}/"
-    if href not in index_text:
-        excerpt_raw = re.sub(r"\s+", " ", data["body"]).strip()
-        excerpt = html.escape(excerpt_raw[:220] + ("…" if len(excerpt_raw) > 220 else ""))
-        card = (
-            f'  <a class="kaart" href="{href}"><span class="tag">Powerhouse</span><h2>{title}</h2>'
-            f'<p>{excerpt}</p><span class="lees">Lees het artikel &rarr;</span>'
-            f'<span class="datum">{business_date[8:10]}-{business_date[5:7]}-{business_date[:4]} &middot; nieuw</span></a>\n\n'
-        )
-        index_text = index_text.replace('<div class="artikelen">\n', '<div class="artikelen">\n\n' + card, 1)
-        BLOG_INDEX.write_text(index_text, encoding="utf-8")
+    excerpt_raw = re.sub(r"\s+", " ", data["body"]).strip()
+    excerpt = html.escape(card_excerpt(excerpt_raw))
+    card = (
+        f'  <a class="kaart" href="{canonical}"><span class="tag">Powerhouse</span><h2>{title}</h2>'
+        f'<p>{excerpt}</p><span class="lees">Lees het artikel &rarr;</span>'
+        f'<span class="datum">{business_date[8:10]}-{business_date[5:7]}-{business_date[:4]} &middot; nieuw</span></a>'
+    )
+    BLOG_INDEX.write_text(upsert_publication_entry(index_text, card, [href, canonical], 'card'), encoding="utf-8")
 
     rss = RSS.read_text(encoding="utf-8")
-    if canonical not in rss:
-        pub_date = format_datetime(dt.datetime.now(dt.timezone.utc))
-        item = (
-            f'<item><title>{title}</title><link>{canonical}</link><guid>{canonical}</guid>'
-            f'<pubDate>{pub_date}</pubDate><description>{meta}</description></item>\n\n'
-        )
-        rss = rss.replace("<channel>\n", "<channel>\n" + item, 1)
-        RSS.write_text(rss, encoding="utf-8")
+    pub_date = format_datetime(dt.datetime.now(dt.timezone.utc))
+    item = (
+        f'<item><title>{title}</title><link>{canonical}</link><guid>{canonical}</guid>'
+        f'<pubDate>{pub_date}</pubDate><description>{meta}</description></item>'
+    )
+    RSS.write_text(upsert_publication_entry(rss, item, [canonical], 'rss'), encoding="utf-8")
 
     if SITEMAP.exists():
         sitemap = SITEMAP.read_text(encoding="utf-8")
