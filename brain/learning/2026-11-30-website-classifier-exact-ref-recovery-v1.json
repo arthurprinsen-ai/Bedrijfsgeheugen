@@ -17,14 +17,16 @@
     "job": 142150412819,
     "head": "6fb8a966d6a0dcd081fec99ac5b094f4bd956948",
     "failure": "fatal: bad object",
-    "production_verified": false
+    "production_verified": false,
+    "canonicalization_failure_job": 142159898694,
+    "canonicalization_failure": "LEARNING_EVALUATION_TEST_PATH_INVALID"
   },
   "evaluation": {
     "historical_replay": [
-      "tests/site-shell-website-release-risk.test.mjs"
+      "tests/brain-website-classifier-exact-ref-20261130.test.mjs"
     ],
     "shadow": [
-      "tests/site-shell-website-release-risk.test.mjs"
+      "tests/brain-website-classifier-exact-ref-20261130.test.mjs"
     ]
   },
   "affected_paths": [
