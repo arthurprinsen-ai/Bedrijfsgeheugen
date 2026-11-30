@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
       - name: Test live shell contract
         run: node tools/site-shell/test-live-contract.mjs
       - name: Test live SEO order contract
@@ -60,6 +62,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
       - id: runtime
         name: Resolve runtime-applicable production commit
         env:

@@ -42,6 +42,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
       - name: SEO order contracts
         run: node --test tests/seo-order-*.test.mjs tests/seo-locale-revenue-*.test.mjs
       - name: SEO growth contracts
