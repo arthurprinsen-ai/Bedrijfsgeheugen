@@ -1,0 +1,32 @@
+{
+  "fingerprint": "website|portal|foresight-test-time-bomb|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|portal|foresight-test-time-bomb|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "TIME_DEPENDENT_TEST",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The foresight fixture ends on 2026-09-01 and several tests used the real clock. The model rejects data older than 90 days, so the tests started failing on 2026-11-30.",
+  "correction": "Pass a fixed asOf date in every test that expects a forecast and test the 90 day staleness rule explicitly.",
+  "prevention": [
+    "A test with dated fixtures passes a fixed observation date instead of reading the clock."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "portal-v2/tests/foresight-scenario-studio.test.mjs",
+      "tests/brain-foresight-test-fixed-date-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-foresight-test-fixed-date-20261130.test.mjs"
+    ],
+    "outcome": "Tested locally. A successful promotion is not yet proven."
+  }
+}
