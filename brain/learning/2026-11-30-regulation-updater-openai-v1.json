@@ -9,6 +9,6 @@
   "root_cause": "The weekly regulation updater still called Anthropic, listed as open provider debt since the owner directive of 3 November, and returned HTTP 400 every week without printing the provider cause.",
   "correction": "The updater calls the OpenAI Responses API with required web search, no response storage and a printed error body. Its output is still only a candidate pull request.",
   "prevention": ["Work through listed provider debt after an owner provider decision.", "Print the provider error body before failing."],
-  "evaluation": {"historical_replay": ["tests/brain-regulation-updater-openai-20261130.test.mjs"]},
-  "evidence": {"tests": ["tests/brain-regulation-updater-openai-20261130.test.mjs"], "outcome": "Live workflow run pending."}
+  "evaluation": {"historical_replay": ["tests/regulatory-updater-openai-20261130.test.mjs"]},
+  "evidence": {"tests": ["tests/regulatory-updater-openai-20261130.test.mjs"], "outcome": "Live workflow run pending."}
 }

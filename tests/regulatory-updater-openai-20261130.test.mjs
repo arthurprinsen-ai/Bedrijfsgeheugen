@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const harness = `
 import importlib.util, io, json, os, sys, tempfile, datetime, urllib.error, urllib.request
-spec = importlib.util.spec_from_file_location('updater', os.path.abspath('tools/regelgeving-bijwerken.py'))
+spec = importlib.util.spec_from_file_location('updater', os.path.abspath('tools/regulatory-interpretation-update.py'))
 updater = importlib.util.module_from_spec(spec); spec.loader.exec_module(updater)
 os.chdir(tempfile.mkdtemp()); os.mkdir('data')
 os.environ['OPENAI_API_KEY'] = 'test-key'

@@ -49,7 +49,7 @@ jobs:
       - name: Actuele regelgeving ophalen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python3 tools/regelgeving-bijwerken.py
+        run: python3 tools/regulatory-interpretation-update.py
 
       - name: Wijziging valideren en committen
         id: commit
