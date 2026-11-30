@@ -2,7 +2,6 @@
 // Security incidents and failed recovery operations must remain in the existing
 // canonical Brain/Powerhouse incident lineage; never disclose credentials in logs.
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SITE_ID="fd527056-493a-4d8a-8125-d00370104fa3";

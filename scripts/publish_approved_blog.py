@@ -35,14 +35,19 @@ def queue_contract(row):
 
 def inline(x):
  x=html.escape(x,quote=False); x=re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',r'<a href="\2">\1</a>',x); return re.sub(r'\*\*([^*]+)\*\*',r'<strong>\1</strong>',x)
+FAQ_LINE=re.compile(r'^\s*FAQ:\s*(.+?)\s*\|\|\s*(.+?)\s*$',re.I)
 def render(raw):
  raw=raw.replace('\r\n','\n').replace('<br><br>','\n\n').replace('<br>','\n'); out=[]; first=True
+ # FAQ source lines are data for the FAQPage schema; readers get a normal question/answer section.
+ faqs=[m.groups() for m in map(FAQ_LINE.match,raw.split('\n')) if m]
+ raw='\n'.join(x for x in raw.split('\n') if not FAQ_LINE.match(x))
  for b in [x.strip() for x in re.split(r'\n\s*\n',raw) if x.strip()]:
   if b.startswith('## '):out.append(f'    <h2>{inline(b[3:].strip())}</h2>');continue
   ls=[x.strip() for x in b.splitlines() if x.strip()]
   if ls and all(re.match(r'^-\s+',x) for x in ls):out.append('    <ul>'+''.join(f"<li>{inline(re.sub(r'^-\s+','',x))}</li>" for x in ls)+'</ul>');continue
   if ls and all(re.match(r'^\d+\.\s+',x) for x in ls):out.append('    <ol>'+''.join(f"<li>{inline(re.sub(r'^\d+\.\s+','',x))}</li>" for x in ls)+'</ol>');continue
   out.append(f'    <p{" class=\"lead\"" if first else ""}>'+ '<br>'.join(inline(x) for x in ls)+'</p>'); first=False
+ if faqs:out.append('    <h2>Veelgestelde vragen</h2>');out.extend(f'    <p><strong>{inline(q)}</strong><br>{inline(a)}</p>' for q,a in faqs)
  return '\n\n'.join(out)
 def one(pat,repl,text,flags=0):
  x,n=re.subn(pat,repl,text,count=1,flags=flags)
