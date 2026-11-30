@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql=readFileSync(new URL('../supabase/migrations/20261130111100_linkedin_personal_founder_perspective_artifact_gate_v1.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261130184000_linkedin_personal_founder_perspective_artifact_gate_v1.sql',import.meta.url),'utf8');
 
 test('historical replay: the founder perspective class is an explicit acceptance path',()=>{
   assert.match(sql,/personal-linkedin-trusted-advisor-perspective-v1/);
