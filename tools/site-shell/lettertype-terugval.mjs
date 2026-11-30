@@ -37,6 +37,16 @@ function ensureCriticalFontPreloads(input) {
   return html.replace(/<head\b[^>]*>/i, head => `${head}\n${criticalFontPreloadsHtml()}`);
 }
 
+/* Self-hosted headline font. Only pages that load the stylesheet that declares it
+   get the preload, so no page downloads a font it does not use. */
+export const FRAUNCES_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/fonts/fraunces-latin-wght-normal.woff2">';
+
+function ensureFrauncesPreload(input) {
+  const html = String(input);
+  if (!html.includes('rituals-belevenis.css') || html.includes(FRAUNCES_PRELOAD)) return html;
+  return html.replace(/<head\b[^>]*>/i, head => `${head}\n${FRAUNCES_PRELOAD}`);
+}
+
 const ARIAL = { regular: ["Arial", "ArialMT", "Helvetica", "Liberation Sans", "Arimo"], bold: ["Arial Bold", "Arial-BoldMT", "Helvetica Bold", "Liberation Sans Bold", "Arimo Bold"] };
 const ROBOTO = { regular: ["Roboto", "Roboto-Regular"], bold: ["Roboto Bold", "Roboto-Bold"] };
 export const LETTERTYPEN = Object.freeze({
@@ -82,6 +92,7 @@ export function metLettertypeTerugval(input) {
   // vóór de eerste betekenisvolle layout plaats. Dit voorkomt de gemeten
   // 31–63px reflow op content- en advisorpagina's.
   html = ensureCriticalFontPreloads(html);
+  html = ensureFrauncesPreload(html);
 
   // Bestaande gegenereerde pagina's kunnen de fallback-marker al bevatten.
   // Preloads moeten daar alsnog worden toegevoegd; de stack-normalisatie zelf
