@@ -1,0 +1,23 @@
+{
+  "fingerprint": "portal|legal-register|adopted-law-shown-as-proposal|20261130-v1",
+  "obligation_id": "portal|legal-register|adopted-law-shown-as-proposal|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "portal-v2/regelgeving.js",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": { "failure_class": "ASSURANCE", "scope": "CONTENT", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "A review date guard only fires when the date passes, so an act adopted in July stayed listed as a proposal. An older test also pinned exact review dates, which blocks renewal.",
+  "correction": "Register rechecked against current sources; the test now asserts review order instead of fixed dates.",
+  "prevention": ["Recheck proposal status at the legislative source on every review", "Assert review dates relatively, not as fixed values"],
+  "evaluation": { "historical_replay": ["tests/brain-labour-law-review-20261130.test.mjs"] },
+  "evidence": {
+    "sources": [
+      "https://zoek.officielebekendmakingen.nl/stb-2026-206.html",
+      "https://www.eerstekamer.nl/wetsvoorstel/36746_wet_meer_zekerheid",
+      "https://www.toelatinguitleenmarkt.nl/over-de-wtta",
+      "https://zoek.officielebekendmakingen.nl/stb-2026-207.html",
+      "https://hbpmedia.nl/nieuws/wet-tegen-loonkloof-tussen-mannen-en-vrouwen-opnieuw-uitgesteld-vrouwen-verdienen-gemiddeld-nog-altijd-10-procent-minder"
+    ],
+    "outcome": "Live readback pending."
+  }
+}
