@@ -27,7 +27,8 @@
     ],
     "invariants": [
       "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane.",
-      "Portal DOM HTTP denials remain failed evidence; diagnostic classification never authorizes a request or logs raw response bodies."
+      "Portal DOM HTTP denials remain failed evidence; diagnostic classification never authorizes a request or logs raw response bodies.",
+      "The isolated website static lane installs declared parser dependencies without lifecycle scripts before testing; failure remains blocking."
     ]
   },
   "evidence": {
@@ -48,6 +49,16 @@
       "tests_passed": 12,
       "receipt": "log_HKbEPyDUx89-",
       "provider_cause_proven": false,
+      "production_verified": false
+    },
+    "website_static_dependency_recovery": {
+      "status": "CANDIDATE_TEST_ONLY",
+      "failed_native_job": 141560522255,
+      "static_tests_passed": 110,
+      "targeted_tests_passed": 12,
+      "scope_audit_receipt": "log_68px_rPzyJNd",
+      "prior_owner_pr": 3760,
+      "prior_owner_state": "CLOSED_UNMERGED_LEASE_RELEASED",
       "production_verified": false
     }
   }

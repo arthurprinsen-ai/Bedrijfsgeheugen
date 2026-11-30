@@ -15,3 +15,7 @@ Native admission and closure succeeded on 181f6b0 (run 46327159352, job 14154850
 ## Portal production HTTP evidence classification
 
 Native production DOM readback 46328774028 attempt 2 still failed with HTTP 403 on businesscase and global-capabilities; 14 passed, 2 failed, 1 skipped. Existing classifier now used at all three full-parity entry paths; verified provider challenges and ordinary denials remain failed evidence, no challenge retries or bypass, bounded safe request ID only. No response body or unsafe header emitted. Twelve targeted regressions passed (log_HKbEPyDUx89-); three paths audited against 34 other open PRs, zero overlap (log_vzw-33WdWxdk). Production cause remains unverified. Native CI and independent production proof still required.
+
+## Website static dependency recovery
+
+The isolated static job failed on missing parse5. After owner-requested closure of #3760 and explicit RELEASED metadata, the existing candidate owns the narrow static installation step. Other two open PRs checked without file overlap. Install declared dependencies with lifecycle scripts disabled, eight-minute timeout, before the unchanged full static suite. Local targeted tests 12/12 and static suite 110/110 with parser dependencies present; native install and production proof still pending. No gate suppression, lease takeover or resurrection of closed PRs.

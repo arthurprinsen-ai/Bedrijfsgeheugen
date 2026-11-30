@@ -79,3 +79,14 @@ test('everyday dependency and workflow wording does not fire the install rule', 
     assert.deepEqual(fired, [], `false positive on: ${action}`);
   }
 });
+
+test('website static job installs dependencies without lifecycle scripts before SEO parser contracts',()=>{
+  const staticJob=website.slice(website.indexOf('\n  static:'));
+  const install=staticJob.indexOf('- name: Install declared dependencies for website static contracts');
+  const contracts=staticJob.indexOf('- name: Verify normal and high-risk website static contracts');
+  assert.ok(install>=0 && install<contracts);
+  const body=stepBody(staticJob,'Install declared dependencies for website static contracts');
+  assert.match(body,/npm install --ignore-scripts --prefer-offline/);
+  assert.match(body,/timeout-minutes: 8/);
+  assert.doesNotMatch(body,/continue-on-error|^\s*if:/m);
+});
