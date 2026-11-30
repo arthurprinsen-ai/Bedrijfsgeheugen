@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|cls|headline-font-evidence|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|cls|headline-font-evidence|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "LAYOUT_SHIFT_FONT_SWAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "root_cause": "The readback reported which boxes moved but not which font the test machine used, so two font changes were made on local assumptions and did not clear the findings.",
+  "correction": "On a layout shift failure the check also logs headline height and platform font with and without webfonts.",
+  "prevention": [
+    "Collect the font evidence from the failing machine before changing fonts."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-cls-headline-evidence-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-cls-headline-evidence-20261130.test.mjs"
+    ],
+    "outcome": "Diagnostic only; the failure rule is unchanged. No layout shift improvement is claimed."
+  }
+}
