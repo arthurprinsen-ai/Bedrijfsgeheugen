@@ -9,7 +9,7 @@
 
 **Why:** Generic cron promotion used later cron end timestamp and replaced the stronger source-owned decision row. The source-native watchdog itself was correctly fixed and deployed under protected #5450, but shared receipt reconciliation eroded the independent proof.
 
-**Repair:** Do not emit generic cron-success `decision` for `data-spine-watchdog`; preserve every existing cron input, readback, other original loop and security boundary. SQL migration `20261105153700_original_data_spine_decision_source_priority_v1.sql`.
+**Repair:** Do not emit generic cron-success `decision` for `data-spine-watchdog`; preserve every existing cron input, readback, other original loop and security boundary. SQL migration `20261130063000_original_data_spine_decision_source_priority_v1.sql`.
 
 **Regression/learning:** `tests/brain-data-spine-decision-source-priority-20261105.test.mjs`, `brain/learning/2026-11-05-data-spine-native-decision-receipt-source-priority.json`. Learning required historical replay + canary green before admission. Original three source fingerprints remain unchanged.
 

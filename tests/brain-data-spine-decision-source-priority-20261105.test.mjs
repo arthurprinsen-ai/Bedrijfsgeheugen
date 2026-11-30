@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const root = new URL('../',import.meta.url);
-const sql = await readFile(new URL('supabase/migrations/20261105153700_original_data_spine_decision_source_priority_v1.sql',root),'utf8');
+const sql = await readFile(new URL('supabase/migrations/20261130063000_original_data_spine_decision_source_priority_v1.sql',root),'utf8');
 const native = await readFile(new URL('supabase/migrations/20261105134200_original_data_spine_decision_receipt_same_tick_v1.sql',root),'utf8');
 
 test('only original data-spine owner may write the ten-minute decision receipt',()=>{
