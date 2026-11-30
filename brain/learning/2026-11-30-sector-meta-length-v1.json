@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|seo|sector-meta-length|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|seo|sector-meta-length|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "SHARED_TEMPLATE_META_TOO_LONG",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The sector connector pages share one description template that exceeds the search result length range.",
+  "correction": "Shorten the shared sentence and move the English translation keys with it.",
+  "prevention": [
+    "Sector page descriptions are length-checked before release."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-sector-meta-length-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-sector-meta-length-20261130.test.mjs"
+    ],
+    "outcome": "Local lengths are 129 to 150 characters. Production readback is pending."
+  }
+}
