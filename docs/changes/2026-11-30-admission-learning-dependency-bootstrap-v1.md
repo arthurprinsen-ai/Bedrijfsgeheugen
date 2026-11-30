@@ -1,0 +1,3 @@
+# Trusted admission dependency bootstrap
+
+Obligation delivery|recovery|admission-learning-dependency-bootstrap|20261130-v1; prerequisite for #6243, not a replacement or duplicate security obligation. Protected BRAIN run 46366709535 failed in job 141674045121 on missing parse5. Extract the exact already-tested seven-line installer block from #6243 into the original reusable workflow on protected main. Existing security candidate retains identical bytes until main sync; no change to its lease or learning evidence. This narrow prerequisite has its own regression with success/failure paths and negative control against old main. Three sandbox tests passed; native CI and protected release proof pending. No bypass, new scheduler, grant, or deployment authority.
