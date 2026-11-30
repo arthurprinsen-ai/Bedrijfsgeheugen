@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|provider-902-linkedin-gate-lock-one-behind|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "canary": [
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ]
+  },
+  "root_cause": "Promotion of #6273 applied migration 20261130184000 in production while the source lock still ended at 901.",
+  "evidence": {
+    "native_project": "adhjwmvyoixzjtmiroln",
+    "source_pr": 6273,
+    "source_version": "20261130184000",
+    "source_name": "linkedin_personal_founder_perspective_artifact_gate_v1",
+    "prior_lock": 901,
+    "native_total": 902,
+    "function_read_back": true,
+    "merged_by": "github-actions[bot]"
+  },
+  "prevention": {
+    "reconcile_lock_directly_after_each_applied_migration": true,
+    "treat_green_candidates_as_auto_promotable": true
+  }
+}

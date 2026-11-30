@@ -11,11 +11,12 @@ Draait wekelijks via .github/workflows/regelgeving-bijwerken.yml.
 Faalt hij, dan mailt GitHub dat naar de eigenaar van de repo — dat is het signaal
 dat de datums op de pagina niet meer gecontroleerd zijn.
 """
-import json, os, sys, urllib.request, datetime, re
+import json, os, sys, urllib.error, urllib.request, datetime, re
 
 BESTAND = 'data/regelgeving.json'
 BRONSTATE = 'data/regulatory-source-state.json'
-MODEL = 'claude-sonnet-4-6'
+# Owner directive 2026-11-03: all AI inference runs through OpenAI.
+MODEL = 'gpt-5-mini'
 
 VRAAG = (
     "Je bent een compliance-onderzoeker. Zoek op internet de ACTUELE status (vandaag: {vandaag}) van: "
@@ -23,13 +24,11 @@ VRAAG = (
     "watermerken, nieuwe verboden) — vermeld expliciet of wijzigingen definitief zijn aangenomen; "
     "(2) de Nederlandse Cyberbeveiligingswet (NIS2): parlementaire status en (verwachte) "
     "inwerkingtredingsdatum; (3) GPAI-verplichtingen en handhaving (incl. bestaande modellen, "
-    "2 aug 2027) en (4) actuele CBS-cijfers over AI-gebruik door Nederlandse bedrijven. "
+    "2 aug 2027). Zet nergens links, URLs of bronverwijzingen in de tekstvelden. "
     "Antwoord met UITSLUITEND geldige JSON (geen markdown) in exact dit schema: "
     '{{"peildatum":"<d maand jjjj>","peildatumISO":"<jjjj-mm-dd>","omnibusStatus":"<een zin>",'
     '"deadlines":[{{"date":"jjjj-mm-dd","label":"<omschrijving, vermeld uitgesteld waar van toepassing>",'
-    '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}},'
-    '"stats":{{"mkbAI":"<x,x%>","grootAI":"<x,x%>","bedrijfAI2024":"<x,x%>","bedrijfAI2023":"<x%>",'
-    '"afhaakErvaring":"<x,x%>","gartnerTop":"<5%"}}}} '
+    '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}}}} '
     "Eisen: 5-9 deadlines, chronologisch, alleen met bronnen onderbouwde data; bij onzekerheid het "
     "woord verwacht in het label. Laat verlopen datums staan alleen als ze nog dit jaar spelen."
 )
@@ -38,7 +37,7 @@ VRAAG = (
 def geldig(d):
     if not isinstance(d, dict):
         return 'geen object'
-    for veld in ('peildatum', 'peildatumISO', 'deadlines', 'fines', 'stats'):
+    for veld in ('peildatum', 'peildatumISO', 'deadlines'):
         if veld not in d:
             return 'veld %s ontbreekt' % veld
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(d['peildatumISO'])):
@@ -53,10 +52,52 @@ def geldig(d):
     return None
 
 
+# A citation the web search tool appends to a sentence: " ([host](url))".
+CITATION = re.compile(r'\s*\(?\[[^\]]*\]\(https?://[^)\s]*\)\)?')
+
+
+def zonder_citaties(value):
+    """Remove web search citations from every text field."""
+    if isinstance(value, str):
+        return CITATION.sub('', value).strip()
+    if isinstance(value, list):
+        return [zonder_citaties(item) for item in value]
+    if isinstance(value, dict):
+        return {key: zonder_citaties(item) for key, item in value.items()}
+    return value
+
+
+def verlies(oud, nieuw, vandaag):
+    """Deterministic checks the model answer may never override."""
+    if 'http' in json.dumps(nieuw, ensure_ascii=False):
+        return 'tekstveld bevat nog een link'
+    nieuwe_datums = {x['date'] for x in nieuw['deadlines']}
+    weg = sorted(x['date'] for x in oud.get('deadlines', [])
+                 if x['date'] >= vandaag.isoformat() and x['date'] not in nieuwe_datums)
+    if weg:
+        return 'toekomstige deadline verdwenen: %s' % ', '.join(weg)
+    return None
+
+
+def output_text(response):
+    """Return the text of a completed OpenAI Responses API result."""
+    if response.get('status') != 'completed':
+        raise RuntimeError('OPENAI_REGULATION_RESPONSE_INCOMPLETE')
+    items = response.get('output', [])
+    # An answer without a web search would be model memory, not a current check.
+    if not any(item.get('type') == 'web_search_call' for item in items):
+        raise RuntimeError('OPENAI_REGULATION_WEB_SEARCH_MISSING')
+    text = ''.join(part.get('text', '') for item in items for part in item.get('content') or []
+                   if part.get('type') == 'output_text')
+    if not text.strip():
+        raise RuntimeError('OPENAI_REGULATION_EMPTY_RESPONSE')
+    return text
+
+
 def main():
-    sleutel = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+    sleutel = os.environ.get('OPENAI_API_KEY', '').strip()
     if not sleutel:
-        print('GEEN SLEUTEL: zet ANTHROPIC_API_KEY als repository secret. '
+        print('GEEN SLEUTEL: zet OPENAI_API_KEY als repository secret. '
               'Zonder die sleutel kan de regelgeving niet gecontroleerd worden.')
         return 1
 
@@ -73,22 +114,29 @@ def main():
     vraag += "\nCANONIEKE OFFICIELE BRONBASELINE (gebruik deze als provenance; verzin geen bronstatus): " + json.dumps(baseline, ensure_ascii=False)
     body = json.dumps({
         'model': MODEL,
-        'max_tokens': 2500,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 8}],
-        'messages': [{'role': 'user', 'content': vraag}],
+        'max_output_tokens': 12000,
+        'max_tool_calls': 8,
+        'store': False,
+        'tools': [{'type': 'web_search'}],
+        'tool_choice': 'required',
+        'input': vraag,
     }).encode('utf-8')
 
     req = urllib.request.Request(
-        'https://api.anthropic.com/v1/messages', data=body,
-        headers={'content-type': 'application/json', 'x-api-key': sleutel,
-                 'anthropic-version': '2023-06-01'})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        antwoord = json.load(r)
+        'https://api.openai.com/v1/responses', data=body,
+        headers={'content-type': 'application/json', 'authorization': 'Bearer ' + sleutel})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            antwoord = json.load(r)
+    except urllib.error.HTTPError as error:
+        # The provider body names the cause (credit, model, parameter); never print headers.
+        detail = error.read().decode('utf-8', 'replace')[:600]
+        print('OPENAI_REGULATION_HTTP_%s: %s' % (error.code, detail))
+        return 1
 
-    tekst = ''.join(b.get('text', '') for b in antwoord.get('content', [])
-                    if b.get('type') == 'text')
+    tekst = output_text(antwoord)
     tekst = tekst.replace('```json', '').replace('```', '')
-    nieuw = json.loads(tekst[tekst.index('{'):tekst.rindex('}') + 1])
+    nieuw = zonder_citaties(json.loads(tekst[tekst.index('{'):tekst.rindex('}') + 1]))
 
     fout = geldig(nieuw)
     if fout:
@@ -105,6 +153,16 @@ def main():
     oud = {}
     if os.path.exists(BESTAND):
         oud = json.load(open(BESTAND, encoding='utf-8'))
+
+    # Statistics and fine amounts have no verified source in this run: never take
+    # them from the model, the published values stay.
+    for veld in ('stats', 'fines'):
+        nieuw.pop(veld, None)
+
+    fout = verlies(oud, nieuw, vandaag)
+    if fout:
+        print('ANTWOORD AFGEKEURD: %s' % fout)
+        return 1
 
     nieuw['sourceBaseline'] = baseline
     nieuw['interpretationStatus'] = 'candidate_evidence_review'
