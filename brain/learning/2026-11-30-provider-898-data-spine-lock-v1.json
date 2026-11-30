@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|provider-898-data-spine-lock-one-behind|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {"failure_class": "SCHEMA_DRIFT", "scope": "DATABASE", "machine_enforceable": true, "security_sensitive": false},
+  "evaluation": {
+    "historical_replay": ["tests/brain-cro-production-migration-lock-20261029.test.mjs"],
+    "shadow": ["tests/brain-cro-production-migration-lock-20261029.test.mjs"],
+    "canary": ["tests/supabase-migration-history-integrity.test.mjs"]
+  },
+  "root_cause": "Merging #5466 applied migration 20261130063000 in production while the source lock still ended at 897, so lock parity tests on main failed until the applied identity was recorded.",
+  "evidence": {"native_project": "adhjwmvyoixzjtmiroln", "source_pr": 5466, "source_version": "20261130063000", "source_name": "original_data_spine_decision_source_priority_v1", "prior_lock": 897, "native_total": 898, "function_guard_read_back": true},
+  "prevention": {"reconcile_lock_directly_after_each_applied_migration": true, "merge_migration_prs_one_at_a_time": true}
+}
