@@ -11,11 +11,12 @@ Draait wekelijks via .github/workflows/regelgeving-bijwerken.yml.
 Faalt hij, dan mailt GitHub dat naar de eigenaar van de repo — dat is het signaal
 dat de datums op de pagina niet meer gecontroleerd zijn.
 """
-import json, os, sys, urllib.request, datetime, re
+import json, os, sys, urllib.error, urllib.request, datetime, re
 
 BESTAND = 'data/regelgeving.json'
 BRONSTATE = 'data/regulatory-source-state.json'
-MODEL = 'claude-sonnet-4-6'
+# Owner directive 2026-11-03: all AI inference runs through OpenAI.
+MODEL = 'gpt-5-mini'
 
 VRAAG = (
     "Je bent een compliance-onderzoeker. Zoek op internet de ACTUELE status (vandaag: {vandaag}) van: "
@@ -53,10 +54,25 @@ def geldig(d):
     return None
 
 
+def output_text(response):
+    """Return the text of a completed OpenAI Responses API result."""
+    if response.get('status') != 'completed':
+        raise RuntimeError('OPENAI_REGULATION_RESPONSE_INCOMPLETE')
+    items = response.get('output', [])
+    # An answer without a web search would be model memory, not a current check.
+    if not any(item.get('type') == 'web_search_call' for item in items):
+        raise RuntimeError('OPENAI_REGULATION_WEB_SEARCH_MISSING')
+    text = ''.join(part.get('text', '') for item in items for part in item.get('content') or []
+                   if part.get('type') == 'output_text')
+    if not text.strip():
+        raise RuntimeError('OPENAI_REGULATION_EMPTY_RESPONSE')
+    return text
+
+
 def main():
-    sleutel = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+    sleutel = os.environ.get('OPENAI_API_KEY', '').strip()
     if not sleutel:
-        print('GEEN SLEUTEL: zet ANTHROPIC_API_KEY als repository secret. '
+        print('GEEN SLEUTEL: zet OPENAI_API_KEY als repository secret. '
               'Zonder die sleutel kan de regelgeving niet gecontroleerd worden.')
         return 1
 
@@ -73,20 +89,27 @@ def main():
     vraag += "\nCANONIEKE OFFICIELE BRONBASELINE (gebruik deze als provenance; verzin geen bronstatus): " + json.dumps(baseline, ensure_ascii=False)
     body = json.dumps({
         'model': MODEL,
-        'max_tokens': 2500,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 8}],
-        'messages': [{'role': 'user', 'content': vraag}],
+        'max_output_tokens': 12000,
+        'max_tool_calls': 8,
+        'store': False,
+        'tools': [{'type': 'web_search'}],
+        'tool_choice': 'required',
+        'input': vraag,
     }).encode('utf-8')
 
     req = urllib.request.Request(
-        'https://api.anthropic.com/v1/messages', data=body,
-        headers={'content-type': 'application/json', 'x-api-key': sleutel,
-                 'anthropic-version': '2023-06-01'})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        antwoord = json.load(r)
+        'https://api.openai.com/v1/responses', data=body,
+        headers={'content-type': 'application/json', 'authorization': 'Bearer ' + sleutel})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            antwoord = json.load(r)
+    except urllib.error.HTTPError as error:
+        # The provider body names the cause (credit, model, parameter); never print headers.
+        detail = error.read().decode('utf-8', 'replace')[:600]
+        print('OPENAI_REGULATION_HTTP_%s: %s' % (error.code, detail))
+        return 1
 
-    tekst = ''.join(b.get('text', '') for b in antwoord.get('content', [])
-                    if b.get('type') == 'text')
+    tekst = output_text(antwoord)
     tekst = tekst.replace('```json', '').replace('```', '')
     nieuw = json.loads(tekst[tekst.index('{'):tekst.rindex('}') + 1])
 
