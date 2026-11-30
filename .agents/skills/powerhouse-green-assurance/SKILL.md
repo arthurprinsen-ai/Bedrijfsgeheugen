@@ -234,3 +234,7 @@ Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD
 - `context.route`/`page.route` disables the browser HTTP cache. Set `reuse: true` for checks that do not measure loading behaviour, and keep it off for fresh-context CLS gates and the production baseline comparison.
 - Ad hoc browser audits from agent sessions use the same helper; they count as hosting traffic too.
 - Prove a reduction with Netlify observability (bandwidth per user agent and referrer) before calling it done.
+
+## Webfont layout shift: container units (2026-11-30)
+
+Do not size containers of webfont text in `ch` or `ex`: both follow the font that is currently rendered. Use `em`. CI has no Georgia, so it exercises the Times fallback; locally Gelasio hides that difference.
