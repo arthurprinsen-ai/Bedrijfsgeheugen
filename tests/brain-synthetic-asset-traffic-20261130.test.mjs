@@ -23,7 +23,14 @@ test('a local candidate gets production asset URLs from its own checkout',async(
   await handlerFor(await routesFor({pageUrl:'http://127.0.0.1:4173'}),real)(fakeRoute(real,calls));
   assert.equal(calls[0][0],'fulfill');
   assert.match(calls[0][1].path,/assets[\\/]rituals-belevenis\.css$/);
-  assert.equal(calls[0][1].headers['access-control-allow-origin'],'*');
+});
+
+test('a local candidate does not download production fonts it could never use',async()=>{
+  const font='https://www.bedrijfsgeheugen.nl/assets/fonts/fraunces-latin-wght-normal.woff2';
+  const calls=[];
+  const route={...fakeRoute(font,calls),abort:()=>calls.push(['abort'])};
+  await handlerFor(await routesFor({pageUrl:'http://127.0.0.1:4173'}),font)(route);
+  assert.deepEqual(calls,[['abort']]);
 });
 
 test('a production page keeps real asset loading unless reuse is asked for',async()=>{

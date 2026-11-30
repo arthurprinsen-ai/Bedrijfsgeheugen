@@ -230,7 +230,7 @@ Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD
 
 ## Synthetic traffic: local candidates and request interception (2026-11-30)
 
-- Pages of a local candidate still link to production asset URLs. Pass `pageUrl` to `serveHeavyMediaLocally` so those come from the checkout; from 127.0.0.1 the production fonts are downloaded and then rejected by CORS, so the check also renders fallback fonts.
+- Pages of a local candidate still link to production asset URLs. Pass `pageUrl` to `serveHeavyMediaLocally` so those come from the checkout; from 127.0.0.1 production fonts are rejected by CORS, so the helper aborts them. The local gate renders fallback fonts and misses font-swap CLS; do not read a local CLS pass as proof for production.
 - `context.route`/`page.route` disables the browser HTTP cache. Set `reuse: true` for checks that do not measure loading behaviour, and keep it off for fresh-context CLS gates and the production baseline comparison.
 - Ad hoc browser audits from agent sessions use the same helper; they count as hosting traffic too.
 - Prove a reduction with Netlify observability (bandwidth per user agent and referrer) before calling it done.

@@ -6,6 +6,8 @@
 
 **Change**: `serveHeavyMediaLocally` serves production asset URLs from the checkout for local pages, and can reuse a production asset once per process for checks that do not measure loading. Fresh-context CLS gates against production stay cold.
 
-**Effect on test results**: local candidates now render their own CSS and the real fonts instead of fallback fonts, so layout results can differ from earlier runs.
+**Effect on test results**: local candidates now render their own CSS and scripts. Fonts behave as before (production font URLs fail from 127.0.0.1), now without downloading them.
+
+**Open finding**: the local gate therefore renders fallback fonts and does not see font-swap layout shift. With real fonts, `/en/company-brain`, `/en/help` and `/en/waarom-ai-projecten-mislukken` measured CLS 0.242 to 0.344 on tablet (PR 6252, first run). That needs its own fix.
 
 **Not covered**: headless Chrome 158 traffic from outside the repository workflows, and non-browser downloads.
