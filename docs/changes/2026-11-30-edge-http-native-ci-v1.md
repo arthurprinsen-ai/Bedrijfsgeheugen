@@ -7,3 +7,7 @@ YAML parsed, shell syntax checked, actual extracted CI shell step executed succe
 ## Native admission recovery
 
 Run 46326543299 rejected non-mjs learning evaluation paths (log_cjHszVxWm916). Shared pinned Deno executable verification script is invoked by existing backend lane and a Node test adapter. The locale adapter invokes the original locale contract suite. Existing admission installs declared dependencies without lifecycle scripts before canonicalization, fails closed on install error. All eight learning records and 22 required modes passed with the original evaluator and verified parse5 dependencies in isolated exact-source replay (log_K4u0FOUUP_4u, log_EHYBS4BPT-N4). Four new paths independently checked against 36 open PRs; no exact overlap (log_SsdT6d6mpAwR). Native rerun and production proof still pending.
+
+## Second learning-gate recovery
+
+Native admission and closure succeeded on 181f6b0 (run 46327159352, job 141548506357); PostgreSQL lease replay succeeded. Preflight job 141548713340 failed because parse5 was unavailable before the existing late dependency step (log_MAHw8mbJRzXW). Move that exact safeguarded installation before canonical learning and changed-file replay for all admitted candidates; retain lifecycle suppression, retry and error diagnostics, add bounded step timeout. 13 regression tests passed (log_h78JG8Hb2LyW), 35 other open PRs audited with zero overlap for two additional paths (log_Uk02b8lB8zPg). Native retest and production remain unverified.

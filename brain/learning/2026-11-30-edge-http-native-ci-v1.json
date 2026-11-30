@@ -11,13 +11,16 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-runtime-edge-http-gate.test.mjs"
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs"
     ],
     "shadow": [
-      "tests/brain-runtime-edge-http-gate.test.mjs"
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs"
     ],
     "canary": [
-      "tests/brain-runtime-edge-http-gate.test.mjs"
+      "tests/brain-runtime-edge-http-gate.test.mjs",
+      "tests/brain-required-test-npm-install-20261108.test.mjs"
     ],
     "invariants": [
       "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane."
@@ -30,6 +33,9 @@
     "native_ci_verified": false,
     "production_verified": false,
     "composio_receipt": "log_gd__ZMM88GTu",
-    "canonical_test_path_repaired": true
+    "canonical_test_path_repaired": true,
+    "preflight_dependency_order_regression_passed": true,
+    "parent_native_admission_passed": true,
+    "parent_native_preflight_passed": false
   }
 }
