@@ -20,13 +20,15 @@
   ],
   "evaluation": {
     "historical_replay": [
+      "tests/brain-forecast-resolution-temporal-fence.test.mjs",
       "tests/brain-forecast-resolution-temporal-fence.sh"
     ]
   },
   "evidence": {
     "tests": [
+      "tests/brain-forecast-resolution-temporal-fence.test.mjs",
       "tests/brain-forecast-resolution-temporal-fence.sh"
     ],
-    "outcome": "PostgreSQL 17 candidate replay pending; no production proof claimed."
+    "outcome": "Local contract replay and PostgreSQL 17 synthetic replay are separate gates; production proof pending."
   }
 }
