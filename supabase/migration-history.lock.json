@@ -3600,6 +3600,10 @@
     {
       "version": "20261130111000",
       "name": "company_name_lookup_indexes_v2"
+    },
+    {
+      "version": "20261130111124",
+      "name": "forecast_resolution_temporal_fence_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
