@@ -1,5 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { authorizePowerhouseScheduler } from '../_shared/powerhouse-scheduler-auth.ts';
+import {extractVisibleEmailReply,isExplicitUnsubscribeReply} from '../_shared/email-reply-visible-text.mjs';
+import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody} from '../_shared/composio-gmail-request.mjs';
 
 const CONTRACT='powerhouse-email-reply-learning-v1';
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
@@ -23,19 +25,19 @@ async function resolveGmail(db:any,apiKey:string){
   const active=items.filter((x:any)=>clean(x?.status).toUpperCase()==='ACTIVE'&&x?.is_disabled!==true);
   if(active.length===0)throw new Error('GMAIL_CONNECTION_REQUIRED');
   const pinnedActive=active.find((x:any)=>clean(x?.id||x?.connected_account_id)===pinned);
-  if(pinnedActive)return clean(pinnedActive?.id||pinnedActive?.connected_account_id);
+  if(pinnedActive)return gmailAccountIdentity(pinnedActive);
   if(active.length>1)throw new Error('GMAIL_CONNECTION_AMBIGUOUS');
-  return clean(active[0]?.id||active[0]?.connected_account_id);
+  return gmailAccountIdentity(active[0]);
 }
-async function gmailFetch(apiKey:string,accountId:string,query:string){
+async function gmailFetch(apiKey:string,account:{id:string,userId:string},query:string){
   const r=await fetch(COMPOSIO_BASE+'/tools/execute/GMAIL_FETCH_EMAILS',{
     method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey},
-    body:JSON.stringify({connected_account_id:accountId,version:'latest',arguments:{
+    body:JSON.stringify(gmailExecuteBody(account,{
       user_id:'me',query,max_results:100,include_payload:true,include_spam_trash:false,verbose:true
-    }})
+    }))
   });
   const b:any=await r.json().catch(()=>({}));
-  if(!r.ok||b?.successful!==true)throw new Error('GMAIL_FETCH_FAILED_'+r.status);
+  if(!r.ok||b?.successful!==true)throw new Error(['GMAIL_FETCH_FAILED_'+r.status,gmailErrorCode(b)].filter(Boolean).join(':'));
   const d=b?.data||b;
   return Array.isArray(d?.messages)?d.messages:[];
 }
@@ -50,7 +52,8 @@ function normSubject(v:unknown){
 function classify(textRaw:string){
   const t=(' '+clean(textRaw).toLowerCase().replace(/\s+/g,' ')+' ');
   const hit=(xs:string[])=>xs.some(x=>t.includes(x));
-  if(hit([' uitschrijven',' afmelden',' niet meer mailen',' verwijder mij',' unsubscribe',' stop emailing',' do not contact',' no more emails']))
+  // Only the recipient's explicit, unquoted request may create a permanent opt-out.
+  if(isExplicitUnsubscribeReply(textRaw))
     return {reply_class:'unsubscribe',objection_code:'do_not_contact',intent_score:-1,next_action:'suppress'};
   if(hit([' meerdere keren per dag benaderd',' vergelijkbare dienstverlening',' andere zaken aan ons hoofd',' geen prioriteit',' te veel aanbiedingen',' too many similar pitches',' not a priority',' succes met je onderneming']))
     return {reply_class:'negative',objection_code:'vendor_fatigue_other_priorities',intent_score:-1,next_action:'suppress'};
@@ -91,7 +94,7 @@ Deno.serve(async(req:Request)=>{
 
   try{
     const apiKey=await secret(db,'COMPOSIO_API_KEY'); if(!apiKey)throw new Error('COMPOSIO_API_KEY_MISSING');
-    const accountId=await resolveGmail(db,apiKey);
+    const account=await resolveGmail(db,apiKey);
     const since=new Date(Date.now()-14*86400000).toISOString();
 
     const {data:actions,error:aErr}=await db.from('powerhouse_sales_actions')
@@ -111,10 +114,10 @@ Deno.serve(async(req:Request)=>{
     const emails=[...byEmail.keys()];
     const inbox:any[]=[];
     for(const senderEmail of emails){
-      inbox.push(...await gmailFetch(apiKey,accountId,`after:${isoAfterDays(14)} from:${senderEmail}`));
+      inbox.push(...await gmailFetch(apiKey,account,`after:${isoAfterDays(14)} from:${senderEmail}`));
     }
 
-    let ingested=0,duplicates=0,followups=0,suppressions=0;
+    let ingested=0,duplicates=0,followups=0,suppressions=0,quotedOnlySkipped=0;
     const results:any[]=[];
     for(const msg of inbox){
       const messageId=clean(msg?.messageId||msg?.id); if(!messageId)continue;
@@ -134,7 +137,10 @@ Deno.serve(async(req:Request)=>{
         .select('reply_event_id').eq('provider','gmail').eq('provider_message_id',messageId).maybeSingle();
       if(exists){duplicates++;continue;}
 
-      const text=clean(msg?.messageText||msg?.preview?.body);
+      // Gmail commonly quotes the entire original HTML/plain-text mail. Its
+      // visible "antwoord met afmelden" footer is never a recipient opt-out.
+      const text=extractVisibleEmailReply(msg?.messageText||msg?.preview?.body);
+      if(!text){quotedOnlySkipped++;continue;}
       const c=classify(text);
       const {data:reply,error:rErr}=await db.from('powerhouse_email_reply_events').insert({
         action_id:action.action_id,provider:'gmail',provider_message_id:messageId,
@@ -207,11 +213,11 @@ Deno.serve(async(req:Request)=>{
 
     await db.from('bg_gezondheid').insert({
       gemeten_op:new Date().toISOString(),onderdeel:'powerhouse-email-reply-loop',soort:'commercial-learning',
-      status:'ok',detail:`eligible=${eligible.length}; inbox=${inbox.length}; ingested=${ingested}; followups=${followups}; suppressions=${suppressions}`,
-      gegevens:{contract:CONTRACT,eligible:eligible.length,inbox_messages:inbox.length,ingested,duplicates,followups,suppressions,results}
+      status:'ok',detail:`eligible=${eligible.length}; inbox=${inbox.length}; ingested=${ingested}; followups=${followups}; suppressions=${suppressions}; quoted_only_skipped=${quotedOnlySkipped}`,
+      gegevens:{contract:CONTRACT,eligible:eligible.length,inbox_messages:inbox.length,ingested,duplicates,followups,suppressions,quoted_only_skipped:quotedOnlySkipped,results}
     });
 
-    return json({ok:true,contract:CONTRACT,eligible:eligible.length,inbox_messages:inbox.length,ingested,duplicates,followups,suppressions,results});
+    return json({ok:true,contract:CONTRACT,eligible:eligible.length,inbox_messages:inbox.length,ingested,duplicates,followups,suppressions,quoted_only_skipped:quotedOnlySkipped,results});
   }catch(err:any){
     const internal=clean(err?.message||err).slice(0,300);
     console.error('POWERHOUSE_EMAIL_REPLY_LOOP_FAILED',internal);

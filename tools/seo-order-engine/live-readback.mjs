@@ -1,3 +1,4 @@
+import { extractHtmlEvidenceText } from './html-evidence-text.mjs';
 import { readFile } from 'node:fs/promises';
 import { loadRegistry } from './registry.mjs';
 import { inspectBlog } from './blog-contract-v2.mjs';
@@ -16,16 +17,7 @@ const HOMEPAGE_PRICING_ONLY_MARKERS = [
   'kies je rol',
 ];
 
-function visibleText(html){
-  return String(html||'')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ')
-    .replace(/<[^>]+>/g,' ')
-    .replace(/&nbsp;/gi,' ')
-    .replace(/\s+/g,' ')
-    .trim()
-    .toLowerCase();
-}
+function visibleText(html){ return extractHtmlEvidenceText(html).toLowerCase(); }
 
 function homepagePricingBoundaryErrors(page){
   if(page?.canonical!=='https://www.bedrijfsgeheugen.nl/')return [];

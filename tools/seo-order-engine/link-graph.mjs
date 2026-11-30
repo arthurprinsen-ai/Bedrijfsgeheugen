@@ -1,3 +1,4 @@
+import { parseFragment } from 'parse5';
 import { ORIGIN } from './registry.mjs';
 
 export const CANONICAL_ALIASES = new Map([
@@ -5,20 +6,22 @@ export const CANONICAL_ALIASES = new Map([
   [`${ORIGIN}/blog/afas-koppeling`, `${ORIGIN}/afas-koppeling`],
 ]);
 
-function visibleHtml(input) {
-  return String(input || '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '');
-}
-
+// Structural extraction only: never serialize or execute untrusted HTML.
 function linksFromHtml(html) {
   const urls = [];
-  for (const m of visibleHtml(html).matchAll(/<a\b[^>]*href=(?:"([^"]*)"|'([^']*)')[^>]*>/gi)) {
-    const href = m[1] ?? m[2] ?? '';
-    if (!href.startsWith(`${ORIGIN}/`)) continue;
-    const clean = href.split('#')[0].split('?')[0];
-    if (clean) urls.push(clean);
+  const root = parseFragment(String(html || ''));
+  const pending = [...root.childNodes].reverse();
+  while (pending.length) {
+    const node = pending.pop();
+    if (['script', 'style', 'template', 'noscript'].includes(node.tagName)) continue;
+    if (node.tagName === 'a' && node.namespaceURI === 'http://www.w3.org/1999/xhtml') {
+      const href = node.attrs?.find(attr => attr.name === 'href')?.value || '';
+      if (href.startsWith(`${ORIGIN}/`)) {
+        const clean = href.split('#')[0].split('?')[0];
+        if (clean) urls.push(clean);
+      }
+    }
+    for (let i = (node.childNodes?.length || 0) - 1; i >= 0; i--) pending.push(node.childNodes[i]);
   }
   return urls;
 }

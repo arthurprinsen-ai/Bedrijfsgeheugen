@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 
 const baseUrl = process.env.UI_VR_BASE_URL || 'https://www.bedrijfsgeheugen.nl';
 const labels = ['BEDRIJF', 'KENNIS', 'VERTROUWEN', 'SUPPORT'];
@@ -154,6 +155,7 @@ try {
       const routeResults = [];
       for (const route of routes) {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+        await serveHeavyMediaLocally(page, { pageUrl: baseUrl, reuse: true });
         pages.push(page);
         const result = await inspectMegamenu(page, route);
         assertMegamenu(result);

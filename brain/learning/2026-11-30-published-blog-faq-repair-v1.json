@@ -1,0 +1,20 @@
+{
+  "fingerprint": "content|blog|published-raw-faq-lines|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "approved-central-blog",
+  "obligation_id": "content|blog|published-raw-faq-lines|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "CONTENT",
+    "scope": "WEBSITE",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The renderer fix of 29 November only applies to new publications; four already published blogs kept their raw FAQ source lines.",
+  "correction": "The four pages render the same question and answer section as new publications, with English entries split from the existing translations.",
+  "prevention": ["A renderer fix for published content also scans the already published pages."],
+  "evaluation": {"historical_replay": ["tests/brain-published-blog-faq-lines-20261130.test.mjs"]},
+  "evidence": {"tests": ["tests/brain-published-blog-faq-lines-20261130.test.mjs"], "outcome": "Local Dutch and English build verified; live readback pending."}
+}

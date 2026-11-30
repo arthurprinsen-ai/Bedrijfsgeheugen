@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { loadVisualRegressionRegistry, validateProtectedPageCoverage, validateVisualRegressionRegistry } from './contract.mjs';
 import { evaluateGeometry } from './geometry.mjs';
 import { ensureParent, summarizeFailures, writeVisualRegressionReport } from './report.mjs';
+import { serveHeavyMediaLocally } from '../../ci/serve-heavy-media-locally.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -137,6 +138,8 @@ export async function runVisualRegression({ baseUrl, registryPath = 'config/ui-v
       if (routeFilter && !routeFilter.includes(pageContract.route)) continue;
       for (const viewport of registry.defaults.viewports) {
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+        // Measures CLS with a fresh context per page: no reuse.
+        await serveHeavyMediaLocally(context, { pageUrl: baseUrl });
         const page = await context.newPage();
         await installClsObserver(page);
         const url = routeUrl(baseUrl, pageContract.route);
@@ -195,6 +198,31 @@ export async function runVisualRegression({ baseUrl, registryPath = 'config/ui-v
   await writeVisualRegressionReport(report, outputDir);
   const failures = summarizeFailures(report);
   if (failures.length) {
+    // The failure report remains authoritative. Log bounded, public-only
+    // CLS entries so the original engineering agent can repair the actual
+    // shifting element instead of weakening clsMax or masking a live defect.
+    const clsEvidence=report.results.filter(item=>
+      item.violations.some(violation=>violation.ruleId==='cls'))
+      .slice(0,5).map(item=>({
+        route:item.route,
+        viewport:item.viewport.name,
+        state:item.state,
+        cls:Number(item.cls?.value||0),
+        threshold:Number(registry.defaults.clsMax),
+        entries:(item.cls?.entries||[]).slice(0,5).map(entry=>({
+          value:entry.value,
+          sources:(entry.sources||[]).slice(0,4).map(source=>({
+            selector:source.selector,
+            previousRect:source.previousRect,
+            currentRect:source.currentRect
+          }))
+        }))
+      }));
+    if(clsEvidence.length)
+      console.error('UI_VISUAL_CLS_DIAGNOSTIC',JSON.stringify({
+        contract:'PUBLIC_VISUAL_CLS_FAILURE_EVIDENCE_V1',
+        failures:clsEvidence
+      }));
     const error = new Error(`UI visual regression failed:\n${failures.join('\n')}`);
     error.report = report;
     throw error;

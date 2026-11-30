@@ -1,0 +1,31 @@
+{
+  "fingerprint": "ci|live-readback|missing-parser-dependency|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "ci|live-readback|missing-parser-dependency|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "WORKFLOW_MISSING_DEPENDENCY_INSTALL",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The SEO readback started importing parse5 while two workflows still ran it without installing dependencies, so the live readback failed before checking production.",
+  "correction": "Install package dependencies after Node setup in the live readback and SEO order engine workflows.",
+  "prevention": [
+    "A script that gains a package import gets an install step in every workflow that runs it."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-readback-parser-install-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-readback-parser-install-20261130.test.mjs"
+    ],
+    "outcome": "Reproduced the missing module locally without dependencies. Production readback result is pending."
+  }
+}

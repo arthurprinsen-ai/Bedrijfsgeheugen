@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { requirePortalReadbackResponse } from './portal-v2-readback-security-challenge.mjs';
 import { LEGACY_PARITY_ITEMS, GLOBAL_PARITY_CAPABILITIES } from '../../portal-v2/parity-manifest.js';
 import { getCapabilityContract } from '../../portal-v2/capability-contracts.js';
 import { isProtectedTrustPage } from '../../portal-v2/page-shell.js';
@@ -42,17 +43,19 @@ async function hideNetlifyChrome(page){
 
 async function bootDemo(page,width=1440,height=1000){
  await page.setViewportSize({width,height});
- const retryableStatuses=new Set([403,408,425,429,500,502,503,504]);
+ const retryableStatuses=new Set([408,425,429,500,502,503,504]);
  let lastError;
  for(let attempt=1;attempt<=3;attempt++){
-  const response=await page.goto(`${BASE_URL}/klantportaal?klant=demoAI&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'domcontentloaded',timeout:45_000});
+  // Test the original canonical V2 demo entry, not a redirecting legacy alias.
+  // Repeated 301 redirects from /klantportaal can overlap after transient retries.
+  const response=await page.goto(`${BASE_URL}/portaal/demo?klant=demoAI&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'domcontentloaded',timeout:45_000});
   const status=response?.status()??null;
-  if(status!==null&&status<400){
+  if(Number.isInteger(status)&&status>=200&&status<400){
    await page.waitForFunction(()=>Boolean(document.querySelector('.app'))&&Boolean(globalThis.__BG_PORTAL_DOMAIN_STATE__?.initialized?.()),{timeout:30_000});
    return;
   }
   lastError=new Error(`demoAI preview readback HTTP ${status??'no response'} (attempt ${attempt}/3): ${BASE_URL}`);
-  if(!retryableStatuses.has(status))throw lastError;
+  if(!retryableStatuses.has(status))await requirePortalReadbackResponse(response,'demoAI');
   if(attempt<3)await page.waitForTimeout(attempt*1500);
  }
  throw lastError;
@@ -61,16 +64,18 @@ async function bootDemo(page,width=1440,height=1000){
 async function gotoPortalPage(page,pageId){
  let lastError=null;
  for(let attempt=1;attempt<=2;attempt++){
+  let response;
   try{
-   const response=await page.goto(`${BASE_URL}/portal-v2/?page=${encodeURIComponent(pageId)}&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'commit',timeout:45_000});
-   expect(response,`${pageId} response`).not.toBeNull();
-   expect(response.status(),`${pageId} status`).toBeLessThan(400);
-   await page.waitForLoadState('domcontentloaded',{timeout:30_000}).catch(()=>{});
-   return response;
+   response=await page.goto(`${BASE_URL}/portal-v2/?page=${encodeURIComponent(pageId)}&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'commit',timeout:45_000});
   }catch(error){
    lastError=error;
    if(attempt<2) await page.waitForTimeout(750);
+   continue;
   }
+  // A provider denial is evidence, not a navigation exception to retry.
+  await requirePortalReadbackResponse(response,pageId);
+  await page.waitForLoadState('domcontentloaded',{timeout:30_000}).catch(()=>{});
+  return response;
  }
  throw lastError;
 }
@@ -179,15 +184,18 @@ test('all 24 protected capability state paths survive demo save and native reope
 test('all global capabilities are native, mobile-safe and fail closed without auth',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const response=await page.goto(`${BASE_URL}/portal-v2/?bg_global_parity=${Date.now()}`,{waitUntil:'domcontentloaded',timeout:45_000});
- expect(response?.status()).toBeLessThan(400);
- const menu=page.locator('#portalFullMenuToggle');
+ await requirePortalReadbackResponse(response,'global-capabilities');
+ // One canonical mobile More control replaces the old duplicated hamburger.
+ // Test actual user navigation, 44px touch, router and original global actions.
+ const menu=page.locator('[data-portal-mobile-primary] [data-mobile-primary-target="hub:portal"]');
  await expect(menu).toBeVisible();
- const menuBox=await menu.boundingBox();expect(menuBox?.height||0,'mobile menu touch target').toBeGreaterThanOrEqual(44);
+ const menuBox=await menu.boundingBox();expect(menuBox?.height||0,'mobile More touch target').toBeGreaterThanOrEqual(44);
  await expect(page.locator('[data-mobile-nav]')).toHaveCount(0);
  await menu.click();
  await expect(page.locator('#allPages')).toHaveAttribute('data-hub','portal');
+ await expect(page.locator('#allPages')).toBeVisible();
  const expected=['export','import','print-permission','feedback','customer-branding','identity-login-logout'];
- await expect(page.locator('#portalFullMenuToggle')).toBeVisible();
+ await expect(page.locator('#portalFullMenuToggle')).not.toBeVisible();
  await expect(page.locator('#allPages .group')).not.toHaveCount(0);
  await expect(page.locator('[data-mobile-global-actions]')).toBeVisible();
  for(const capability of expected){
