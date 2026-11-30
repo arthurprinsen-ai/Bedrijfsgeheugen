@@ -159,6 +159,11 @@ jobs:
           node-version: '22'
       - name: Verify exact changed lane
         shell: bash
+        env:
+          CANDIDATE_BASE_SHA: ${{ inputs.pr_number && inputs.base_sha || github.event.pull_request.base.sha || '' }}
+          CANDIDATE_HEAD_SHA: ${{ inputs.pr_number && inputs.head_sha || github.event.pull_request.head.sha || '' }}
+          CANDIDATE_PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
+          CANDIDATE_EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p .artifacts
           expected="${{ matrix.candidate_identity || inputs.head_sha || github.event.pull_request.head.sha || github.sha }}"
@@ -166,7 +171,7 @@ jobs:
           set +e
           case "${{ matrix.id }}" in
             backend)
-              (npm install --ignore-scripts --no-audit --no-fund && node scripts/brain/test-all.mjs && node --test tests/canonical-*.test.mjs tests/agent-fabric*.test.mjs tests/brain-*.test.mjs tests/supabase-*.test.mjs tests/cost-*.test.mjs tests/powerhouse-runtime-action-learning-api.test.mjs) 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log
+              (npm install --ignore-scripts --no-audit --no-fund && node scripts/brain/test-all.mjs && node tools/ci/brain-backend-migration-aware-tests.mjs tests/canonical-*.test.mjs tests/agent-fabric*.test.mjs tests/brain-*.test.mjs tests/supabase-*.test.mjs tests/cost-*.test.mjs tests/powerhouse-runtime-action-learning-api.test.mjs) 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log
               ;;
             portal)
               node --test tests/portal-*.test.mjs tests/customer-portal-routing.test.mjs tests/portal-production-contract.test.mjs 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log
