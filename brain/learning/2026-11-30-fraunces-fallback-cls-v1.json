@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|cls|fraunces-fallback-metrics|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|cls|fraunces-fallback-metrics|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "LAYOUT_SHIFT_FONT_SWAP",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The Fraunces headline font had no metric matched fallback. Headlines wrapped to one line less before the swap, so content moved down about 38px on phones.",
+  "correction": "Added local fallback faces with size-adjust and ascent/descent overrides and placed them directly after Fraunces in the serif stack.",
+  "prevention": [
+    "A self hosted webfont gets metric matched fallback faces in the same stylesheet."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-fraunces-fallback-cls-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-fraunces-fallback-cls-20261130.test.mjs"
+    ],
+    "outcome": "Local browser measurement with Gelasio as Georgia stand-in: headline height matched on 6 of 8 measured failing pages, was 2 of 8. Production CLS is not yet proven."
+  }
+}
