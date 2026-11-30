@@ -12,18 +12,22 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-runtime-edge-http-gate.test.mjs",
-      "tests/brain-required-test-npm-install-20261108.test.mjs"
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
     ],
     "shadow": [
       "tests/brain-runtime-edge-http-gate.test.mjs",
-      "tests/brain-required-test-npm-install-20261108.test.mjs"
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
     ],
     "canary": [
       "tests/brain-runtime-edge-http-gate.test.mjs",
-      "tests/brain-required-test-npm-install-20261108.test.mjs"
+      "tests/brain-required-test-npm-install-20261108.test.mjs",
+      "tests/brain-portal-netlify-security-challenge-20261102.test.mjs"
     ],
     "invariants": [
-      "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane."
+      "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane.",
+      "Portal DOM HTTP denials remain failed evidence; diagnostic classification never authorizes a request or logs raw response bodies."
     ]
   },
   "evidence": {
@@ -36,6 +40,15 @@
     "canonical_test_path_repaired": true,
     "preflight_dependency_order_regression_passed": true,
     "parent_native_admission_passed": true,
-    "parent_native_preflight_passed": false
+    "parent_native_preflight_passed": false,
+    "portal_dom_http_diagnostics": {
+      "status": "CANDIDATE_TEST_ONLY",
+      "production_failure_run": 46328774028,
+      "attempt": 2,
+      "tests_passed": 12,
+      "receipt": "log_HKbEPyDUx89-",
+      "provider_cause_proven": false,
+      "production_verified": false
+    }
   }
 }

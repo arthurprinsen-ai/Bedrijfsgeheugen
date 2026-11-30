@@ -11,3 +11,7 @@ Run 46326543299 rejected non-mjs learning evaluation paths (log_cjHszVxWm916). S
 ## Second learning-gate recovery
 
 Native admission and closure succeeded on 181f6b0 (run 46327159352, job 141548506357); PostgreSQL lease replay succeeded. Preflight job 141548713340 failed because parse5 was unavailable before the existing late dependency step (log_MAHw8mbJRzXW). Move that exact safeguarded installation before canonical learning and changed-file replay for all admitted candidates; retain lifecycle suppression, retry and error diagnostics, add bounded step timeout. 13 regression tests passed (log_h78JG8Hb2LyW), 35 other open PRs audited with zero overlap for two additional paths (log_Uk02b8lB8zPg). Native retest and production remain unverified.
+
+## Portal production HTTP evidence classification
+
+Native production DOM readback 46328774028 attempt 2 still failed with HTTP 403 on businesscase and global-capabilities; 14 passed, 2 failed, 1 skipped. Existing classifier now used at all three full-parity entry paths; verified provider challenges and ordinary denials remain failed evidence, no challenge retries or bypass, bounded safe request ID only. No response body or unsafe header emitted. Twelve targeted regressions passed (log_HKbEPyDUx89-); three paths audited against 34 other open PRs, zero overlap (log_vzw-33WdWxdk). Production cause remains unverified. Native CI and independent production proof still required.
