@@ -15,7 +15,10 @@ test('first-party resolution uses a strict event-time fence in addition to the o
   assert.match(migration, /NOT \(EXISTS \( SELECT 1[\s\S]*c\.forecast_id = f\.forecast_id AND c\.outcome_value IS NOT NULL/);
   assert.match(migration, /with \(security_invoker = true\)/i);
   const sql = migration.replace(/^--.*$/gm, '');
-  assert.doesNotMatch(sql, /\b(?:insert into|delete from|update public|grant|alter table|drop view)\b/i);
+  assert.match(sql, /revoke all on public\.powerhouse_forecast_resolution_candidates_v3 from public, anon, authenticated;/i);
+  assert.match(sql, /grant select on public\.powerhouse_forecast_resolution_candidates_v3 to service_role;/i);
+  assert.equal((sql.match(/\bgrant\b/gi)||[]).length, 1);
+  assert.doesNotMatch(sql, /\b(?:insert into|delete from|update public|alter table|drop view)\b/i);
 });
 
 test('SQL replay is wired to the existing exact-head isolated PostgreSQL 17 job', () => {

@@ -19,3 +19,7 @@ SELECT DISTINCT ON (f.forecast_id) f.forecast_id,
            FROM public.powerhouse_forecast_calibration c
           WHERE c.forecast_id = f.forecast_id AND c.outcome_value IS NOT NULL))
   ORDER BY f.forecast_id, o.occurred_at;
+
+-- Reassert the existing internal-only privileges on the replaced view.
+revoke all on public.powerhouse_forecast_resolution_candidates_v3 from public, anon, authenticated;
+grant select on public.powerhouse_forecast_resolution_candidates_v3 to service_role;

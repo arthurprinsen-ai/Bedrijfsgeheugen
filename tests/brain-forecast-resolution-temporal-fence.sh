@@ -16,6 +16,11 @@ DO $$ BEGIN
     RAISE EXCEPTION 'FORECAST_REPLAY_WRONG_DATABASE';
   END IF;
 END $$;
+DO $roles$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+END $roles$;
 CREATE SCHEMA forecast_resolution_temporal_replay;
 CREATE TABLE forecast_resolution_temporal_replay.powerhouse_forecasts (
   forecast_id integer PRIMARY KEY, probability numeric, expected_lead_days integer,
@@ -68,6 +73,11 @@ BEGIN
     WHERE oid='forecast_resolution_temporal_replay.powerhouse_forecast_resolution_candidates_v3'::regclass
       AND reloptions @> ARRAY['security_invoker=true']
   ) THEN RAISE EXCEPTION 'FORECAST_REPLAY_SECURITY_INVOKER_LOST'; END IF;
+  IF has_table_privilege('anon','forecast_resolution_temporal_replay.powerhouse_forecast_resolution_candidates_v3','SELECT')
+     OR has_table_privilege('authenticated','forecast_resolution_temporal_replay.powerhouse_forecast_resolution_candidates_v3','SELECT')
+     OR NOT has_table_privilege('service_role','forecast_resolution_temporal_replay.powerhouse_forecast_resolution_candidates_v3','SELECT') THEN
+    RAISE EXCEPTION 'FORECAST_REPLAY_INTERNAL_VIEW_ACL_MISMATCH';
+  END IF;
   IF (SELECT count(*) FROM forecast_resolution_temporal_replay.powerhouse_forecasts)<>9 OR
      (SELECT count(*) FROM forecast_resolution_temporal_replay.powerhouse_sales_outcomes)<>12 OR
      (SELECT count(*) FROM forecast_resolution_temporal_replay.powerhouse_forecast_calibration)<>1 THEN
