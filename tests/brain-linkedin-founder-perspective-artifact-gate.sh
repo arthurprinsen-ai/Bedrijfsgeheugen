@@ -9,7 +9,7 @@ create or replace function public.powerhouse_jsonb_true(v jsonb,k text) returns 
 create table public.powerhouse_content_artifacts(run_date date, channel text, body text, status text, generation_evidence jsonb);
 create table public.powerhouse_channel_decisions(run_date date, channel text, delivery_evidence jsonb);
 SQL
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261130111100_linkedin_personal_founder_perspective_artifact_gate_v1.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261130184000_linkedin_personal_founder_perspective_artifact_gate_v1.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
 create trigger gate before insert or update on public.powerhouse_content_artifacts
   for each row execute function public.enforce_linkedin_personal_artifact_identity_gate_v3();
