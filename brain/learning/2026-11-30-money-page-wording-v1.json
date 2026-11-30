@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|copy|money-page-brand-wording|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|copy|money-page-brand-wording|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "SHARED_TEMPLATE_BRAND_WORDING",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "One shared money-page sentence used a word the brand wording check rejects, repeating the finding across many pages.",
+  "correction": "Rewrite the shared sentence in plain Dutch and keep its English translation key in step.",
+  "prevention": [
+    "Shared page templates are tested against the brand wording rule."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-money-page-wording-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-money-page-wording-20261130.test.mjs"
+    ],
+    "outcome": "Local tests pass. Production readback is pending."
+  }
+}
