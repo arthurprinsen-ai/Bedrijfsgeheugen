@@ -2207,3 +2207,7 @@ For the original 896 source recovery, use the existing exact Git-blob historical
 ## Provider debt (2026-11-30)
 
 After an owner provider decision, work through every listed caller, including repository tools run by schedules. The regulation updater stayed on the old provider and failed weekly. Print the provider error body before failing.
+
+## Model values in regulation data (2026-11-30)
+
+The regulation updater never takes statistics or fines from the model, strips citations and rejects dropped future deadlines. Always read the candidate diff before promotion.

@@ -24,13 +24,11 @@ VRAAG = (
     "watermerken, nieuwe verboden) — vermeld expliciet of wijzigingen definitief zijn aangenomen; "
     "(2) de Nederlandse Cyberbeveiligingswet (NIS2): parlementaire status en (verwachte) "
     "inwerkingtredingsdatum; (3) GPAI-verplichtingen en handhaving (incl. bestaande modellen, "
-    "2 aug 2027) en (4) actuele CBS-cijfers over AI-gebruik door Nederlandse bedrijven. "
+    "2 aug 2027). Zet nergens links, URLs of bronverwijzingen in de tekstvelden. "
     "Antwoord met UITSLUITEND geldige JSON (geen markdown) in exact dit schema: "
     '{{"peildatum":"<d maand jjjj>","peildatumISO":"<jjjj-mm-dd>","omnibusStatus":"<een zin>",'
     '"deadlines":[{{"date":"jjjj-mm-dd","label":"<omschrijving, vermeld uitgesteld waar van toepassing>",'
-    '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}},'
-    '"stats":{{"mkbAI":"<x,x%>","grootAI":"<x,x%>","bedrijfAI2024":"<x,x%>","bedrijfAI2023":"<x%>",'
-    '"afhaakErvaring":"<x,x%>","gartnerTop":"<5%"}}}} '
+    '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}}}} '
     "Eisen: 5-9 deadlines, chronologisch, alleen met bronnen onderbouwde data; bij onzekerheid het "
     "woord verwacht in het label. Laat verlopen datums staan alleen als ze nog dit jaar spelen."
 )
@@ -39,7 +37,7 @@ VRAAG = (
 def geldig(d):
     if not isinstance(d, dict):
         return 'geen object'
-    for veld in ('peildatum', 'peildatumISO', 'deadlines', 'fines', 'stats'):
+    for veld in ('peildatum', 'peildatumISO', 'deadlines'):
         if veld not in d:
             return 'veld %s ontbreekt' % veld
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(d['peildatumISO'])):
@@ -51,6 +49,33 @@ def geldig(d):
             return 'deadline zonder geldige datum'
         if not x.get('label') or not x.get('kort'):
             return 'deadline zonder label of kort'
+    return None
+
+
+# A citation the web search tool appends to a sentence: " ([host](url))".
+CITATION = re.compile(r'\s*\(?\[[^\]]*\]\(https?://[^)\s]*\)\)?')
+
+
+def zonder_citaties(value):
+    """Remove web search citations from every text field."""
+    if isinstance(value, str):
+        return CITATION.sub('', value).strip()
+    if isinstance(value, list):
+        return [zonder_citaties(item) for item in value]
+    if isinstance(value, dict):
+        return {key: zonder_citaties(item) for key, item in value.items()}
+    return value
+
+
+def verlies(oud, nieuw, vandaag):
+    """Deterministic checks the model answer may never override."""
+    if 'http' in json.dumps(nieuw, ensure_ascii=False):
+        return 'tekstveld bevat nog een link'
+    nieuwe_datums = {x['date'] for x in nieuw['deadlines']}
+    weg = sorted(x['date'] for x in oud.get('deadlines', [])
+                 if x['date'] >= vandaag.isoformat() and x['date'] not in nieuwe_datums)
+    if weg:
+        return 'toekomstige deadline verdwenen: %s' % ', '.join(weg)
     return None
 
 
@@ -111,7 +136,7 @@ def main():
 
     tekst = output_text(antwoord)
     tekst = tekst.replace('```json', '').replace('```', '')
-    nieuw = json.loads(tekst[tekst.index('{'):tekst.rindex('}') + 1])
+    nieuw = zonder_citaties(json.loads(tekst[tekst.index('{'):tekst.rindex('}') + 1]))
 
     fout = geldig(nieuw)
     if fout:
@@ -128,6 +153,16 @@ def main():
     oud = {}
     if os.path.exists(BESTAND):
         oud = json.load(open(BESTAND, encoding='utf-8'))
+
+    # Statistics and fine amounts have no verified source in this run: never take
+    # them from the model, the published values stay.
+    for veld in ('stats', 'fines'):
+        nieuw.pop(veld, None)
+
+    fout = verlies(oud, nieuw, vandaag)
+    if fout:
+        print('ANTWOORD AFGEKEURD: %s' % fout)
+        return 1
 
     nieuw['sourceBaseline'] = baseline
     nieuw['interpretationStatus'] = 'candidate_evidence_review'
