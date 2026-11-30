@@ -1,0 +1,37 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|admission-learning-dependency-bootstrap|20261130-v1",
+  "root_cause": "The trusted protected-main reusable admission workflow does not install declared dependencies before executing canonical learning tests. Native BRAIN run 46366709535 failed with ERR_MODULE_NOT_FOUND parse5; the existing candidate-local correction cannot bootstrap the trusted workflow.",
+  "prevention_rule": "Install existing declared dependencies with lifecycle scripts disabled before canonical learning evaluation in the same protected admission workflow. Fail closed and persist negative evidence when installation fails.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs"
+    ],
+    "invariants": [
+      "The existing canonical learning evaluator remains mandatory.",
+      "Installation failure sets ok and admitted false and exits before evaluation.",
+      "No production authority or workflow permission is added."
+    ]
+  },
+  "evidence": {
+    "failed_native_run": 46366709535,
+    "failed_native_job": 141674045121,
+    "sandbox_tests_passed": 3,
+    "negative_control_failed_as_expected": true,
+    "native_ci_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_vAnGf3-U_d94"
+  }
+}
