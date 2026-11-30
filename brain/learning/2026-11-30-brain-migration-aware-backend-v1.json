@@ -1,0 +1,32 @@
+{
+  "fingerprint": "delivery|backend|migration-history-test-population|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "delivery|backend|migration-history-test-population|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "BRAIN backend ran strict historical provider-lock tests against proposed-but-unapplied SQL; run 46425981896 reported 21 failures from 17 test files. Native Required Test already has a candidate-aware source admission driver.",
+  "correction": "Partition exact existing history tests into the same source-admission driver, restore all candidate SQL and run every other backend test unchanged.",
+  "prevention": [
+    "Never predeclare unapplied migrations as production-applied.",
+    "Preserve full candidate test inventory and original independent hosted preview and protected handoff."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-backend-migration-aware-tests.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-backend-migration-aware-tests.test.mjs"
+    ],
+    "outcome": "Local contract replay only; protected CI and actual migration delivery pending."
+  }
+}

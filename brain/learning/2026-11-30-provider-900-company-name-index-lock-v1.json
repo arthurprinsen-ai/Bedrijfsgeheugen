@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|provider-900-company-name-index-lock-one-behind|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs"
+    ],
+    "canary": [
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ]
+  },
+  "root_cause": "Merging #6260 applied migration 20261130111000 in production while the source lock still ended at 899, so lock parity tests on main fail until the applied identity is recorded.",
+  "evidence": {
+    "native_project": "adhjwmvyoixzjtmiroln",
+    "source_pr": 6260,
+    "source_version": "20261130111000",
+    "source_name": "company_name_lookup_indexes_v2",
+    "prior_lock": 899,
+    "native_total": 900,
+    "indexes_read_back": true,
+    "sample_execution_ms_before": 10393,
+    "sample_execution_ms_after": 25
+  },
+  "prevention": {
+    "reconcile_lock_directly_after_each_applied_migration": true,
+    "merge_migration_prs_one_at_a_time": true
+  }
+}
