@@ -45,11 +45,17 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import { readFile, appendFile } from 'node:fs/promises';
           import { classifyWebsiteRelease } from './tools/site-shell/website-release-risk.mjs';
-          try {
-            execFileSync('git',['cat-file','-e',`${process.env.BASE_SHA}^{commit}`],{stdio:'ignore'});
-          } catch {
-            console.log(`TARGETED_BASE_FETCH:${process.env.BASE_SHA}`);
-            execFileSync('git',['fetch','--no-tags','--depth=1','origin',process.env.BASE_SHA],{stdio:'inherit'});
+          // Recovery dispatch can check out a merge candidate distinct from the
+          // immutable change head. Verify both diff operands before classification.
+          for (const [label, sha] of [['BASE', process.env.BASE_SHA], ['CHANGE_HEAD', process.env.CHANGE_HEAD_SHA]]) {
+            if (!/^[a-f0-9]{40}$/i.test(sha || '')) throw new Error(`INVALID_WEBSITE_DIFF_${label}_SHA`);
+            try {
+              execFileSync('git',['cat-file','-e',`${sha}^{commit}`],{stdio:'ignore'});
+            } catch {
+              console.log(label === 'BASE' ? `TARGETED_BASE_FETCH:${sha}` : `TARGETED_CHANGE_HEAD_FETCH:${sha}`);
+              execFileSync('git',['fetch','--no-tags','--depth=1','origin',sha],{stdio:'inherit'});
+              execFileSync('git',['cat-file','-e',`${sha}^{commit}`],{stdio:'ignore'});
+            }
           }
           const changedPaths=execFileSync('git',['diff','--name-only',process.env.BASE_SHA,process.env.CHANGE_HEAD_SHA],{encoding:'utf8'}).split(/\r?\n/).filter(Boolean);
           const riskConfig=JSON.parse(await readFile('site/website-release-risk.json','utf8'));

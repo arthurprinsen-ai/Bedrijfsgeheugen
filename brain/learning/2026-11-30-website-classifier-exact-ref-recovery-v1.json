@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|website-classifier-missing-change-head|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "GIT_OBJECT_MISSING",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The website classifier fetched a missing base but did not check or fetch the immutable change head; the recovery-dispatched shallow checkout lacked that object.",
+  "evidence": {
+    "pr": 6279,
+    "run": 46503867764,
+    "job": 142150412819,
+    "head": "6fb8a966d6a0dcd081fec99ac5b094f4bd956948",
+    "failure": "fatal: bad object",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/site-shell-website-release-risk.test.mjs"
+    ],
+    "shadow": [
+      "tests/site-shell-website-release-risk.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/lane-website.yml"
+  ],
+  "prevention": {
+    "verify_both_exact_diff_operands": true,
+    "targeted_fetch_only": true,
+    "verify_after_fetch": true,
+    "fail_closed": true
+  },
+  "remaining": "Protected CI and production readback pending."
+}
