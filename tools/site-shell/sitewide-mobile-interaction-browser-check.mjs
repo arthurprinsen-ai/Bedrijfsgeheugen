@@ -1,3 +1,4 @@
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -34,6 +35,7 @@ let failures=0;
 try {
   for(const {route,width} of pairs) {
     const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+    await serveHeavyMediaLocally(context,{pageUrl:base,reuse:true});
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(String(e?.message||e)));

@@ -1,0 +1,34 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|recovery|money-page-conversion-replay|20261130-v1",
+  "root_cause": "Overescaped regex and relative-only URL guards rejected valid prior normalized projections.",
+  "prevention_rule": "Verify completed scoped projection and exact first-party URL aliases before reapplying; reject incomplete markers; replay actual build outputs twice.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-money-page-conversion-replay.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-money-page-conversion-replay.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-money-page-conversion-replay.test.mjs"
+    ],
+    "invariants": [
+      "Complete recognized projection is replay stable; external workbook URL is rejected; incomplete recognized projection fails closed."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 16,
+    "new_tests_passed": 8,
+    "module_replays_passed": 2,
+    "pages_per_replay": 9,
+    "production_verified": false,
+    "composio_receipt": "log_lgRPM045zOsu"
+  }
+}

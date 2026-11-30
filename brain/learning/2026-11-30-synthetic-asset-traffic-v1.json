@@ -1,0 +1,28 @@
+{
+  "fingerprint": "hosting|netlify|local-candidate-loads-production-assets|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "website-cross-browser-assurance",
+  "obligation_id": "hosting|netlify|local-candidate-loads-production-assets|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "root_cause": "The website browser lane tests a local candidate whose pages link to production CSS, scripts and fonts, so each page load downloaded them from production and the fonts were then rejected by CORS. The video route added on 29 November also disabled the browser cache for every routed context. No reduction was measured after that first fix.",
+  "correction": "Local candidates get production asset URLs from the checkout; checks that do not measure loading reuse each production asset once per process.",
+  "prevention": [
+    "Every website lane browser check passes pageUrl to serveHeavyMediaLocally.",
+    "Verify a bandwidth fix in Netlify observability per user agent and referrer."
+  ],
+  "evaluation": {
+    "historical_replay": ["tests/brain-synthetic-asset-traffic-20261130.test.mjs"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-synthetic-asset-traffic-20261130.test.mjs"],
+    "outcome": "Reduction not yet measured."
+  }
+}

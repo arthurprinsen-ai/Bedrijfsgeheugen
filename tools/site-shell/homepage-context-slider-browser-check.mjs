@@ -1,3 +1,4 @@
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import { chromium } from 'playwright';
 
 const baseUrl = process.env.UI_VR_BASE_URL;
@@ -176,6 +177,7 @@ async function testMobileChangeFlow(page, label) {
 
 async function testViewport(browser, width, height, mobile, orientation) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+  await serveHeavyMediaLocally(page, { pageUrl: baseUrl, reuse: true });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await gotoWithRetry(page, `${baseUrl}/`);

@@ -1,0 +1,33 @@
+{
+  "fingerprint": "backend|supabase|jsr-import-turned-main-red|20261129-v1",
+  "date": "2026-11-29",
+  "owner": "agent-reliability",
+  "obligation_id": "backend|supabase|jsr-import-turned-main-red|20261129-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "REGRESSION_ON_MAIN",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Security changes #6089, #6090 and #6091 brought four edge functions with a type-only jsr: import onto main. tests/brain-supabase-bundle-no-jsr-20261028.test.mjs forbids that, so the full backend lane failed and blocked every promotion (run 46309507711).",
+  "correction": "Removed the type-only import; no runtime code or authorization logic changed.",
+  "prevention": [
+    "A candidate that touches supabase/functions runs the bundle contract test before it lands."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs",
+      "tests/brain-security-repair-functions-no-jsr-20261129.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-supabase-bundle-no-jsr-20261028.test.mjs",
+      "tests/brain-security-repair-functions-no-jsr-20261129.test.mjs"
+    ],
+    "outcome": "Tested locally. A successful promotion is not yet proven."
+  }
+}

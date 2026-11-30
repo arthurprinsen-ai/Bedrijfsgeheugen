@@ -3,6 +3,10 @@
    blauw alleen voor de primaire actie. Alleen vorm, ritme en toon; geen tekst, route of gedrag verandert.
    Zelf gehost: Fraunces en Instrument Sans (SIL Open Font License, zie assets/fonts). */
 
+/* Fallback with the same metrics as Fraunces, so the font swap keeps the line breaks (CLS). */
+@font-face{font-family:"Fraunces R Fallback";src:local("Georgia"),local("Gelasio"),local("Gelasio Regular"),local("Gelasio-Regular");size-adjust:105.28%;ascent-override:92.89%;descent-override:24.22%;line-gap-override:0%}
+@font-face{font-family:"Fraunces R Fallback Noto";src:local("Noto Serif"),local("NotoSerif");size-adjust:97.18%;ascent-override:100.64%;descent-override:26.24%;line-gap-override:0%}
+@font-face{font-family:"Fraunces R Fallback Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("LiberationSerif");size-adjust:114.74%;ascent-override:85.24%;descent-override:22.22%;line-gap-override:0%}
 @font-face{font-family:"Fraunces R";src:url("/assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces R";src:url("/assets/fonts/fraunces-latin-wght-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Instrument Sans R";src:url("/assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
@@ -10,7 +14,7 @@
 :root{
   --rit-papier:#FBFAF7;--rit-inkt:#14171A;--rit-blauw:#2742D6;--rit-goud:#FFE86B;
   --rit-lijn:rgba(20,23,26,.12);--rit-zacht:rgba(20,23,26,.66);
-  --rit-serif:"Fraunces R","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --rit-serif:"Fraunces R","Fraunces R Fallback","Fraunces R Fallback Noto","Fraunces R Fallback Times","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --rit-sans:"Instrument Sans R","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --rit-tempo:.55s cubic-bezier(.22,.61,.36,1);
 }
@@ -65,7 +69,8 @@ html body section.hero-video.hero-inspiration .hero-scroll-cue{display:none!impo
 html body .inhoud-kop{background:var(--rit-papier)!important;color:var(--rit-inkt)!important;padding:clamp(72px,9vw,112px) 0 clamp(48px,6vw,80px)!important;border-bottom:1px solid var(--rit-lijn)}
 html body .inhoud-kop::after{display:none!important}
 html body .inhoud-kop video{position:absolute!important;inset:auto!important;top:50%!important;right:max(5vw,calc((100vw - 1120px)/2))!important;left:auto!important;transform:translateY(-50%)!important;width:clamp(170px,18vw,250px)!important;height:calc(100% - 56px)!important;border-radius:999px 999px 0 0!important;object-fit:cover!important;filter:sepia(.32) saturate(.75) brightness(.97)!important}
-html body .inhoud-kop h1{color:var(--rit-inkt)!important;font-weight:400!important;font-size:clamp(2.2rem,4.4vw,3.6rem)!important;line-height:1.08!important;letter-spacing:-.02em!important;max-width:18ch!important}
+/* Width in em, not ch: ch follows the font that happens to be loaded, so fallback fonts re-wrapped headlines (CLS). */
+html body .inhoud-kop h1{color:var(--rit-inkt)!important;font-weight:400!important;font-size:clamp(2.2rem,4.4vw,3.6rem)!important;line-height:1.08!important;letter-spacing:-.02em!important;max-width:11.7em!important}
 html body .inhoud-kop .intro{color:var(--rit-zacht)!important;max-width:44ch!important;font-size:1.08rem!important}
 html body .inhoud-kop .hero-kicker{color:var(--rit-zacht)!important;font-weight:500!important;letter-spacing:.24em!important;text-transform:uppercase}
 html body .inhoud-kop .hero-kicker span{background:var(--rit-goud)!important;box-shadow:none!important;opacity:1}

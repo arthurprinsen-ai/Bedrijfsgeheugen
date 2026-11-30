@@ -425,6 +425,13 @@ jobs:
           fi
           base_sha="$(node -e "const x=require('./.artifacts/powerhouse-delivery-hygiene.json');const s=x.immutable_base_sha||'';if(!/^[0-9a-f]{40}$/.test(s))process.exit(1);process.stdout.write(s)")"
           git fetch --no-tags --depth=1 origin "$base_sha"
+          # Learning tests may import the repository's existing runtime dependencies (e.g. parse5).
+          # No lifecycle scripts: this is evidence evaluation, not a media build.
+          if ! npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error; then
+            node -e "const fs=require('fs');const p='.artifacts/powerhouse-delivery-hygiene.json';const x=JSON.parse(fs.readFileSync(p,'utf8'));x.state='LEARNING_DEPENDENCY_INSTALL_FAILED';x.ok=false;x.admitted=false;fs.writeFileSync(p,JSON.stringify(x,null,2)+'\\n');"
+            echo "::error::LEARNING_DEPENDENCY_INSTALL_FAILED"
+            exit 1
+          fi
           if ! POWERHOUSE_BASE_SHA="$base_sha" POWERHOUSE_HEAD_SHA="$(git rev-parse HEAD)" node scripts/brain/learning-canonicalization-gate.mjs; then
             node -e "const fs=require('fs');const p='.artifacts/powerhouse-delivery-hygiene.json';const x=JSON.parse(fs.readFileSync(p,'utf8'));x.state='LEARNING_CANONICALIZATION_BLOCKED';x.ok=false;x.admitted=false;fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');"
             echo "::error::LEARNING_CANONICALIZATION_BLOCKED: inspect the canonical learning evaluation output and admission artifact"

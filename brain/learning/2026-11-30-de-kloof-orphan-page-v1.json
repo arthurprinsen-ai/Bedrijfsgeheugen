@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|seo|de-kloof-orphan-page|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|seo|de-kloof-orphan-page|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "ORPHAN_PAGE",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The /de-kloof page was added without any inbound link, which the SEO check reports as its only high finding.",
+  "correction": "Added a second call to action on /onderzoeken that links to /de-kloof, with an English translation.",
+  "prevention": [
+    "A new content page gets at least one inbound link in the same change."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-de-kloof-inbound-link-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-de-kloof-inbound-link-20261130.test.mjs"
+    ],
+    "outcome": "Local build: SEO check reported 0 high findings. Production readback is not yet proven."
+  }
+}

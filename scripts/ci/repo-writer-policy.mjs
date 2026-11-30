@@ -1,5 +1,5 @@
 const POLICIES = Object.freeze({
-  'approved-central-blog': [/^blog\/.+/, /^sitemap\.xml$/],
+  'approved-central-blog': [/^blog\/.+/, /^sitemap\.xml$/, /^config\/bg-static-i18n-en\.d\/approved-blog-[a-z0-9-]+\.json$/],
   'blog-bijwerken': [/^blog\/.+/, /^sitemap\.xml$/],
   'menu-balk-fix': [/^[^/]+\.html$/, /^brain\/evidence\/writer-canary\/menu-balk-fix-\d+-\d+\.json$/],
   'native-daily-blog': [

@@ -219,3 +219,22 @@ Het bestaande portaal projecteert read-only de canonieke /api/powerhouse-control
 Bindend voor álle oorspronkelijke bestaande werkzaamheden: `platform/agents/agent-team.mjs` laat de 14 bestaande agents dezelfde vier `ORIGINAL_ONE_LOOP_ALL_AGENT_TASKS` erven. Handhaaf `tenant_id + original_owner + source_revision + correlation_id + idempotency_key + lease`, oorspronkelijke provider/DB-bevestiging, named ONE BRAIN-consumer `PROCESSED`, Heartbeat echte effectmeting en echt toegepaste leerregel vóór één terminal CAS. Ontbrekend bewijs blijft `OPEN/DEGRADED/UNKNOWN` met original Brain fingerprint, root-cause, veilige retry en deadline. Een actieve cron, beschermd gemergede code, succesvolle deploy of OBSERVED metric is geen afgeleverd of commercieel bewezen resultaat. Nooit tweede agent, cron, queue, sender of een parallelle Brain; maak geen provider-effect of omzet aan uit schattingen.
 
 Assurance-controle voor elke originele taak: laat `CODE_PROTECTED`, `NATIVE_PROD`, `SOURCE_VERIFIED`, `ORIGINAL_OWNER_EXECUTED`, `PROVIDER_READBACK`, `ONE_BRAIN_NAMED_CONSUMER_PROCESSED`, `HEARTBEAT_EFFECT`, `LEARNING_APPLIED`, `TERMINAL_CAS` **separaat** readbacken; vereiste velden leeg → `OPEN/DEGRADED`. N/A alleen met onderbouwde originele eigenaar/revisie en expliciet N/A-proof, niet door overslaan. Instagram heeft source agent v1104 + provider parity groen, maar geen 17-nov Meta ID, geen verse 18-nov winner en geen 17-nov `PROCESSED`; aggregate dus niet groen. Productieafhankelijke status hoort in oorspronkelijke ONE BRAIN/Heartbeat, niet in statische statusfile.
+
+## 29 november 2026 — transportfouten in de browsersweep
+
+- Herkans een aaneengesloten reeks navigatie-transportfouten eenmaal, serieel en na afkoeling; aanhoudende en inhoudelijke fouten blijven rood.
+
+## 29 november 2026 — testverkeer kost geld
+
+- Browsercontroles tegen productie halen video niet van de live site (`serveHeavyMediaLocally`). Controleer dataverkeer per user agent voor je een volledige sweep handmatig start.
+
+## Synthetic traffic: local candidates and request interception (2026-11-30)
+
+- Pages of a local candidate still link to production asset URLs. Pass `pageUrl` to `serveHeavyMediaLocally` so those come from the checkout; from 127.0.0.1 production fonts are rejected by CORS, so the helper aborts them. The local gate renders fallback fonts and misses font-swap CLS; do not read a local CLS pass as proof for production.
+- `context.route`/`page.route` disables the browser HTTP cache. Set `reuse: true` for checks that do not measure loading behaviour, and keep it off for fresh-context CLS gates and the production baseline comparison.
+- Ad hoc browser audits from agent sessions use the same helper; they count as hosting traffic too.
+- Prove a reduction with Netlify observability (bandwidth per user agent and referrer) before calling it done.
+
+## Webfont layout shift: container units (2026-11-30)
+
+Do not size containers of webfont text in `ch` or `ex`: both follow the font that is currently rendered. Use `em`. CI has no Georgia, so it exercises the Times fallback; locally Gelasio hides that difference.

@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { authorizePowerhouseScheduler } from '../_shared/powerhouse-scheduler-auth.ts';
 import {extractVisibleEmailReply,isExplicitUnsubscribeReply} from '../_shared/email-reply-visible-text.mjs';
+import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody} from '../_shared/composio-gmail-request.mjs';
 
 const CONTRACT='powerhouse-email-reply-learning-v1';
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
@@ -24,19 +25,19 @@ async function resolveGmail(db:any,apiKey:string){
   const active=items.filter((x:any)=>clean(x?.status).toUpperCase()==='ACTIVE'&&x?.is_disabled!==true);
   if(active.length===0)throw new Error('GMAIL_CONNECTION_REQUIRED');
   const pinnedActive=active.find((x:any)=>clean(x?.id||x?.connected_account_id)===pinned);
-  if(pinnedActive)return clean(pinnedActive?.id||pinnedActive?.connected_account_id);
+  if(pinnedActive)return gmailAccountIdentity(pinnedActive);
   if(active.length>1)throw new Error('GMAIL_CONNECTION_AMBIGUOUS');
-  return clean(active[0]?.id||active[0]?.connected_account_id);
+  return gmailAccountIdentity(active[0]);
 }
-async function gmailFetch(apiKey:string,accountId:string,query:string){
+async function gmailFetch(apiKey:string,account:{id:string,userId:string},query:string){
   const r=await fetch(COMPOSIO_BASE+'/tools/execute/GMAIL_FETCH_EMAILS',{
     method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey},
-    body:JSON.stringify({connected_account_id:accountId,version:'latest',arguments:{
+    body:JSON.stringify(gmailExecuteBody(account,{
       user_id:'me',query,max_results:100,include_payload:true,include_spam_trash:false,verbose:true
-    }})
+    }))
   });
   const b:any=await r.json().catch(()=>({}));
-  if(!r.ok||b?.successful!==true)throw new Error('GMAIL_FETCH_FAILED_'+r.status);
+  if(!r.ok||b?.successful!==true)throw new Error(['GMAIL_FETCH_FAILED_'+r.status,gmailErrorCode(b)].filter(Boolean).join(':'));
   const d=b?.data||b;
   return Array.isArray(d?.messages)?d.messages:[];
 }
@@ -93,7 +94,7 @@ Deno.serve(async(req:Request)=>{
 
   try{
     const apiKey=await secret(db,'COMPOSIO_API_KEY'); if(!apiKey)throw new Error('COMPOSIO_API_KEY_MISSING');
-    const accountId=await resolveGmail(db,apiKey);
+    const account=await resolveGmail(db,apiKey);
     const since=new Date(Date.now()-14*86400000).toISOString();
 
     const {data:actions,error:aErr}=await db.from('powerhouse_sales_actions')
@@ -113,7 +114,7 @@ Deno.serve(async(req:Request)=>{
     const emails=[...byEmail.keys()];
     const inbox:any[]=[];
     for(const senderEmail of emails){
-      inbox.push(...await gmailFetch(apiKey,accountId,`after:${isoAfterDays(14)} from:${senderEmail}`));
+      inbox.push(...await gmailFetch(apiKey,account,`after:${isoAfterDays(14)} from:${senderEmail}`));
     }
 
     let ingested=0,duplicates=0,followups=0,suppressions=0,quotedOnlySkipped=0;

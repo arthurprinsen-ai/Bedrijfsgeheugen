@@ -1,0 +1,39 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|runtime-url-review|20261130-v1",
+  "root_cause": "Substring URL validation, ambiguously anchored auth classification and remote script loads without integrity attributes.",
+  "prevention_rule": "Validate exact URL authority and OIDC error prefix; pin remote executable bytes with verified SRI and CORS without changing library versions. Distinguish free-text deny filters from URL authorization. Require native CI and browser validation before release.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-runtime-url-security-review.test.mjs",
+      "tests/brain-scan-external-script-integrity.test.mjs"
+    ],
+    "invariants": [
+      "No non-allowlisted host is valid post evidence; arbitrary TOKEN substring is not caller authentication failure; three external CDN scripts require matching integrity."
+    ]
+  },
+  "evidence": {
+    "tests_passed": 24,
+    "reported_findings_addressed": 4,
+    "contextual_false_positive_candidates": 1,
+    "additional_chart_hardening": true,
+    "chart_independent_publisher_provenance": false,
+    "browser_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_WEVJzQBP0Nj2"
+  }
+}

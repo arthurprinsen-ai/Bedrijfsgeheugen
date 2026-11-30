@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { loadVisualRegressionRegistry, validateProtectedPageCoverage, validateVisualRegressionRegistry } from './contract.mjs';
 import { evaluateGeometry } from './geometry.mjs';
 import { ensureParent, summarizeFailures, writeVisualRegressionReport } from './report.mjs';
+import { serveHeavyMediaLocally } from '../../ci/serve-heavy-media-locally.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -137,6 +138,8 @@ export async function runVisualRegression({ baseUrl, registryPath = 'config/ui-v
       if (routeFilter && !routeFilter.includes(pageContract.route)) continue;
       for (const viewport of registry.defaults.viewports) {
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+        // Measures CLS with a fresh context per page: no reuse.
+        await serveHeavyMediaLocally(context, { pageUrl: baseUrl });
         const page = await context.newPage();
         await installClsObserver(page);
         const url = routeUrl(baseUrl, pageContract.route);
