@@ -1,0 +1,14 @@
+{
+  "fingerprint": "content|blog|duplicate-faq-heading|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "approved-central-blog",
+  "obligation_id": "content|blog|duplicate-faq-heading|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {"failure_class": "CONTENT", "scope": "WEBSITE", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The approved text already contained the FAQ heading and the renderer and the repair added another.",
+  "correction": "The duplicate is removed and the renderer only adds the heading when it is not already there.",
+  "prevention": ["Read the repaired page live, including heading counts, before calling a content repair done."],
+  "evaluation": {"historical_replay": ["tests/brain-published-blog-faq-lines-20261130.test.mjs"]},
+  "evidence": {"tests": ["tests/brain-published-blog-faq-lines-20261130.test.mjs"], "outcome": "Live readback pending."}
+}

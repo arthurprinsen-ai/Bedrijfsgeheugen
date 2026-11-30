@@ -406,3 +406,5 @@ Fingerprint: `seo|critical-event-durable-ack|20261124-v1`. For existing generate
 ## Renderer fixes and published pages (2026-11-30)
 
 A fix in the blog renderer does not change pages that are already published. After such a fix, scan `blog/*/index.html` for the same defect and repair those pages with English cache entries (`tests/brain-published-blog-faq-lines-20261130.test.mjs`).
+
+Approved text may already contain the "Veelgestelde vragen" heading; never add it twice, and count headings in the live readback.
