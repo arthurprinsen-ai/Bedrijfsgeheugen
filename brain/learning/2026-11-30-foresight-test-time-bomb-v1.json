@@ -19,7 +19,6 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "portal-v2/tests/foresight-scenario-studio.test.mjs",
       "tests/brain-foresight-test-fixed-date-20261130.test.mjs"
     ]
   },
