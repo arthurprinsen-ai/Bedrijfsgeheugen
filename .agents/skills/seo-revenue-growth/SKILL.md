@@ -402,3 +402,7 @@ Na beschermd Required/CodeQL en Netlify CURRENT READY exact commit altijd een on
 ## Critical commercial event recovery — original BG169
 
 Fingerprint: `seo|critical-event-durable-ack|20261124-v1`. For existing generated commercial CTA and form-intent events, use the existing first-party producer and queue only. Browser delivery requires a matching event ID and durable queue ACK; an HTTP 202 alone or sendBeacon acceptance is not persisted business evidence. Retain original event ID and payload for at most one retry while consent remains granted; do not retry permanent 4xx or 429. Do not create a second tracker or send synthetic events as human traffic. Original SEO analyst decides the bounded evidence-backed change; original Engineering/website writer builds, tests and promotes through the protected route without routine reapproval. Verify durable receipt, DataHub, ONE BRAIN and Heartbeat separately; apply learning only after independently measured outcomes. Until production proof, candidate is not live and commercial effect is unknown.
+
+## Renderer fixes and published pages (2026-11-30)
+
+A fix in the blog renderer does not change pages that are already published. After such a fix, scan `blog/*/index.html` for the same defect and repair those pages with English cache entries (`tests/brain-published-blog-faq-lines-20261130.test.mjs`).
