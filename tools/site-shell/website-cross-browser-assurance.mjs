@@ -199,20 +199,21 @@ async function runInteraction(browserName,browser,interaction,route){
     const fallback=found==='#bgkopKnop'?'#bgkopMob':'#v18MobileDrawer';
     const panel=controls&&await page.locator('#'+controls).count()?page.locator('#'+controls).first():page.locator(fallback).first();
     if(!(await panel.isVisible().catch(()=>false)))violations.push(`mobile panel not visible: ${controls||fallback}`);
-    // Closing must work by touch/click, not only by toggling aria attributes.
-    const close=panel.locator('[data-bg-sitewide-close]').first();
-    if(await close.count()===0)violations.push('mobile menu has no independent close control');
-    else{
-      await close.click().catch(error=>violations.push(`close click failed: ${error.message}`));
-      await sleep(120);
-      if(await trigger.getAttribute('aria-expanded')!=='false')violations.push('mobile menu remained expanded after close');
-      if(await panel.getAttribute('aria-hidden')!=='true')violations.push('mobile menu remained visible after close');
-    }
+    // One-button navigation: the toggle that opens the menu also closes it.
+    // A separate close button inside the panel is a defect, not a requirement.
+    if(await panel.locator('[data-bg-sitewide-close]').count()>0)violations.push('mobile menu has a duplicate close control');
+    await trigger.click().catch(error=>violations.push(`close click failed: ${error.message}`));
+    await sleep(120);
+    if(await trigger.getAttribute('aria-expanded')!=='false')violations.push('mobile menu remained expanded after close');
+    if(await panel.getAttribute('aria-hidden')!=='true')violations.push('mobile menu remained visible after close');
     // Header must stay at viewport top while scrolling every public page.
-    const sticky=await page.evaluate(()=>{
+    // Pages use smooth scrolling, so measure only after the scroll has settled.
+    const sticky=await page.evaluate(async()=>{
       const header=document.querySelector('header.v17-header,nav.bgkop');
       if(!header || document.documentElement.scrollHeight<innerHeight+250)return null;
-      scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight));
+      document.documentElement.style.scrollBehavior='auto';
+      scrollTo({top:Math.min(900,document.documentElement.scrollHeight-innerHeight),behavior:'instant'});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       return {top:header.getBoundingClientRect().top,position:getComputedStyle(header).position};
     });
     if(sticky && (Math.abs(sticky.top)>4 || sticky.position!=='sticky'))violations.push(`mobile header not sticky: ${JSON.stringify(sticky)}`);
