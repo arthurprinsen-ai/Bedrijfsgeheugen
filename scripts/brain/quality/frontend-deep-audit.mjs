@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { serveHeavyMediaLocally } from '../../../tools/ci/serve-heavy-media-locally.mjs';
 
 const baseUrl = (process.env.QUALITY_BASE_URL || 'https://www.bedrijfsgeheugen.nl').replace(/\/$/, '');
 const browserNames = (process.env.QUALITY_BROWSERS || 'chromium,firefox,webkit').split(',').map(x => x.trim()).filter(Boolean);
@@ -38,6 +39,7 @@ async function main() {
     try {
       for (const viewport of viewports) {
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: 'reduce' });
+        await serveHeavyMediaLocally(context);
         for (const route of routes) {
           const page = await context.newPage();
           const localFailures = [];

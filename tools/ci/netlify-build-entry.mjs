@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { restampReleaseIdentity } from '../site-shell/restamp-release-identity.mjs';
+import { resolveFinalReleaseIdentity } from '../site-shell/release-source-identity.mjs';
 
 const PREBUILT_MARKER = '.bg-prebuilt-deploy.json';
 const PREBUILT_MANIFEST = '.bg-prebuilt-manifest.json';
@@ -32,10 +33,17 @@ const phases = Object.freeze([
   ['revenue-links','tools/seo-order-engine/apply-revenue-links.mjs'],
   ['website-coherence','tools/site-shell/finalize-website-coherence-v1.mjs'],
   ['daily-steering-positioning','tools/site-shell/apply-daily-steering-positioning.mjs'],
+  ['frisse-blik-concreet','tools/site-shell/apply-frisse-blik-concreet.mjs'],
+  ['klantcase-placeholders','tools/site-shell/remove-klantcase-placeholders.mjs'],
+  ['oplossingen-wat-je-overhoudt','tools/site-shell/apply-oplossingen-wat-je-overhoudt.mjs'],
+  ['business-os-positioning','tools/site-shell/apply-business-os-positioning.mjs'],
   ['cms-runtime','tools/site-shell/apply-cms-runtime.mjs'],
   ['sitemap','tools/genereer-sitemap.mjs'],
   ['locale-validation','tools/seo-order-engine/validate-locales.mjs'],
   ['checkout-final-contract','tools/site-shell/checkout-build-integrity.mjs','verify'],
+  // Publish only explicit, read-only browser calculations under /portal-v2/;
+  // keep /brain/* and /platform/* blocked for all other source files.
+  ['portal-safe-runtime','tools/ci/build-portal-public-runtime.mjs'],
   ['release-evidence','tools/bouw-release-evidence.mjs'],
 ]);
 
@@ -123,13 +131,43 @@ async function runFullBuild({cacheOnlyPatch=''}={}) {
     }
   }
   // Publish independently observable deployment identity on normal builds too.
-  const commitRef=String(process.env.COMMIT_REF||'').trim();
+  const providedCommit=String(process.env.COMMIT_REF||'').trim();
   const context=String(process.env.CONTEXT||'').trim();
   const deployId=String(process.env.DEPLOY_ID||'').trim();
-  if(context==='production'&&HEX40.test(commitRef)&&deployId){
+  // Native Netlify builds can omit COMMIT_REF; use the checked-out Git HEAD,
+  // never a manually configured or stale release SHA. Fail closed otherwise.
+  const gitHeadResult=spawnSync('git',['rev-parse','--verify','HEAD'],{
+    cwd:process.cwd(),encoding:'utf8',timeout:5000,
+  });
+  const gitHead=gitHeadResult.status===0?String(gitHeadResult.stdout||'').trim():'';
+  if(providedCommit && !HEX40.test(providedCommit)) throw new Error('PRODUCTION_RELEASE_COMMIT_REF_INVALID');
+  // GitHub PR parity checks out a synthetic merge commit while COMMIT_REF is
+  // intentionally the candidate PR head. Only native provider builds require
+  // checkout HEAD equality; retain the explicit candidate identity in CI.
+  if(process.env.GITHUB_ACTIONS!=='true'&&HEX40.test(providedCommit)&&HEX40.test(gitHead)&&providedCommit.toLowerCase()!==gitHead.toLowerCase()){
+    throw new Error('PRODUCTION_RELEASE_GIT_HEAD_MISMATCH');
+  }
+  let commitRef=providedCommit||gitHead;
+  if(context==='production'){
+    // The earlier release-evidence phase has already resolved source identity.
+    // Never overwrite that attestation with an unrelated temporary build HEAD.
+    let markerText='';
+    try{markerText=await readFile('.bg-source-commit','utf8');}
+    catch(error){if(error?.code!=='ENOENT')throw error;}
+    const releaseEvidence=JSON.parse(await readFile('release.json','utf8'));
+    const originResult=spawnSync('git',['remote','get-url','origin'],{
+      cwd:process.cwd(),encoding:'utf8',timeout:5000,
+    });
+    const remoteMainResult=spawnSync('git',['rev-parse','--verify','refs/remotes/origin/main'],{
+      cwd:process.cwd(),encoding:'utf8',timeout:5000,
+    });
+    commitRef=resolveFinalReleaseIdentity({
+      env:process.env,markerText,existingRelease:releaseEvidence,gitHead,
+      gitOrigin:originResult.status===0?String(originResult.stdout||'').trim():'',
+      gitRemoteMain:remoteMainResult.status===0?String(remoteMainResult.stdout||'').trim():'',
+    });
+    if(!deployId) throw new Error('PRODUCTION_RELEASE_DEPLOY_ID_MISSING');
     await restampReleaseIdentity({root:process.cwd(),commitRef,context,deployId});
-  }else if(context==='production'){
-    throw new Error('PRODUCTION_RELEASE_IDENTITY_UNAVAILABLE');
   }
   const profile={
     contract:'NETLIFY_BUILD_PROFILE_V1',

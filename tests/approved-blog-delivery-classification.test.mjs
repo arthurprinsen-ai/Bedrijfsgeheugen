@@ -6,6 +6,7 @@ import { createDeliveryPlan } from '../tools/brain-delivery-system.mjs';
 test('approved blog publisher family and recovery tests stay classified as governed content delivery', async () => {
   const policy = JSON.parse(await readFile('config/brain-delivery-system.json', 'utf8'));
   const paths = [
+    'scripts/publish_approved_blog.py',
     'scripts/publish_approved_blog_v2_core.py',
     'scripts/publish_approved_blog_v2_future_helper.py',
     'tests/approved-blog-stale-reconciliation.test.mjs',

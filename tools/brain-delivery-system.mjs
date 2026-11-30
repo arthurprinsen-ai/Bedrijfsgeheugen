@@ -23,6 +23,7 @@ const SCOPED_CONTROL_PLANE_LANES = Object.freeze({
   'tools/growth-intelligence/decision-core.test.mjs': 'automation',
   'tools/growth-intelligence/heartbeat-adapter.mjs': 'automation',
   'tools/growth-intelligence/heartbeat-adapter.test.mjs': 'automation',
+  'tools/growth-intelligence/brain-records-store.mjs': 'automation',
   'tools/growth-intelligence/learning-store.mjs': 'automation',
   'tools/growth-intelligence/learning-store.test.mjs': 'automation',
 
@@ -39,6 +40,10 @@ const SCOPED_CONTROL_PLANE_LANES = Object.freeze({
   'tools/brain/agent-skill-execution-evidence.mjs': 'automation',
   'tests/agent-skill-execution-evidence.test.mjs': 'automation',
   'tests/brain-agent-skill-execution-evidence.test.mjs': 'automation',
+  'tools/brain/attested-agent-run-payload.mjs': 'automation',
+  'tests/brain-attested-agent-run-payload.test.mjs': 'automation',
+  'tools/brain/trusted-skill-loader.mjs': 'automation',
+  'tests/brain-trusted-skill-loader.test.mjs': 'automation',
   'brain/policies/powerhouse-agent-continuity-v1.json': 'automation',
   'tools/delivery/predictive-controller.mjs': 'automation',
   'tools/ci/netlify-ignore-build.mjs': 'backend',
