@@ -47,7 +47,9 @@ def render(raw):
   if ls and all(re.match(r'^-\s+',x) for x in ls):out.append('    <ul>'+''.join(f"<li>{inline(re.sub(r'^-\s+','',x))}</li>" for x in ls)+'</ul>');continue
   if ls and all(re.match(r'^\d+\.\s+',x) for x in ls):out.append('    <ol>'+''.join(f"<li>{inline(re.sub(r'^\d+\.\s+','',x))}</li>" for x in ls)+'</ol>');continue
   out.append(f'    <p{" class=\"lead\"" if first else ""}>'+ '<br>'.join(inline(x) for x in ls)+'</p>'); first=False
- if faqs:out.append('    <h2>Veelgestelde vragen</h2>');out.extend(f'    <p><strong>{inline(q)}</strong><br>{inline(a)}</p>' for q,a in faqs)
+ if faqs:
+  if not out or out[-1]!='    <h2>Veelgestelde vragen</h2>':out.append('    <h2>Veelgestelde vragen</h2>')
+ if faqs:out.extend(f'    <p><strong>{inline(q)}</strong><br>{inline(a)}</p>' for q,a in faqs)
  return '\n\n'.join(out)
 def one(pat,repl,text,flags=0):
  x,n=re.subn(pat,repl,text,count=1,flags=flags)
