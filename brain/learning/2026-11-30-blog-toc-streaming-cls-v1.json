@@ -1,0 +1,32 @@
+{
+  "fingerprint": "website|cls|blog-toc-has-streaming|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|cls|blog-toc-has-streaming|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "PROGRESSIVE_PARSE_HAS_SELECTOR_LAYOUT_SHIFT",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The table of contents layout depended on .wrap:has(>section). On long blog pages the first paint happens before the section is parsed, so the floated sidebar later became a full-width bar (CLS 0.12).",
+  "correction": "Style the generated table of contents by its own position, without the :has condition. Final computed styles are unchanged.",
+  "prevention": [
+    "Layout above the fold does not use selectors that depend on content parsed later."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-cls-toc-streaming-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-website-cls-toc-streaming-20261130.test.mjs",
+      "tests/brain-website-layout-shift-evidence-20261022.test.mjs"
+    ],
+    "outcome": "Chunked load of the failing page: CLS 0.12 before, 0 after at 1440px. Production readback is pending."
+  }
+}
