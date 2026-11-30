@@ -1,0 +1,23 @@
+{
+  "fingerprint": "automation|regulation-data|stale-and-wrong-published-figure|20261130-v1",
+  "obligation_id": "automation|regulation-data|stale-and-wrong-published-figure|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "regelgeving-bijwerken",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": { "failure_class": "ASSURANCE", "scope": "WEBSITE", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "The reference date stayed at 19 September while the updater failed, and the large company AI figure was the 2024 value for 500+ employees under a 2025 label for 250+.",
+  "correction": "Deadlines rechecked against official sources, large company figure set to the CBS 2025 value 66.2%, source baseline refreshed.",
+  "prevention": ["Check each published figure against the year and size class shown next to it"],
+  "evaluation": { "historical_replay": ["tests/brain-regulation-published-data-20261130.test.mjs"] },
+  "evidence": {
+    "sources": [
+      "https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act",
+      "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "https://www.rijksoverheid.nl/actueel/nieuws/2026/08/15/cyberbeveiligingswet-en-wet-weerbaarheid-kritieke-entiteiten-vanaf-vandaag-van-kracht",
+      "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
+      "https://www.cbs.nl/nl-nl/longread/rapportages/2026/gebruik-van-ai-technologie-door-nederlandse-microbedrijven/2-gebruik-ai-technologie"
+    ],
+    "outcome": "Live readback pending."
+  }
+}
