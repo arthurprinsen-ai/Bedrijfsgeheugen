@@ -11,13 +11,13 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-runtime-edge-http-replay.test.ts"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "shadow": [
-      "tests/brain-runtime-edge-http-replay.test.ts"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "canary": [
-      "tests/brain-runtime-edge-http-replay.test.ts"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "invariants": [
       "A reply_post action source URL equals the exact validated post URL; invalid post URLs create no suggested action."
@@ -30,6 +30,7 @@
     "parent_native_build_success": true,
     "native_ci_for_new_commit_verified": false,
     "production_verified": false,
-    "composio_receipt": "log_wHHDUtUgSUL6"
+    "composio_receipt": "log_wHHDUtUgSUL6",
+    "canonical_test_path_repaired": true
   }
 }

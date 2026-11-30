@@ -11,13 +11,13 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/seo-order-locale-revenue-v1.test.mjs"
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
     ],
     "shadow": [
-      "tests/seo-order-locale-revenue-v1.test.mjs"
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
     ],
     "canary": [
-      "tests/seo-order-locale-revenue-v1.test.mjs"
+      "tests/brain-seo-candidate-validation-gate.test.mjs"
     ],
     "invariants": [
       "Single entity decoding remains required; generated locale validation remains mandatory."
@@ -31,6 +31,7 @@
     "indexed_pages": 263,
     "sitemap_canonicals": 269,
     "production_verified": false,
-    "composio_receipt": "log_SS_hCK3wYm2y"
+    "composio_receipt": "log_SS_hCK3wYm2y",
+    "canonical_test_path_repaired": true
   }
 }

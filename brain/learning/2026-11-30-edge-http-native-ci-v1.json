@@ -11,13 +11,13 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-runtime-edge-http-replay.test.ts"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "shadow": [
-      ".github/workflows/lane-backend.yml"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "canary": [
-      ".github/workflows/lane-backend.yml"
+      "tests/brain-runtime-edge-http-gate.test.mjs"
     ],
     "invariants": [
       "Runtime dependency integrity is checked before execution; failing Edge HTTP test blocks selected backend lane."
@@ -29,6 +29,7 @@
     "exact_step_replayed": true,
     "native_ci_verified": false,
     "production_verified": false,
-    "composio_receipt": "log_gd__ZMM88GTu"
+    "composio_receipt": "log_gd__ZMM88GTu",
+    "canonical_test_path_repaired": true
   }
 }
