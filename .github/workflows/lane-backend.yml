@@ -108,5 +108,9 @@ jobs:
           tests/supabase-bg-opdrachtenradar-v1.test.mjs
           tests/regulatory-organism-feed.test.mjs
           tests/saas-pricing-entitlements.test.mjs
+      - name: Verify Powerhouse Edge HTTP evidence binding
+        timeout-minutes: 3
+        shell: bash
+        run: bash tools/ci/verify-powerhouse-edge-http.sh
       - name: Verify deterministic Quality Intelligence contract
         run: node scripts/brain/powerhouse-quality-intelligence.mjs --check

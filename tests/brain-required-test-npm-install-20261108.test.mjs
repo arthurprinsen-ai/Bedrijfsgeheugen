@@ -23,6 +23,16 @@ test('preflight installs dependencies without lifecycle scripts', () => {
   assert.match(body, /npm install --ignore-scripts /);
 });
 
+test('preflight dependency installation precedes learning and changed-file replay for every admitted candidate', () => {
+  const install = required.indexOf('- name: Install runtime dependencies for the unwired contracts');
+  const learning = required.indexOf('- name: Evaluate changed Brain learning before protected merge');
+  const changed = required.indexOf('- name: Run tests that read changed files before merge');
+  assert.ok(install >= 0 && install < learning && learning < changed);
+  const body = stepBody(required, 'Install runtime dependencies for the unwired contracts');
+  assert.doesNotMatch(body, /^\s*if: steps\.integration\.outputs\.full_shared_suite/m);
+  assert.match(body, /NPM_INSTALL_ETARGET_REVALIDATE_ONCE/);
+});
+
 test('the backend lane keeps installing without lifecycle scripts', () => {
   const body = stepBody(backend, 'Install runtime dependencies for backend contracts');
   assert.match(body, /npm install --ignore-scripts /);
@@ -68,4 +78,15 @@ test('everyday dependency and workflow wording does not fire the install rule', 
     const fired = matchPlannedAction({ action, ...knowledge }).matches.filter(match => match.ruleId === RULE);
     assert.deepEqual(fired, [], `false positive on: ${action}`);
   }
+});
+
+test('website static job installs dependencies without lifecycle scripts before SEO parser contracts',()=>{
+  const staticJob=website.slice(website.indexOf('\n  static:'));
+  const install=staticJob.indexOf('- name: Install declared dependencies for website static contracts');
+  const contracts=staticJob.indexOf('- name: Verify normal and high-risk website static contracts');
+  assert.ok(install>=0 && install<contracts);
+  const body=stepBody(staticJob,'Install declared dependencies for website static contracts');
+  assert.match(body,/npm install --ignore-scripts --prefer-offline/);
+  assert.match(body,/timeout-minutes: 8/);
+  assert.doesNotMatch(body,/continue-on-error|^\s*if:/m);
 });

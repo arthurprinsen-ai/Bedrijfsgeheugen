@@ -33,9 +33,8 @@ function replaceAnchorByText(html, textPattern, { href, text, attr }) {
   return { html: out, changed };
 }
 
-function transformHome(input) {
+export function transformHome(input) {
   let html = String(input);
-  if (/data-money-primary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/zelfscan["']/i.test(html) && /Geen formulier\\. Geen e-mail\\. Geen verplichting\\. Meteen resultaat\\./i.test(html)) return html;
 
   const homeStart = html.indexOf('id="view-home"');
   if (homeStart < 0) throw new Error('money-page conversion: generated homepage view-home not found');
@@ -43,6 +42,15 @@ function transformHome(input) {
   if (homeEnd < 0) throw new Error('money-page conversion: generated homepage main boundary not found');
 
   let scope = html.slice(homeStart, homeEnd);
+  // A replay must recognize the complete prior projection, not stale copy elsewhere.
+  const primaryReady = /<a\b[^>]*data-money-primary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/zelfscan["']/i.test(scope);
+  const secondaryReady = /<a\b[^>]*data-money-secondary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/portal-v2\/["']/i.test(scope);
+  const riskReady = /<p\b[^>]*data-money-risk-reversal=["']true["'][^>]*>\s*<strong>Geen formulier\. Geen e-mail\. Geen verplichting\. Meteen resultaat\.<\/strong>/i.test(scope);
+  if (primaryReady && secondaryReady && riskReady) return html;
+  if (primaryReady || secondaryReady || scope.includes('data-money-risk-reversal')) {
+    throw new Error('money-page conversion: incomplete prior homepage projection');
+  }
+
   const primary = replaceAnchorByText(scope, /^Doe de gratis zelfscan$/i, {
     href: 'https://www.bedrijfsgeheugen.nl/zelfscan',
     text: 'Ontdek gratis waar je bedrijf lekt →',
@@ -80,7 +88,8 @@ export function ensureHomeFreeWorkbook(input) {
   if (homeStart < 0 || homeEnd < 0) throw new Error('free workbook: generated homepage view not found');
   const scope = html.slice(homeStart, homeEnd);
   if (scope.includes('data-bg-free-seven-leaks-v1')) {
-    if (!scope.includes('href="/assets/downloads/7-verborgen-bedrijfslekken.pdf"')) {
+    const offer = scope.match(/<p\b[^>]*data-bg-free-seven-leaks-v1(?:\s|>)[\s\S]*?<\/p>/i)?.[0] || '';
+    if (!/<a\b[^>]*href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/assets\/downloads\/7-verborgen-bedrijfslekken\.pdf["']/i.test(offer)) {
       throw new Error('free workbook: existing marker has no valid download asset');
     }
     return html;
@@ -94,15 +103,19 @@ export function ensureHomeFreeWorkbook(input) {
   return html.slice(0, insertAt) + FREE_WORKBOOK_CTA + html.slice(insertAt);
 }
 
-function transformProduct(input) {
+export function transformProduct(input) {
   let html = String(input);
-  if (/data-money-primary[^>]+href=["']\/frisse-blik["']/i.test(html) && /30 minuten, geen verplichting/i.test(html)) return html;
 
   const mainStart = html.indexOf('<main');
   const mainEnd = html.indexOf('</main>', mainStart);
   if (mainStart < 0 || mainEnd < 0) throw new Error('money-page conversion: generated product main not found');
 
   let scope = html.slice(mainStart, mainEnd);
+  const priorPath = /<div\b[^>]*data-money-order-path=["']money-page-order-conversion-v2["'][^>]*>/i.test(scope);
+  const priorPrimary = /<a\b[^>]*data-money-primary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/frisse-blik["']/i.test(scope);
+  if (priorPath && priorPrimary && /30 minuten, geen verplichting/i.test(scope)) return html;
+  if (priorPath) throw new Error('money-page conversion: incomplete prior product projection');
+
   const introNeedle = '<p class="intro">';
   const introStart = scope.indexOf(introNeedle);
   if (introStart < 0) throw new Error('money-page conversion: generated product intro not found');

@@ -1,0 +1,36 @@
+{
+  "status": "CANDIDATE_TEST_ONLY",
+  "fingerprint": "delivery|security|edge-post-evidence-binding|20261130-v1",
+  "root_cause": "Validated LinkedIn source and persisted action source were selected from different alias precedence chains.",
+  "prevention_rule": "Bind persisted post action source directly to the validated decision evidence; test end-to-end ingest with conflicting aliases and no actual provider access.",
+  "compiler": {
+    "failure_class": "SECURITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-runtime-edge-http-gate.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-runtime-edge-http-gate.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-runtime-edge-http-gate.test.mjs"
+    ],
+    "invariants": [
+      "A reply_post action source URL equals the exact validated post URL; invalid post URLs create no suggested action."
+    ]
+  },
+  "evidence": {
+    "deno_typecheck_passed": true,
+    "http_integration_passed": true,
+    "parent_native_build_run": 46325192077,
+    "parent_native_build_success": true,
+    "native_ci_for_new_commit_verified": false,
+    "production_verified": false,
+    "composio_receipt": "log_wHHDUtUgSUL6",
+    "canonical_test_path_repaired": true
+  }
+}

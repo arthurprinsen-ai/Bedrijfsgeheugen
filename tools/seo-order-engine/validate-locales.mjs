@@ -1,3 +1,4 @@
+import { parse } from 'parse5';
 import { readFile, glob } from 'node:fs/promises';
 import { loadRegistry, ORIGIN } from './registry.mjs';
 
@@ -7,16 +8,26 @@ function escRe(v){return String(v||'').replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');}
 function attr(tag,name){const m=String(tag||'').match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`,'i'));return m?(m[1]??m[2]??''):'';}
 function headOf(html){return String(html).match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';}
 function canonicalOf(html){const tag=[...headOf(html).matchAll(/<link\b[^>]*>/gi)].find(m=>/(?:^|\s)canonical(?:\s|$)/i.test(attr(m[0],'rel')))?.[0]||'';return attr(tag,'href');}
-function meta(html,name){const tag=[...headOf(html).matchAll(/<meta\b[^>]*>/gi)].find(m=>String(attr(m[0],'name')).toLowerCase()===String(name).toLowerCase())?.[0]||'';return decodeHtml(attr(tag,'content'));}
-function decodeHtml(value){
-  return String(value??'')
-    .replace(/&amp;/g,'&')
-    .replace(/&quot;/g,'"')
-    .replace(/&#39;|&apos;/g,"'")
-    .replace(/&lt;/g,'<')
-    .replace(/&gt;/g,'>');
+// Inspect parsed head elements. HTML entities are decoded once by the parser.
+function headElements(html){
+  const root=parse(String(html??''));
+  const document=root.childNodes.find(node=>node.tagName==='html');
+  return document?.childNodes.find(node=>node.tagName==='head')?.childNodes||[];
 }
-function titleOf(html){return decodeHtml(String(headOf(html).match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').replace(/<[^>]+>/g,'')).trim();}
+export function readLocaleMetadata(html){
+  const children=headElements(html);
+  const title=children.find(node=>node.tagName==='title');
+  const values=Object.create(null);
+  for(const node of children){
+    if(node.tagName!=='meta')continue;
+    const name=node.attrs.find(a=>a.name==='name')?.value.toLowerCase();
+    const content=node.attrs.find(a=>a.name==='content')?.value||'';
+    if(name&&!Object.hasOwn(values,name))values[name]=content;
+  }
+  return {title:(title?.childNodes||[]).filter(node=>node.nodeName==='#text').map(node=>node.value).join('').trim(),values};
+}
+function meta(html,name){return readLocaleMetadata(html).values[String(name).toLowerCase()]||'';}
+function titleOf(html){return readLocaleMetadata(html).title;}
 function hasHrefLang(html,lang,url){const re=new RegExp(`<link\\b(?=[^>]*rel=(?:"alternate"|'alternate'))(?=[^>]*hreflang=(?:"${escRe(lang)}"|'${escRe(lang)}'))(?=[^>]*href=(?:"${escRe(url)}"|'${escRe(url)}'))[^>]*>`,'i');return re.test(headOf(html));}
 function hasLink(html,url){const q=escRe(url);return new RegExp(`<a\\b[^>]*href=(?:"${q}"|'${q}')`,'i').test(String(html));}
 function localized(source,locale){if(locale==='nl')return source;const path=source.slice(ORIGIN.length)||'/';return ORIGIN+'/en'+(path==='/'?'/':path);}

@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const runtime=readFileSync('supabase/functions/powerhouse-runtime/index.ts','utf8');
+const start=runtime.indexOf('function isDirectLinkedInPostUrl('),end=runtime.indexOf('function groundedDecision(',start);
+assert.ok(start>=0&&end>start);
+const exact=runtime.slice(start,end).replace('source:string):boolean','source)');
+const validate=new Function(exact+'\nreturn isDirectLinkedInPostUrl;')();
+for(const url of ['https://www.linkedin.com/posts/example-123','https://linkedin.com/feed/update/urn:li:activity:123/','https://www.linkedin.com/pulse/example?trk=feed'])test('accept '+url,()=>assert.equal(validate(url),true));
+for(const url of ['https://example.org/linkedin.com/posts/x','https://linkedin.com.example.org/posts/x','https://evil-linkedin.com/posts/x','https://www.linkedin.com@evil.example/posts/x','https://user@www.linkedin.com/posts/x','http://www.linkedin.com/posts/x','https://www.linkedin.com:8443/posts/x','https://www.linkedin.com/posts/','https://www.linkedin.com/company/example','https://example.org/?q=linkedin.com/posts/x','https://www.linkedin.com\\@evil.example/posts/x','https://www.linkedin.com/posts/a b','not a URL'])test('reject '+url,()=>assert.equal(validate(url),false));
+test('actual decision gate calls exact validator',()=>assert.ok(runtime.includes('if(!text||!isDirectLinkedInPostUrl(source))')));
+const evidence=readFileSync('netlify/functions/powerhouse-control-plane-evidence.mjs','utf8');
+const expr=evidence.match(/const authError=([^;]+);/)[1];const classify=new Function('message','return '+expr);
+test('OIDC errors remain 401 classifications',()=>assert.equal(classify('OIDC_TOKEN_MALFORMED'),true));
+test('unrelated upstream TOKEN text is not authentication classification',()=>assert.equal(classify('CONTROL_PLANE_EDGE_FAILED:422:TOKEN'),false));
+test('missing service configuration is not caller auth failure',()=>assert.equal(classify('BG_PORTAL_EU_SERVICE_TOKEN_MISSING'),false));

@@ -1,3 +1,4 @@
+import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import { chromium } from 'playwright';
 
 const baseUrl = String(process.env.UI_VR_BASE_URL || '').replace(/\/$/, '');
@@ -5,6 +6,7 @@ if (!baseUrl) throw new Error('UI_VR_BASE_URL ontbreekt');
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+await serveHeavyMediaLocally(page, { pageUrl: baseUrl, reuse: true });
 
 async function clickStableTab(selector) {
   const tab = page.locator(selector);
