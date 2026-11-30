@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql=readFileSync(new URL('../supabase/migrations/20261028071500_growth_traffic_quality_v1.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261130063100_growth_traffic_quality_v1.sql',import.meta.url),'utf8');
 
 test('historical replay: views classify verified humans, flagged robots, probable bots and the rest',()=>{
   for(const cls of ['robot_flagged','verified_human','probable_bot','unverified'])assert.match(sql,new RegExp(`'${cls}'`));
