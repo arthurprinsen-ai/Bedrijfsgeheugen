@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|recovery-prioritizer-oldest-terminal-owner|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The read-only PR prioritizer ranked candidates by prior drift refresh count before lease age, allowing a newer dependent candidate that shares netlify.toml to consume the single recovery slot before its older blocker. It also ranked regulatory source observations as terminal delivery candidates.",
+  "evidence": {
+    "supervisor_run": 46595121012,
+    "older_owner_pr": 6279,
+    "dependent_pr": 6288,
+    "shared_material_path": "netlify.toml",
+    "older_created_at": "2026-11-30T19:52:20Z",
+    "dependent_created_at": "2026-11-30T21:19:17Z",
+    "source_observation_pr": 6264,
+    "local_regression_replay": "passed",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "tools/delivery/recovery-pr-prioritizer.mjs"
+  ],
+  "prevention": {
+    "oldest_terminal_owner_first": true,
+    "source_observation_excluded_from_terminal_delivery": true,
+    "drift_budget_is_tiebreaker_not_primary_rank": true,
+    "mutation_authority": false
+  },
+  "remaining": "Protected CI, merge, refreshed #6279 branch, new Required, and independent production readback remain pending."
+}
