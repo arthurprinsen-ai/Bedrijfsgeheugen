@@ -47,6 +47,7 @@ jobs:
           BG_SEO_WEBHOOK: ${{ secrets.BG_SEO_WEBHOOK }}
         continue-on-error: true
         run: |
+          set -euo pipefail
           if [ "${{ inputs.alles }}" = "true" ]; then
             python3 tools/seo-controle.py --alles | tee uitkomst.txt
           else
@@ -55,6 +56,7 @@ jobs:
 
       - name: Sitemap en redirects valideren en committen
         id: commit
+        if: steps.controle.outcome == 'success'
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
@@ -76,12 +78,12 @@ jobs:
 
           git config user.name "SEO-poortwachter"
           git config user.email "actions@users.noreply.github.com"
-          git add sitemap.xml netlify.toml
-          git commit -m "SEO-poortwachter: sitemap en redirects bijgewerkt"
-
           export CHANGED_FILES="$(printf '%s\n' "${changed[@]}")"
-          CANDIDATE_BRANCH=$(node --input-type=module - <<'NODE'
+          node --input-type=module - <<'NODE' > "$RUNNER_TEMP/seo-writer-bundle.json"
           import { createWriterCandidate, validateWriterCandidate } from './scripts/ci/repo-writer-candidate.mjs';
+          import { writeSeoWriterReleaseBundle } from './scripts/ci/seo-writer-release-bundle.mjs';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
           const files = String(process.env.CHANGED_FILES || '').split('\n').filter(Boolean).sort();
           const candidate = createWriterCandidate({
             writer: 'seo-controle',
@@ -92,9 +94,17 @@ jobs:
             rollbackSha: process.env.BASE_SHA,
           });
           validateWriterCandidate(candidate);
-          console.log(candidate.branch);
+          const patch = execFileSync('git', ['diff', '--binary', '--', ...files]);
+          const patchSha256 = createHash('sha256').update(patch).digest('hex');
+          console.log(JSON.stringify(writeSeoWriterReleaseBundle({ candidate, patchSha256 })));
           NODE
-          )
+          CANDIDATE_BRANCH=$(jq -er '.branch' "$RUNNER_TEMP/seo-writer-bundle.json")
+          jq -er '.body' "$RUNNER_TEMP/seo-writer-bundle.json" > "$RUNNER_TEMP/seo-writer-pr-body.md"
+          mapfile -t bundle_paths < <(jq -er '.paths[]' "$RUNNER_TEMP/seo-writer-bundle.json")
+          git add -- "${bundle_paths[@]}"
+          diff -u <(printf '%s\n' "${bundle_paths[@]}" | sort) <(git diff --cached --name-only | sort)
+          git diff --quiet
+          git commit -m "SEO-poortwachter: sitemap en redirects bijgewerkt"
           echo "candidate_branch=$CANDIDATE_BRANCH" >> "$GITHUB_OUTPUT"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
@@ -123,7 +133,7 @@ jobs:
             --base main \
             --head "$CANDIDATE_BRANCH" \
             --title "SEO candidate $GITHUB_RUN_ID" \
-            --body "BRAIN-DELIVERY-v2 candidate uit seo-controle. Base SHA: $BASE_SHA. Deze workflow pusht of merge't nooit rechtstreeks naar main; BG169 is productieautoriteit."
+            --body-file "$RUNNER_TEMP/seo-writer-pr-body.md"
 
       - name: Dispatch immutable read-only writer shadow
         if: steps.commit.outputs.changed == 'true'
