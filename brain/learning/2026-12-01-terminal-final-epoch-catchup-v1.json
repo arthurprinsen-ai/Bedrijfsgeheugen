@@ -10,7 +10,7 @@
     "machine_enforceable": true,
     "security_sensitive": true
   },
-  "root_cause": "The original terminal-delivery recovery supervisor correctly stops ordinary main-drift refreshes at 2, but the protected terminal merge has no narrowly bounded path for a final disjoint main epoch. PR #6279 was refreshed twice and then blocked after unrelated PR #6287 merged. Its exact-head Required, CodeQL, Netlify, redirect/header and browser checks were green, yet the handoff rejected BEHIND_MAIN. The final catch-up guard adds no general budget: it admits only PR #6279 with the exact terminal owner and obligation, an upstream delta of at most two commits, complete zero path/rename/contract overlap evidence, no active Required or CodeQL runs, all exact-head checks green, and a persistent single-use marker. The first BRAIN backend run also detected malformed shell escaping and a misindented heredoc. The repaired workflow now replays the original literal-block syntax test and reads the real lease epoch and obligation separately. The automation suite rejected the overly broad active-run predicate; native pull_request matching is preserved, and exact-head workflow_dispatch matching is explicit.",
+  "root_cause": "The original terminal-delivery recovery supervisor correctly stops ordinary main-drift refreshes at 2, but the protected terminal merge has no narrowly bounded path for a final disjoint main epoch. PR #6279 was refreshed twice and then blocked after unrelated PR #6287 merged. Its exact-head Required, CodeQL, Netlify, redirect/header and browser checks were green, yet the handoff rejected BEHIND_MAIN. The final catch-up guard adds no general budget: it admits only PR #6279 with the exact terminal owner and obligation, an upstream delta of at most two commits, complete zero path/rename/contract overlap evidence, no active Required or CodeQL runs, all exact-head checks green, and a persistent single-use marker. The first BRAIN backend run also detected malformed shell escaping and a misindented heredoc. The repaired workflow now replays the original literal-block syntax test and reads the real lease epoch and obligation separately. The automation suite rejected the overly broad active-run predicate; native pull_request matching is preserved, and exact-head workflow_dispatch matching is explicit. A provider readback showed terminal authority recorded a later main epoch than the candidate base. The guard now requires exact complete bounded first-parent ancestry ending at the captured current main, and accepts only epochs on that proven chain. This does not change the normal refresh cap or one-time USED marker.",
   "evidence": {
     "seo_owner_pr": 6279,
     "control_plane_pr": 6294,
@@ -23,11 +23,14 @@
     "final_catchup_allowance": 1,
     "upstream_commit_limit": 2,
     "exact_head_check_count": 13,
-    "local_regression_replay": "41/41 original delivery supervisor and final catch-up tests passed; native PR predicate restored and exact-head workflow_dispatch separately recognized",
+    "local_regression_replay": "42/42 tests; historical provider ancestry/check replay passed with simulated inactive and zero contract overlap inputs",
     "production_verified": false,
     "failed_backend_run": 46605946832,
     "failed_backend_job": 142499229502,
-    "automation_failure_job": 142508918482
+    "automation_failure_job": 142508918482,
+    "real_owner_epoch": "262df89c1b12911872f34ccef918a55741c9079b",
+    "real_candidate_base": "d627685b241c891d80f7085211bd828b10239735",
+    "main_chain_commit_count": 1
   },
   "evaluation": {
     "historical_replay": [

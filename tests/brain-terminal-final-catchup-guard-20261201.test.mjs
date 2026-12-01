@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {evaluateFinalEpochCatchup,REQUIRED_FINAL_CHECKS} from '../tools/delivery/terminal-final-catchup-guard.mjs';
-const base='d'.repeat(40),head='7'.repeat(40);
+const base='d'.repeat(40),head='7'.repeat(40),epoch='2'.repeat(40),nextEpoch='3'.repeat(40);
 const checks=REQUIRED_FINAL_CHECKS.map((name,i)=>({name,head_sha:head,status:'completed',conclusion:'success',completed_at:new Date(1000+i).toISOString()}));
 function fixture(overrides={}) {
   return {
-    prNumber:6279,obligationId:'obligation-1',headSha:head,baseSha:base,activeRunCount:0,
+    prNumber:6279,obligationId:'obligation-1',headSha:head,baseSha:base,currentMainSha:epoch,activeRunCount:0,
     lease:{state:'TERMINAL_DELIVERY',owner:'powerhouse-terminal-delivery',head,obligation:'obligation-1',mainEpoch:base,driftRefreshes:2,finalCatchup:'NONE'},
-    mainDiff:{status:'ahead',ahead_by:1,behind_by:0,merge_base_commit:{sha:base},files:[{filename:'tools/delivery/recovery-supervisor-owner.mjs'}]},
+    mainDiff:{status:'ahead',ahead_by:1,total_commits:1,commits:[{sha:epoch,parents:[{sha:base}]}],behind_by:0,merge_base_commit:{sha:base},files:[{filename:'tools/delivery/recovery-supervisor-owner.mjs'}]},
     candidateDiff:{status:'ahead',ahead_by:3,behind_by:0,merge_base_commit:{sha:base},files:[{filename:'netlify.toml'},{filename:'brain/learning/seo.json'}]},
     pathOverlap:[],contractOverlap:[],checkRuns:checks,...overrides
   };
@@ -76,4 +76,17 @@ test('supervisor deduplicates native PR and exact-head workflow dispatches indep
  assert.ok(w.includes('(.head_sha==$head and .event=="pull_request") or'));
  assert.ok(w.includes('(.head_sha==$head and .event=="workflow_dispatch") or'));
  assert.ok(w.includes('contains("PR #"+$pr+" "+$head)'));
+});
+
+test('accepts a later lease epoch only when the exact bounded protected main chain proves it',()=>{
+ const x=fixture();
+ const later={...x.lease,mainEpoch:epoch};
+ assert.equal(evaluateFinalEpochCatchup({...x,lease:later}).allowed,true);
+ const next={...x.mainDiff,ahead_by:2,total_commits:2,commits:[...x.mainDiff.commits,{sha:nextEpoch,parents:[{sha:epoch}]}]};
+ assert.equal(evaluateFinalEpochCatchup({...x,lease:later,mainDiff:next,currentMainSha:nextEpoch}).allowed,true);
+ const unknown={...later,mainEpoch:'9'.repeat(40)};
+ assert.ok(evaluateFinalEpochCatchup({...x,lease:unknown}).reasons.includes('LEASE_MAIN_EPOCH_MISMATCH'));
+ assert.ok(evaluateFinalEpochCatchup({...x,lease:later,mainDiff:{...x.mainDiff,commits:[]}}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
+ assert.ok(evaluateFinalEpochCatchup({...x,lease:later,mainDiff:{...x.mainDiff,commits:[{sha:epoch,parents:[{sha:'9'.repeat(40)}]}]}}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
+ assert.ok(evaluateFinalEpochCatchup({...x,lease:later,currentMainSha:nextEpoch}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
 });

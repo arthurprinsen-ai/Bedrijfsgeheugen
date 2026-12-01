@@ -501,12 +501,12 @@ jobs:
                     --arg leaseObligation "$lease_obligation" --arg obligationId "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" \
                     --arg leaseMainEpoch "$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)" \
                     --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \
-                    --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" \
+                    --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" --arg currentMainSha "$refresh_main_sha" \
                     --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \
                     --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \
                     --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\n")|map(select(length>0))')" \
                     --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \
-                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
+                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
                   if FINAL_CATCHUP_INPUT="$final_guard_input" node --input-type=module - <<'NODE'
           import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
           const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
