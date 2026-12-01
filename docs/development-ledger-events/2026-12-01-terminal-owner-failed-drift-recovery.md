@@ -1,0 +1,5 @@
+# Terminal owner recovery: stale failed gate must not strand the original writer
+
+Observed #6279: exact terminal lease retained, six main commits newer; provider comparisons show 39 main paths, four candidate paths, zero overlap. Recovery Supervisor https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46590874615 classified FAILED_GATE_RECOVERY and did not refresh. The old Required failure involved a missing Git object, corrected by merged #6285. #6288 subsequently blocked on the earlier shared netlify.toml lease: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46592253400/job/142452711578. Route an explicitly exact terminal-delivery owner with failed Required and positive drift into existing bounded MAIN_SYNC, preserving same-lineage, no-overlap, CAS, and fresh required checks. Unleased, mismatched and regulatory source candidates do not receive this opt-in. No admission or production permission is granted by the classifier. Four local regression tests passed. Production validation and actual owner recovery remain open. Rollback: revert protected merge.
+
+State: CANDIDATE_PENDING_VALIDATION.

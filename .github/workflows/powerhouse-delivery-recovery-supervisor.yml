@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -303,12 +303,24 @@ jobs:
             behind_by="$(jq -r '.behind_by // 0' <<<"$compare_json")"
             merge_base="$(jq -r '.merge_base_commit.sha // empty' <<<"$compare_json")"
             runs="$(gh api "repos/$repo/actions/runs?head_sha=$head&per_page=100" --jq '.workflow_runs | map({id,name,status,conclusion,created_at,updated_at,run_started_at})')"
-            decision="$(node --input-type=module - "$mergeable" "$behind_by" "$updated" "$runs" <<'NODE'
+            exact_terminal_owner_refresh=false
+            # Only the existing terminal delivery owner may refresh a failed stale candidate.
+            if [ "$(sed -n 's/^Writer-Lease-State: //p' <<<"$body" | tail -n1)" = TERMINAL_DELIVERY ] &&
+               [ "$(sed -n 's/^Writer-Lease-Owner: //p' <<<"$body" | tail -n1)" = powerhouse-terminal-delivery ] &&
+               [ "$(sed -n 's/^Writer-Lease-Head: //p' <<<"$body" | tail -n1)" = "$head" ] &&
+               [ "$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)" = "$base" ] &&
+               [ -n "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" ] &&
+               [ "$(sed -n 's/^Writer-Lease-Obligation: //p' <<<"$body" | tail -n1)" = "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" ] &&
+               [ "$head_repo" = "$repo" ] &&
+               ! grep -qx 'Regulatory-Candidate-Type: source-observation' <<<"$body"; then
+              exact_terminal_owner_refresh=true
+            fi
+            decision="$(node --input-type=module - "$mergeable" "$behind_by" "$updated" "$runs" "$exact_terminal_owner_refresh" <<'NODE'
           import { classifyRecovery } from './tools/delivery/predictive-controller.mjs';
-          const [mergeableRaw,behindByRaw,updated,runsRaw]=process.argv.slice(2);
+          const [mergeableRaw,behindByRaw,updated,runsRaw,ownerRefreshRaw]=process.argv.slice(2);
           const mergeable=mergeableRaw==='true'?true:mergeableRaw==='false'?false:null;
           const behindBy=Number(behindByRaw||0);
-          process.stdout.write(JSON.stringify(classifyRecovery({mergeable,behindBy,workflowRuns:JSON.parse(runsRaw||'[]'),headUpdatedAt:updated})));
+          process.stdout.write(JSON.stringify(classifyRecovery({mergeable,behindBy,workflowRuns:JSON.parse(runsRaw||'[]'),headUpdatedAt:updated,exactTerminalOwnerRefresh:ownerRefreshRaw==='true'})));
           NODE
             )"
             state="$(jq -r '.state' <<<"$decision")"
@@ -324,6 +336,7 @@ jobs:
                     select(.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting" or .status=="requested") |
                     select(
                       (.head_sha==$head and .event=="pull_request") or
+                      (.head_sha==$head and .event=="workflow_dispatch") or
                       ((.display_title // "") | contains("PR #"+$pr+" "+$head))
                     )
                   ] | length'
@@ -430,10 +443,6 @@ jobs:
                 fi
                 [ -n "$drift_count" ] || drift_count=0
                 if [ "$drift_count" -ge 1 ]; then emit_metric "$number" REPEATED_DRIFT "$drift_count"; fi
-                if [ "$drift_count" -ge "$MAX_MAIN_DRIFT_REFRESHES" ]; then
-                  emit_metric "$number" BUDGET_EXHAUSTED "$drift_count"
-                  echo "::warning::MAIN_DRIFT_REFRESH_BUDGET_EXHAUSTED:PR#$number"; continue
-                fi
                 default_branch="$(gh api "repos/$repo" --jq '.default_branch')"
                 if [ -z "$merge_base" ]; then
                   echo "::warning::PR#$number main refresh compare could not prove a merge base; automatic refresh forbidden."
@@ -474,6 +483,44 @@ jobs:
                 if [ "$contract_overlap" != '[]' ]; then
                   echo "::warning::MAIN_SYNC_CONTRACT_OVERLAP:PR#$number:$contract_overlap"; continue
                 fi
+                # One final epoch catch-up is allowed only for the exact oldest
+                # terminal owner (#6279), after the ordinary two-refresh budget is
+                # exhausted, for <=2 upstream commits, zero path/contract overlap,
+                # no active Required/CodeQL run, and all exact-head checks green.
+                # Persist USED in MAIN_SYNC before CAS; it is never reusable.
+                final_catchup=false
+                if [ "$drift_count" -ge "$MAX_MAIN_DRIFT_REFRESHES" ]; then
+                  active_required_runs="$(active_for_pr required-test.yml)"
+                  active_codeql_runs="$(active_for_pr codeql.yml)"
+                  active_delivery_runs=$((active_required_runs + active_codeql_runs))
+                  final_check_runs="$(gh api "repos/$repo/commits/$head/check-runs?per_page=100")"
+                  final_guard_input="$(jq -n \
+                    --arg leaseState "$lease_state" \
+                    --arg leaseOwner "$lease_owner" \
+                    --arg leaseHead "$lease_head" \
+                    --arg leaseObligation "$lease_obligation" --arg obligationId "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" \
+                    --arg leaseMainEpoch "$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)" \
+                    --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \
+                    --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" --arg currentMainSha "$refresh_main_sha" \
+                    --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \
+                    --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \
+                    --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\n")|map(select(length>0))')" \
+                    --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \
+                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
+                  if FINAL_CATCHUP_INPUT="$final_guard_input" node --input-type=module - <<'NODE'
+          import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
+          const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
+          console.log('FINAL_EPOCH_CATCHUP_GUARD:'+JSON.stringify(result));
+          if(!result.allowed) process.exit(1);
+          NODE
+                  then
+                    final_catchup=true
+                    echo "::notice::FINAL_EPOCH_CATCHUP_APPROVED:PR#$number; one final zero-overlap epoch refresh only."
+                  else
+                    emit_metric "$number" BUDGET_EXHAUSTED "$drift_count"
+                    echo "::warning::MAIN_DRIFT_REFRESH_BUDGET_EXHAUSTED:PR#$number"; continue
+                  fi
+                fi
                 fresh_pr="$(gh api "repos/$repo/pulls/$number")"
                 fresh_main="$(gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha')"
                 if [ "$(jq -r '.head.sha' <<<"$fresh_pr")" != "$head" ] ||
@@ -505,6 +552,13 @@ jobs:
           }
           ')"
                 next_drift_count=$((drift_count + 1))
+                if [ "$final_catchup" = true ]; then
+                  if grep -q '^Writer-Lease-Final-Catchup:' <<<"$pre_sync_body"; then
+                    pre_sync_body="$(sed 's/^Writer-Lease-Final-Catchup:.*/Writer-Lease-Final-Catchup: USED/' <<<"$pre_sync_body")"
+                  else
+                    pre_sync_body="$(printf '%s\nWriter-Lease-Final-Catchup: USED' "$pre_sync_body")"
+                  fi
+                fi
                 if grep -q '^Writer-Lease-Drift-Refreshes:' <<<"$pre_sync_body"; then
                   pre_sync_body="$(sed -E "s/^Writer-Lease-Drift-Refreshes: .*/Writer-Lease-Drift-Refreshes: $next_drift_count/" <<<"$pre_sync_body")"
                 else
@@ -515,7 +569,8 @@ jobs:
                 sync_state="$(sed -n 's/^Writer-Lease-State: //p' <<<"$sync_body" | tail -n1)"
                 sync_head="$(sed -n 's/^Writer-Lease-Head: //p' <<<"$sync_body" | tail -n1)"
                 sync_epoch="$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$sync_body" | tail -n1)"
-                if [ "$sync_state" != "MAIN_SYNC" ] || [ "$sync_head" != "$head" ] || [ "$sync_epoch" != "$refresh_main_sha" ]; then
+                sync_final_catchup="$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$sync_body" | tail -n1)"
+                if [ "$sync_state" != "MAIN_SYNC" ] || [ "$sync_head" != "$head" ] || [ "$sync_epoch" != "$refresh_main_sha" ] || { [ "$final_catchup" = true ] && [ "$sync_final_catchup" != USED ]; }; then
                   echo "::warning::PR#$number MAIN_SYNC transition readback failed; restoring terminal lease."
                   gh api --method PATCH "repos/$repo/pulls/$number" -f body="$current_body" >/dev/null || true
                   continue
@@ -573,6 +628,14 @@ jobs:
                   )"
                   gh api --method PATCH "repos/$repo/pulls/$number" -f body="$updated_body" >/dev/null
                   emit_metric "$number" CAS_PROVEN "$next_drift_count"
+                  terminal_readback_body="$(gh api "repos/$repo/pulls/$number" --jq '.body // ""')"
+                  if [ "$final_catchup" = true ] && [ "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$terminal_readback_body" | tail -n1)" != USED ]; then
+                    echo "::error::FINAL_EPOCH_CATCHUP_MARKER_READBACK_FAILED:PR#$number"
+                    continue
+                  fi
+                  if [ "$final_catchup" = true ]; then
+                    echo "::notice::PR#$number consumed its one final zero-overlap epoch catch-up; further automatic refresh is forbidden."
+                  fi
                   echo "::notice::PR#$number refreshed on same leased lineage $head -> $new_head at main $new_main; MAIN_SYNC lease returned to exact TERMINAL_DELIVERY."
                   recovered_prs=$((recovered_prs + 1))
                   echo "::notice::RECOVERY_PR_BUDGET_USED:$recovered_prs/$RECOVERY_PR_BUDGET"

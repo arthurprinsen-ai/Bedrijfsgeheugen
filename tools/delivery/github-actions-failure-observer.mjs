@@ -70,6 +70,20 @@ export function classifyActionsRun(run){
  const payloadSha256=createHash('sha256').update(JSON.stringify(evidence)).digest('hex');
  return {state:'NATIVE_FAILURE',fingerprint,occurrenceId,payloadSha256,evidence};
 }
+// GitHub projects one immutable run attempt with different timestamps on the run
+// listing and on the attempt endpoint. A receipt recorded from either projection
+// proves the same occurrence; every identity field must still match exactly.
+const PROJECTION_FIELDS=new Set(['created_at','completed_at']);
+function receiptMatches(row,item){
+ if(row?.occurrence_id!==item.occurrenceId||row.fingerprint!==item.fingerprint)return false;
+ if(row.payload_sha256===item.payloadSha256)return true;
+ const stored=row.evidence,fresh=item.evidence;
+ if(!stored||typeof stored!=='object'||!fresh)return false;
+ const keys=Object.keys(fresh);
+ return Object.keys(stored).length===keys.length&&keys.every(key=>
+  Object.hasOwn(stored,key)&&(PROJECTION_FIELDS.has(key)?
+   !Number.isNaN(Date.parse(stored[key])):stored[key]===fresh[key]));
+}
 export function resolveBrainAuthority(env){
  const url=String(env.BG_PORTAL_EU_SUPABASE_URL||env.SUPABASE_URL||'').trim().replace(/\/$/,'');
  const key=String(env.BG_PORTAL_EU_SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_ROLE_KEY||'').trim();
@@ -83,7 +97,7 @@ export function resolveBrainAuthority(env){
 }
 export async function observeNativeFailure(item,{authority,fetchImpl=globalThis.fetch}={}){
  if(item?.state!=='NATIVE_FAILURE')throw Error('NATIVE_FAILURE_RECEIPT_REQUIRED');
- const path='/rest/v1/brain_failure_occurrences?select=occurrence_id,fingerprint,payload_sha256&occurrence_id=eq.'+
+ const path='/rest/v1/brain_failure_occurrences?select=occurrence_id,fingerprint,payload_sha256,evidence&occurrence_id=eq.'+
    encodeURIComponent(item.occurrenceId);
  const read=async()=>{
   const response=await fetchImpl(authority.origin+path,{
@@ -92,9 +106,7 @@ export async function observeNativeFailure(item,{authority,fetchImpl=globalThis.
   const rows=await response.json();
   if(!Array.isArray(rows)||rows.length>1)throw Error('BRAIN_OCCURRENCE_CARDINALITY_INVALID');
   if(rows.length===0)return false;
-  if(rows[0].occurrence_id!==item.occurrenceId||
-     rows[0].fingerprint!==item.fingerprint||
-     rows[0].payload_sha256!==item.payloadSha256)throw Error('BRAIN_OCCURRENCE_CONFLICT');
+  if(!receiptMatches(rows[0],item))throw Error('BRAIN_OCCURRENCE_CONFLICT');
   return true;
  };
  if(await read())return 'ALREADY_VERIFIED';
@@ -114,7 +126,7 @@ export async function observeNativeFailureBatch(items,{authority,fetchImpl=globa
     items.some(x=>x?.state!=='NATIVE_FAILURE'))throw Error('NATIVE_FAILURE_BATCH_INVALID');
  const expected=new Map(items.map(x=>[x.occurrenceId,x]));
  if(expected.size!==items.length)throw Error('NATIVE_FAILURE_BATCH_DUPLICATE');
- const path='/rest/v1/brain_failure_occurrences?select=occurrence_id,fingerprint,payload_sha256'+
+ const path='/rest/v1/brain_failure_occurrences?select=occurrence_id,fingerprint,payload_sha256,evidence'+
   '&occurrence_id=in.('+items.map(x=>encodeURIComponent(x.occurrenceId)).join(',')+')';
  const read=async()=>{
   const r=await fetchImpl(authority.origin+path,{
@@ -125,8 +137,8 @@ export async function observeNativeFailureBatch(items,{authority,fetchImpl=globa
   const found=new Set();
   for(const row of rows){
    const item=expected.get(row?.occurrence_id);
-   if(!item||found.has(row.occurrence_id)||row.fingerprint!==item.fingerprint||
-      row.payload_sha256!==item.payloadSha256)throw Error('BRAIN_BATCH_READBACK_CONFLICT');
+   if(!item||found.has(row.occurrence_id)||!receiptMatches(row,item))
+    throw Error('BRAIN_BATCH_READBACK_CONFLICT');
    found.add(row.occurrence_id);
   }
   return found;

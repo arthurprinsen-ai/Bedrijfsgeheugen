@@ -65,7 +65,8 @@ export function rankRecoveryCandidates({prs=[],requiredRuns=[],repo='',mainSha='
     const completed=runs.filter(r=>r.status==='completed');
     const lengths=runs.map(duration).filter(Number.isFinite);
     const observedSuccess=runs.some(r=>r.status==='completed'&&r.conclusion==='success');
-    const eligible=lease.valid&&(lease.state==='MAIN_SYNC'||lease.state==='TERMINAL_DELIVERY');
+    const sourceObservation=field(pr?.body,'Regulatory-Candidate-Type')==='source-observation';
+    const eligible=lease.valid&&(lease.state==='MAIN_SYNC'||(lease.state==='TERMINAL_DELIVERY'&&!sourceObservation));
     // A lease may be acquired against current main while the PR's own base
     // still points at an earlier SHA. Treat that mismatch as advisory drift,
     // never as proof of behind_by>0; the supervisor rechecks the live compare.
@@ -76,15 +77,18 @@ export function rankRecoveryCandidates({prs=[],requiredRuns=[],repo='',mainSha='
       eligible&&refreshEvidence&&!active&&observedSuccess?1:
       eligible&&refreshEvidence&&!active?2:
       eligible&&refreshEvidence?3:4;
+    const created=Date.parse(pr.created_at??'');
     const updated=Date.parse(pr.updated_at??'');
     return {pr,index,lease,tier,baseSnapshotDiffers,active,observedSuccess,repeats:Math.max(0,completed.length-1),
       successes:lengths.length,median:median(lengths),
+      created:Number.isFinite(created)?created:Number.MAX_SAFE_INTEGER,
       updated:Number.isFinite(updated)?updated:0};
   });
   // Exact-head positive evidence is a priority signal, never a gate result.
   // Missing observations in a bounded provider sample remain unknown, not failed.
   records.sort((a,b)=>a.tier-b.tier||
     (a.tier===4?a.index-b.index:
+      a.created-b.created||
       (a.lease.count??MAX_REFRESHES)-(b.lease.count??MAX_REFRESHES)||
       b.updated-a.updated||a.pr.number-b.pr.number));
   return {
