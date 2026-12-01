@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
+<item><title>REST API Exact Online: koppelgids voor developers</title><link>https://www.bedrijfsgeheugen.nl/blog/rest-api-exact-online-koppelen/</link><guid>https://www.bedrijfsgeheugen.nl/blog/rest-api-exact-online-koppelen/</guid><pubDate>Mon, 30 Nov 2026 16:40:08 +0000</pubDate><description>Leer hoe je met de REST API van Exact Online koppelingen bouwt: authenticatie, endpoints en praktijkvoorbeelden.</description></item>
+
 <item><title>Hoe koppel je de boekhouding aan mobiele betaalsystemen</title><link>https://www.bedrijfsgeheugen.nl/blog/hoe-koppel-je-de-boekhouding-aan-mobiele-betaalsystemen-praktisch-stap/</link><guid>https://www.bedrijfsgeheugen.nl/blog/hoe-koppel-je-de-boekhouding-aan-mobiele-betaalsystemen-praktisch-stap/</guid><pubDate>Mon, 30 Nov 2026 08:00:37 +0000</pubDate><description>Praktisch stappenplan voor MKB: zo koppel je boekhouding aan mobiele betaalsystemen. Benoem eigenaar, meetpunten en voer een 6-weken MVP-uitproef uit met...</description></item>
 
 <item><title>Hoe je je boekhouding koppelt aan mobiele betaalapps</title><link>https://www.bedrijfsgeheugen.nl/blog/hoe-je-je-boekhouding-koppelt-aan-mobiele-betaalapps-praktisch-stappen/</link><guid>https://www.bedrijfsgeheugen.nl/blog/hoe-je-je-boekhouding-koppelt-aan-mobiele-betaalapps-praktisch-stappen/</guid><pubDate>Sun, 29 Nov 2026 08:40:13 +0000</pubDate><description>boekhouding koppelt: Praktisch stappenplan voor MKB: hoe je mobiele betaalapps automatisch koppelt aan je boekhouding, met wie-de-wat-verantwoordelijkheid...</description></item>
