@@ -10,7 +10,7 @@
     "machine_enforceable": true,
     "security_sensitive": true
   },
-  "root_cause": "The original terminal-delivery recovery supervisor correctly stops ordinary main-drift refreshes at 2, but the protected terminal merge has no narrowly bounded path for a final disjoint main epoch. PR #6279 was refreshed twice and then blocked after unrelated PR #6287 merged. Its exact-head Required, CodeQL, Netlify, redirect/header and browser checks were green, yet the handoff rejected BEHIND_MAIN. The final catch-up guard adds no general budget: it admits only PR #6279 with the exact terminal owner and obligation, an upstream delta of at most two commits, complete zero path/rename/contract overlap evidence, no active Required or CodeQL runs, all exact-head checks green, and a persistent single-use marker.",
+  "root_cause": "The original terminal-delivery recovery supervisor correctly stops ordinary main-drift refreshes at 2, but the protected terminal merge has no narrowly bounded path for a final disjoint main epoch. PR #6279 was refreshed twice and then blocked after unrelated PR #6287 merged. Its exact-head Required, CodeQL, Netlify, redirect/header and browser checks were green, yet the handoff rejected BEHIND_MAIN. The final catch-up guard adds no general budget: it admits only PR #6279 with the exact terminal owner and obligation, an upstream delta of at most two commits, complete zero path/rename/contract overlap evidence, no active Required or CodeQL runs, all exact-head checks green, and a persistent single-use marker. The first BRAIN backend run also detected malformed shell escaping and a misindented heredoc. The repaired workflow now replays the original literal-block syntax test and reads the real lease epoch and obligation separately.",
   "evidence": {
     "seo_owner_pr": 6279,
     "control_plane_pr": 6294,
@@ -23,8 +23,10 @@
     "final_catchup_allowance": 1,
     "upstream_commit_limit": 2,
     "exact_head_check_count": 13,
-    "local_regression_replay": "6/6 passed",
-    "production_verified": false
+    "local_regression_replay": "7/7 passed, all 4 YAML literal shell blocks passed bash -n",
+    "production_verified": false,
+    "failed_backend_run": 46605946832,
+    "failed_backend_job": 142499229502
   },
   "evaluation": {
     "historical_replay": [

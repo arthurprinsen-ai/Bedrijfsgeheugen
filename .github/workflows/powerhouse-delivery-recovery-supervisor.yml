@@ -335,7 +335,7 @@ jobs:
                   [.workflow_runs[] |
                     select(.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting" or .status=="requested") |
                     select(
-                      (.head_sha==$head and .event=="pull_request") or
+                      (.head_sha==$head) or
                       ((.display_title // "") | contains("PR #"+$pr+" "+$head))
                     )
                   ] | length'
@@ -493,25 +493,25 @@ jobs:
                   active_codeql_runs="$(active_for_pr codeql.yml)"
                   active_delivery_runs=$((active_required_runs + active_codeql_runs))
                   final_check_runs="$(gh api "repos/$repo/commits/$head/check-runs?per_page=100")"
-                  final_guard_input="$(jq -n \\
-                    --arg leaseState "$lease_state" \\
-                    --arg leaseOwner "$lease_owner" \\
-                    --arg leaseHead "$lease_head" \\
-                    --arg leaseObligation "$lease_obligation" \\
-                    --arg leaseMainEpoch "$base" \\
-                    --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \\
-                    --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" \\
-                    --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \\
-                    --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \\
-                    --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\\n")|map(select(length>0))')" \\
-                    --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \\
-                    '{prNumber:$prNumber,obligationId:$leaseObligation,headSha:$headSha,baseSha:$baseSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
+                  final_guard_input="$(jq -n \
+                    --arg leaseState "$lease_state" \
+                    --arg leaseOwner "$lease_owner" \
+                    --arg leaseHead "$lease_head" \
+                    --arg leaseObligation "$lease_obligation" --arg obligationId "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" \
+                    --arg leaseMainEpoch "$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)" \
+                    --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \
+                    --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" \
+                    --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \
+                    --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \
+                    --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\n")|map(select(length>0))')" \
+                    --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \
+                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
                   if FINAL_CATCHUP_INPUT="$final_guard_input" node --input-type=module - <<'NODE'
-                import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
-                const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
-                console.log('FINAL_EPOCH_CATCHUP_GUARD:'+JSON.stringify(result));
-                if(!result.allowed) process.exit(1);
-                NODE
+          import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
+          const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
+          console.log('FINAL_EPOCH_CATCHUP_GUARD:'+JSON.stringify(result));
+          if(!result.allowed) process.exit(1);
+          NODE
                   then
                     final_catchup=true
                     echo "::notice::FINAL_EPOCH_CATCHUP_APPROVED:PR#$number; one final zero-overlap epoch refresh only."
@@ -555,7 +555,7 @@ jobs:
                   if grep -q '^Writer-Lease-Final-Catchup:' <<<"$pre_sync_body"; then
                     pre_sync_body="$(sed 's/^Writer-Lease-Final-Catchup:.*/Writer-Lease-Final-Catchup: USED/' <<<"$pre_sync_body")"
                   else
-                    pre_sync_body="$(printf '%s\\nWriter-Lease-Final-Catchup: USED' "$pre_sync_body")"
+                    pre_sync_body="$(printf '%s\nWriter-Lease-Final-Catchup: USED' "$pre_sync_body")"
                   fi
                 fi
                 if grep -q '^Writer-Lease-Drift-Refreshes:' <<<"$pre_sync_body"; then
