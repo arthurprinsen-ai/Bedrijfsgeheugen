@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|regulatory-source-46428561076-successor|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The original regulatory writer preserves an immutable single-file source observation, but the canonical integration bundle requires closure artifacts. Its owner-retirement protocol requires a protected merged direct successor that adopts the exact source blob and terminal proof before the original can retire.",
+  "evidence": {
+    "predecessor": 6264,
+    "source_run": 46428561076,
+    "source_job": 141881843749,
+    "original_head": "2e012d9f137d3e1bffc33d2b7169b2e19e24681e",
+    "original_source_blob": "7d8b9d671f4eaa86b28128617bc87cfc880e396a",
+    "previous_main_source_blob": "462a0399dd33cdfdbb0f7ee15610d448d221832b",
+    "observation_checked_at": "2026-11-30T13:27:32.554263Z",
+    "ncsc_http_status": 200,
+    "ncsc_document_verified": true,
+    "other_sources_unchanged": 3,
+    "local_regression_replay": "4/4 passed; synthetic successor evidence, negative tests reject unmerged and drifted source",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-regulatory-source-successor-20261201.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-regulatory-source-successor-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "data/regulatory-source-state.json",
+    "tests/brain-regulatory-source-successor-20261201.test.mjs"
+  ],
+  "prevention": {
+    "exact_source_blob_preserved": true,
+    "original_lease_untouched": true,
+    "canonical_terminal_closure_required": true,
+    "original_owner_retirement_required": true
+  },
+  "remaining": "Protected CI, merge, independent production and skill projection proof, then invoke existing original regulatory owner retirement. Do not mark the three unchanged EUR-Lex HTTP 202 observations verified."
+}
