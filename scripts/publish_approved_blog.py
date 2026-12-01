@@ -36,13 +36,21 @@ def queue_contract(row):
 def inline(x):
  x=html.escape(x,quote=False); x=re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',r'<a href="\2">\1</a>',x); return re.sub(r'\*\*([^*]+)\*\*',r'<strong>\1</strong>',x)
 FAQ_LINE=re.compile(r'^\s*FAQ:\s*(.+?)\s*\|\|\s*(.+?)\s*$',re.I)
+def display_title(title):
+ # Presentation-only capitalization; never mutate the approved source or hash.
+ return title[:1].upper()+title[1:] if title else title
+
 def render(raw):
  raw=raw.replace('\r\n','\n').replace('<br><br>','\n\n').replace('<br>','\n'); out=[]; first=True
  # FAQ source lines are data for the FAQPage schema; readers get a normal question/answer section.
  faqs=[m.groups() for m in map(FAQ_LINE.match,raw.split('\n')) if m]
  raw='\n'.join(x for x in raw.split('\n') if not FAQ_LINE.match(x))
+ # A Markdown heading is one line, even when prose follows without a blank line.
+ raw=re.sub(r'(?m)^([ \t]*#{2,3}[ \t]+[^\n]+)$',r'\n\n\1\n\n',raw)
  for b in [x.strip() for x in re.split(r'\n\s*\n',raw) if x.strip()]:
-  if b.startswith('## '):out.append(f'    <h2>{inline(b[3:].strip())}</h2>');continue
+  heading=re.fullmatch(r'(#{2,3})[ \t]+([^\n]+)',b)
+  if heading:
+   level=len(heading.group(1));out.append(f'    <h{level}>{inline(heading.group(2).strip())}</h{level}>');continue
   ls=[x.strip() for x in b.splitlines() if x.strip()]
   if ls and all(re.match(r'^-\s+',x) for x in ls):out.append('    <ul>'+''.join(f"<li>{inline(re.sub(r'^-\s+','',x))}</li>" for x in ls)+'</ul>');continue
   if ls and all(re.match(r'^\d+\.\s+',x) for x in ls):out.append('    <ol>'+''.join(f"<li>{inline(re.sub(r'^\d+\.\s+','',x))}</li>" for x in ls)+'</ol>');continue
@@ -56,7 +64,7 @@ def one(pat,repl,text,flags=0):
  if n!=1:fail('Templatecontract faalde: '+pat[:50])
  return x
 def article(template,s):
- slug,title,meta,kw=s['slug'],s['title'],s['meta'],s['keyword']; can=f'https://www.bedrijfsgeheugen.nl/blog/{slug}/'; today=dt.date.today().isoformat()
+ slug,title,meta,kw=s['slug'],display_title(s['title']),s['meta'],s['keyword']; can=f'https://www.bedrijfsgeheugen.nl/blog/{slug}/'; today=dt.date.today().isoformat()
  main='<main>\n<div class="wrap">\n<nav class="bgkruim" aria-label="Kruimelpad"><a href="/">Home</a><span aria-hidden="true">&rsaquo;</span><a href="/blog/">Blog</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">'+html.escape(title)+'</span></nav>\n<div class="voortgang" id="vg"></div>\n<article class="artikel"><div class="artikelkop"><span class="eyebrow">Kennisborging · Bedrijfscontinuïteit</span><h1>'+html.escape(title)+'</h1><div class="artikelmeta"><span>'+dt.date.today().strftime('%d-%m-%Y')+'</span> · <span>Arthur Prinsen</span></div></div>\n'+render(s['blogtext'])+'\n</article></div>\n</main>'
  ld={'@context':'https://schema.org','@graph':[{'@type':'BlogPosting','headline':title,'description':meta,'datePublished':today,'dateModified':today,'inLanguage':'nl-NL','mainEntityOfPage':can,'author':{'@type':'Person','name':'Arthur Prinsen','url':'https://www.bedrijfsgeheugen.nl/over-ons'},'publisher':{'@id':'https://www.bedrijfsgeheugen.nl/#org'},'articleSection':'Kennisborging','keywords':kw},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':'https://www.bedrijfsgeheugen.nl/'},{'@type':'ListItem','position':2,'name':'Blog','item':'https://www.bedrijfsgeheugen.nl/blog/'},{'@type':'ListItem','position':3,'name':title,'item':can}]}]}
  t=template
@@ -65,7 +73,7 @@ def article(template,s):
 def updates(s):
  href=f"/blog/{s['slug']}/"; text=INDEX.read_text(encoding='utf-8')
  if href not in text:
-  plain=re.sub(r'<[^>]+>',' ',render(s['blogtext'])); plain=re.sub(r'\s+',' ',html.unescape(plain)).strip(); teaser=plain[:180].rsplit(' ',1)[0]+'…'; card=f'  <a class="kaart" href="{href}"><span class="tag">Kennisborging</span><h2>{html.escape(s["title"])}</h2><p>{html.escape(teaser)}</p><span class="lees">Lees het artikel &rarr;</span><span class="datum">{dt.date.today().strftime("%d-%m-%Y")} &middot; nieuw</span></a>\n\n'; marker='<div class="artikelen">\n'
+  plain=re.sub(r'<[^>]+>',' ',render(s['blogtext'])); plain=re.sub(r'\s+',' ',html.unescape(plain)).strip(); teaser=plain[:180].rsplit(' ',1)[0]+'…'; card=f'  <a class="kaart" href="{href}"><span class="tag">Kennisborging</span><h2>{html.escape(display_title(s["title"]))}</h2><p>{html.escape(teaser)}</p><span class="lees">Lees het artikel &rarr;</span><span class="datum">{dt.date.today().strftime("%d-%m-%Y")} &middot; nieuw</span></a>\n\n'; marker='<div class="artikelen">\n'
   if marker not in text:fail('Blogindex mist artikelen-marker')
   INDEX.write_text(text.replace(marker,marker+'\n'+card,1),encoding='utf-8')
  sm=SITEMAP.read_text(encoding='utf-8'); full='https://www.bedrijfsgeheugen.nl'+href
@@ -75,7 +83,7 @@ def updates(s):
  rs=RSS.read_text(encoding='utf-8')
  if full not in rs:
   if '<channel>' not in rs:fail('rss.xml mist <channel>')
-  pub=dt.datetime.now(dt.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S +0000'); item=f'<item><title>{html.escape(s["title"])}</title><link>{full}</link><guid>{full}</guid><pubDate>{pub}</pubDate><description>{html.escape(s["meta"])}</description></item>\n'; RSS.write_text(rs.replace('<channel>','<channel>\n'+item,1),encoding='utf-8')
+  pub=dt.datetime.now(dt.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S +0000'); item=f'<item><title>{html.escape(display_title(s["title"]))}</title><link>{full}</link><guid>{full}</guid><pubDate>{pub}</pubDate><description>{html.escape(s["meta"])}</description></item>\n'; RSS.write_text(rs.replace('<channel>','<channel>\n'+item,1),encoding='utf-8')
 def mark(q): req(f"/pages/{q['page']}",'PATCH',{'properties':{'Dispatch status':{'select':{'name':'Dispatched'}},'Dispatch attempt':{'number':q['attempt']+1},'Dispatched At':{'date':{'start':dt.datetime.now(dt.timezone.utc).isoformat()}}}})
 def main():
  force=sys.argv[1].strip() if len(sys.argv)>1 else ''

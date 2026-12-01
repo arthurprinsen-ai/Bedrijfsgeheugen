@@ -91,3 +91,19 @@ test('an active exact-head Required check defers even after a previous successfu
   assert.deepEqual(x.ordered_prs.map(p=>p.number),[4798,4789]);
   assert.equal(x.rankings[1].observed_active_required,true);
 });
+
+test('oldest valid terminal owner outranks a newer dependent even with one prior drift refresh',()=>{
+  const oldest=pr(6279,{drift:1});oldest.created_at='2026-11-30T19:52:20Z';oldest.updated_at='2026-11-30T20:13:17Z';
+  const newer=pr(6288,{drift:0});newer.created_at='2026-11-30T21:19:17Z';newer.updated_at='2026-12-01T06:40:19Z';
+  const x=rank([newer,oldest]);
+  assert.deepEqual(x.ordered_prs.map(p=>p.number),[6279,6288]);
+  assert.equal(x.rankings[0].prior_drift_refreshes,1);
+  assert.equal(x.rankings[0].lease_valid,true);
+});
+test('regulatory source observations do not enter terminal delivery recovery ordering',()=>{
+  const regulatory=pr(6264);regulatory.created_at='2026-11-30T13:27:42Z';regulatory.body+='\nRegulatory-Candidate-Type: source-observation';
+  const seo=pr(6279,{drift:1});seo.created_at='2026-11-30T19:52:20Z';
+  const x=rank([regulatory,seo]);
+  assert.deepEqual(x.ordered_prs.map(p=>p.number),[6279,6264]);
+  assert.equal(x.rankings[1].advisory_stage,'UNCHANGED_OTHER_RECOVERY');
+});

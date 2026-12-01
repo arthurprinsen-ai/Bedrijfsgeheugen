@@ -74,15 +74,19 @@ def actual_hash(q):
 
 def _validate_existing_article(target, q):
     existing = target.read_text(encoding='utf-8')
-    title = html.escape(q['title'])
+    # Legacy already-rendered articles may retain their original approved case.
+    # New articles use display_title; the source snapshot/hash is never altered.
+    allowed_titles = {q['title'], core.base.display_title(q['title'])}
     canonical = f"https://www.bedrijfsgeheugen.nl/blog/{q['slug']}/"
     content_id = f"blog:{q['slug']}"
 
-    if f'<title>{title}</title>' not in existing:
+    titles = re.findall(r'<title>(.*?)</title>', existing, re.S)
+    actual_title = html.unescape(titles[0]) if len(titles) == 1 else ''
+    if actual_title not in allowed_titles:
         core.base.fail('Bestaande doelslug heeft afwijkende title; fail-closed')
     h1 = re.search(r'<h1(?:\s[^>]*)?>(.*?)</h1>', existing, re.I | re.S)
     actual_h1 = html.unescape(re.sub(r'<[^>]+>', '', h1.group(1))).strip() if h1 else ''
-    if actual_h1 != q['title']:
+    if actual_h1 != actual_title:
         core.base.fail('Bestaande doelslug heeft afwijkende h1; fail-closed')
     if f'<link rel="canonical" href="{canonical}">' not in existing:
         core.base.fail('Bestaande doelslug heeft afwijkende canonical; fail-closed')
