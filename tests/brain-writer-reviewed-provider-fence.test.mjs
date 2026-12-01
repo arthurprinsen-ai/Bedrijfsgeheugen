@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {classifyReviewedProviderFence,PROMOTION_CONTEXT,readReviewedProviderFence} from '../tools/delivery/reviewed-provider-fence.mjs';
-const names=['CodeQL javascript-typescript','hygiene / admission','test'];
+const names=['CodeQL javascript-typescript','CodeQL python','hygiene / admission','test'];
 const fixture=()=>({repository:'arthurprinsen-ai/Bedrijfsgeheugen',branch:'main',complete:true,rulesets:[],protection:{required_status_checks:{strict:true,checks:names.map(context=>({context,app_id:15368})),contexts:[...names]},enforce_admins:{enabled:true},required_conversation_resolution:{enabled:true},allow_force_pushes:{enabled:false},allow_deletions:{enabled:false},lock_branch:{enabled:false}}});
 const add=(f,id=5916428)=>{f.protection.required_status_checks.checks.push({context:PROMOTION_CONTEXT,app_id:id});f.protection.required_status_checks.contexts.push(PROMOTION_CONTEXT);return f};
 test('observed native baseline refuses missing dedicated context',()=>{const p=classifyReviewedProviderFence(fixture());assert.equal(p.state,'DEDICATED_CONTEXT_MISSING');assert.equal(p.mutationAuthority,false)});
@@ -99,3 +99,9 @@ test('contradictory pagination or missing scope headers deny inventory and revok
  assert.deepEqual(f.calls.slice(-2),[['/installation/token','DELETE'],['/installation/repositories','GET']]);
  }
 });
+
+const zeroReview=()=>({dismiss_stale_reviews:true,require_code_owner_reviews:false,require_last_push_approval:false,required_approving_review_count:0,url:'https://api.github.com/repos/arthurprinsen-ai/Bedrijfsgeheugen/branches/main/protection/required_pull_request_reviews'});
+test('current native four-check zero-review configuration is inventoried but not authorized',()=>{const f=fixture();f.protection.required_pull_request_reviews=zeroReview();const p=classifyReviewedProviderFence(f);assert.equal(p.state,'DEDICATED_CONTEXT_MISSING');assert.equal(p.mutationAuthority,false);assert.equal(p.exclusiveWriterVerified,false)});
+test('native zero-review with dedicated context still does not establish exclusive authority',()=>{const f=add(fixture());f.protection.required_pull_request_reviews=zeroReview();const p=classifyReviewedProviderFence(f);assert.equal(p.state,'NATIVE_CONTEXT_BOUND_EXCLUSIVE_WRITER_UNPROVEN');assert.equal(p.mutationAuthority,false)});
+test('legacy three-check profile is not the current complete baseline',()=>{const f=fixture();f.protection.required_status_checks.checks=f.protection.required_status_checks.checks.filter(c=>c.context!=='CodeQL python');f.protection.required_status_checks.contexts=f.protection.required_status_checks.contexts.filter(c=>c!=='CodeQL python');assert.equal(classifyReviewedProviderFence(f).state,'BASELINE_REQUIRED_CHECK_UNPROVEN')});
+test('unknown review fields, bypass allowances, count or review drift are not accepted',()=>{for(const modify of [r=>r.bypass_pull_request_allowances={users:[]},r=>r.required_approving_review_count=1,r=>r.require_last_push_approval=true,r=>r.require_code_owner_reviews=true,r=>r.dismiss_stale_reviews=false,r=>r.url='https://example.invalid/',r=>delete r.url]){const f=fixture();const r=zeroReview();modify(r);f.protection.required_pull_request_reviews=r;assert.equal(classifyReviewedProviderFence(f).state,'ADDITIONAL_PROTECTION_REVIEW_REQUIRED')}});

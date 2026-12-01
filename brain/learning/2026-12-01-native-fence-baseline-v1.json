@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|native-fence-baseline-drift|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "Protected fence classifier assumed three required checks and absent review object; native read-only inventory reports four checks and exact zero-count review configuration.",
+  "evidence": {
+    "incident": 4198,
+    "main_sha": "f9ee5042fc36557bf8ed06565a373f6372bca026",
+    "native_required_checks": [
+      "test",
+      "hygiene / admission",
+      "CodeQL javascript-typescript",
+      "CodeQL python"
+    ],
+    "native_inventory_actor": "Composio read-only operations; not release App token",
+    "local_tests": "24/24 passed with fixtures",
+    "dedicated_context_present": false,
+    "exclusive_writer_verified": false,
+    "mutation_authority": false,
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-writer-reviewed-provider-fence.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-writer-reviewed-provider-fence.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-writer-reviewed-provider-fence.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "tools/delivery/reviewed-provider-fence.mjs",
+    "tests/brain-writer-reviewed-provider-fence.test.mjs"
+  ],
+  "prevention": {
+    "exact_four_check_profile": true,
+    "strict_review_shape": true,
+    "unknown_or_bypass_denied": true,
+    "dedicated_context_still_required": true,
+    "no_authority_granted": true
+  },
+  "remaining": "Protected CI and release; repeat dedicated scoped read-only proof after merge. No mutation until independent exclusive authority, main-wide reservation, manifest and lease proof."
+}

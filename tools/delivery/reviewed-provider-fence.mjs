@@ -1,7 +1,13 @@
 // Read-only native protection classifier. No status, ruleset, ref or grant writes.
 const REPO='arthurprinsen-ai/Bedrijfsgeheugen';
 const APP=5916428;
-const BASE=Object.freeze(['CodeQL javascript-typescript','hygiene / admission','test']);
+const BASE=Object.freeze(['CodeQL javascript-typescript','CodeQL python','hygiene / admission','test']);
+// Native API reports a zero-count review object even without required approvals.
+// Accept only the observed no-bypass shape; any extra field or changed value is review-only.
+const REVIEW_FIELDS=Object.freeze(['dismiss_stale_reviews','require_code_owner_reviews','require_last_push_approval','required_approving_review_count','url']);
+function knownZeroReview(r){
+ return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===REVIEW_FIELDS.length&&REVIEW_FIELDS.every(k=>Object.hasOwn(r,k))&&r.dismiss_stale_reviews===true&&r.require_code_owner_reviews===false&&r.require_last_push_approval===false&&r.required_approving_review_count===0&&r.url==='https://api.github.com/repos/'+REPO+'/branches/main/protection/required_pull_request_reviews';
+}
 export const PROMOTION_CONTEXT='powerhouse / exclusive-promotion';
 export function classifyReviewedProviderFence({repository,branch,protection,rulesets,complete}={}){
  const report=(state)=>Object.freeze({state,repository:REPO,branch:'main',appId:APP,requiredContext:PROMOTION_CONTEXT,exclusiveWriterVerified:false,mutationAuthority:false});
@@ -9,7 +15,7 @@ export function classifyReviewedProviderFence({repository,branch,protection,rule
  const p=protection,s=p?.required_status_checks;
  if(s?.strict!==true||p?.enforce_admins?.enabled!==true||p?.required_conversation_resolution?.enabled!==true||p?.allow_force_pushes?.enabled!==false||p?.allow_deletions?.enabled!==false||p?.lock_branch?.enabled!==false)return report('BASELINE_PROTECTION_UNPROVEN');
  // Unknown review bypass or push exceptions must be reviewed, never inferred safe.
- if(p.restrictions!=null||p.required_pull_request_reviews!=null)return report('ADDITIONAL_PROTECTION_REVIEW_REQUIRED');
+ if(p.restrictions!=null||(p.required_pull_request_reviews!=null&&!knownZeroReview(p.required_pull_request_reviews)))return report('ADDITIONAL_PROTECTION_REVIEW_REQUIRED');
  const checks=s.checks,contexts=s.contexts;
  if(!Array.isArray(checks)||!Array.isArray(contexts)||checks.some(c=>!c||typeof c.context!=='string'||!Number.isSafeInteger(c.app_id))||new Set(checks.map(c=>c.context)).size!==checks.length||new Set(contexts).size!==contexts.length||contexts.length!==checks.length||!checks.every(c=>contexts.includes(c.context)))return report('REQUIRED_CHECK_INVENTORY_UNPROVEN');
  if(!BASE.every(name=>checks.some(c=>c.context===name&&c.app_id===15368)))return report('BASELINE_REQUIRED_CHECK_UNPROVEN');
