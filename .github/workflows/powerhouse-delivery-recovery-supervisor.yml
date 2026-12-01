@@ -503,16 +503,12 @@ jobs:
                     --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \
                     --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" --arg currentMainSha "$refresh_main_sha" \
                     --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \
-                    --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \
+                    --slurpfile mainDiff <(printf '%s' "$main_diff") --slurpfile candidateDiff <(printf '%s' "$candidate_diff") \
                     --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\n")|map(select(length>0))')" \
-                    --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \
-                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
-                  if FINAL_CATCHUP_INPUT="$final_guard_input" node --input-type=module - <<'NODE'
-          import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
-          const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
-          console.log('FINAL_EPOCH_CATCHUP_GUARD:'+JSON.stringify(result));
-          if(!result.allowed) process.exit(1);
-          NODE
+                    --argjson contractOverlap "$contract_overlap" --slurpfile checkRuns <(printf '%s' "$final_check_runs") \
+                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff[0],candidateDiff:$candidateDiff[0],pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns[0].check_runs}')"
+                  # Pass unabridged provider evidence over stdin, never argv/env (Linux MAX_ARG_STRLEN).
+                  if node --input-type=module -e 'import {readFileSync} from "node:fs"; import {evaluateFinalEpochCatchup} from "./tools/delivery/terminal-final-catchup-guard.mjs"; const result=evaluateFinalEpochCatchup(JSON.parse(readFileSync(0,"utf8"))); console.log("FINAL_EPOCH_CATCHUP_GUARD:"+JSON.stringify(result)); if(!result.allowed) process.exit(1);' <<<"$final_guard_input"
                   then
                     final_catchup=true
                     echo "::notice::FINAL_EPOCH_CATCHUP_APPROVED:PR#$number; one final zero-overlap epoch refresh only."

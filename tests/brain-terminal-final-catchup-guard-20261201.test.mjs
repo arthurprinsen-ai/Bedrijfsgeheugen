@@ -90,3 +90,20 @@ test('accepts a later lease epoch only when the exact bounded protected main cha
  assert.ok(evaluateFinalEpochCatchup({...x,lease:later,mainDiff:{...x.mainDiff,commits:[{sha:epoch,parents:[{sha:'9'.repeat(40)}]}]}}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
  assert.ok(evaluateFinalEpochCatchup({...x,lease:later,currentMainSha:nextEpoch}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
 });
+
+test('supervisor transports large raw compare and check evidence via files and stdin, preserving fail-closed decisions',()=>{
+ const w=readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+ const lines=w.split('\n');
+ const start=lines.findIndex(x=>x.includes('final_guard_input="$(jq -n'));
+ const finish=lines.findIndex((x,i)=>i>start&&x.trim()==='then');
+ assert.ok(start>=0&&finish>start);
+ const fragment=lines.slice(start,finish).join('\n');
+ assert.ok(!fragment.includes('FINAL_CATCHUP_INPUT='));
+ const setup="set -euo pipefail\npayload=\"$(cat)\"\nmain_diff=\"$(jq -c .mainDiff <<<\"$payload\")\"\ncandidate_diff=\"$(jq -c .candidateDiff <<<\"$payload\")\"\nfinal_check_runs=\"$(jq -c '{check_runs:.checkRuns}' <<<\"$payload\")\"\nlease_state=\"$(jq -r .lease.state <<<\"$payload\")\"\nlease_owner=\"$(jq -r .lease.owner <<<\"$payload\")\"\nlease_head=\"$(jq -r .lease.head <<<\"$payload\")\"\nlease_obligation=\"$(jq -r .lease.obligation <<<\"$payload\")\"\nhead=\"$(jq -r .headSha <<<\"$payload\")\"\nbase=\"$(jq -r .baseSha <<<\"$payload\")\"\nrefresh_main_sha=\"$(jq -r .currentMainSha <<<\"$payload\")\"\nnumber=\"$(jq -r .prNumber <<<\"$payload\")\"\ndrift_count=\"$(jq -r .lease.driftRefreshes <<<\"$payload\")\"\nactive_delivery_runs=\"$(jq -r .activeRunCount <<<\"$payload\")\"\npath_overlap=\"\"\ncontract_overlap=\"$(jq -c .contractOverlap <<<\"$payload\")\"\nbody=\"$(jq -r '\"Obligation-ID: \"+.obligationId+\"\\nWriter-Lease-Main-Epoch: \"+.lease.mainEpoch+\"\\nWriter-Lease-Final-Catchup: \"+.lease.finalCatchup' <<<\"$payload\")\"";
+ const run=x=>spawnSync('bash',['-c',setup+'\n'+fragment+'\nthen exit 0; else exit 1; fi'],{input:JSON.stringify(x),encoding:'utf8',maxBuffer:2*1024*1024});
+ const x=fixture();x.mainDiff.files[0].patch='x'.repeat(280000);x.candidateDiff.files[0].patch='y'.repeat(140000);
+ x.checkRuns=x.checkRuns.map(c=>({...c,output:{text:'z'.repeat(20000)}}));
+ const ok=run(x);assert.equal(ok.status,0,ok.stderr||ok.stdout);assert.match(ok.stdout,/"allowed":true/);
+ const bad=run({...x,lease:{...x.lease,finalCatchup:'USED'}});assert.equal(bad.status,1,bad.stderr||bad.stdout);assert.match(bad.stdout,/FINAL_CATCHUP_ALREADY_USED/);
+ const third=run({...x,mainDiff:{...x.mainDiff,ahead_by:3}});assert.equal(third.status,1);assert.match(third.stdout,/MAIN_EPOCH_DELTA_NOT_BOUNDED_ONE_OR_TWO/);
+});

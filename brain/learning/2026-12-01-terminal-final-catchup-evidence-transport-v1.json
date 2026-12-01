@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|terminal-final-catchup-evidence-transport|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The supervisor passed the unabridged provider proof as a process environment value; Linux rejected the Node invocation with E2BIG before guard evaluation. Passing large JSON to jq as individual argv values has the same risk.",
+  "evidence": {
+    "supervisor_run": 46616982098,
+    "job": 142536548724,
+    "pr": 6279,
+    "raw_provider_evidence_bytes": 205804,
+    "cas_requests": 0,
+    "local_regression_replay": "10/10 passed",
+    "diagnostic_provider_replay": "allowed at captured main only",
+    "captured_main": "14469b10b2cee4691ce7074302e33f631443a036",
+    "upstream_commit_count": 2,
+    "path_overlap": [],
+    "contract_overlap": [],
+    "observed_active_head_runs": 0,
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/powerhouse-delivery-recovery-supervisor.yml",
+    "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+  ],
+  "prevention": {
+    "large_json_transport": "stdin and slurpfile",
+    "unchanged_normal_refresh_limit": 2,
+    "unchanged_max_upstream_commits": 2,
+    "unchanged_single_use": true,
+    "mutation_authority": false
+  },
+  "remaining": "Protected CI and release; original terminal owner must reconcile the advanced main epoch through its canonical authority."
+}
