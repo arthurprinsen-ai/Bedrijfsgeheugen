@@ -2,6 +2,40 @@
 set -euo pipefail
 : "${DATABASE_URL:?Must use an isolated disposable PostgreSQL 17 database}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Test the exact deployment source in the same disposable PG17 service;
+# rollback the entire probe before running the unchanged historical replay.
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source_file="$ROOT/docs/delivery/sql/promotion-reservation-production-source.sql" <<'SQL'
+BEGIN;
+DO $$
+DECLARE role_name text;
+BEGIN
+ FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname=role_name) THEN
+   EXECUTE format('CREATE ROLE %I NOLOGIN',role_name);
+  END IF;
+ END LOOP;
+END $$;
+\i :source_file
+DO $$
+DECLARE role_name text; g bigint; rev bigint; state_name text;
+BEGIN
+ IF to_regclass('delivery_control.repository_writer_lease') IS NOT NULL THEN RAISE EXCEPTION 'duplicate writer lease created'; END IF;
+ IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='delivery_control' AND c.relkind='r' AND c.relrowsecurity)<>3 THEN RAISE EXCEPTION 'RLS missing'; END IF;
+ FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+  IF has_schema_privilege(role_name,'delivery_control','USAGE') OR has_table_privilege(role_name,'delivery_control.promotion_reservation','SELECT') OR has_function_privilege(role_name,'delivery_control.reserve_promotion(text,text,bigint,text,text,text,integer,text)','EXECUTE') THEN RAISE EXCEPTION 'runtime privileges present'; END IF;
+ END LOOP;
+ SELECT generation,revision INTO g,rev FROM delivery_control.reserve_promotion('arthurprinsen-ai/Bedrijfsgeheugen','github-actions:99:1',99,repeat('1',40),repeat('2',40),repeat('a',64),120,repeat('b',64));
+ SELECT state INTO state_name FROM delivery_control.prepare_prewrite('arthurprinsen-ai/Bedrijfsgeheugen','github-actions:99:1',g,rev,99,repeat('1',40),repeat('2',40),repeat('a',64),'review/fixture','fixture',repeat('c',40),repeat('d',40),repeat('e',64));
+ IF state_name IS DISTINCT FROM 'prewrite_pending' THEN RAISE EXCEPTION 'prewrite state missing'; END IF;
+ IF (SELECT count(*) FROM delivery_control.promotion_prewrite_intent)<>1 OR (SELECT count(*) FROM delivery_control.promotion_reservation_event)<>2 THEN RAISE EXCEPTION 'durable intent or audit missing'; END IF;
+ BEGIN
+  PERFORM delivery_control.transition_promotion('arthurprinsen-ai/Bedrijfsgeheugen','github-actions:99:1',g,rev+1,'release_unused',repeat('f',64));
+  RAISE EXCEPTION 'pending intent incorrectly released';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'PROMOTION_TRANSITION_DENIED' THEN RAISE; END IF; END;
+END $$;
+ROLLBACK;
+SQL
+echo "POSTGRES_PROMOTION_DEPLOYMENT_SOURCE_REPLAY_PASSED"
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$ROOT/docs/delivery/sql/repository-writer-fenced-lease.sql" >/dev/null
 # Exercise the legacy schema upgrade on the same disposable service, in a
 # transaction that restores the pristine test state and never touches live data.

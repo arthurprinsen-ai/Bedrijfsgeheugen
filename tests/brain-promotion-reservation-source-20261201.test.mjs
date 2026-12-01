@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const source=read('docs/delivery/sql/promotion-reservation-production-source.sql');
+const original=read('docs/delivery/sql/repository-writer-fenced-lease.sql');
+const marker='-- Repository-wide promotion reservation staging contract; no provider authority.';
+const end='-- Deny runtime ACLs explicitly; no grant is introduced.';
+test('canonical reservation protocol is byte-identical to reviewed existing source',()=>{assert.equal(source.slice(source.indexOf(marker),source.indexOf(end)).trimEnd(),original.slice(original.indexOf(marker)).trimEnd());});
+test('production preparation does not create second writer lease or runtime grant',()=>{assert.doesNotMatch(source,/CREATE TABLE IF NOT EXISTS delivery_control\.repository_writer_lease|CREATE OR REPLACE FUNCTION delivery_control\.(acquire_writer_lease|assert_writer_lease|renew_writer_lease|release_writer_lease)|^GRANT /m);assert.match(source,/DELIVERY_CONTROL_NOT_FRESH_REVIEW_REQUIRED/);});
+test('runtime ACL and RLS defense in depth is explicit',()=>{assert.match(source,/ARRAY\['anon','authenticated','service_role'\]/);assert.equal([...source.matchAll(/ENABLE ROW LEVEL SECURITY/g)].length,3);assert.match(source,/DELIVERY_RUNTIME_SCHEMA_ACCESS_UNEXPECTED/);assert.match(source,/DELIVERY_RUNTIME_OBJECT_ACCESS_UNEXPECTED/);assert.equal([...source.matchAll(/SECURITY INVOKER SET search_path=''/g)].length,3);});
+test('existing PG17 replay exercises exact source with rollback and pending denial',()=>{const sh=read('tests/postgres-lease-replay.sh');const start=sh.indexOf('# Test the exact deployment source');const end=sh.indexOf('POSTGRES_PROMOTION_DEPLOYMENT_SOURCE_REPLAY_PASSED');assert.ok(start>=0&&end>start);const block=sh.slice(start,end);for(const token of ['promotion-reservation-production-source.sql','BEGIN;','ROLLBACK;','runtime privileges present','duplicate writer lease created','PROMOTION_TRANSITION_DENIED','durable intent or audit missing'])assert.ok(block.includes(token),token);});
