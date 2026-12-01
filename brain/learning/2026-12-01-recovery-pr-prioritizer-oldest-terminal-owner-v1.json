@@ -10,7 +10,7 @@
     "machine_enforceable": true,
     "security_sensitive": false
   },
-  "root_cause": "The read-only PR prioritizer ranked candidates by prior drift refresh count before lease age, allowing a newer dependent candidate that shares netlify.toml to consume the single recovery slot before its older blocker. It also ranked regulatory source observations as terminal delivery candidates.",
+  "root_cause": "The read-only PR prioritizer ranked candidates by prior drift refresh count before lease age, allowing a newer dependent candidate that shares netlify.toml to consume the single recovery slot before its older blocker. It also ranked regulatory source observations as terminal delivery candidates. The initial admission correctly rejected a non-canonical historical_replay path; the existing delivery test remains intact and a dedicated tests/brain-* replay is added.",
   "evidence": {
     "supervisor_run": 46595121012,
     "older_owner_pr": 6279,
@@ -20,11 +20,16 @@
     "dependent_created_at": "2026-11-30T21:19:17Z",
     "source_observation_pr": 6264,
     "local_regression_replay": "passed",
-    "production_verified": false
+    "production_verified": false,
+    "canonicalization_failure": "LEARNING_EVALUATION_TEST_PATH_INVALID",
+    "canonical_brain_replay_added": "tests/brain-recovery-pr-prioritizer-oldest-terminal-owner-20261201.test.mjs"
   },
   "evaluation": {
     "historical_replay": [
-      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+      "tests/brain-recovery-pr-prioritizer-oldest-terminal-owner-20261201.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-recovery-pr-prioritizer-oldest-terminal-owner-20261201.test.mjs"
     ]
   },
   "affected_paths": [
