@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|terminal-final-epoch-catchup|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "POLICY_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The original terminal-delivery recovery supervisor correctly stops ordinary main-drift refreshes at 2, but the protected terminal merge has no narrowly bounded path for a final disjoint main epoch. PR #6279 was refreshed twice and then blocked after unrelated PR #6287 merged. Its exact-head Required, CodeQL, Netlify, redirect/header and browser checks were green, yet the handoff rejected BEHIND_MAIN. The final catch-up guard adds no general budget: it admits only PR #6279 with the exact terminal owner and obligation, an upstream delta of at most two commits, complete zero path/rename/contract overlap evidence, no active Required or CodeQL runs, all exact-head checks green, and a persistent single-use marker.",
+  "evidence": {
+    "seo_owner_pr": 6279,
+    "control_plane_pr": 6294,
+    "prioritizer_pr": 6292,
+    "renderer_pr": 6287,
+    "previous_main_epoch": "d627685b241c891d80f7085211bd828b10239735",
+    "observed_main_epoch": "262df89c1b12911872f34ccef918a55741c9079b",
+    "seo_candidate_head": "79a6634640bfd3c113d0fabb7f255faa4478face",
+    "ordinary_drift_refreshes": 2,
+    "final_catchup_allowance": 1,
+    "upstream_commit_limit": 2,
+    "exact_head_check_count": 13,
+    "local_regression_replay": "6/6 passed",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/powerhouse-delivery-recovery-supervisor.yml",
+    "tools/delivery/terminal-final-catchup-guard.mjs",
+    "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+  ],
+  "prevention": {
+    "ordinary_main_drift_refresh_limit_remains_two": true,
+    "final_catchup_allowlisted_to_pr_6279": true,
+    "upstream_delta_must_be_one_or_two_commits": true,
+    "zero_path_and_rename_overlap_required": true,
+    "zero_hygiene_contract_overlap_required": true,
+    "no_active_required_or_codeql_runs": true,
+    "all_thirteen_exact_head_checks_must_be_success": true,
+    "final_catchup_used_marker_persisted_before_cas": true,
+    "provider_readback_required": true,
+    "no_duplicate_writer_or_direct_main_write": true
+  },
+  "remaining": "Protected CI, BRAIN terminal merge of PR #6294, exact-head final catch-up for #6279, and independent production readback remain pending."
+}
