@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|terminal-final-catchup-stream-evidence|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "PROVIDER_PAYLOAD_TRANSPORT",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The supervisor attempted to pass full provider comparison and check-run JSON through process arguments and environment. The production guard invocation failed with E2BIG before making a decision.",
+  "evidence": {
+    "supervisor_run": 46616982098,
+    "supervisor_job": 142536548724,
+    "blocked_pr": 6279,
+    "error": "Argument list too long",
+    "local_regression_replay": "10/10 passed; actual shell fragment streamed ~960kB simulated provider input and denied three upstream commits",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/powerhouse-delivery-recovery-supervisor.yml",
+    "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+  ],
+  "prevention": {
+    "large_provider_payloads_via_files_and_stdin": true,
+    "guard_logic_unchanged": true,
+    "ordinary_refresh_limit": 2,
+    "max_upstream_commits": 2,
+    "mutation_authority_unchanged": true
+  },
+  "remaining": "Protected CI and merge required; that merge advances main, so PR #6279 will need a separate canonical owner/successor solution if the existing two-upstream-commit fence is exceeded. No cap reset or lease override."
+}

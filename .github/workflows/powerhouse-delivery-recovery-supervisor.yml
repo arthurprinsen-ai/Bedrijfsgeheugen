@@ -494,7 +494,13 @@ jobs:
                   active_codeql_runs="$(active_for_pr codeql.yml)"
                   active_delivery_runs=$((active_required_runs + active_codeql_runs))
                   final_check_runs="$(gh api "repos/$repo/commits/$head/check-runs?per_page=100")"
-                  final_guard_input="$(jq -n \
+                  final_guard_input="$(
+                    guard_dir="$(mktemp -d)"
+                    trap 'rm -rf -- "$guard_dir"' EXIT
+                    printf '%s\n' "$main_diff" > "$guard_dir/main.json"
+                    printf '%s\n' "$candidate_diff" > "$guard_dir/candidate.json"
+                    printf '%s\n' "$final_check_runs" > "$guard_dir/checks.json"
+                    jq -n \
                     --arg leaseState "$lease_state" \
                     --arg leaseOwner "$lease_owner" \
                     --arg leaseHead "$lease_head" \
@@ -503,16 +509,17 @@ jobs:
                     --arg leaseFinalCatchup "$(sed -n 's/^Writer-Lease-Final-Catchup: //p' <<<"$body" | tail -n1)" \
                     --arg headSha "$head" --arg baseSha "$base" --argjson prNumber "$number" --arg currentMainSha "$refresh_main_sha" \
                     --argjson driftCount "$drift_count" --argjson activeRunCount "$active_delivery_runs" \
-                    --argjson mainDiff "$main_diff" --argjson candidateDiff "$candidate_diff" \
+                    --slurpfile mainDiff "$guard_dir/main.json" --slurpfile candidateDiff "$guard_dir/candidate.json" \
                     --argjson pathOverlap "$(jq -Rn --arg v "$path_overlap" '$v|split("\n")|map(select(length>0))')" \
-                    --argjson contractOverlap "$contract_overlap" --argjson checkRuns "$final_check_runs" \
-                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff,candidateDiff:$candidateDiff,pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns.check_runs}')"
-                  if FINAL_CATCHUP_INPUT="$final_guard_input" node --input-type=module - <<'NODE'
-          import {evaluateFinalEpochCatchup} from './tools/delivery/terminal-final-catchup-guard.mjs';
-          const result=evaluateFinalEpochCatchup(JSON.parse(process.env.FINAL_CATCHUP_INPUT||'{}'));
-          console.log('FINAL_EPOCH_CATCHUP_GUARD:'+JSON.stringify(result));
+                    --argjson contractOverlap "$contract_overlap" --slurpfile checkRuns "$guard_dir/checks.json" \
+                    '{prNumber:$prNumber,obligationId:$obligationId,headSha:$headSha,baseSha:$baseSha,currentMainSha:$currentMainSha,activeRunCount:$activeRunCount,lease:{state:$leaseState,owner:$leaseOwner,head:$leaseHead,obligation:$leaseObligation,mainEpoch:$leaseMainEpoch,driftRefreshes:$driftCount,finalCatchup:$leaseFinalCatchup},mainDiff:$mainDiff[0],candidateDiff:$candidateDiff[0],pathOverlap:$pathOverlap,contractOverlap:$contractOverlap,checkRuns:$checkRuns[0].check_runs}')"
+                  if printf '%s\n' "$final_guard_input" | node --input-type=module -e '
+          import {evaluateFinalEpochCatchup} from "./tools/delivery/terminal-final-catchup-guard.mjs";
+          import {readFileSync} from "node:fs";
+          const result=evaluateFinalEpochCatchup(JSON.parse(readFileSync(0,"utf8")));
+          console.log("FINAL_EPOCH_CATCHUP_GUARD:"+JSON.stringify(result));
           if(!result.allowed) process.exit(1);
-          NODE
+          '
                   then
                     final_catchup=true
                     echo "::notice::FINAL_EPOCH_CATCHUP_APPROVED:PR#$number; one final zero-overlap epoch refresh only."

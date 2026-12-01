@@ -90,3 +90,25 @@ test('accepts a later lease epoch only when the exact bounded protected main cha
  assert.ok(evaluateFinalEpochCatchup({...x,lease:later,mainDiff:{...x.mainDiff,commits:[{sha:epoch,parents:[{sha:'9'.repeat(40)}]}]}}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
  assert.ok(evaluateFinalEpochCatchup({...x,lease:later,currentMainSha:nextEpoch}).reasons.includes('MAIN_EPOCH_CHAIN_UNPROVEN'));
 });
+
+test('actual final catch-up shell streams large provider evidence without E2BIG and retains hard cap',()=>{
+ const workflow=readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+ const lines=workflow.split('\n');
+ const start=lines.findIndex(x=>x.includes('final_guard_input="$('));
+ const end=lines.findIndex((x,i)=>i>start&&x.trim()==='then');
+ assert.ok(start>=0&&end>start);
+ const fragment=lines.slice(start,end).map(x=>x.slice(10)).join('\n');
+ const prelude="set -euo pipefail\nIFS= read -r payload\nmain_diff=\"$(jq -c .mainDiff <<<\"$payload\")\"\ncandidate_diff=\"$(jq -c .candidateDiff <<<\"$payload\")\"\nfinal_check_runs=\"$(jq -c '{check_runs:.checkRuns}' <<<\"$payload\")\"\nlease_state=TERMINAL_DELIVERY\nlease_owner=powerhouse-terminal-delivery\nhead=\"$(jq -r .headSha <<<\"$payload\")\"\nlease_head=\"$head\"\nlease_obligation=obligation-1\nbase=\"$(jq -r .baseSha <<<\"$payload\")\"\nrefresh_main_sha=\"$(jq -r .currentMainSha <<<\"$payload\")\"\nbody=\"$(printf 'Obligation-ID: obligation-1\\nWriter-Lease-Main-Epoch: %s\\n' \"$base\")\"\nnumber=6279\ndrift_count=2\nactive_delivery_runs=0\npath_overlap=\"\"\ncontract_overlap=\"[]\"";
+ const x=fixture();
+ x.mainDiff.files[0].patch='x'.repeat(350000);
+ x.candidateDiff.files[0].patch='y'.repeat(350000);
+ x.checkRuns=x.checkRuns.map(c=>({...c,output:{text:'z'.repeat(20000)}}));
+ const shell=prelude+'\n'+fragment+'\nthen exit 0; else exit 1; fi\n';
+ const replay=payload=>spawnSync('bash',['-c',shell],{input:JSON.stringify(payload)+'\n',encoding:'utf8',maxBuffer:4*1024*1024});
+ const green=replay(x);
+ assert.equal(green.status,0,green.stderr||green.stdout);
+ assert.ok(green.stdout.includes('FINAL_EPOCH_CATCHUP_GUARD:{"allowed":true'));
+ const rejected=replay({...x,mainDiff:{...x.mainDiff,ahead_by:3,total_commits:3}});
+ assert.equal(rejected.status,1,rejected.stderr||rejected.stdout);
+ assert.ok(rejected.stdout.includes('MAIN_EPOCH_DELTA_NOT_BOUNDED_ONE_OR_TWO'));
+});

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|website|nested-wrap-font-metric-cls|20261201-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The canonical structural article wrapper inherits a direct-child 72ch cap that depends on glyph metrics. Actual tablet layout-shift attribution is consistent with this mechanism, but browser confirmation is pending.",
+  "evidence": {
+    "pr": 6280,
+    "required_run": 46614604790,
+    "browser_job": 142530075786,
+    "route": "/blog/bedrijfsgeheugen-en-kennisverlies-voorkom-verrassingen/",
+    "viewport": "tablet",
+    "observed_cls": 0.188,
+    "largest_shift": 0.187362,
+    "width_before": 712.3,
+    "width_after": 720,
+    "font_status": "loading",
+    "regression_replay": "8/8 passed; geometry replay not browser measurement",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-nested-wrap-cls-20261201.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-website-nested-wrap-cls-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "tools/bouw-v18-chrome.mjs",
+    "tests/brain-website-nested-wrap-cls-20261201.test.mjs"
+  ],
+  "prevention": {
+    "nested_wrap_max_width": "min(100%,45rem)",
+    "direct_prose_rule_unchanged": true,
+    "cls_threshold": 0.1,
+    "full_browser_validation_required": true
+  },
+  "remaining": "Protected CI and actual browser validation, production readback, then original weekblog owner reconciliation."
+}
