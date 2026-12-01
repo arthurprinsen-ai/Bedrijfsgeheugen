@@ -13,16 +13,22 @@
   "root_cause": "Reviewed V2 preflight intentionally stops before mutation; REST non-force branch update is not an exact expected-head equality primitive.",
   "evidence": {
     "incident": 4198,
-    "local_mock_tests": "10/10 passed",
+    "local_mock_tests": "11/11 passed",
     "provider_verified": false,
     "production_verified": false,
-    "source_sha256": "2759dda9d4f47bd829da3954615ba612a7eed33e85e93f6a20ffa5e3dd27e5c3"
+    "source_sha256": "2759dda9d4f47bd829da3954615ba612a7eed33e85e93f6a20ffa5e3dd27e5c3",
+    "canary_scope": "Isolated mocked provider/denied authorization replay only; no live provider call, no production authority",
+    "admission_failure_run": 46681660410,
+    "admission_failure": "LEARNING_EVALUATION_TESTS_REQUIRED:canary"
   },
   "evaluation": {
     "historical_replay": [
       "tests/brain-writer-exact-head-cas-20261201.test.mjs"
     ],
     "shadow": [
+      "tests/brain-writer-exact-head-cas-20261201.test.mjs"
+    ],
+    "canary": [
       "tests/brain-writer-exact-head-cas-20261201.test.mjs"
     ]
   },
