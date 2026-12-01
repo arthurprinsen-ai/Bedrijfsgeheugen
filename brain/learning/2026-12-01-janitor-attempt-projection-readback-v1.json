@@ -1,0 +1,31 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "status": "CANDIDATE",
+  "fingerprint": "github|janitor|attempt-projection-readback-conflict|20261201-v1",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "compiler": {
+    "failure_class": "IMMUTABLE_OCCURRENCE_HASH_OVER_PROJECTION_DEPENDENT_FIELDS",
+    "scope": "GITHUB_ACTIONS_FAILURE_OBSERVER",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "root_cause": "The occurrence payload hash includes created_at and updated_at. The run listing and the attempt endpoint return different values for the same attempt, so a failure recorded while current conflicted after a rerun moved it into attempt history.",
+  "prevention": [
+    "Treat a receipt as the same occurrence when only created_at or completed_at differ and every identity field matches exactly.",
+    "Keep failing closed on any other difference; never overwrite the stored receipt."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-janitor-attempt-projection-readback-20261201.test.mjs",
+      "tests/brain-github-actions-rerun-attempt-history-20261117.test.mjs",
+      "tests/brain-github-actions-failure-observer-20261104.test.mjs"
+    ]
+  },
+  "evidence": [
+    "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46536365143",
+    "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46427286700"
+  ],
+  "acceptance": "Protected merge followed by a janitor run that completes the native failure scan without BRAIN_BATCH_READBACK_CONFLICT."
+}
