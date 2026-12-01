@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|content|approved-blog-renderer-heading-title|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "CONTENT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "Approved central blog renderer treats entire blank-line-delimited heading blocks as H2; lowercase approved title was copied verbatim to HTML. Rendering and reconciliation must use consistent display case without mutating approved source hash.",
+  "evidence": {
+    "pr": 6284,
+    "run": 46505732984,
+    "job": 142155880272,
+    "failed_tests": [
+      "no heading spans several lines or a whole section",
+      "no published article has a lowercase title or a pronoun as zoekwoord"
+    ],
+    "local_python_replay": "passed",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-blog-renderer-heading-title-20261130.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "scripts/publish_approved_blog.py",
+    "scripts/publish_approved_blog_v2.py"
+  ],
+  "prevention": {
+    "single_line_heading": true,
+    "presentation_only_title_capitalization": true,
+    "original_approved_hash_preserved": true,
+    "existing_article_identity_validation": true
+  },
+  "remaining": "Original candidate #6284 still requires owner regeneration, fresh translations, exact-head CI and protected production proof."
+}
