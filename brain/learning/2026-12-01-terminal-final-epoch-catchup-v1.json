@@ -32,6 +32,9 @@
     ],
     "shadow": [
       "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs"
     ]
   },
   "affected_paths": [
