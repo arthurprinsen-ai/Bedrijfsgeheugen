@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Test the exact deployment source in the same disposable PG17 service;
 # rollback the entire probe before running the unchanged historical replay.
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source_file="$ROOT/docs/delivery/sql/promotion-reservation-production-source.sql" <<'SQL'
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source_file="$ROOT/tools/delivery/promotion-reservation-production-source.sql" <<'SQL'
 BEGIN;
 DO $$
 DECLARE role_name text;

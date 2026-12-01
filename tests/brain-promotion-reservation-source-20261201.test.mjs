@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const source=read('docs/delivery/sql/promotion-reservation-production-source.sql');
+const source=read('tools/delivery/promotion-reservation-production-source.sql');
 const original=read('docs/delivery/sql/repository-writer-fenced-lease.sql');
 const marker='-- Repository-wide promotion reservation staging contract; no provider authority.';
 const end='-- Deny runtime ACLs explicitly; no grant is introduced.';

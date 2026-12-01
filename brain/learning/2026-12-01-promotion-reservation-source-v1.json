@@ -19,7 +19,14 @@
     "delivery_control_exists": false,
     "local_validation": "4 static source tests and bash syntax; actual PostgreSQL replay pending",
     "production_verified": false,
-    "mutation_authority": false
+    "mutation_authority": false,
+    "admission_path_recovery": {
+      "failed_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46710129227/job/142867008195",
+      "reason": "unclassified delivery path",
+      "classified_path": "tools/delivery/promotion-reservation-production-source.sql",
+      "validator": "existing backend tools/delivery/ prefix",
+      "sql_blob_unchanged": true
+    }
   },
   "evaluation": {
     "historical_replay": [
@@ -33,7 +40,7 @@
     ]
   },
   "affected_paths": [
-    "docs/delivery/sql/promotion-reservation-production-source.sql",
+    "tools/delivery/promotion-reservation-production-source.sql",
     "tests/brain-promotion-reservation-source-20261201.test.mjs",
     "tests/postgres-lease-replay.sh"
   ],
