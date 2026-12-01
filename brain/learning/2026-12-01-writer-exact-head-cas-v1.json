@@ -19,7 +19,14 @@
     "source_sha256": "2759dda9d4f47bd829da3954615ba612a7eed33e85e93f6a20ffa5e3dd27e5c3",
     "canary_scope": "Isolated mocked provider/denied authorization replay only; no live provider call, no production authority",
     "admission_failure_run": 46681660410,
-    "admission_failure": "LEARNING_EVALUATION_TESTS_REQUIRED:canary"
+    "admission_failure": "LEARNING_EVALUATION_TESTS_REQUIRED:canary",
+    "dependent_full_backend_failure": {
+      "run": 46683188810,
+      "missing_translation_segments": 6,
+      "source": "weekblog-rest-api-exact-online",
+      "patch": "config/bg-static-i18n-en.d/weekblog-rest-api-exact-online-2026-12-01-combined-segments.json",
+      "validation": "full protected CI pending"
+    }
   },
   "evaluation": {
     "historical_replay": [

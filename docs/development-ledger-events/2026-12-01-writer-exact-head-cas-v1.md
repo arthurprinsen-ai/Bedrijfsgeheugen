@@ -5,3 +5,5 @@ Incident #4198: existing V2 is read-only. Add an inert adapter for GitHub GraphQ
 State: CANDIDATE_PENDING_VALIDATION.
 
 Admission run 46681660410 required a security-sensitive canary evaluation. The isolated mock test is registered for canary; actual provider canary remains outstanding.
+
+Full BRAIN backend run 46683188810 found six missing combined English translation keys from the already merged weekblog. Add only those keys in a separate cache patch as a release dependency; preserve existing cache and all guards. Full protected validation remains pending.
