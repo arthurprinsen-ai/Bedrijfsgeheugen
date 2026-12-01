@@ -70,3 +70,10 @@ test('supervisor YAML literal blocks retain complete valid shell scripts',()=>{
   }
 });
 
+
+test('supervisor deduplicates native PR and exact-head workflow dispatches independently',()=>{
+ const w=readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+ assert.ok(w.includes('(.head_sha==$head and .event=="pull_request") or'));
+ assert.ok(w.includes('(.head_sha==$head and .event=="workflow_dispatch") or'));
+ assert.ok(w.includes('contains("PR #"+$pr+" "+$head)'));
+});

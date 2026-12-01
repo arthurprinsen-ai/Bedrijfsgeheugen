@@ -335,7 +335,8 @@ jobs:
                   [.workflow_runs[] |
                     select(.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting" or .status=="requested") |
                     select(
-                      (.head_sha==$head) or
+                      (.head_sha==$head and .event=="pull_request") or
+                      (.head_sha==$head and .event=="workflow_dispatch") or
                       ((.display_title // "") | contains("PR #"+$pr+" "+$head))
                     )
                   ] | length'
