@@ -1,0 +1,32 @@
+{
+  "fingerprint": "website|i18n|weekblog-translations|20261130-v1",
+  "date": "2026-11-30",
+  "owner": "agent-reliability",
+  "obligation_id": "website|i18n|weekblog-translations|20261130-v1",
+  "state": "CODE_CANDIDATE",
+  "production_proven": false,
+  "compiler": {
+    "failure_class": "WRITER_CANDIDATE_MISSING_STATIC_TRANSLATIONS",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The weekly blog writer produces a Dutch article without static English translations, so the offline build stops at STATIC_I18N_PREPARE_NETWORK_REQUIRED with 70 missing strings.",
+  "correction": "Add the 70 translations as a versioned cache patch.",
+  "prevention": [
+    "The static i18n prepare step stays fail-closed on missing translations.",
+    "The weekly writer still has to emit translations itself; that workflow change is open."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-weekblog-translations-rest-api-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-weekblog-translations-rest-api-20261130.test.mjs"
+    ],
+    "outcome": "On the head of PR 6280 with this patch the prepare step reports 0 missing. Production readback is pending."
+  }
+}

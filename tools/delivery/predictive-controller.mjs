@@ -133,7 +133,7 @@ export function criticalWorkflowCoverage(workflowRuns=[]){
   return {requiredPresent,brainPresent,missing,complete:requiredPresent};
 }
 
-export function classifyRecovery({mergeable=true,behindBy=0,workflowRuns=[],headUpdatedAt,now=Date.now(),slo=DEFAULT_SLO}={}){
+export function classifyRecovery({mergeable=true,behindBy=0,workflowRuns=[],headUpdatedAt,now=Date.now(),slo=DEFAULT_SLO,exactTerminalOwnerRefresh=false}={}){
   const headAgeSeconds=headUpdatedAt?Math.max(0,(now-new Date(headUpdatedAt).getTime())/1000):0;
   const latest=latestCriticalWorkflowRuns(workflowRuns);
   const openPrCritical=[latest.required].filter(Boolean);
@@ -154,6 +154,11 @@ export function classifyRecovery({mergeable=true,behindBy=0,workflowRuns=[],head
     behindBy:behind,
     recoveryCause:'CANCELLED_REQUIRED_ON_STALE_MAIN'
   };
+  // Refresh only, never admission or permission to merge.
+  // An exact terminal owner may revalidate a stale failed candidate on new main.
+  if(exactTerminalOwnerRefresh===true&&mergeable===true&&Number.isFinite(behind)&&behind>0&&coverage.complete&&active.length===0&&failed.length){
+    return {state:'MAIN_DRIFT_RECOVERY',action:'KEEP_SAME_LINEAGE_AND_REFRESH_FROM_MAIN',terminal:false,coverage,behindBy:behind,recoveryCause:'FAILED_REQUIRED_ON_STALE_MAIN_EXACT_TERMINAL_OWNER'};
+  }
   if(failed.length)return {state:'FAILED_GATE_RECOVERY',action:'READ_FIRST_CURRENT_FAILURE_AND_REPAIR_SAME_LINEAGE',terminal:false,coverage};
 
   const staleQueued=active.filter(r=>QUEUED.has(r.status)&&ageSeconds(r,now)>=slo.queuedStaleSeconds);
