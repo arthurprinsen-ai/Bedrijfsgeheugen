@@ -303,12 +303,24 @@ jobs:
             behind_by="$(jq -r '.behind_by // 0' <<<"$compare_json")"
             merge_base="$(jq -r '.merge_base_commit.sha // empty' <<<"$compare_json")"
             runs="$(gh api "repos/$repo/actions/runs?head_sha=$head&per_page=100" --jq '.workflow_runs | map({id,name,status,conclusion,created_at,updated_at,run_started_at})')"
-            decision="$(node --input-type=module - "$mergeable" "$behind_by" "$updated" "$runs" <<'NODE'
+            exact_terminal_owner_refresh=false
+            # Only the existing terminal delivery owner may refresh a failed stale candidate.
+            if [ "$(sed -n 's/^Writer-Lease-State: //p' <<<"$body" | tail -n1)" = TERMINAL_DELIVERY ] &&
+               [ "$(sed -n 's/^Writer-Lease-Owner: //p' <<<"$body" | tail -n1)" = powerhouse-terminal-delivery ] &&
+               [ "$(sed -n 's/^Writer-Lease-Head: //p' <<<"$body" | tail -n1)" = "$head" ] &&
+               [ "$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)" = "$base" ] &&
+               [ -n "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" ] &&
+               [ "$(sed -n 's/^Writer-Lease-Obligation: //p' <<<"$body" | tail -n1)" = "$(sed -n 's/^Obligation-ID: //p' <<<"$body" | head -n1)" ] &&
+               [ "$head_repo" = "$repo" ] &&
+               ! grep -qx 'Regulatory-Candidate-Type: source-observation' <<<"$body"; then
+              exact_terminal_owner_refresh=true
+            fi
+            decision="$(node --input-type=module - "$mergeable" "$behind_by" "$updated" "$runs" "$exact_terminal_owner_refresh" <<'NODE'
           import { classifyRecovery } from './tools/delivery/predictive-controller.mjs';
-          const [mergeableRaw,behindByRaw,updated,runsRaw]=process.argv.slice(2);
+          const [mergeableRaw,behindByRaw,updated,runsRaw,ownerRefreshRaw]=process.argv.slice(2);
           const mergeable=mergeableRaw==='true'?true:mergeableRaw==='false'?false:null;
           const behindBy=Number(behindByRaw||0);
-          process.stdout.write(JSON.stringify(classifyRecovery({mergeable,behindBy,workflowRuns:JSON.parse(runsRaw||'[]'),headUpdatedAt:updated})));
+          process.stdout.write(JSON.stringify(classifyRecovery({mergeable,behindBy,workflowRuns:JSON.parse(runsRaw||'[]'),headUpdatedAt:updated,exactTerminalOwnerRefresh:ownerRefreshRaw==='true'})));
           NODE
             )"
             state="$(jq -r '.state' <<<"$decision")"
