@@ -22,6 +22,20 @@ const statusKind=decision=>decision==='CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIR
   decision==='CONCRETE_PROTECTED_CHANGE_PROPOSAL_DUE'?'PROTECTED_ENGINEERING':
   'SOURCE_REVIEW_REQUIRED';
 
+const FINAL_HEAD_GATES=['test','hygiene / admission'];
+
+function verifiedProtectedFinalHead(pr){
+  if(pr.state!=='MERGED'||!SHA.test(pr.headRefOid)||!SHA.test(pr.mergeCommit?.oid))return false;
+  if(!Array.isArray(pr.finalHeadChecks))return false;
+  const checks=pr.finalHeadChecks;
+  return FINAL_HEAD_GATES.every(name=>{
+    const matches=checks.filter(check=>check.name===name);
+    return matches.length===1&&matches[0].head_sha===pr.headRefOid&&
+      matches[0].app?.slug==='github-actions'&&matches[0].status==='completed'&&
+      matches[0].conclusion==='success';
+  });
+}
+
 // The original 14 source-quality receipts are immutable nonterminal evidence.
 // A historical quality signal can specify the original owner's NEXT proof duty,
 // but cannot authorize a build, provider send, consumer ACK, or effect claim.
@@ -99,6 +113,7 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
   let stage='BASELINE_OR_SAFE_SCOPE_DUE';
   let prNumber=null,mergeSha=null,deployedSha=null,deployId=null,codeInProduction=false;
   let previouslyVerifiedCodeRelease=false;
+  let protectedFinalHead=null;
   let preexistingProtectedSource=false;
   let internalSourceReadback=null;
   if(statusKind(decision.decision)==='CRO_HOLDOUT')stage='CRO_CONSENT_BASELINE_AND_HOLDOUT_DUE';
@@ -163,7 +178,9 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         pastProvider.independently_verified_provider_release===true&&
         pastProvider.original_innovation_fully_delivered===false&&
         pastProvider.independent_business_effect_verified===false;
-      if(githubPr.headRefOid!==prior.head_sha&&!historicalReleaseProven){
+      const headChanged=githubPr.headRefOid!==prior.head_sha;
+      if(headChanged&&verifiedProtectedFinalHead(githubPr))protectedFinalHead=githubPr.headRefOid;
+      if(headChanged&&!historicalReleaseProven&&!protectedFinalHead){
         stage='ORIGINAL_PR_HEAD_CHANGED_REVIEW_DUE';
       }else if(githubPr.state==='OPEN'){
         stage='PROTECTED_PR_CHECKS_OR_REVIEW_DUE';
@@ -178,7 +195,10 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         }
         // New provider truth upgrades historical release to current deployment
         // only if the SAME latest READY commit contains the protected merge.
-        if(production?.state==='ready'&&production.context==='production'&&
+        // A newly reconciled final head proves protected CI and merge only.
+        // Require independent release evidence before using a descendant deploy.
+        if((!headChanged||historicalReleaseProven)&&
+          production?.state==='ready'&&production.context==='production'&&
           SHA.test(production.commit_ref)&&string(production.id)&&
           production.current_contains_merge===true){
           deployedSha=production.commit_ref;
@@ -284,6 +304,7 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
     source_sha256:operation.payload_sha256,original_owner:owner,
     original_operation_id:operation.id,delivery_lane:statusKind(decision.decision),
     stage,pr_number:prNumber,merge_sha:mergeSha,
+    ...(protectedFinalHead?{protected_final_pr_head_sha:protectedFinalHead}:{}),
     original_quality_next_action:originalQualityAction?.next_action??null,
     original_quality_receipt_fingerprint:originalQualityAction?.receipt_fingerprint??null,
     original_quality_evidence_sha256:originalQualityAction?.quality_evidence_digest??null,
@@ -406,6 +427,19 @@ async function main(){
       const pr=gh(['pr','view',String(number),'--repo',REPO,'--json',
         'number,url,state,headRefName,headRefOid,baseRefName,body,mergeCommit']);
       githubPrByCandidate[candidate.candidate_id]=pr;
+      if(pr.state==='MERGED'&&SHA.test(pr.headRefOid)&&pr.headRefOid!==prior.head_sha){
+        try{
+          pr.finalHeadChecks=FINAL_HEAD_GATES.flatMap(name=>{
+            const endpoint='repos/'+REPO+'/commits/'+pr.headRefOid+'/check-runs?'+
+              new URLSearchParams({check_name:name,filter:'latest',per_page:'10'});
+            const result=gh(['api',endpoint]);
+            return result?.total_count===1&&Array.isArray(result.check_runs)&&
+              result.check_runs.length===1?result.check_runs:[];
+          });
+        }catch{
+          // A missing gate must leave the changed head pending.
+        }
+      }
       if(pr.state==='MERGED'&&SHA.test(pr.mergeCommit?.oid)&&currentProduction){
         let contained=false;
         try{

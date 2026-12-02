@@ -86,6 +86,29 @@ test('changed PR HEAD and nonmerged terminal state stay nonterminal',()=>{
  assert.equal(examineOriginalDelivery({...f,githubPr:githubPr({state:'CLOSED'})}).stage,'PR_CLOSED_WITHOUT_PROTECTED_MERGE_REVIEW_DUE');
  assert.equal(examineOriginalDelivery({...f,githubPr:githubPr({state:'MERGED'})}).stage,'PROTECTED_MERGE_PROVIDER_PROOF_UNAVAILABLE');
 });
+test('verified final head on the same merged PR advances to provider proof only',()=>{
+ const finalHead='e'.repeat(40);
+ const finalHeadChecks=['test','hygiene / admission'].map(name=>({
+   name,head_sha:finalHead,app:{slug:'github-actions'},status:'completed',conclusion:'success'
+ }));
+ const f=fixture({pr:true});
+ const pr=githubPr({headRefOid:finalHead,state:'MERGED',mergeCommit:{oid:merge},finalHeadChecks});
+ const production={state:'ready',context:'production',id:'deploy01',commit_ref:deploy,current_contains_merge:true};
+ const result=examineOriginalDelivery({...f,githubPr:pr,production});
+ assert.equal(result.stage,'PRODUCTION_PROVIDER_READBACK_DUE');
+ assert.equal(result.protected_final_pr_head_sha,finalHead);
+ assert.equal(result.merge_sha,merge);
+ assert.equal(result.verified_code_in_production,false);
+ assert.equal(result.consumer_ack_verified,false);
+ assert.equal(result.terminal_success,false);
+ for(const checks of [finalHeadChecks.slice(0,1),[...finalHeadChecks,finalHeadChecks[0]],
+   [finalHeadChecks[0],{...finalHeadChecks[1],head_sha:head}],
+   [finalHeadChecks[0],{...finalHeadChecks[1],conclusion:'failure'}],
+   [finalHeadChecks[0],{...finalHeadChecks[1],app:{slug:'other'}}]]){
+   const held=examineOriginalDelivery({...f,githubPr:{...pr,finalHeadChecks:checks},production});
+   assert.equal(held.stage,'ORIGINAL_PR_HEAD_CHANGED_REVIEW_DUE');
+ }
+});
 test('spoofed PR identity or source-owner drift fails closed',()=>{
  const f=fixture({pr:true});
  for(const mutation of [{body:'no source'},{url:'https://github.com/attacker/other/pull/5908'},
