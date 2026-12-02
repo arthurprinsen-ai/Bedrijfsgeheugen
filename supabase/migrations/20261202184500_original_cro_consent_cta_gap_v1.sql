@@ -1,5 +1,5 @@
 -- Only a consented, non-robot click is eligible for the CTA gap hypothesis.
--- Ordinary clicks still require CTA eligibility verification. Existing view ACLs are retained.
+-- Ordinary clicks still require CTA eligibility verification. Reassert the original browser-role and service-role privileges.
 CREATE OR REPLACE VIEW public.powerhouse_cro_site_signal_v1 WITH (security_invoker=true) AS
 WITH raw AS (
  SELECT pad,
@@ -47,3 +47,5 @@ SELECT
  END AS suggested_action,
  r.last_event_at
 FROM raw r LEFT JOIN growth g ON g.pad=r.pad;
+REVOKE ALL ON public.powerhouse_cro_site_signal_v1 FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.powerhouse_cro_site_signal_v1 TO service_role;

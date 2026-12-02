@@ -15,8 +15,11 @@ test('the existing diagnostic only uses consented clicks for CTA-gap decisions',
 });
 
 test('the original view identity, columns, privacy guard and low-sample threshold are preserved', () => {
-  const candidateView = candidate.slice(candidate.indexOf('CREATE OR REPLACE VIEW')).trim();
+  const candidateView = candidate.slice(candidate.indexOf('CREATE OR REPLACE VIEW'), candidate.indexOf('REVOKE ALL')).trim();
   const normalized = candidateView.replaceAll('r.consented_click_events_7d>0', 'r.nonrobot_click_events_7d>0');
   assert.equal(normalized, originalView);
-  assert.doesNotMatch(candidate, /GRANT|cron\.|CREATE\s+(TABLE|FUNCTION|TRIGGER)/i);
+  const acl = candidate.slice(candidate.indexOf('REVOKE ALL')).trim();
+  const originalAcl = original.slice(original.indexOf('REVOKE ALL'), original.indexOf('COMMENT ON VIEW')).trim();
+  assert.equal(acl, originalAcl);
+  assert.doesNotMatch(candidate, /cron\.|CREATE\s+(TABLE|FUNCTION|TRIGGER)/i);
 });
