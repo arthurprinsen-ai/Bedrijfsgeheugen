@@ -1,0 +1,13 @@
+{
+  "fingerprint":"powerhouse|growth|shared-company-funnel|20261202-v1",
+  "root_cause":"Existing specialist assignments and KPIs did not identify a common acquisition funnel, a coordinator or how to count the same business outcome across agents.",
+  "prevention_rule":"Publish one set of measurable company objectives and a role-specific contribution for each existing agent in the original daily assignment. Use original attribution, independent payment proof, a comparable baseline and verified consumer handoff before measuring impact.",
+  "compiler":{"failure_class":"RUNTIME_INVARIANT","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{
+    "historical_replay":["tests/brain-all-agent-innovation-duty-20261030.test.mjs"],
+    "shadow":["tests/brain-all-agent-innovation-duty-20261030.test.mjs"],
+    "canary":["tests/brain-all-agent-innovation-duty-20261030.test.mjs"]
+  },
+  "evidence":{"source":"Existing 14-agent assignment projection, existing self-evolution workflow and commercial growth funnel","baseline":"Individual specialist KPI definitions existed without shared company outcome definitions in the agent assignments."},
+  "terminal_success":false
+}

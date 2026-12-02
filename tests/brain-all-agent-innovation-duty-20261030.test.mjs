@@ -41,6 +41,21 @@ test('security, social, data, customer, cost specialists retain precise bounds',
  assert.equal(r.assignments.every(x=>x.sourceProofRequired&&x.existingExclusiveWriterRequired&&x.nextNaturalRunProofRequired),true);
 });
 
+test('all original agents contribute to one measured company funnel with one coordinator',()=>{
+ const snapshot=buildDailySelfEvolutionSnapshot({now:at});
+ const {companyGrowth,assignments,kpiMeasuredCoverage}=snapshot.all_registered_agents_innovation_duty;
+ assert.equal(assignments.length,14);
+ assert.equal(new Set(assignments.map(x=>x.growthContribution)).size,14);
+ assert.equal(companyGrowth.coordinator,'agent-growth-market');
+ assert.deepEqual(companyGrowth.objectives.map(x=>x.id),[
+   'eligible_human_visits','verified_conversions','qualified_leads','new_paid_customers'
+ ]);
+ assert.match(companyGrowth.objectives.at(-1).definition,/first independently verified paid order/);
+ assert.match(companyGrowth.attributionRule,/Count outcomes once/);
+ assert.equal(companyGrowth.assignmentState,'DEFINED_NOT_MEASURED');
+ assert.equal(kpiMeasuredCoverage,0);
+});
+
 test('unknown, duplicate or unprotected roster and candidate source fail closed',()=>{
  const duplicate=buildAllAgentInnovationDuties({agents:[...DEFAULT_AGENT_TEAM,DEFAULT_AGENT_TEAM[0]],innovationPortfolio:portfolio,at});
  assert.equal(duplicate.status,'UNVERIFIED');
