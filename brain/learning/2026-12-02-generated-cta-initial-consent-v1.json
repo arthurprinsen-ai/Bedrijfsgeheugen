@@ -1,0 +1,17 @@
+{
+  "fingerprint":"powerhouse|cro|generated-cta-initial-consent|20261202-v1",
+  "root_cause":"The generated measurement producer checked consent for source attribution and retries, but emitted the first commercial CTA, scan or form-intent event without that check.",
+  "prevention_rule":"Apply current analytics consent at the first commercial event send and before retries. Preserve ordinary page measurement and the original writer, queue and outcome semantics.",
+  "compiler":{"failure_class":"RECOVERY","scope":"WEBSITE","machine_enforceable":true,"security_sensitive":false},
+  "evaluation":{
+    "historical_replay":["tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs"],
+    "shadow":["tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs"]
+  },
+  "evidence":{
+    "original_incident":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "protected_source":"edc7c6edcd95aa0dacdeaf33c9862edd05edfae2",
+    "original_cro_operation":"a0807c7b-b7d6-43e2-b934-7b18024a407a",
+    "negative_replay":"The first CTA and scan start were emitted with no recorded consent before the fix."
+  },
+  "terminal_success":false
+}
