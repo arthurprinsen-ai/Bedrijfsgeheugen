@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import seoOrderMap from '../../site/seo-order-map.json' with { type: 'json' };
 import { qualifyCommercialOpportunity, prioritizeCommercialOpportunities } from '../../brain/revenue/commercial-opportunity-qualification.mjs';
 import { planOpportunityFollowups } from '../../brain/revenue/opportunity-next-action-coverage.mjs';
@@ -110,11 +111,25 @@ export function createGrowthIntelligenceDaily({store,now=()=>new Date()}={}){
       bron:s.source||'dataforseo'
     }));
     const seenKeywords=new Set();
-    const keywordRows=[...bilingual,...(input.keywords||[])].filter(k=>{
-      const key=`${String(k.locale||'nl').toLowerCase()}|${String(k.market||'Netherlands').toLowerCase()}|${String(k.zoekwoord||'').toLowerCase()}`;
-      if(seenKeywords.has(key))return false;seenKeywords.add(key);return true;
-    }).sort((a,b)=>n(b.kansscore)-n(a.kansscore));
-    const keywords=keywordRows.slice(0,30).map(s=>({type:'search',quality:Math.min(1,n(s.kansscore)/130||.5),relevance:Math.min(1,Math.log10(n(s.zoekvolume)+1)/5),ref:`search:${s.locale||'nl'}:${s.market||'Netherlands'}:${s.zoekwoord}`}));
+    const keywordRows = [];
+    for (const row of [...bilingual, ...(input.keywords || [])]) {
+      const query = String(row.zoekwoord || '').trim();
+      if (!query) continue;
+      const locale = String(row.locale || '').trim() || 'nl';
+      const market = String(row.market || '').trim() || 'Netherlands';
+      const parts = [locale, market, query].map(value => value.normalize('NFC').toLowerCase());
+      const identity = JSON.stringify(parts);
+      if (seenKeywords.has(identity)) continue;
+      seenKeywords.add(identity);
+      keywordRows.push({ row, query, locale, market, identity, ref: `search:${parts.map(encodeURIComponent).join(':')}` });
+    }
+    const selectedKeywords = keywordRows.sort((a, b) => n(b.row.kansscore) - n(a.row.kansscore)).slice(0, 30);
+    const keywords = selectedKeywords.map(({ row, ref }) => ({
+      type: 'search',
+      quality: Math.min(1, n(row.kansscore) / 130 || .5),
+      relevance: Math.min(1, Math.log10(n(row.zoekvolume) + 1) / 5),
+      ref
+    }));
     const engagement=(input.engagement||[]).map(s=>({type:'engagement',quality:s.engagement_type==='dm'?1:.7,relevance:.8,ref:s.event_key}));
     const convergence=evidenceConvergence([...signals,...keywords,...engagement]);
     let graphEntities=0,graphRelations=0,whitespaceRecords=0;
@@ -125,7 +140,41 @@ export function createGrowthIntelligenceDaily({store,now=()=>new Date()}={}){
       for(const e of (input.engagement||[]).filter(x=>String(x.company_name||'').toLowerCase()===company.toLowerCase()&&x.content_key).slice(0,10)){await active.recordBrain(buildRelationshipRecord({fromType:'company',fromKey:company,toType:'content',toKey:e.content_key,relation:'engaged_with',confidence:e.engagement_type==='dm'?1:.75,evidenceRefs:[e.event_key],observedAt:e.occurred_at||atIso,reviewAt:new Date(at.getTime()+90*86400000).toISOString()}));graphRelations++;}
     }
 
-    for(const k of keywordRows.slice(0,30)){const q=String(k.zoekwoord||''),tokens=q.toLowerCase().split(/\s+/).filter(x=>x.length>2);const matching=(input.signals||[]).filter(s=>{const text=[s.titel,s.samenvatting,s.onderwerp].filter(Boolean).join(' ').toLowerCase();return tokens.some(t=>text.includes(t));});const supply=Math.min(100,matching.length*20),ws=whitespaceScore({searchDemand:n(k.kansscore),observedSupply:supply,evidenceQuality:matching.length?matching.reduce((a,s)=>a+(n(s.vertrouwen||s.brontrouw)/100||.5),0)/matching.length:convergence.score,commercialFit:.75});const refs=uniq([`search:${q}`,...matching.map(s=>s.url)]);await active.recordBrain(brainEntity({id:`entity:market-whitespace:${slug(q)}`,subject:`market-topic:${slug(q)}`,payload:{entity_type:'market_whitespace',fact_status:'MIXED',query:q,locale:k.locale||'nl',market:k.market||'Netherlands',canonical_owner:k.canonical_owner||null,conversion_destination:k.conversion_destination||null,search_volume:n(k.zoekvolume),cpc:n(k.cpc),search_demand:n(k.kansscore),observed_supply_count:matching.length,observed_supply_domains:uniq(matching.map(s=>s.domein)),whitespace:ws,review_at:new Date(at.getTime()+30*86400000).toISOString()},evidenceIds:refs,at:atIso}));graphEntities++;whitespaceRecords++;await active.recordBrain(buildRelationshipRecord({fromType:'search_term',fromKey:q,toType:'market_whitespace',toKey:q,relation:'indicates_gap',confidence:ws.score,evidenceRefs:refs,observedAt:atIso,reviewAt:new Date(at.getTime()+30*86400000).toISOString()}));graphRelations++;}
+    for (const { row, query, locale, market, identity, ref } of selectedKeywords) {
+      // The same full keyword can have distinct intent owners across locales and markets.
+      const key = createHash('sha256').update(identity).digest('hex');
+      const tokens = query.toLowerCase().split(/\s+/).filter(token => token.length > 2);
+      const matching = (input.signals || []).filter(signal => {
+        const text = [signal.titel, signal.samenvatting, signal.onderwerp].filter(Boolean).join(' ').toLowerCase();
+        return tokens.some(token => text.includes(token));
+      });
+      const evidenceQuality = matching.length
+        ? matching.reduce((sum, signal) => sum + (n(signal.vertrouwen || signal.brontrouw) / 100 || .5), 0) / matching.length
+        : convergence.score;
+      const whitespace = whitespaceScore({
+        searchDemand: n(row.kansscore), observedSupply: Math.min(100, matching.length * 20),
+        evidenceQuality, commercialFit: .75
+      });
+      const refs = uniq([ref, ...matching.map(signal => signal.url)]);
+      const reviewAt = new Date(at.getTime() + 30 * 86400000).toISOString();
+      await active.recordBrain(brainEntity({
+        id: `entity:market-whitespace:${key}`, subject: `market-topic:${key}`, at: atIso, evidenceIds: refs,
+        payload: {
+          entity_type: 'market_whitespace', fact_status: 'MIXED', query, locale, market,
+          canonical_owner: row.canonical_owner || null, conversion_destination: row.conversion_destination || null,
+          search_volume: n(row.zoekvolume), cpc: n(row.cpc), search_demand: n(row.kansscore),
+          observed_supply_count: matching.length, observed_supply_domains: uniq(matching.map(signal => signal.domein)),
+          whitespace, review_at: reviewAt
+        }
+      }));
+      graphEntities++;
+      whitespaceRecords++;
+      await active.recordBrain(buildRelationshipRecord({
+        fromType: 'search_term', fromKey: key, toType: 'market_whitespace', toKey: key,
+        relation: 'indicates_gap', confidence: whitespace.score, evidenceRefs: refs, observedAt: atIso, reviewAt
+      }));
+      graphRelations++;
+    }
 
     // All canonical opportunities are read within the existing daily executor; never open a second CRM or scheduler.
     // External signals and social attention cannot qualify a buyer without independently linked first-party proof.
