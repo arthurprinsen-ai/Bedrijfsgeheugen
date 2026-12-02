@@ -71,7 +71,8 @@ html body .inhoud-kop::after{display:none!important}
 html body .inhoud-kop video{position:absolute!important;inset:auto!important;top:50%!important;right:max(5vw,calc((100vw - 1120px)/2))!important;left:auto!important;transform:translateY(-50%)!important;width:clamp(170px,18vw,250px)!important;height:calc(100% - 56px)!important;border-radius:999px 999px 0 0!important;object-fit:cover!important;filter:sepia(.32) saturate(.75) brightness(.97)!important}
 /* Width in em, not ch: ch follows the font that happens to be loaded, so fallback fonts re-wrapped headlines (CLS). */
 html body .inhoud-kop h1{color:var(--rit-inkt)!important;font-weight:400!important;font-size:clamp(2.2rem,4.4vw,3.6rem)!important;line-height:1.08!important;letter-spacing:-.02em!important;max-width:11.7em!important}
-html body .inhoud-kop .intro{color:var(--rit-zacht)!important;max-width:44ch!important;font-size:1.08rem!important}
+/* 44ch with Instrument Sans at 1.08rem is about 31.6rem. Keep the intro measure stable during the font swap. */
+html body .inhoud-kop .intro{color:var(--rit-zacht)!important;max-width:31.625rem!important;font-size:1.08rem!important}
 html body .inhoud-kop .hero-kicker{color:var(--rit-zacht)!important;font-weight:500!important;letter-spacing:.24em!important;text-transform:uppercase}
 html body .inhoud-kop .hero-kicker span{background:var(--rit-goud)!important;box-shadow:none!important;opacity:1}
 html body .inhoud-kruim{background:var(--rit-papier)!important}
