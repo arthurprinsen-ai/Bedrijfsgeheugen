@@ -83,6 +83,34 @@ export function sourceQualityNextAction({candidate,obligation,operation,decision
   });
 }
 
+function currentCroMeasurement(operation, decision){
+  const task=operation.evidence?.cro_current_source_measurement_followup_v1;
+  if(decision?.decision!=='CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'||
+    operation.capability_id!=='agent:agent-growth-market'||
+    task?.status!=='EVIDENCE_ATTACHED_AWAIT_ORIGINAL_OWNER'||
+    task.original_owner!==operation.capability_id||
+    task.original_cro_operation_id!==operation.id||
+    task.original_decision_fingerprint!==decision.fingerprint||
+    !/^[a-f0-9]{64}$/i.test(task.original_decision_fingerprint??'')||
+    task.tenant_id!=='bedrijfsgeheugen'||
+    !UUID.test(task.latest_daily_obligation_id??'')||
+    !/^[a-f0-9]{64}$/i.test(task.latest_daily_source_revision??'')||
+    !/^https:\/\/www\.bedrijfsgeheugen\.nl\/[a-z0-9][a-z0-9/_-]*$/.test(task.target_page??'')||
+    task.consumer_ack_verified!==false||task.assignment_verified!==false||
+    task.customer_outcome_verified!==false)return null;
+  return Object.freeze({
+    status:'CURRENT_SOURCE_AND_OWNER_ACK_DUE',
+    original_owner:operation.capability_id,
+    daily_obligation_id:task.latest_daily_obligation_id,
+    daily_source_revision:task.latest_daily_source_revision,
+    target_page:task.target_page,
+    next_action:'VERIFY_CURRENT_SOURCE_REVISION_AND_TRACE_CONSENTED_CTA_TO_ONE_BRAIN',
+    consumer_ack_verified:false,
+    assignment_verified:false,
+    customer_outcome_verified:false
+  });
+}
+
 export function examineOriginalDelivery({candidate,obligation,operation,githubPr=null,production=null,legacyPr=null,sourceAudit=null,checkedAt=new Date().toISOString()}={}){
   assert(Number.isFinite(Date.parse(checkedAt)),'CLOCK_INVALID');
   assert(UUID.test(candidate?.candidate_id)&&candidate.source_key===obligation?.change_id&&
@@ -298,12 +326,14 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         'ORIGINAL_QUALITY_CANNOT_REPLACE_CODE_OR_IMPACT');
     }
   }
+  const measurement=alreadyVerified?null:currentCroMeasurement(operation,decision);
   // Neither a PR nor a deploy can attest measured business impact.
   const assessment={contract:CONTRACT,candidate_id:candidate.candidate_id,
     source_revision:obligation.evidence.source_revision,
     source_sha256:operation.payload_sha256,original_owner:owner,
     original_operation_id:operation.id,delivery_lane:statusKind(decision.decision),
     stage,pr_number:prNumber,merge_sha:mergeSha,
+    ...(measurement?{current_cro_measurement:measurement}:{}),
     ...(protectedFinalHead?{protected_final_pr_head_sha:protectedFinalHead}:{}),
     original_quality_next_action:originalQualityAction?.next_action??null,
     original_quality_receipt_fingerprint:originalQualityAction?.receipt_fingerprint??null,
@@ -384,6 +414,8 @@ async function persistOriginal(config,{operation,assessment}){
     fresh.idempotency_key===operation.idempotency_key&&
     fresh.evidence?.original_owner_decision?.source_revision===assessment.source_revision,
     'ORIGINAL_CAS_IDENTITY_DRIFT');
+  assert(fingerprint(currentCroMeasurement(fresh,fresh.evidence?.original_owner_decision))===
+    fingerprint(assessment.current_cro_measurement??null),'ORIGINAL_CRO_MEASUREMENT_SOURCE_CHANGED');
   if(fresh.evidence?.original_innovation_continuity?.assessment_fingerprint===assessment.assessment_fingerprint)return false;
   const response=await fetch(config.origin+'/rest/v1/rpc/brain_transition_operation',{
     method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+config.key,
