@@ -1,17 +1,30 @@
 {
-  "fingerprint":"powerhouse|cro|generated-cta-initial-consent|20261202-v1",
-  "root_cause":"The generated measurement producer checked consent for source attribution and retries, but emitted the first commercial CTA, scan or form-intent event without that check.",
-  "prevention_rule":"Apply current analytics consent at the first commercial event send and before retries. Preserve ordinary page measurement and the original writer, queue and outcome semantics.",
-  "compiler":{"failure_class":"RECOVERY","scope":"WEBSITE","machine_enforceable":true,"security_sensitive":false},
-  "evaluation":{
-    "historical_replay":["tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs"],
-    "shadow":["tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs"]
+  "fingerprint": "powerhouse|cro|generated-cta-initial-consent|20261202-v1",
+  "root_cause": "The generated measurement producer checked consent for source attribution and retries, but emitted the first commercial CTA, scan or form-intent event without that check.",
+  "prevention_rule": "Apply current analytics consent at the first commercial event send and before retries. Preserve ordinary page measurement and the original writer, queue and outcome semantics.",
+  "compiler": {
+    "failure_class": "RECOVERY",
+    "scope": "WEBSITE",
+    "machine_enforceable": true,
+    "security_sensitive": false
   },
-  "evidence":{
-    "original_incident":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
-    "protected_source":"edc7c6edcd95aa0dacdeaf33c9862edd05edfae2",
-    "original_cro_operation":"a0807c7b-b7d6-43e2-b934-7b18024a407a",
-    "negative_replay":"The first CTA and scan start were emitted with no recorded consent before the fix."
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs",
+      "tests/brain-website-headline-width-cls-20261130.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-cro-generated-primary-cta-owner-gap-20261030.test.mjs",
+      "tests/brain-website-headline-width-cls-20261130.test.mjs"
+    ]
   },
-  "terminal_success":false
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "protected_source": "edc7c6edcd95aa0dacdeaf33c9862edd05edfae2",
+    "original_cro_operation": "a0807c7b-b7d6-43e2-b934-7b18024a407a",
+    "negative_replay": "The first CTA and scan start were emitted with no recorded consent before the fix.",
+    "tablet_visibility_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46957278534/job/143742081531",
+    "tablet_intro_replay": "The shared intro uses a font-relative width of 44ch. Local wrapping measurements for the two affected long intros reproduce a one-line fallback difference. A font-independent width of 31.625rem keeps the measured line counts stable with the primary font, Arial-compatible fallback, and system-ui fallback. Exact rendered-site verification is required."
+  },
+  "terminal_success": false
 }
