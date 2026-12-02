@@ -5,6 +5,29 @@
  */
 export const ALL_AGENT_INNOVATION_DUTY_CONTRACT='POWERHOUSE_ALL_AGENT_INNOVATION_DUTY_V1';
 
+const growthContributions=Object.freeze({
+  'agent-integration-engineer':'Deliver the smallest protected fix for a verified funnel bottleneck.',
+  'agent-code-quality':'Catch regressions in visitor, CTA, lead and payment attribution before release.',
+  'agent-reliability':'Restore broken funnel handoffs and confirm the original consumer received them.',
+  'agent-security':'Protect consent and tenant boundaries so growth signals can be used responsibly.',
+  'agent-cost':'Compare realized cost per qualified lead and first paid customer.',
+  'agent-performance':'Link measured load and latency improvements to completion of visitor tasks.',
+  'agent-data-quality':'Verify source, identity, bot filtering and deduplication at every stage.',
+  'agent-website-ux':'Test one reversible improvement to a consented, measurable conversion path.',
+  'agent-seo-content':'Bring relevant human visitors through SEO, content and social referrals and verify lead attribution.',
+  'agent-growth-market':'Prioritize the evidenced bottleneck, compare the incumbent and challenger, and verify customer outcomes.',
+  'agent-integration-composio':'Verify CRM and provider readback against the original conversion identity.',
+  'agent-social-delivery-recovery':'Restore original publication proof and reconcile attributable visits with the content owner.',
+  'agent-governance-ai-act':'Verify applicable consent, transparency and evidence controls on proposed growth actions.',
+  'agent-product-opportunity':'Use qualified lead and customer evidence to validate offer fit and realized customer value.'
+});
+
+const companyGrowthObjectives=Object.freeze([
+  Object.freeze({id:'eligible_human_visits',definition:'Attributed human visits from eligible first-party or provider observations.'}),
+  Object.freeze({id:'verified_conversions',definition:'Deduplicated observed conversions with attributable eligible visits and original event proof.'}),
+  Object.freeze({id:'qualified_leads',definition:'Distinct eligible leads qualified in the original commercial workflow.'}),
+  Object.freeze({id:'new_paid_customers',definition:'Distinct customer identities with a first independently verified paid order.'})
+]);
 
 // KPI definitions are part of the existing assignment projection, not a metrics store.
 // Never infer numerical results from assignment coverage. The original Heartbeat
@@ -80,6 +103,7 @@ export function buildAllAgentInnovationDuties({agents=[],innovationPortfolio=nul
     assignments.push({
       agentId:agent.id,
       kpiContract:originalAgentKpiContract(agent.id),
+      growthContribution:growthContributions[agent.id]??'Investigate evidence and route a supported growth bottleneck within the registered role.',
       originalDomains:[...domains].sort(),
       innovationId:selection.id,
       innovationFingerprint:selection.fingerprint,
@@ -113,6 +137,15 @@ export function buildAllAgentInnovationDuties({agents=[],innovationPortfolio=nul
     kpiDefinitionCoverage:sorted.filter(x=>x.kpiContract.metrics.length>=3).length,
     kpiMeasuredCoverage:0,
     kpiMeasurementStatus:'INDEPENDENT_HEARTBEAT_READBACK_DUE',
+    companyGrowth:{
+      coordinator:'agent-growth-market',
+      measurementOwner:'existing ONE BRAIN and Heartbeat',
+      assignmentState:'DEFINED_NOT_MEASURED',
+      objectives:companyGrowthObjectives,
+      hypothesisRule:'Use a comparable closed 7d or 28d baseline and improve the largest evidenced conversion loss. Compare an incumbent and a reversible challenger with a holdout where feasible.',
+      attributionRule:'Count outcomes once for the company by original tenant, source and outcome identity. Record contribution per agent without summing it as additional outcomes.',
+      handoffRule:'Transfer the evidence and next action under the original source revision and correlation to the named owner. Verify consumer receipt and apply measured learning on the next natural run.'
+    },
     uncoveredAgentIds:[],
     assignments:sorted,
     appliedToNaturalRunVerified:false,
