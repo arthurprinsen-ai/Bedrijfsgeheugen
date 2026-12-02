@@ -5,6 +5,7 @@
   "compiler": {"failure_class":"RECOVERY","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
   "evaluation": {
     "historical_replay":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"],
+    "shadow":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"],
     "canary":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"]
   },
   "evidence": {
