@@ -53,7 +53,8 @@ test('BRAIN uses native source-admission driver without changing provider lock o
 test('only a verified merged replay can load the missing dispatcher from its workflow revision',()=>{
   const workflow=readFileSync(new URL('../.github/workflows/unified-brain-delivery.yml',import.meta.url),'utf8');
   assert.match(workflow,/MERGED_CANDIDATE_READ_ONLY_VERIFIED[^\n]*\n\s*echo "merged_read_only=true" >> "\$GITHUB_OUTPUT"/);
-  assert.match(workflow,/MERGED_READ_ONLY: \$\{\{ needs\.candidate-identity\.outputs\.merged_read_only \}\}/);
+  assert.match(workflow,/merged_read_only: \$\{\{ needs\.candidate-identity\.outputs\.merged_read_only \}\}/);
+  assert.match(workflow,/MERGED_READ_ONLY: \$\{\{ needs\.plan\.outputs\.merged_read_only \}\}/);
   const script=workflow.match(/          backend_regressions\(\) \{\n[\s\S]*?\n          \}/)?.[0];
   assert.ok(script);
   const cwd=mkdtempSync(join(tmpdir(),'brain-replay-dispatcher-'));

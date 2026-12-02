@@ -111,6 +111,7 @@ jobs:
       base_sha: ${{ steps.plan.outputs.base_sha }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       has_lanes: ${{ steps.plan.outputs.has_lanes }}
+      merged_read_only: ${{ needs.candidate-identity.outputs.merged_read_only }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -147,7 +148,7 @@ jobs:
           path: .artifacts/
 
   lanes:
-    needs: [candidate-identity, plan]
+    needs: plan
     if: needs.plan.outputs.has_lanes == 'true'
     strategy:
       fail-fast: false
@@ -168,7 +169,7 @@ jobs:
           CANDIDATE_HEAD_SHA: ${{ inputs.pr_number && inputs.head_sha || github.event.pull_request.head.sha || '' }}
           CANDIDATE_PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
           CANDIDATE_EVENT_NAME: ${{ github.event_name }}
-          MERGED_READ_ONLY: ${{ needs.candidate-identity.outputs.merged_read_only }}
+          MERGED_READ_ONLY: ${{ needs.plan.outputs.merged_read_only }}
         run: |
           mkdir -p .artifacts
           expected="${{ matrix.candidate_identity || inputs.head_sha || github.event.pull_request.head.sha || github.sha }}"

@@ -11,13 +11,19 @@
   "root_cause": "The current BRAIN workflow expects the migration-aware backend dispatcher inside the exact historical checkout. PR 6260 predates that file, so the read-only backend lane exits before the migration regressions run.",
   "prevention": "After trusted merged-candidate identity verification, recover only a missing dispatcher from the exact executing workflow revision. Keep the candidate checkout, protected historical admission helper, test inventory, provider lock and full backend gate intact. Normal candidates retain their checked-out dispatcher.",
   "evaluation": {
-    "historical_replay": ["tests/brain-backend-migration-aware-tests.test.mjs", "tests/brain-unified-delivery-supabase-test-discovery.test.mjs"]
+    "historical_replay": [
+      "tests/brain-backend-migration-aware-tests.test.mjs",
+      "tests/brain-unified-delivery-supabase-test-discovery.test.mjs"
+    ]
   },
   "evidence": {
     "failed_run": 46835589363,
     "original_candidate_sha": "b0ac62ce78f29e18ae795a28b04f01b1d167d052",
     "local_historical_migration_tests_passed": 62,
     "local_original_index_tests_passed": 3,
-    "production_readback_verified": false
+    "production_readback_verified": false,
+    "candidate_ci_regression_run": 46837158969,
+    "candidate_ci_regression_repair": "Propagate verified replay identity through the existing plan output and retain the original lane dependency.",
+    "local_workflow_tests_passed": 59
   }
 }
