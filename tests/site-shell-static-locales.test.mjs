@@ -9,7 +9,7 @@ test('static locale routes are built and language switching navigates between th
   const pkg = JSON.parse(fs.readFileSync('package.json','utf8'));
 
   assert.equal(pkg.dependencies.parse5,'8.1.1');
-  assert.equal(pkg.dependencies['@netlify/blobs'],'11.1.11');
+  assert.equal(pkg.dependencies['@netlify/blobs'],'11.1.12');
   assert.equal(pkg.dependencies['@netlify/identity'],'2.0.1');
   assert.match(netlify,/command = "node tools\/ci\/netlify-build-entry\.mjs"/);
   const entry = fs.readFileSync('tools/ci/netlify-build-entry.mjs','utf8');
