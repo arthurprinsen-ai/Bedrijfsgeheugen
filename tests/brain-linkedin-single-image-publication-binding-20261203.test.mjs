@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql = readFileSync(new URL('../supabase/migrations/20261203185000_linkedin_single_image_publication_binding_v1.sql',import.meta.url),'utf8');
+const sql = readFileSync(new URL('../supabase/migrations/20261203190947_linkedin_single_image_publication_binding_v1.sql',import.meta.url),'utf8');
 
 test('existing issue and consume paths both require the same exact LinkedIn media proof', () => {
   assert.equal(sql.match(/not public\.powerhouse_linkedin_single_image_binding_v1\(/g)?.length,2);
