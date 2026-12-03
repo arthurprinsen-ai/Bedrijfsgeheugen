@@ -24,3 +24,31 @@ export function linkedinDailyTextStructure({channel, runDate, experimentOwner} =
   const [key, instruction] = options[offset];
   return {key, instruction};
 }
+
+const postTypes = {
+  keuze: 'geverifieerde ontwerpkeuze',
+  moment: 'brongebonden moment of reflectie',
+  inzicht: 'praktische kennisdeling',
+  dilemma: 'onderbouwd dilemma',
+  situatie: 'herkenbare bedrijfssituatie',
+  praktische_stap: 'praktische tip',
+  beslisvraag: 'keuzehulp voor een ondernemer',
+  vroeg_signaal: 'brongebonden vroeg signaal'
+};
+
+export function linkedinTextEditorialBrief(channel, structure) {
+  if (!Object.hasOwn(structures, channel)) return null;
+  const personal = channel === 'linkedin_personal';
+  return {
+    content_type: structure ? postTypes[structure.key] : 'bestaande teksttest',
+    delivery_format: 'tekstpost',
+    visual_layout: 'Zet de kern in de eerste twee regels. Gebruik korte alinea’s met witruimte en één hoofdgedachte.',
+    text_outline: structure?.instruction || null,
+    reader_takeaway: personal
+      ? 'Geef één eigen inzicht dat binnen de bron blijft. Een inhoudelijke vraag is optioneel.'
+      : 'Geef de ondernemer één bruikbare vervolgstap en respecteer het bestaande linkbeleid.',
+    measurement: personal
+      ? ['impressies', 'reacties', 'inhoudelijke commentaren']
+      : ['impressies', 'reacties', 'inhoudelijke commentaren', 'herleidbaar websitebezoek']
+  };
+}
