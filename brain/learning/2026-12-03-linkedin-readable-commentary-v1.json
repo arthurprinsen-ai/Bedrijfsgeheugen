@@ -1,0 +1,35 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|editorial-treatment-gap|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The text generator left paragraph structure advisory and applied observational length guidance to other personal content. Both channels had active experiments and the publisher only passed commentary to the provider.",
+  "fix": "Improve dense commentary before final-copy review and hash. Scope observational length guidance to matching personal content.",
+  "prevention_rule": "Require actual provider attachment and exact approved treatment readback before counting editorial variation or claiming effect. Use comparable channel-specific observation windows.",
+  "compiler": {
+    "failure_class": "LINKEDIN_EDITORIAL_TREATMENT_GAP",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-readable-commentary-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-readable-commentary-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-readable-commentary-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source": "https://app.notion.com/p/3a5da36aac8a813799cee34689c26a10",
+    "observed_state": "9 stored LinkedIn artifacts from 2026-11-29 through 2026-12-03 used linkedin_post and no new editorial format was selected",
+    "live_effect": null,
+    "remaining": "Canonical asset and provider document capability plus verified actual experiment exposure and subsequent measurement."
+  }
+}
