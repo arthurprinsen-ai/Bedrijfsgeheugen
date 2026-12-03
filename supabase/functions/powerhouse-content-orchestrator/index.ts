@@ -1007,7 +1007,7 @@ Deno.serve(async (req) => {
         let exactProofs:any[]=[];
         if(ids.length){
           const {data:proofs,error:proofError}=await db.from('content_publication_obligations')
-            .select('tenant_id,channel,external_id,live_proven_at').eq('tenant_id','canonical')
+            .select('tenant_id,channel,external_id,live_proven_at,evidence').eq('tenant_id','canonical')
             .eq('channel',channel).in('external_id',ids).not('live_proven_at','is',null);
           if(proofError)throw new Error('ORIGINAL_LINKEDIN_PROOF_UNAVAILABLE');
           exactProofs=proofs||[];

@@ -45,15 +45,34 @@ export function selectLinkedInEditorialStrategy({channel,seed='',eligiblePillars
 const owners=Object.freeze({linkedin_personal:'canonical',linkedin_company:'bedrijfsgeheugen'});
 const urn=x=>typeof x==='string'&&/^urn:li:(share|ugcPost):[0-9]+$/.test(x);
 const instant=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))?Date.parse(x):null;
-const formatMap=Object.freeze({text_story:'tekstpost',text:'tekstpost',carousel:'carrousel',infographic:'infographic',video:'video',article:'artikel',document:'magazine_document',checklist:'checklist',research:'onderzoek'});
+function verifiedLinkedInTransportFormat(proof) {
+ const evidence=proof?.evidence;
+ const readback=evidence?.linkedin_readback;
+ // This version of the original transport posts commentary only. Incomplete
+ // readback and legacy registry labels cannot establish an attachment.
+ if(evidence?.transport_contract!=='linkedin-composio-direct-v2'
+   ||evidence.provider_truth_verified!==true||evidence.provider_post_id!==proof.external_id
+   ||!readback||readback.id!==proof.external_id||typeof evidence.author_urn!=='string'
+   ||!evidence.author_urn||readback.author!==evidence.author_urn
+   ||readback.lifecycleState?.toUpperCase?.()!=='PUBLISHED'
+   ||typeof readback.commentary!=='string'||!readback.commentary.trim()
+   ||readback.content!=null)return null;
+ return 'tekstpost';
+}
 // Called only by the existing source owner. Exact publication proof is joined to
 // the canonical obligation independently; merely published status is insufficient.
 export function verifiedLinkedInEditorialHistory({channel,posts=[],obligations=[],at}={}){
  if(!Object.hasOwn(owners,channel)||instant(at)===null||!Array.isArray(posts)||!Array.isArray(obligations))return [];
- const now=instant(at), proofs=new Set(obligations.filter(o=>o?.tenant_id==='canonical'&&o.channel===channel&&urn(o.external_id)&&instant(o.live_proven_at)!==null&&instant(o.live_proven_at)<=now).map(o=>o.external_id));
+ const now=instant(at), proofs=new Map();
+ for(const proof of obligations){
+  if(proof?.tenant_id!=='canonical'||proof.channel!==channel||!urn(proof.external_id)
+    ||instant(proof.live_proven_at)===null||instant(proof.live_proven_at)>now)continue;
+  const id=proof.external_id;
+  proofs.set(id,proofs.has(id)?null:verifiedLinkedInTransportFormat(proof));
+ }
  const rows=posts.filter(p=>p?.tenant_id===owners[channel]&&p.platform==='linkedin'&&p.channel_kind===channel&&urn(p.external_post_id)&&proofs.has(p.external_post_id)&&instant(p.published_at)!==null&&instant(p.published_at)<=now);
  const counts=new Map(); for(const row of rows)counts.set(row.external_post_id,(counts.get(row.external_post_id)||0)+1);
- return rows.filter(row=>counts.get(row.external_post_id)===1).sort((a,b)=>instant(b.published_at)-instant(a.published_at)).slice(0,6).map(row=>({providerPostId:row.external_post_id,pillar:LINKEDIN_EDITORIAL_PILLARS[channel].includes(row.content_pillar)?row.content_pillar:null,format:formatMap[row.format]||null}));
+ return rows.filter(row=>counts.get(row.external_post_id)===1).sort((a,b)=>instant(b.published_at)-instant(a.published_at)).slice(0,6).map(row=>({providerPostId:row.external_post_id,pillar:LINKEDIN_EDITORIAL_PILLARS[channel].includes(row.content_pillar)?row.content_pillar:null,format:proofs.get(row.external_post_id)??null}));
 }
 // Source eligibility is provided by the original editor after its own gates;
 // this helper cannot validate a claim or create a send permission.
