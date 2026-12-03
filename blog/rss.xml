@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
+<item><title>Nmbrs koppeling: zo verbind je HR- en salarisdata</title><link>https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/</link><guid>https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/</guid><pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate><description>Ontdek hoe een Nmbrs koppeling je HR- en salarisprocessen automatiseert. Praktische uitleg, voordelen en implementatietips voor bedrijven.</description></item>
+
 <item><title>Klaar voor mobiele betalingen in je boekhouding: praktisch</title><link>https://www.bedrijfsgeheugen.nl/blog/klaar-voor-mobiele-betalingen-in-je-boekhouding-praktisch-stappenplan/</link><guid>https://www.bedrijfsgeheugen.nl/blog/klaar-voor-mobiele-betalingen-in-je-boekhouding-praktisch-stappenplan/</guid><pubDate>Wed, 02 Dec 2026 08:53:50 +0000</pubDate><description>Praktisch stappenplan voor MKB: hoe je je organisatie en processen klaarstoomt voor mobiele betaalintegraties (bijvoorbeeld bij een toekomstige...</description></item>
 
 <item><title>REST API Exact Online: koppelgids voor developers</title><link>https://www.bedrijfsgeheugen.nl/blog/rest-api-exact-online-koppelen/</link><guid>https://www.bedrijfsgeheugen.nl/blog/rest-api-exact-online-koppelen/</guid><pubDate>Mon, 30 Nov 2026 16:40:08 +0000</pubDate><description>Leer hoe je met de REST API van Exact Online koppelingen bouwt: authenticatie, endpoints en praktijkvoorbeelden.</description></item>
