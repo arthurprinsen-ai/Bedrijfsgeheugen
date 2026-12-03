@@ -1,3 +1,4 @@
+import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
 import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_shared/social-publish-claim-recovery.mjs';
@@ -522,7 +523,7 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
       republish_forbidden:true,
       published_at:Number.isFinite(publishedAtMs)?new Date(publishedAtMs).toISOString():new Date().toISOString(),
       author_urn:author,
-      linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
+      linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
     };
   }catch(error){
     const readbackError=error instanceof Error?error.message:String(error);
@@ -556,7 +557,7 @@ async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expecte
   const lifecycleState=clean(rb?.lifecycleState).toUpperCase();
   const truth=rbUrn===ref&&clean(rb?.author)===author&&lifecycleState==='PUBLISHED'&&(!clean(expectedCommentary)||commentary===clean(expectedCommentary));
   if(!truth)throw new Error('COMPOSIO_LINKEDIN_EXACT_RECONCILE_MISMATCH');
-  return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
+  return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
 }
 
 function canonicalPublicationStorySource(value:unknown){
@@ -717,7 +718,7 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any){
       company_oauth_fresh_verified:true,company_oauth_connection_id:accountId,company_oauth_verified_at:adminOauthVerifiedAt,
       company_readback_ready:companyReadbackReady===true,
       published_at:Number.isFinite(publishedAtMs)?new Date(publishedAtMs).toISOString():new Date().toISOString(),
-      author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
+      author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
     };
   }catch(error){
     const readbackError=error instanceof Error?error.message:String(error);
@@ -759,7 +760,7 @@ async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expected
   return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',
     linkedin_company_admin_oauth_proven:organizationAdminVerified===true,organization_write_scope_authorized:organizationWriteScopeAuthorized===true,
     company_oauth_fresh_verified:companyOauthFreshVerified===true,company_oauth_connection_id:accountId,company_oauth_verified_at:adminOauthVerifiedAt,
-    author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
+    author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
 }
 
 function deepPickId(value:any,preferred:string[]=[]):string{

@@ -48,6 +48,8 @@ const instant=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))?Date.parse(
 function verifiedLinkedInTransportFormat(proof) {
  const evidence=proof?.evidence;
  const readback=evidence?.linkedin_readback;
+ const attachment=evidence?.linkedin_attachment_readback;
+ if(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0))return null;
  // This version of the original transport posts commentary only. Incomplete
  // readback and legacy registry labels cannot establish an attachment.
  if(evidence?.transport_contract!=='linkedin-composio-direct-v2'
