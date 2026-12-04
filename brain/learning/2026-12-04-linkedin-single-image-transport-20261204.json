@@ -1,0 +1,33 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|single-image-transport|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The canonical LinkedIn publisher used a text-only action and could not attach an already verified provider image ID.",
+  "fix": "Use exact reviewed image ID with the canonical account and existing single-use capability, preserving exact readback on create and reconciliation.",
+  "prevention_rule": "An approved attachment must be returned by LinkedIn before exact publication proof. An ambiguous create never triggers a retry or replacement post.",
+  "compiler": {
+    "failure_class": "LINKEDIN_SINGLE_IMAGE_TRANSPORT_MISSING",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-single-image-transport-20261204.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-single-image-transport-20261204.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-single-image-transport-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6337",
+    "live_effect": null
+  }
+}
