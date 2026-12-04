@@ -1,6 +1,6 @@
 import {linkedinDailyTextStructure,linkedinTextEditorialBrief} from '../_shared/linkedin-daily-text-structure.mjs';
 import {prepareOriginalLinkedInEditorialDecision,originalLinkedInSourceAngles} from '../_shared/linkedin-editorial-strategy.mjs';
-import {companyImageIntent} from '../_shared/linkedin-company-image-upload.mjs';
+import {companyImageIntent,ownedCompanyCardIntent,ownedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {spaceDenseLinkedInParagraphs} from '../_shared/linkedin-readable-commentary.mjs';
 import {personalLengthPreference,personalLengthGuide,personalLengthDraftReceipt} from '../_shared/personal-observational-length-guide.mjs';
 import {loadContentFeedback as loadContentFeedback_raw,CONTENT_FEEDBACK_GUIDE} from '../_shared/content-feedback-context.mjs';
@@ -1017,7 +1017,11 @@ Deno.serve(async (req) => {
         const sourceId=clean(source?.recommendation_id);
         const sourceRevision=verified&&sourceId?await digest(JSON.stringify({id:sourceId,reason:source.reason||null,evidence:source.evidence||null})):null;
         const angles=originalLinkedInSourceAngles({channel,verified,evidence:source?.evidence||{},founderPerspective:personalPerspective,builder:personalBuilder});
-        if(channel==='linkedin_company'&&verified) companyImageSource=companyImageIntent({source:{...source,run_date:runDate},runDate});
+        if(channel==='linkedin_company'&&verified){
+          const current={...source,run_date:runDate};
+          companyImageSource=companyImageIntent({source:current,runDate})
+            ||ownedCompanyCardIntent({source:current,runDate,obligations:exactProofs});
+        }
         const eligibleFormats=executor_capabilities[channel]?.executable===true
           ? (companyImageSource?['tekstpost','afbeelding']:['tekstpost']) : [];
         originalEditorialDecision=prepareOriginalLinkedInEditorialDecision({channel,runDate,at:new Date().toISOString(),posts:posts||[],obligations:exactProofs,experimentOwner:editorialExperiment.owner,source:{channel,verified,sourceId,sourceRevision,eligiblePillars:angles,eligibleFormats}});
@@ -1027,6 +1031,7 @@ Deno.serve(async (req) => {
     }
     const originalEditorialBrief=originalEditorialDecision?.state==='EDITORIAL_CANDIDATE'?{pillar:originalEditorialDecision.selection.pillar,format:originalEditorialDecision.selection.format,mode:originalEditorialDecision.selection.mode}:null;
     const companyImageForPreparation=originalEditorialBrief?.format==='afbeelding'?companyImageSource:null;
+    const companyChecklist=companyImageForPreparation?ownedCompanyCard(companyImageForPreparation):null;
 
     const measuredNextPostGuide = measuredNextPostTest?.state==='ELIGIBLE_BOUNDED_NEXT_POST_TEST'
       ? ' Het meegestuurde measured_next_post_test is slechts een te toetsen hypothese uit echte postmetingen. Pas uitsluitend die ene concrete, omkeerbare opening, vraag of CTA als test toe; behoud onderwerp, waarheids- en identiteitsregels. Presenteer dit nooit als bewezen oorzaak, winnaar, garantie of geobserveerde klantomzet. Voorzie geen tweede experimentele verandering.'
@@ -1095,11 +1100,12 @@ Deno.serve(async (req) => {
       editorialSystem += ' Zet bij een nieuwe gedachte een witregel en houd samenhangende zinnen bij elkaar. Kies de opbouw die bij de bron past: een concrete keuze, een korte situatie of een bruikbare les. Laat interne opmerkingen over bronbewijs en goedkeuring weg uit de openbare tekst. Formuleer een voorbeeld of verwachte uitkomst waar nodig als mogelijkheid.';
     }
     if(originalEditorialBrief) editorialSystem += ' Gebruik de meegeleverde original_editorial_strategy als brongebonden redactionele invalshoek voor de tekst. Bij een goedgekeurde afbeelding blijft de tekst zelfstandig begrijpelijk. Voeg geen extra experiment, nieuwe feitelijke claim of verkoopbrug toe. Bestaande waarheids- en reviewregels hebben voorrang. Noem de interne pillar of experimentmodus niet in de openbare tekst.';
+    if(companyChecklist) editorialSystem += ' De afbeelding bevat drie vragen over hetzelfde bedrijfsprobleem. Maak de tekst zelfstandig leesbaar en sluit inhoudelijk aan bij company_checklist. Presenteer die vragen als praktische suggesties en verzin geen feiten of resultaten.';
     // Original editor owns the brief; source guidance never overrides hard gates or issues a delivery claim.
     stage = 'artifact-ai';
     if(resolvedMira?.kind==='approved_frozen_library_mapping')resolvedMira=bindMiraGrowthExperiment(resolvedMira,{runDate,measured:measuredNextPostTest,creative:creativeExploration});
     const miraContext=resolvedMira?miraResolvedEvidence(resolvedMira):null;
-    const artifactInput={channel:pending.channel,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
+    const artifactInput={channel:pending.channel,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
       editorial_council:editorialCouncil,commercial_feedback:commercialFeedback,verified_brand_content_learnings:verifiedBrandLearnings,measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,tracking_url:companyTrackingUrl,recent_company_posts:pending.channel==='linkedin_company'?recentCompanyPosts.map(x=>x.slice(0,850)).slice(0,15):null,recent_personal_post_patterns:pending.channel==='linkedin_personal'?recentPersonalPosts.map(x=>({opening:x.slice(0,180),ending:x.slice(-180)})).slice(0,12):null,verified_personal_source:pending.channel==='linkedin_personal'?personalSource:null,entrepreneur_problem_sources:personalBuilder?personalEntrepreneurProblemSources:null,entrepreneur_problem_context_status:personalBuilder?(personalEntrepreneurProblemSources.length?'SOURCE_CONTEXT_ONLY':'NO_VALID_EXTERNAL_CONTEXT'):null,instagram_media_proof:pending.channel==='instagram_company'?instagramProof:null,active_rules:rules};
     if(pending.channel==='linkedin_personal'){
       // Prevent commercial and brand intelligence from contaminating a verified life story.
