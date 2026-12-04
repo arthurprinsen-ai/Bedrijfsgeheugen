@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|social-learning|bounded-positive-window-coverage|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning runner and Supabase store",
+  "root_cause": "The canonical due-post store discarded all individually qualified provider windows when its 900-row discovery scan was full.",
+  "prevention_rule": "Keep exact individually qualified positive candidates in a bounded partial scan. Leave unseen windows unknown and on the existing rotation. Preserve independent provider receipt validation.",
+  "compiler": {
+    "failure_class": "SOCIAL_WINDOW_COVERAGE_COLLAPSE",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-learning-observed-window-priority-v1.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6334",
+    "brand_scan_total": 1927,
+    "scan_limit": 900,
+    "two_linked_snapshot_ranks": [
+      280,
+      606
+    ],
+    "production_verified": false
+  }
+}
