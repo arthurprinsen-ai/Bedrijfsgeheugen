@@ -288,7 +288,7 @@ async function auditCompanyExperimentHandoffs(db:any){
 async function reconcileOriginalPublicationMetricHandoffs(db:any){
  const now=new Date(),since=new Date(now.getTime()-10*86400000).toISOString().slice(0,10);
  const {data:obs,error}=await db.from('content_publication_obligations')
-  .select('tenant_id,publication_date,channel,status,external_id,published_at,live_proven_at,measured_at,learned_at,metrics,updated_at')
+  .select('tenant_id,publication_date,channel,status,external_id,published_at,live_proven_at,measured_at,learned_at,metrics,evidence,updated_at')
   .eq('tenant_id','canonical').eq('status','LIVE_PROVEN')
   .in('channel',['linkedin_personal','linkedin_company','instagram'])
   .gte('publication_date',since).lte('publication_date',localDay())

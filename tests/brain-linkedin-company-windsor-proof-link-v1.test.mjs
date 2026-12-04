@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildVerifiedCompanyMetricSnapshots} from '../supabase/functions/_shared/linked-company-analytics.mjs';
 import {selectMeasuredNextPostTest} from '../supabase/functions/_shared/measured-next-post-challenger.mjs';
+import {identifyOriginalPublicationHandoff} from '../supabase/functions/_shared/original-publication-metric-handoff.mjs';
 const now=new Date('2026-10-24T17:00:00Z');
 const urn='urn:li:share:7519277505673986048',account='18234216';
 const proof={tenant_id:'canonical',channel:'linkedin_company',status:'LIVE_PROVEN',external_id:urn,
@@ -52,4 +53,50 @@ test('real linked company impressions may be used for a bounded hypothesis, but 
  snapshots:[a,b],now});
  assert.equal(decision.state,'WAIT_FOR_COMPARABLE_PROVIDER_METRICS');
  assert.equal(decision.proposed_test,null);
+});
+
+const imageUrn='urn:li:image:Checklist123';
+const verifiedText={...proof,published_at:post.published_at,evidence:{...proof.evidence,
+ provider_post_id:urn,transport_contract:'linkedin-composio-direct-v2',
+ linkedin_readback:{...proof.evidence.linkedin_readback,commentary:'Een behulpzame tekst.',lifecycleState:'PUBLISHED'}
+}};
+const verifiedImage={...verifiedText,evidence:{...verifiedText.evidence,
+ transport_contract:'linkedin-composio-single-image-v1',linkedin_expected_image_urn:imageUrn,
+ linkedin_attachment_readback:{format:'IMAGE',asset_urns:[imageUrn]}
+}};
+
+test('company metrics carry only the format proven by the canonical publication and preserve clicks as LinkedIn metrics',()=>{
+ const [textSnapshot]=call([observation],[verifiedText]);
+ const [imageSnapshot]=call([observation],[verifiedImage]);
+ assert.equal(textSnapshot.metrics.linkedin_publication_format,'tekstpost');
+ assert.equal(imageSnapshot.metrics.linkedin_publication_format,'afbeelding');
+ assert.equal(imageSnapshot.metrics.linkedin_image_urn,imageUrn);
+ assert.equal(imageSnapshot.metrics.post_age_hours,31.2);
+ assert.equal(imageSnapshot.metrics.linkedin_click_scope,'LINKEDIN_PROVIDER_POST_CLICKS');
+ assert.equal(imageSnapshot.metrics.attributed_website_visits,undefined);
+ assert.equal(imageSnapshot.source_event_id,textSnapshot.source_event_id);
+ const mismatch={...verifiedImage,evidence:{...verifiedImage.evidence,
+  linkedin_attachment_readback:{format:'IMAGE',asset_urns:['urn:li:image:Other']}
+ }};
+ const [unknown]=call([observation],[mismatch]);
+ assert.equal(unknown.metrics.linkedin_publication_format,undefined);
+ assert.equal(unknown.metrics.impressions,5);
+});
+
+test('the existing publication receipt can add proved format to the same observation without changing its metrics',()=>{
+ const [snapshot]=call([observation],[verifiedImage]);
+ const current=identifyOriginalPublicationHandoff(verifiedImage,[post],[snapshot],now.toISOString()).patch;
+ const receipt=current.metrics.original_provider_metric_handoff;
+ assert.equal(receipt.linkedin_publication_format,'afbeelding');
+ const old={...receipt,linkedin_publication_format:undefined,linkedin_image_urn:undefined,
+  linkedin_format_evidence:undefined,observed_metrics:{...receipt.observed_metrics,impressions:4}};
+ const existing={...verifiedImage,measured_at:current.measured_at,metrics:{other_field:'preserved',original_provider_metric_handoff:old}};
+ const result=identifyOriginalPublicationHandoff(existing,[post],[snapshot],now.toISOString());
+ assert.equal(result.patch.metrics.original_provider_metric_handoff.observed_metrics.impressions,4);
+ assert.equal(result.patch.metrics.original_provider_metric_handoff.linkedin_image_urn,imageUrn);
+ assert.equal(result.patch.metrics.other_field,'preserved');
+ assert.equal(result.patch.learned_at,null);
+ assert.equal(identifyOriginalPublicationHandoff({...existing,metrics:result.patch.metrics},[post],[snapshot],now.toISOString()).reason,'ALREADY_RECONCILED');
+ const unverified={...existing,evidence:proof.evidence};
+ assert.equal(identifyOriginalPublicationHandoff(unverified,[post],[snapshot],now.toISOString()).reason,'ALREADY_RECONCILED');
 });

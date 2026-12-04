@@ -1,6 +1,7 @@
 /** Evidence-preserving bridge between existing LinkedIn company publication proof,
  * read-only Windsor provider snapshots, and the existing social learning store.
  * Never invent metrics or reconcile personal post/account data. */
+import {linkedInCompanyMeasurementFormat} from './linkedin-editorial-strategy.mjs';
 const urnRe=/^urn:li:(?:share|ugcPost):[0-9]{10,25}$/;
 const nonneg=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:
   typeof v==='string'&&/^[0-9]+(?:\.[0-9]+)?$/.test(v)?Number(v):null;
@@ -84,6 +85,9 @@ export function buildVerifiedCompanyMetricSnapshots({observations=[],publication
       source_event_id:identity,source:'windsor-linkedin-company',
       observed_at:new Date(observed).toISOString(),data_quality:'PROVIDER_OBSERVED_LINKED',
       metrics:{impressions,likes,comments,clicks,
+        ...linkedInCompanyMeasurementFormat(proof),
+        post_age_hours:Math.round(ageHours*10)/10,
+        linkedin_click_scope:'LINKEDIN_PROVIDER_POST_CLICKS',
         ...(videoViews!==null?{video_views:videoViews}:{}),
         observed_source:'windsor.ai',scope:'company_post_analytics',
         provider_post_urn:urn,provider_organization_urn:'urn:li:organization:'+orgId,
