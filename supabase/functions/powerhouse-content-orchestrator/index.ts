@@ -1,6 +1,7 @@
 import {linkedinDailyTextStructure,linkedinTextEditorialBrief} from '../_shared/linkedin-daily-text-structure.mjs';
 import {prepareOriginalLinkedInEditorialDecision,originalLinkedInSourceAngles} from '../_shared/linkedin-editorial-strategy.mjs';
 import {companyImageIntent,ownedCompanyCardIntent,ownedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
+import {chooseCompanyEditorialWindow} from '../_shared/linkedin-company-editorial-window.mjs';
 import {spaceDenseLinkedInParagraphs} from '../_shared/linkedin-readable-commentary.mjs';
 import {personalLengthPreference,personalLengthGuide,personalLengthDraftReceipt} from '../_shared/personal-observational-length-guide.mjs';
 import {loadContentFeedback as loadContentFeedback_raw,CONTENT_FEEDBACK_GUIDE} from '../_shared/content-feedback-context.mjs';
@@ -974,25 +975,8 @@ Deno.serve(async (req) => {
       channel:pending.channel,runDate,recommendation,measured:measuredNextPostTest,
       freshness:classifyCurrentSource(recommendation)
     });
-    // LinkedIn-lus: beoordeelt verlopen experimenten, kiest uit eigen historie één variabele en logt dit in social_experiments.
-    // Fout of ontbrekende data blokkeert de dagelijkse post nooit; het is een expliciet evidence-gat.
-    let linkedinLoop:any={state:'NOT_APPLICABLE'};
-    if(['linkedin_company','linkedin_personal'].includes(pending.channel)){
-      try{const lr=await db.rpc('bg_social_lus_cyclus',{p_channel:pending.channel,p_run_date:runDate});
-        linkedinLoop=lr.error?{state:'SOURCE_UNAVAILABLE',error:String(lr.error.message||'').slice(0,200)}:(lr.data||{state:'EMPTY'});
-      }catch(error){linkedinLoop={state:'SOURCE_UNAVAILABLE',error:String(error instanceof Error?error.message:error).slice(0,200)};}
-    }
-    // Evidence-backed arbitration is the last read-only gate before ANY copy.
-    // The original single-variable LinkedIn owner must not compete with
-    // a separate measured challenger or daily creative exploration.
-    const editorialExperiment=arbitrateOriginalEditorialExperiment({
-      channel:pending.channel,linkedinLoop,measured:measuredNextPostTest,creative:creativeExploration
-    });
-    measuredNextPostTest=editorialExperiment.measured;
-    creativeExploration=editorialExperiment.creative;
-    // Use the same protected ONE BRAIN selector in the original editor only.
-    // No new provider action; every existing truth, quality and publisher gate remains.
-    let originalEditorialDecision:any=null;
+    let originalEditorialInput:any=null;
+    let editorialHistoryUnavailable=false;
     let companyImageSource:any=null;
     if(['linkedin_personal','linkedin_company'].includes(pending.channel)){
       const channel=pending.channel;
@@ -1024,10 +1008,35 @@ Deno.serve(async (req) => {
         }
         const eligibleFormats=executor_capabilities[channel]?.executable===true
           ? (companyImageSource?['tekstpost','afbeelding']:['tekstpost']) : [];
-        originalEditorialDecision=prepareOriginalLinkedInEditorialDecision({channel,runDate,at:new Date().toISOString(),posts:posts||[],obligations:exactProofs,experimentOwner:editorialExperiment.owner,source:{channel,verified,sourceId,sourceRevision,eligiblePillars:angles,eligibleFormats}});
+        originalEditorialInput={channel,runDate,at:new Date().toISOString(),posts:posts||[],obligations:exactProofs,source:{channel,verified,sourceId,sourceRevision,eligiblePillars:angles,eligibleFormats}};
       }catch{
-        originalEditorialDecision={contract:'ORIGINAL_LINKEDIN_EDITORIAL_DECISION-v1',channel,runDate,state:'SOURCE_HISTORY_UNAVAILABLE',learningApplied:false,authorizesPublication:false};
+        editorialHistoryUnavailable=true;
       }
+    }
+    const companyImageCandidate=companyImageSource&&originalEditorialInput
+      &&prepareOriginalLinkedInEditorialDecision({...originalEditorialInput,experimentOwner:'NO_NEW_EXPERIMENT'}).selection?.format==='afbeelding'
+      ?companyImageSource:null;
+    let linkedinLoop:any={state:'NOT_APPLICABLE'};
+    try{
+      if(pending.channel==='linkedin_company'){
+        linkedinLoop=await chooseCompanyEditorialWindow(directSql,runDate,companyImageCandidate);
+      }else if(pending.channel==='linkedin_personal'){
+        const lr=await db.rpc('bg_social_lus_cyclus',{p_channel:pending.channel,p_run_date:runDate});
+        linkedinLoop=lr.error?{state:'SOURCE_UNAVAILABLE',error:String(lr.error.message||'').slice(0,200)}:(lr.data||{state:'EMPTY'});
+      }
+    }catch(error){linkedinLoop={state:'SOURCE_UNAVAILABLE',error:String(error instanceof Error?error.message:error).slice(0,200)};}
+    const companyImageWindow=linkedinLoop.state==='EDITORIAL_IMAGE_WINDOW';
+    const editorialExperiment=arbitrateOriginalEditorialExperiment({
+      channel:pending.channel,linkedinLoop,measured:measuredNextPostTest,creative:creativeExploration
+    });
+    measuredNextPostTest=editorialExperiment.measured;
+    creativeExploration=editorialExperiment.creative;
+    let originalEditorialDecision:any=null;
+    if(originalEditorialInput){
+      if(!companyImageWindow) originalEditorialInput.source.eligibleFormats=originalEditorialInput.source.eligibleFormats.filter((format:string)=>format!=='afbeelding');
+      originalEditorialDecision=prepareOriginalLinkedInEditorialDecision({...originalEditorialInput,experimentOwner:editorialExperiment.owner});
+    }else if(editorialHistoryUnavailable){
+      originalEditorialDecision={contract:'ORIGINAL_LINKEDIN_EDITORIAL_DECISION-v1',channel:pending.channel,runDate,state:'SOURCE_HISTORY_UNAVAILABLE',learningApplied:false,authorizesPublication:false};
     }
     const originalEditorialBrief=originalEditorialDecision?.state==='EDITORIAL_CANDIDATE'?{pillar:originalEditorialDecision.selection.pillar,format:originalEditorialDecision.selection.format,mode:originalEditorialDecision.selection.mode}:null;
     const companyImageForPreparation=originalEditorialBrief?.format==='afbeelding'?companyImageSource:null;
@@ -1089,7 +1098,7 @@ Deno.serve(async (req) => {
     if(pending.channel==='linkedin_personal') {
       editorialSystem += ' GESPREKSKWALITEIT — echte inhoud, geen engagementtruc: Maak het verhaal de moeite waard om inhoudelijk op te reageren. Kies ÉÉN natuurlijke discussiekans die past bij de geverifieerde bron: een technische ontwerpafweging waar redelijke vakgenoten anders over kunnen denken, een eerlijke les of fout met ruimte voor een tegenvoorbeeld, een menselijk dilemma waarin lezers zich herkennen, of een concrete grens tussen automatiseren en menselijk beslissen. Schrijf eerst een op zichzelf waardevolle post met herkenbare situatie en een scherpe persoonlijke visie; een oprechte specifieke vraag mag uitsluitend wanneer echte ervaringsantwoorden iets toevoegen, is optioneel en NOOIT standaard aan begin of einde. Geen “wat vinden jullie?”, “herkenbaar?”, “eens?”, “reageer met JA”, “typ X”, likes, tags, deelverzoeken, comment-gated content, nepcontroverse of kunstmatige spanning. Varieer tussen menselijke observatie, persoonlijke ontwerpkeuze, onverwachte maar onderbouwde les, concreet technisch dilemma en af en toe een ervaringsvraag; herhaal geen openings- of slotformule. Geen klantgesprekken, reacties of resultaten verzinnen. Houd privacy en het onderscheid tussen visie, ontwerp en bewezen effect. In een echt privéverhaal mag menselijke herkenning ontstaan zonder geforceerde MKB- of AI-les. Optimaliseer voor echte vakinhoudelijke gesprekken en nuttige tegenvoorbeelden, niet voor kale reactieaantallen. Onderzoek blijft hypothese, nooit algoritmegarantie.';
     }
-    const dailyTextStructure=linkedinDailyTextStructure({channel:pending.channel,runDate,experimentOwner:editorialExperiment.owner});
+    const dailyTextStructure=linkedinDailyTextStructure({channel:pending.channel,runDate,experimentOwner:companyImageWindow?'ORIGINAL_COMPANY_IMAGE_FORMAT':editorialExperiment.owner});
     const textEditorialBrief=linkedinTextEditorialBrief(pending.channel,dailyTextStructure);
     if(textEditorialBrief) {
       editorialSystem += ' Volg de meegegeven redactiebrief voor de huidige tekstpost. Gebruik het posttype, de leesbare vormgeving en het lezersinzicht. Neem interne rubrieknamen en meetdoelen nooit over in de post. Bronregels en gecontroleerde tests hebben voorrang.';
