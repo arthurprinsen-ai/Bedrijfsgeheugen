@@ -38,4 +38,7 @@ test('both normal and reconciliation flows carry the expected image and digest',
  assert.equal(source.match(/clean\(artifact\?\.body\),expectedImageUrn\)/g)?.length,2);
  assert.match(source,/clean\(linkedinImage\?\.final_media_sha256\)/);
  assert.match(source,/const independentPublicProof=!expectedImageUrn/);
+ const routed = source.indexOf('await publishLinkedInCompanyViaComposio(db,art,linkedinImage)');
+ const consumed = source.lastIndexOf('await consumePublishCapability',routed);
+ assert.ok(consumed>=0 && routed>consumed);
 });

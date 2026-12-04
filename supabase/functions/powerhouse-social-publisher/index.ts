@@ -2004,7 +2004,9 @@ Deno.serve(async (req) => {
     if (row.channel === 'linkedin_company') {
       try {
         await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);
-        const direct=await publishLinkedInCompanyViaComposio(db,art,linkedinImage);
+        const direct=linkedinImage
+          ? await publishLinkedInCompanyViaComposio(db,art,linkedinImage)
+          : await publishLinkedInCompanyViaComposio(db,art);
         const exactReadbackVerified=direct.provider_truth_verified===true;
         const providerCreateProven=direct.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(clean(direct.provider_post_id));
         if(!providerCreateProven)throw new Error('LINKEDIN_COMPANY_PROVIDER_CREATE_NOT_PROVEN');
