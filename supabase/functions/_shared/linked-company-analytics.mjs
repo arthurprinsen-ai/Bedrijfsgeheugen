@@ -5,7 +5,7 @@ const urnRe=/^urn:li:(?:share|ugcPost):[0-9]{10,25}$/;
 const nonneg=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:
   typeof v==='string'&&/^[0-9]+(?:\.[0-9]+)?$/.test(v)?Number(v):null;
 const ts=v=>{const t=Date.parse(String(v||''));return Number.isFinite(t)?t:null;};
-export function buildVerifiedCompanyMetricSnapshots({observations=[],publicationProofs=[],ownedPosts=[],now=new Date(),max=30}={}){
+export function buildVerifiedCompanyMetricSnapshots({observations=[],publicationProofs=[],ownedPosts=[],now=new Date(),max=30,measurementWindowsOnly=false}={}){
  const date=now instanceof Date?now:new Date(now);
  if(Number.isNaN(date.getTime()))throw new TypeError('LINKED_ANALYTICS_INVALID_CLOCK');
  if(!Array.isArray(observations)||!Array.isArray(publicationProofs)||!Array.isArray(ownedPosts))
@@ -75,7 +75,10 @@ export function buildVerifiedCompanyMetricSnapshots({observations=[],publication
      comments=nonneg(metrics.share_comment_count),clicks=nonneg(metrics.share_clicks_count);
    if(impressions===null||likes===null||comments===null||clicks===null)continue;
    const videoViews=nonneg(metrics.share_video_views);
-   const identity='windsor:linkedin-company:'+urn+':'+dateKey;
+   const ageHours=(observed-published)/3600000;
+   const windowHours=measurementWindowsOnly?[24,48,72].find(hours=>Math.abs(ageHours-hours)<=6):null;
+   if(measurementWindowsOnly&&!windowHours)continue;
+   const identity='windsor:linkedin-company:'+urn+':'+(windowHours?'window:'+windowHours+'h':dateKey);
    const next={
       tenant_id:'bedrijfsgeheugen',post_id:post.post_id,snapshot_id:identity,
       source_event_id:identity,source:'windsor-linkedin-company',
@@ -85,6 +88,7 @@ export function buildVerifiedCompanyMetricSnapshots({observations=[],publication
         observed_source:'windsor.ai',scope:'company_post_analytics',
         provider_post_urn:urn,provider_organization_urn:'urn:li:organization:'+orgId,
         source_quality_before_link:o.quality,
+        ...(windowHours?{measurement_window_hours:windowHours,original_metric_date:dateKey}:{}),
         independent_proof:'EXACT_CANONICAL_LIVE_PROVEN_AUTHOR_AND_PROVIDER_ACCOUNT'}
    };
    if(!deduped.has(identity)||ts(deduped.get(identity).observed_at)<observed)deduped.set(identity,next);
