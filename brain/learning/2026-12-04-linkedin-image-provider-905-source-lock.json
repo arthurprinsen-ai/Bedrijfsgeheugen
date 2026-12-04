@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|linkedin|image-publication-provider-905-lock|20261204-v1",
+  "root_cause": "The protected deployment installed the LinkedIn image binding before the migration inventory was recorded.",
+  "prevention_rule": "Record a new lock identity only after independent provider history and a full ordered identity comparison.",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6331",
+    "protected_source": "e497d1b74172a5ddc0b00d390b319e8a55c87e44",
+    "observed_at": "2026-12-04T07:30:12.151Z",
+    "project_ref": "adhjwmvyoixzjtmiroln",
+    "native_count": 905,
+    "previous_lock_count": 904,
+    "old_identities_digest": "a9d40d2ace3faae00208ac33c6981c01",
+    "full_native_digest": "8a2b0755f120238197de2325042d28a8",
+    "migration": "20261203190947:linkedin_single_image_publication_binding_v1"
+  },
+  "terminal_success": false
+}
