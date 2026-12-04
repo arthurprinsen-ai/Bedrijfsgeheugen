@@ -12,7 +12,7 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-social-obligation-evidence-ack-20261110.test.mjs"
+      "tests/brain-social-original-brain-mirror-ack-20261110.test.mjs"
     ]
   },
   "evidence": {

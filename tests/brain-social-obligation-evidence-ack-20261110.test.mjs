@@ -181,15 +181,3 @@ test('the original authenticated social-learning-store uses source-qualified coh
   assert.match(edge,/post:p,snapshots:byPost\.get\(p\.post_id\)/);
   assert.doesNotMatch(edge,/if\(d<=tolerance&&d<delta\)/);
 });
-
-test('the verified Social Learning mirror advances through the existing atomic Brain transition',async()=>{
- const source=await readFile(new URL('../supabase/functions/social-learning-store/index.ts',import.meta.url),'utf8');
- const reconcile=source.slice(source.indexOf("if(action==='reconcile_verified_obligations')"));
- assert.match(reconcile,/\.contains\('evidence',\{original_obligation_id:o\.obligation_id/);
- assert.match(reconcile,/mirror\.owner!=='POWERHOUSE_SOCIAL_LEARNING'/);
- assert.doesNotMatch(reconcile,/db\.from\('brain_obligations'\)\s*\.update/);
- assert.match(reconcile,/db\.rpc\('brain_transition_obligation',\{\s*p_obligation_id:mirror\.id,\s*p_expected_version:expectedVersion,\s*p_state:'FULFILLED'/);
- assert.match(reconcile,/mirrorWriteError\?\.code==='P0001'&&mirrorWriteError\.message==='STATE_VERSION_CONFLICT'\)continue/);
- assert.match(reconcile,/written\.evidence\?\.exact_source_receipt\?\.source_event_id!==originalProof\.source_event_id/);
- assert.match(reconcile,/written\.evidence\?\.exact_source_receipt\?\.evaluation_id!==originalProof\.evaluation_id/);
-});
