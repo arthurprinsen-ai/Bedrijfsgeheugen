@@ -196,21 +196,29 @@ Deno.serve(async(req:Request)=>{
         if(!String(mirror.capability_id||'').startsWith('social-learning:')||
           mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'||
           !Number.isSafeInteger(Number(mirror.version)))throw Error('BRAIN_MIRROR_AUTHORITY_MISMATCH');
-        const {data:written,error:mirrorWriteError}=await db.from('brain_obligations')
-          .update({state:'FULFILLED',version:Number(mirror.version)+1,
-            evidence:{...(mirror.evidence||{}),
-              stage:'MEASUREMENT_WINDOW_ACK_VERIFIED',
-              original_source_status:'MEASUREMENT_VERIFIED',
-              exact_source_receipt:originalProof,
-              next_action:'MEASUREMENT_ACK_FINISHED_NEXT_POST_CAUSAL_EFFECT_REQUIRES_SEPARATE_PROOF',
-              measurement_only:true,causal_lift_proven:false,
-              forbid_unsupported_repost:true},
-            updated_at:new Date().toISOString()})
-          .eq('id',mirror.id).eq('state','OPEN').eq('version',mirror.version)
-          .select('id,state,evidence');
+        const expectedVersion=Number(mirror.version);
+        const {data:written,error:mirrorWriteError}=await db.rpc('brain_transition_obligation',{
+          p_obligation_id:mirror.id,
+          p_expected_version:expectedVersion,
+          p_state:'FULFILLED',
+          p_evidence:{...(mirror.evidence||{}),
+            stage:'MEASUREMENT_WINDOW_ACK_VERIFIED',
+            original_source_status:'MEASUREMENT_VERIFIED',
+            exact_source_receipt:originalProof,
+            next_action:'MEASUREMENT_ACK_FINISHED_NEXT_POST_CAUSAL_EFFECT_REQUIRES_SEPARATE_PROOF',
+            measurement_only:true,causal_lift_proven:false,
+            forbid_unsupported_repost:true}
+        }).single();
+        // Another original run can advance the mirror between the read and CAS.
+        // Leave the source receipt intact so the next run can reconcile it.
+        if(mirrorWriteError?.code==='P0001'&&mirrorWriteError.message==='STATE_VERSION_CONFLICT')continue;
         if(mirrorWriteError)throw mirrorWriteError;
-        if((written||[]).length>1)throw Error('ORIGINAL_BRAIN_ACK_AMBIGUOUS');
-        brainAcked+=(written||[]).length;
+        if(written?.id!==mirror.id||written.state!=='FULFILLED'||
+          Number(written.version)!==expectedVersion+1||
+          written.evidence?.exact_source_receipt?.source_event_id!==originalProof.source_event_id||
+          written.evidence?.exact_source_receipt?.evaluation_id!==originalProof.evaluation_id)
+          throw Error('ORIGINAL_BRAIN_ACK_READBACK_MISMATCH');
+        brainAcked++;
       }
       return json({contract:'ORIGINAL_SOCIAL_WINDOW_EVIDENCE_ACK_V1',
         checked:(os.data||[]).length,resolved,
