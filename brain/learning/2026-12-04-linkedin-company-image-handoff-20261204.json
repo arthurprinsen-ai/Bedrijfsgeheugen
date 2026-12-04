@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|company-image-handoff|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "powerhouse-social-publisher",
+  "root_cause": "An editorial format catalog and image publication transport existed, but there was no source-to-upload handoff or provider receipt producer.",
+  "fix": "Pass a current approved company source image through the original format selector, exact-byte upload, available provider image readback and separate editorial review.",
+  "prevention_rule": "Bind the image plan to the source, day, final text and SHA-256. Persist progress before the provider upload and reconcile the same image before retry.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_IMAGE_UPLOAD_HANDOFF_MISSING",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"],
+    "shadow": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"],
+    "canary": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6347",
+    "live_effect": null
+  }
+}
