@@ -131,4 +131,14 @@ test('company attribution uses the exact original post and Amsterdam day campaig
  assert.equal(await confirmedCompanyCampaign(shortened,registry,reply(url.replace('20261023','20261022'))),false);
  assert.equal(await confirmedCompanyCampaign(shortened,registry,reply('https://unrelated.example/g/'+key)),false);
  assert.equal(await confirmedCompanyCampaign(shortened,registry,async()=>new Response(null,{status:200})),false);
+  const outbound=destination=>'<a class="artdeco-button" data-tracking-control-name="external_url_click" data-tracking-will-navigate href="'+destination+'">Continue</a>';
+  const warning=(anchors)=>async (target,options)=>{
+    assert.equal(target,shortened.link);
+    assert.equal(options.redirect,'manual');
+    return new Response('<title>LinkedIn</title>'+anchors,{headers:{'content-type':'text/html; charset=utf-8'}});
+  };
+  assert.equal(await confirmedCompanyCampaign(shortened,registry,warning(outbound(url))),true);
+  assert.equal(await confirmedCompanyCampaign(shortened,registry,warning('<a href="'+url+'">Unrelated</a>')),false);
+  assert.equal(await confirmedCompanyCampaign(shortened,registry,warning(outbound(url)+' '+outbound(url))),false);
+  assert.equal(await confirmedCompanyCampaign(shortened,registry,warning(outbound(url.replace('20261023','20261022')))),false);
 });

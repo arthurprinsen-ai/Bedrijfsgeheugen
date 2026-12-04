@@ -66,6 +66,17 @@ export async function confirmedCompanyCampaign(candidate,registry,fetchRedirect=
   if(!/^https:\/\/lnkd\.in\/[A-Za-z0-9_-]+$/.test(candidate.link))return false;
   try{
     const r=await fetchRedirect(candidate.link,{redirect:'manual',signal:AbortSignal.timeout(6000)});
+    if(r.status===200&&r.headers.get('content-type')?.split(';')[0].trim().toLowerCase()==='text/html'){
+      const html=await r.text();
+      if(html.length>32_768||!/<title>\s*LinkedIn\s*<\/title>/i.test(html))return false;
+      // LinkedIn shows this destination on its external-link warning. Read
+      // the single intentional outbound anchor and never navigate through it.
+      const links=[...html.matchAll(/<a\b[^>]*>/gi)].map(match=>match[0]).filter(anchor=>
+        /\sdata-tracking-control-name="external_url_click"(?:\s|>)/i.test(anchor)
+        &&/\sdata-tracking-will-navigate(?:\s|>)/i.test(anchor));
+      const destinations=links.length===1?[...links[0].matchAll(/\shref="([^"]*)"/gi)]:[];
+      return destinations.length===1&&destinations[0][1]===candidate.publicUrl;
+    }
     const target=URL.parse(r.headers.get('location')||'',candidate.link);
     const expected=new URL(candidate.publicUrl);
     return [301,302,303,307,308].includes(r.status)&&target?.origin===expected.origin
