@@ -107,9 +107,19 @@ test('company analytics registry uses only the original canonical company public
 import {LINKEDIN_EDITORIAL_PILLARS,LINKEDIN_EDITORIAL_FORMATS,selectLinkedInEditorialStrategy} from '../brain/creative/revenue-content-intelligence.mjs';
 import {diagnoseLinkedInEditorialStrategy} from '../tools/content-growth/daily-performance-diagnostics.mjs';
 test('user-approved pillar catalogs and format catalog are exact; no permission from suggestion',()=>{
- assert.equal(LINKEDIN_EDITORIAL_PILLARS.linkedin_personal.length,8);
- assert.equal(LINKEDIN_EDITORIAL_PILLARS.linkedin_company.length,8);
- assert.equal(LINKEDIN_EDITORIAL_FORMATS.length,8);
+ assert.deepEqual(LINKEDIN_EDITORIAL_PILLARS.linkedin_personal,[
+  'persoonlijk_ondernemerschap','thought_leadership','kennisdeling','storytelling','vernieuwing',
+  'opinie','persoonlijke_reflectie','onderzoek'
+ ]);
+ assert.deepEqual(LINKEDIN_EDITORIAL_PILLARS.linkedin_company,[
+  'herkenning','educatie','product','onderzoek','bewijs','innovatie','conversie','kennisproducten'
+ ]);
+ assert.deepEqual(LINKEDIN_EDITORIAL_FORMATS,[
+  'tekstpost','afbeelding','carrousel','infographic','video','onderzoek','artikel','checklist','magazine_document'
+ ]);
+ const image=selectLinkedInEditorialStrategy({channel:'linkedin_company',eligibleFormats:['afbeelding']});
+ assert.equal(image.format,'afbeelding');
+ assert.equal(image.authorizesPublication,false);
  const a=selectLinkedInEditorialStrategy({channel:'linkedin_personal',seed:'2026-11-24',eligiblePillars:['product','conversie'],eligibleFormats:['video']});
  assert.equal(a.pillar,null);assert.equal(a.format,'video');assert.equal(a.authorizesPublication,false);
  assert.equal(selectLinkedInEditorialStrategy({channel:'instagram_company'}),null);
