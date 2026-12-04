@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {buildVerifiedCompanyMetricSnapshots} from '../supabase/functions/_shared/linked-company-analytics.mjs';
 import {selectMeasuredNextPostTest} from '../supabase/functions/_shared/measured-next-post-challenger.mjs';
 import {identifyOriginalPublicationHandoff} from '../supabase/functions/_shared/original-publication-metric-handoff.mjs';
+import {companyCampaignCandidate,confirmedCompanyCampaign} from '../supabase/functions/_shared/verified-company-publication-registry.mjs';
 const now=new Date('2026-10-24T17:00:00Z');
 const urn='urn:li:share:7519277505673986048',account='18234216';
 const proof={tenant_id:'canonical',channel:'linkedin_company',status:'LIVE_PROVEN',external_id:urn,
@@ -99,4 +100,35 @@ test('the existing publication receipt can add proved format to the same observa
  assert.equal(identifyOriginalPublicationHandoff({...existing,metrics:result.patch.metrics},[post],[snapshot],now.toISOString()).reason,'ALREADY_RECONCILED');
  const unverified={...existing,evidence:proof.evidence};
  assert.equal(identifyOriginalPublicationHandoff(unverified,[post],[snapshot],now.toISOString()).reason,'ALREADY_RECONCILED');
+});
+
+test('company attribution uses the exact original post and Amsterdam day campaign',async()=>{
+ const publicationDate='2026-10-23';
+ const key='li-company-20261023';
+ const campaign='powerhouse-2026-10-23-linkedin-company';
+ const url='https://www.bedrijfsgeheugen.nl/g/'+key;
+ const candidateFor=(link,override={})=>companyCampaignCandidate({...verifiedText,publication_date:publicationDate,evidence:{
+  ...verifiedText.evidence,measurable_link_verified:true,measurable_link:url,campaign_key:campaign,...override,
+  linkedin_readback:{...verifiedText.evidence.linkedin_readback,commentary:'Kijk hier.\n'+link}
+ }},now);
+ const direct=candidateFor(url);
+ assert.equal(direct.campaign,campaign);
+ assert.equal(direct.placeholder,'publication:2026-10-23:linkedin_company');
+ assert.equal(candidateFor(url,{campaign_key:'powerhouse-2026-10-22-linkedin-company'}),null);
+ assert.equal(candidateFor(url,{provider_truth_verified:false}),null);
+ assert.equal(candidateFor(url+'\nhttps://lnkd.in/Other'),null);
+ const registry={key,campaign_key:campaign,status:'active'};
+ assert.equal(await confirmedCompanyCampaign(direct,registry,()=>assert.fail('direct links need no HTTP request')),true);
+ assert.equal(await confirmedCompanyCampaign(direct,{...registry,campaign_key:'other'}),false);
+  assert.equal(await confirmedCompanyCampaign(direct,{...registry,expires_at:'2000-01-01T00:00:00Z'}),false);
+ const shortened=candidateFor('https://lnkd.in/Example');
+ const reply=location=>async(target,options)=>{
+  assert.equal(target,'https://lnkd.in/Example');
+  assert.equal(options.redirect,'manual');
+  return new Response(null,{status:302,headers:{location}});
+ };
+ assert.equal(await confirmedCompanyCampaign(shortened,registry,reply(url)),true);
+ assert.equal(await confirmedCompanyCampaign(shortened,registry,reply(url.replace('20261023','20261022'))),false);
+ assert.equal(await confirmedCompanyCampaign(shortened,registry,reply('https://unrelated.example/g/'+key)),false);
+ assert.equal(await confirmedCompanyCampaign(shortened,registry,async()=>new Response(null,{status:200})),false);
 });
