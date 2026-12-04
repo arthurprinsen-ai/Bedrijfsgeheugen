@@ -1,3 +1,4 @@
+import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinkedInImage,LINKEDIN_IMAGE_TRANSPORT} from '../_shared/linkedin-single-image-transport.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
@@ -480,7 +481,7 @@ async function preflightLinkedInViaComposio(db:any){
   if(!personId)throw new Error('COMPOSIO_LINKEDIN_PERSON_ID_MISSING');
   return {apiKey,accountId,userId,personId};
 }
-async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
+async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any,image:any=null){
   // Last-metre transport veto: re-hash the actual bytes about to be sent.
   // This cannot be bypassed by a stale PASS, prior capability or accepted news.
   const commentary=clean(art.body);
@@ -502,9 +503,15 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
   const {apiKey,accountId,userId,personId}=await composioLinkedInContext(db);
   if(!personId)throw new Error('COMPOSIO_LINKEDIN_PERSON_ID_MISSING');
   const author=`urn:li:person:${personId}`;
-  const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
-  const createdData=created?.data||created;
-  const postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  let createdData:any=null;
+  let postUrn:string;
+  if(image){
+    postUrn=await publishPreparedLinkedInImage({apiKey,accountId,userId,author,commentary,image});
+  }else{
+    const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
+    createdData=created?.data||created;
+    postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  }
   if(!postUrn)throw new Error('COMPOSIO_LINKEDIN_POST_URN_MISSING');
   try{
     const readback=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_POST_CONTENT',{post_id:postUrn});
@@ -512,6 +519,7 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
     const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
     const truth=rbUrn===postUrn&&clean(rb?.author)===author&&clean(rb?.commentary)===commentary&&clean(rb?.lifecycleState).toUpperCase()==='PUBLISHED';
     if(!truth)throw new Error('COMPOSIO_LINKEDIN_EXACT_READBACK_MISMATCH');
+    if(!linkedInImageReadbackMatches(rb,image?.provider_image_urn||''))throw new Error('LINKEDIN_IMAGE_ATTACHMENT_READBACK_MISMATCH');
     const publishedAtMs=Number(rb?.publishedAt||createdData?.publishedAt||Date.now());
     return {
       provider:'composio',
@@ -544,7 +552,7 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
     };
   }
 }
-async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expectedCommentary:string=''){
+async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expectedCommentary:string='',expectedImageUrn=''){
   const ref=clean(postUrn);
   if(!/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))throw new Error('COMPOSIO_LINKEDIN_POST_URN_INVALID');
   const {apiKey,accountId,userId,personId}=await composioLinkedInContext(db);
@@ -555,7 +563,7 @@ async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expecte
   const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
   const commentary=clean(rb?.commentary);
   const lifecycleState=clean(rb?.lifecycleState).toUpperCase();
-  const truth=rbUrn===ref&&clean(rb?.author)===author&&lifecycleState==='PUBLISHED'&&(!clean(expectedCommentary)||commentary===clean(expectedCommentary));
+  const truth=rbUrn===ref&&clean(rb?.author)===author&&lifecycleState==='PUBLISHED'&&(!clean(expectedCommentary)||commentary===clean(expectedCommentary))&&linkedInImageReadbackMatches(rb,expectedImageUrn);
   if(!truth)throw new Error('COMPOSIO_LINKEDIN_EXACT_RECONCILE_MISMATCH');
   return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
 }
@@ -693,15 +701,21 @@ async function linkedInCompanyCommentaryMatches(db:any,expected:string,observed:
   return !!clean(expectedNorm)&&clean(expectedNorm)===clean(observedNorm);
 }
 
-async function publishLinkedInCompanyViaComposio(db:any,art:any){
+async function publishLinkedInCompanyViaComposio(db:any,art:any,image:any=null){
   const {apiKey,accountId,userId,organizationAdminVerified,organizationWriteScopeAuthorized,companyOauthFreshVerified,companyReadbackReady,adminOauthVerifiedAt}=await composioLinkedInCompanyContext(db);
   if(organizationAdminVerified!==true||organizationWriteScopeAuthorized!==true||companyOauthFreshVerified!==true)throw new Error('LINKEDIN_COMPANY_FRESH_ORG_OAUTH_REQUIRED');
   const author=await linkedinCompanyAuthorUrn(db);
   const commentary=clean(art.body);
   assertLinkedInCompanyContentPolicy(commentary);
-  const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
-  const createdData=created?.data||created;
-  const postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  let createdData:any=null;
+  let postUrn:string;
+  if(image){
+    postUrn=await publishPreparedLinkedInImage({apiKey,accountId,userId,author,commentary,image});
+  }else{
+    const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
+    createdData=created?.data||created;
+    postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  }
   if(!postUrn)throw new Error('COMPOSIO_LINKEDIN_COMPANY_POST_URN_MISSING');
   try{
     const readback=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_POST_CONTENT',{post_id:postUrn});
@@ -710,6 +724,7 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any){
     const commentaryMatch=await linkedInCompanyCommentaryMatches(db,commentary,clean(rb?.commentary));
     const truth=rbUrn===postUrn&&clean(rb?.author)===author&&commentaryMatch&&clean(rb?.lifecycleState).toUpperCase()==='PUBLISHED';
     if(!truth)throw new Error('COMPOSIO_LINKEDIN_COMPANY_EXACT_READBACK_MISMATCH');
+    if(!linkedInImageReadbackMatches(rb,image?.provider_image_urn||''))throw new Error('LINKEDIN_IMAGE_ATTACHMENT_READBACK_MISMATCH');
     const publishedAtMs=Number(rb?.publishedAt||createdData?.publishedAt||Date.now());
     return {
       provider:'composio',provider_post_id:postUrn,provider_create_success:true,provider_truth_verified:true,
@@ -733,7 +748,7 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any){
     };
   }
 }
-async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expectedCommentary:string=''){
+async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expectedCommentary:string='',expectedImageUrn=''){
   const ref=clean(postUrn);
   if(!/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))throw new Error('COMPOSIO_LINKEDIN_COMPANY_POST_URN_INVALID');
   const {apiKey,accountId,userId,organizationAdminVerified,organizationWriteScopeAuthorized,companyOauthFreshVerified,adminOauthVerifiedAt}=await composioLinkedInCompanyContext(db);
@@ -746,7 +761,7 @@ async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expected
   const commentaryMatch=!clean(expectedCommentary)||await linkedInCompanyCommentaryMatches(db,clean(expectedCommentary),commentary);
   const idMatch=rbUrn===ref;
   const authorMatch=clean(rb?.author)===author;
-  const truth=idMatch&&authorMatch&&lifecycleState==='PUBLISHED'&&commentaryMatch;
+  const truth=idMatch&&authorMatch&&lifecycleState==='PUBLISHED'&&commentaryMatch&&linkedInImageReadbackMatches(rb,expectedImageUrn);
   if(!truth)throw new Error('COMPOSIO_LINKEDIN_COMPANY_EXACT_RECONCILE_MISMATCH:'+JSON.stringify({
     id_match:idMatch,
     author_match:authorMatch,
@@ -1083,13 +1098,17 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
     }
     const ref = clean(row.delivery_ref) || clean(obligation?.external_id);
     if (!ref) continue;
+    let expectedImageUrn=clean(row.delivery_evidence?.linkedin_expected_image_urn || obligation?.evidence?.linkedin_expected_image_urn);
     const lineageRecovered = !clean(row.delivery_ref) && !!ref;
     if (row.channel === 'linkedin_personal' && (declaredProvider === 'linkedin_direct' || /^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))) {
       try {
-        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body').eq('run_date',runDate).eq('channel','linkedin_personal').maybeSingle();
+        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body,generation_evidence').eq('run_date',runDate).eq('channel','linkedin_personal').maybeSingle();
         if(artifactError)throw new Error(`LINKEDIN_DIRECT_ARTIFACT_READ:${artifactError.message}`);
-        const direct=await readLinkedInPersonalPostViaComposio(db,ref,clean(artifact?.body));
-        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        if(!expectedImageUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_image_manifest')){
+          expectedImageUrn=clean(artifact.generation_evidence.linkedin_image_manifest?.provider_image_urn)||'MISSING';
+        }
+        const direct=await readLinkedInPersonalPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn);
+        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,...(expectedImageUrn?{linkedin_expected_image_urn:expectedImageUrn}:{}),stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
         await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Collect LinkedIn outcome metrics and feed learning loop.',null);
         results.push({channel:row.channel,post_id:ref,state:'published',provider:'composio',provider_truth_verified:true,lineage_recovered_from_obligation:lineageRecovered});
@@ -1102,13 +1121,13 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
         // public post has vanished. Preserve verified public author+copy proof
         // for this same LinkedIn URN, but never promote a different post.
         const publicProof=obligation?.evidence||{};
-        const independentPublicProof=clean(obligation?.external_id)===ref
+        const independentPublicProof=!expectedImageUrn && clean(obligation?.external_id)===ref
           && clean(obligation?.status)==='LIVE_PROVEN'
           && publicProof.independent_public_readback_verified===true
           && publicProof.readback_exact_first_85_characters_matched===true
           && publicProof.readback_exact_last_90_characters_matched===true
           && clean(obligation?.canonical_url).includes(ref);
-        const verifiedPublicPage=providerCreateProven && permissionLimited && !independentPublicProof
+        const verifiedPublicPage=!expectedImageUrn && providerCreateProven && permissionLimited && !independentPublicProof
           ?await originalLinkedInPersonalPublicReadback(db,ref,runDate,clean(obligation?.canonical_url)):null;
         if(providerCreateProven && (independentPublicProof || verifiedPublicPage?.ok===true)){
           const evidence={...previous,...(verifiedPublicPage?.ok===true?verifiedPublicPage.evidence:{}),provider:'composio',provider_post_id:ref,
@@ -1141,10 +1160,13 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
     }
     if (row.channel === 'linkedin_company' && ((declaredProvider === 'composio' || declaredProvider === 'linkedin_direct') || /^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))) {
       try {
-        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body').eq('run_date',runDate).eq('channel','linkedin_company').maybeSingle();
+        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body,generation_evidence').eq('run_date',runDate).eq('channel','linkedin_company').maybeSingle();
         if(artifactError)throw new Error(`LINKEDIN_COMPANY_DIRECT_ARTIFACT_READ:${artifactError.message}`);
-        const direct=await readLinkedInCompanyPostViaComposio(db,ref,clean(artifact?.body));
-        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        if(!expectedImageUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_image_manifest')){
+          expectedImageUrn=clean(artifact.generation_evidence.linkedin_image_manifest?.provider_image_urn)||'MISSING';
+        }
+        const direct=await readLinkedInCompanyPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn);
+        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,...(expectedImageUrn?{linkedin_expected_image_urn:expectedImageUrn}:{}),stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         const liveProven=direct.provider_truth_verified===true
           && evidence.linkedin_company_admin_oauth_proven===true
           && evidence.organization_write_scope_verified===true
@@ -1750,7 +1772,11 @@ Deno.serve(async (req) => {
           violations:earlierReview.violations.slice(0,8),
           current_approved_text_hash:textHash}
       : null;
+    const linkedinImage=linkedinImagePlanned
+      ? approvedLinkedInImage(gate.linkedin_image_review,art.generation_evidence?.linkedin_image_manifest,textHash)
+      : null;
     const gatePassedEvidence={
+      ...(linkedinImage?{linkedin_image_review:gate.linkedin_image_review,linkedin_expected_image_urn:linkedinImage.provider_image_urn}:{}),
       ...earlierReview,pre_publish_gate:'passed',identity_gate_version:GATE,
       final_text_hash:textHash,publication_authority_version:PUBLICATION_AUTHORITY,
       review_status:gate.http,reviewed_text_hash:textHash,violations:[],
@@ -1758,11 +1784,11 @@ Deno.serve(async (req) => {
       independent_final_review_verified_at:new Date().toISOString(),
       ...(priorRejectedReview?{prior_rejected_review:priorRejectedReview}:{})
     };
-    if(linkedinImagePlanned){
-      // A reviewed image plan must wait for the governed attachment transport.
+    if(linkedinImagePlanned&&!linkedinImage){
+      // Retain the draft if exact approval evidence cannot be reproduced.
       // Keep the draft retryable and never consume a text-only capability for it.
-      const evidence={...gatePassedEvidence,linkedin_image_review:gate.linkedin_image_review,
-        linkedin_image_status:'REVIEWED_AWAITING_ATTACHMENT_TRANSPORT'};
+      const evidence={...gatePassedEvidence,linkedin_image_review:null,
+        linkedin_image_status:'IMAGE_APPROVAL_BINDING_UNVERIFIED'};
       const {error:imageReviewWriteError}=await db.from('powerhouse_channel_decisions')
         .update({delivery_evidence:evidence,updated_at:new Date().toISOString()})
         .eq('run_date',runDate).eq('channel',row.channel).eq('state','content_ready');
@@ -1892,7 +1918,7 @@ Deno.serve(async (req) => {
       results.push({ channel: row.channel, status: 'skipped', reason: 'ALREADY_CLAIMED_OR_DELIVERED' });
       continue;
     }
-    const mediaSha=row.channel==='instagram_company'?clean(art?.generation_evidence?.instagram_media_proof?.final_media_sha256):'';
+    const mediaSha=row.channel==='instagram_company'?clean(art?.generation_evidence?.instagram_media_proof?.final_media_sha256):clean(linkedinImage?.final_media_sha256);
     let capability:any;
     try{
       capability=await issuePublishCapability(db,runDate,row.channel,textHash,mediaSha);
@@ -1953,11 +1979,11 @@ Deno.serve(async (req) => {
           runDate,
           evidence:row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{},
           review:gate,expectedTextHash:textHash,sourceVerified:lastPersonalSource.ok===true
-        });
+        },linkedinImage);
         const exactReadbackVerified=direct.provider_truth_verified===true;
         const providerCreateProven=direct.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(clean(direct.provider_post_id));
         if(!providerCreateProven)throw new Error('LINKEDIN_PERSONAL_PROVIDER_CREATE_NOT_PROVEN');
-        const sourceEvidence=row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{}; const evidence={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,personal_truth_verified:sourceEvidence.personal_truth_verified===true,observational_personal_theme_verified:sourceEvidence.observational_personal_theme_verified===true,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
+        const sourceEvidence=row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{}; const evidence={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,personal_truth_verified:sourceEvidence.personal_truth_verified===true,observational_personal_theme_verified:sourceEvidence.observational_personal_theme_verified===true,transport_contract:linkedinImage?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
         // Provider accepted: remove stale preflight failure labels.
         for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required']) delete evidence[staleKey];
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:direct.provider_post_id,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
@@ -1978,11 +2004,11 @@ Deno.serve(async (req) => {
     if (row.channel === 'linkedin_company') {
       try {
         await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);
-        const direct=await publishLinkedInCompanyViaComposio(db,art);
+        const direct=await publishLinkedInCompanyViaComposio(db,art,linkedinImage);
         const exactReadbackVerified=direct.provider_truth_verified===true;
         const providerCreateProven=direct.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(clean(direct.provider_post_id));
         if(!providerCreateProven)throw new Error('LINKEDIN_COMPANY_PROVIDER_CREATE_NOT_PROVEN');
-        const evidence:any={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
+        const evidence:any={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,transport_contract:linkedinImage?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
         for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required']) delete evidence[staleKey];
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:direct.provider_post_id,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
         await db.from('powerhouse_content_artifacts').update({status:'published',updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
