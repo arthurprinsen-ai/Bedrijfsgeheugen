@@ -1,6 +1,6 @@
 import { verifiedEditorialRegistrySelection } from '../_shared/linkedin-editorial-registry-proof.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { verifiedCompanyPostBatch } from '../_shared/verified-company-publication-registry.mjs';
+import { verifiedCompanyPostBatch, companyCampaignCandidate, confirmedCompanyCampaign } from '../_shared/verified-company-publication-registry.mjs';
 import { buildVerifiedCompanyMetricSnapshots, evaluateCompanyExperimentHandoffs } from '../_shared/linked-company-analytics.mjs';
 import { stageOriginalWindsorCompanySources, originalCompanySourceProviderHealth, readOriginalWindsorCompanySourcePair } from '../_shared/original-windsor-company-stage.mjs';
 import { verifiedPersonalPostBatch } from '../_shared/verified-personal-publication-registry.mjs';
@@ -150,6 +150,40 @@ async function registerOriginalEditorialSelections(db:any,proofs:any[],batch:any
   return {state:'SELECTED_PILLAR_LINEAGE_ONLY',registered,unknown,conflicts,learningApplied:false};
 }
 
+async function registerCompanyCampaigns(db:any,proofs:any[],batch:any[]){
+  const owned=new Set(batch.map(post=>post.external_post_id));
+  const candidates=proofs.filter(p=>owned.has(p.external_id)).map(p=>companyCampaignCandidate(p)).filter(Boolean);
+  if(!candidates.length)return {matched:0,linked:0,unverified:0,conflicts:0};
+  const [{data:posts,error:postError},{data:links,error:linkError}]=await Promise.all([
+    db.from('social_posts').select('post_id,external_post_id,source_campaign_id')
+      .eq('tenant_id','bedrijfsgeheugen').eq('platform','linkedin').eq('channel_kind','linkedin_company')
+      .in('external_post_id',candidates.map(c=>c.externalId)),
+    db.from('bg_campaign_links').select('key,campaign_key,status,expires_at')
+      .in('key',candidates.map(c=>c.key)),
+  ]);
+  if(postError||linkError)return {state:'ORIGINAL_CAMPAIGN_INDEX_INPUT_UNAVAILABLE',matched:0,linked:0,unverified:0,conflicts:0};
+  const byPost=new Map((posts||[]).map((post:any)=>[post.external_post_id,post]));
+  const byKey=new Map((links||[]).map((link:any)=>[link.key,link]));
+  const counts={matched:0,linked:0,unverified:0,conflicts:0};
+  for(let offset=0;offset<candidates.length;offset+=5){
+    await Promise.all(candidates.slice(offset,offset+5).map(async candidate=>{
+      const post:any=byPost.get(candidate.externalId);
+      if(!post){counts.unverified++;return;}
+      if(post.source_campaign_id===candidate.campaign){counts.matched++;return;}
+      if(post.source_campaign_id!==null&&post.source_campaign_id!==candidate.placeholder){counts.conflicts++;return;}
+      if(!await confirmedCompanyCampaign(candidate,byKey.get(candidate.key))){counts.unverified++;return;}
+      let write=db.from('social_posts').update({source_campaign_id:candidate.campaign})
+        .eq('tenant_id','bedrijfsgeheugen').eq('platform','linkedin').eq('channel_kind','linkedin_company')
+        .eq('post_id',post.post_id).eq('external_post_id',candidate.externalId);
+      write=post.source_campaign_id===null?write.is('source_campaign_id',null):write.eq('source_campaign_id',candidate.placeholder);
+      const {data:updated,error:writeError}=await write.select('post_id');
+      if(writeError||updated?.length!==1){counts.conflicts++;return;}
+      counts.linked++;
+    }));
+  }
+  return counts;
+}
+
 async function registerCompanyProofs(db:any){
   const since=new Date(Date.now()-35*86400000).toISOString().slice(0,10);
   const {data:proofs,error:proofError}=await db.from('content_publication_obligations')
@@ -165,8 +199,10 @@ async function registerCompanyProofs(db:any){
     .select('post_id');
   if(writeError)throw new Error('COMPANY_SOCIAL_REGISTRY_WRITE:'+writeError.message);
   const editorialSelections=await registerOriginalEditorialSelections(db,proofs||[],batch);
+  const campaigns=await registerCompanyCampaigns(db,proofs||[],batch);
   return {status:'VERIFIED_POSTS_INDEXED_ONLY',eligible:batch.length,registered:(inserted||[]).length,
     editorial_selections:editorialSelections,
+    campaigns,
     metrics_scope:'UNKNOWN_NO_ORGANIZATION_ANALYTICS_PERMISSION',
     authority:'canonical_content_publication_obligations'};
 }
