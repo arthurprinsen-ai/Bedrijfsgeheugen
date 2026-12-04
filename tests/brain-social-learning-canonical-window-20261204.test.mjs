@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { completedSocialEvaluationWindows } from '../supabase/functions/_shared/social-learning-due-evidence.mjs';
 
-import { verifiedSocialWindowAck } from '../supabase/functions/_shared/social-learning-window-ack.mjs';
+import { verifiedSocialWindowAck, pendingObservedWindowHandoff, OBSERVED_WINDOW_HANDOFF } from '../supabase/functions/_shared/social-learning-window-ack.mjs';
 
 import { runScheduledTenants } from '../netlify/functions/social-learning-evaluate.mjs';
 
@@ -66,4 +66,58 @@ test('the original hourly run reports original Brain receipts independently from
   assert.equal(result.healthy,true);
   assert.equal(result.totals.obligationReceiptsResolved,2);
   assert.equal(result.totals.brainReceiptsAcknowledged,1);
+});
+
+const observedPost={
+  tenant_id:'bedrijfsgeheugen',post_id:'linkedin:on-time',
+  external_post_id:'urn:li:share:75000000000002',published_at:'2026-12-01T10:00:00Z'
+};
+const observedEvaluation={
+  tenant_id:observedPost.tenant_id,post_id:observedPost.post_id,
+  evaluation_id:'evaluation:linkedin:on-time:24',window_hours:24,
+  observed_at:'2026-12-02T10:00:00Z',metric_vector:{impressions:0}
+};
+const observedSnapshot={
+  tenant_id:observedPost.tenant_id,post_id:observedPost.post_id,
+  source:'verified-linkedin',source_event_id:'verified:urn:li:share:75000000000002:24',
+  observed_at:observedEvaluation.observed_at,data_quality:'OBSERVED',metrics:{impressions:0}
+};
+
+test('a measured window gets a stable pending handoff even if there was no missed deadline',()=>{
+  const inputs={post:observedPost,evaluation:observedEvaluation,snapshots:[observedSnapshot]};
+  const pending=pendingObservedWindowHandoff(inputs);
+  assert.deepEqual(pending,{
+    tenant_id:'bedrijfsgeheugen',post_id:'linkedin:on-time',window_hours:24,
+    obligation_id:'social-snapshot:linkedin:on-time:24',
+    owner:'POWERHOUSE_SOCIAL_LEARNING',type:OBSERVED_WINDOW_HANDOFF,status:'OPEN',
+    due_at:'2026-12-02T10:00:00.000Z',payload:{evaluation_id:observedEvaluation.evaluation_id}
+  });
+  assert.deepEqual(pendingObservedWindowHandoff(inputs),pending);
+  assert.equal(verifiedSocialWindowAck({...inputs,obligation:pending}).source_event_id,observedSnapshot.source_event_id);
+  assert.equal(verifiedSocialWindowAck({...inputs,obligation:{...pending,obligation_id:'other'}}),null);
+});
+
+test('missing, mismatched and partial evidence cannot create a pending handoff',()=>{
+  const valid={post:observedPost,evaluation:observedEvaluation};
+  for(const snapshot of [
+    {...observedSnapshot,tenant_id:'canonical'},
+    {...observedSnapshot,data_quality:'PARTIAL'},
+    {...observedSnapshot,source_event_id:'provider:other:24'},
+    {...observedSnapshot,metrics:{impressions:1}},
+    {...observedSnapshot,observed_at:'2026-12-02T17:00:00Z'}
+  ])assert.equal(pendingObservedWindowHandoff({...valid,snapshots:[snapshot]}),null);
+  assert.equal(pendingObservedWindowHandoff({...valid,snapshots:[]}),null);
+  assert.equal(pendingObservedWindowHandoff({...valid,
+    evaluation:{...observedEvaluation,evaluation_id:'original-variant-observation:other'},
+    snapshots:[observedSnapshot]
+  }),null);
+});
+
+test('hourly store inserts pending work without replacing receipts and waits for Brain intake',()=>{
+  const edge=readFileSync(new URL('../supabase/functions/social-learning-store/index.ts',import.meta.url),'utf8');
+  assert.match(edge,/if\(existingKeys.has\(key\)\)return \[\]/);
+  assert.match(edge,/upsert\(pending,\{onConflict:'tenant_id,obligation_id',ignoreDuplicates:true\}\)/);
+  assert.ok(edge.indexOf("o.type===OBSERVED_WINDOW_HANDOFF&&!(await readOpenBrainMirror(o))")<
+    edge.indexOf(".update({status:'MEASUREMENT_VERIFIED'"));
+  assert.match(edge,/db\.rpc\('brain_transition_obligation'/);
 });

@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { completedSocialEvaluationWindows, tagDuePostsWithObservedWindows } from '../_shared/social-learning-due-evidence.mjs';
-import { verifiedSocialWindowAck, selectQualifiedSocialCohortSnapshot } from '../_shared/social-learning-window-ack.mjs';
+import { verifiedSocialWindowAck, selectQualifiedSocialCohortSnapshot, pendingObservedWindowHandoff, OBSERVED_WINDOW_HANDOFF, SOCIAL_WINDOW_HANDOFF_TYPES } from '../_shared/social-learning-window-ack.mjs';
 
 const TOKEN_HASH='0ca9abe4469bea5e83355a193662d5d9455b04f7b6f76a668755e87348eadb75';
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
@@ -122,8 +122,8 @@ Deno.serve(async(req:Request)=>{
       if(!ids.length)return json({checked:0,resolved:0,unverified_preserved:true});
       const [os,ps,ss]=await Promise.all([
         db.from('social_learning_obligations').select('tenant_id,obligation_id,type,status,post_id,window_hours,payload')
-          .eq('tenant_id',tenantId).eq('status','OPEN')
-          .in('type',['MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW'])
+          .eq('tenant_id',tenantId)
+          .in('type',[...SOCIAL_WINDOW_HANDOFF_TYPES])
           .in('post_id',ids).limit(250),
         db.from('social_posts').select('tenant_id,post_id,published_at,external_post_id')
           .eq('tenant_id',tenantId).in('post_id',ids).limit(250),
@@ -136,13 +136,52 @@ Deno.serve(async(req:Request)=>{
       const posts=new Map((ps.data||[]).map((p:any)=>[p.post_id,p]));
       const byPost=new Map<string,any[]>();
       for(const snap of ss.data||[])byPost.set(snap.post_id,[...(byPost.get(snap.post_id)||[]),snap]);
-      const byKey=new Map((evals||[]).map((e:any)=>[e.post_id+':'+e.window_hours,e]));
+      const byKey=new Map<string,any>(evals.map((e:any)=>[e.post_id+':'+e.window_hours,e]));
+      const existingKeys=new Set((os.data||[]).map((o:any)=>o.post_id+':'+o.window_hours));
+      const pending=[...byKey.entries()].flatMap(([key,evaluation])=>{
+        if(existingKeys.has(key))return [];
+        const row=pendingObservedWindowHandoff({post:posts.get(evaluation.post_id),
+          evaluation,snapshots:byPost.get(evaluation.post_id)||[]});
+        return row?[row]:[];
+      });
+      // Keep the new source OPEN until the original Brain projector has accepted it.
+      // A repeated hourly evaluation can fill a missing source row, without reopening one.
+      let registered=0;
+      if(pending.length){
+        const {data:stored,error:se}=await db.from('social_learning_obligations')
+          .upsert(pending,{onConflict:'tenant_id,obligation_id',ignoreDuplicates:true})
+          .select('obligation_id');
+        if(se)throw se;
+        registered=(stored||[]).length;
+      }
+      async function readOpenBrainMirror(o:any){
+        const {data:mirrors,error:mirrorReadError}=await db.from('brain_obligations')
+          .select('id,capability_id,owner,state,version,evidence')
+          .eq('obligation_type','CONTENT_HANDOFF')
+          .eq('business_entity','original-provider-to-learning-chain')
+          .eq('business_period','continuous')
+          .eq('business_timezone','Europe/Amsterdam')
+          .eq('state','OPEN')
+          .contains('evidence',{original_obligation_id:o.obligation_id,
+            original_tenant_id:tenantId,original_post_id:o.post_id})
+          .limit(2);
+        if(mirrorReadError)throw mirrorReadError;
+        if((mirrors||[]).length>1)throw Error('DUPLICATE_ORIGINAL_BRAIN_MIRROR');
+        const mirror=mirrors?.[0];
+        if(!mirror)return null;
+        if(!String(mirror.capability_id||'').startsWith('social-learning:')||
+          mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'||
+          !Number.isSafeInteger(Number(mirror.version)))throw Error('BRAIN_MIRROR_AUTHORITY_MISMATCH');
+        return mirror;
+      }
       let resolved=0;
       for(const o of os.data||[]){
+        if(o.status!=='OPEN')continue;
         const e=byKey.get(o.post_id+':'+o.window_hours);
         const proof=verifiedSocialWindowAck({obligation:o,post:posts.get(o.post_id),
           evaluation:e,snapshots:byPost.get(o.post_id)||[]});
         if(!proof)continue;
+        if(o.type===OBSERVED_WINDOW_HANDOFF&&!(await readOpenBrainMirror(o)))continue;
         const {data:ack,error:we}=await db.from('social_learning_obligations')
           .update({status:'MEASUREMENT_VERIFIED',
             payload:{...(o.payload||{}),resolution:proof},
@@ -159,7 +198,7 @@ Deno.serve(async(req:Request)=>{
       const {data:acknowledged,error:ackReadError}=await db.from('social_learning_obligations')
         .select('tenant_id,obligation_id,type,status,post_id,window_hours,payload')
         .eq('tenant_id',tenantId).eq('status','MEASUREMENT_VERIFIED')
-        .in('type',['MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW'])
+        .in('type',[...SOCIAL_WINDOW_HANDOFF_TYPES])
         .in('post_id',ids).limit(250);
       if(ackReadError)throw ackReadError;
       if((acknowledged||[]).length>=250)
@@ -179,23 +218,8 @@ Deno.serve(async(req:Request)=>{
           persisted.evaluation_id!==originalProof.evaluation_id||
           persisted.post_id!==originalProof.post_id||
           Number(persisted.window_hours)!==originalProof.window_hours)continue;
-        const {data:mirrors,error:mirrorReadError}=await db.from('brain_obligations')
-          .select('id,capability_id,owner,state,version,evidence')
-          .eq('obligation_type','CONTENT_HANDOFF')
-          .eq('business_entity','original-provider-to-learning-chain')
-          .eq('business_period','continuous')
-          .eq('business_timezone','Europe/Amsterdam')
-          .eq('state','OPEN')
-          .contains('evidence',{original_obligation_id:o.obligation_id,
-            original_tenant_id:tenantId,original_post_id:o.post_id})
-          .limit(2);
-        if(mirrorReadError)throw mirrorReadError;
-        if((mirrors||[]).length>1)throw Error('DUPLICATE_ORIGINAL_BRAIN_MIRROR');
-        const mirror=mirrors?.[0];
+        const mirror=await readOpenBrainMirror(o);
         if(!mirror){brainMirrorMissing++;continue;}
-        if(!String(mirror.capability_id||'').startsWith('social-learning:')||
-          mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'||
-          !Number.isSafeInteger(Number(mirror.version)))throw Error('BRAIN_MIRROR_AUTHORITY_MISMATCH');
         const expectedVersion=Number(mirror.version);
         const {data:written,error:mirrorWriteError}=await db.rpc('brain_transition_obligation',{
           p_obligation_id:mirror.id,
@@ -221,7 +245,7 @@ Deno.serve(async(req:Request)=>{
         brainAcked++;
       }
       return json({contract:'ORIGINAL_SOCIAL_WINDOW_EVIDENCE_ACK_V1',
-        checked:(os.data||[]).length,resolved,
+        checked:(os.data||[]).length,resolved,missing_source_tasks_registered:registered,
         brain_receipts_acknowledged:brainAcked,brain_mirror_missing:brainMirrorMissing,
         unverified_preserved:true,
         total_evaluations:total,history_page:oldPage,history_pages:oldPages,
