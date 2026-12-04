@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { reviewLinkedInImageBytes } from '../supabase/functions/_shared/linkedin-image-independent-review.mjs';
-import { companyImageIntent,prepareCompanyImage } from '../supabase/functions/_shared/linkedin-company-image-upload.mjs';
+import { companyImageIntent,ownedCompanyCardIntent,ownedCompanyCard,storeOwnedCompanyCard,prepareCompanyImage } from '../supabase/functions/_shared/linkedin-company-image-upload.mjs';
 
 const bytes = Uint8Array.of(137,80,78,71,13,10,26,10,1);
 const hash = createHash('sha256').update(bytes).digest('hex');
@@ -124,4 +124,47 @@ test('the original editor freezes the selected handoff and original publisher ke
  assert.match(publisher,/saveCheckpoint\(\{intent,phase:'AVAILABLE',image_urn:receipt.provider_image_urn\},receipt\)/);
  const approvedText=publisher.indexOf('gate.final_text_hash !== textHash');
  assert.ok(approvedText<publisher.indexOf('reason=await prepareCompanyImageHandoff'));
+});
+
+test('owned checklists bind an original PNG to a verified company topic and avoid recent confirmed reuse',()=>{
+ const companySource={...source,recommendation_type:'source_backed_market_problem',topic_key:'Bedrijfsregisters',
+  evidence:{source_backed:true}};
+ const item=ownedCompanyCardIntent({source:companySource,runDate});
+ const card=ownedCompanyCard(item);
+ assert.equal(card.title,'Wie mag wat beslissen?');
+ for (const [topic,id] of [['Bedrijfsregisters','mandaten'],['AFAS','koppelingen'],['AI en technologie','ai-praktijk']]) {
+  const plan=ownedCompanyCardIntent({source:{...companySource,topic_key:topic},runDate});
+  const image=Buffer.from(ownedCompanyCard(plan).png,'base64');
+  assert.equal(plan.owned_card_id,id);
+  assert.equal(image.readUInt32BE(16),1200);
+  assert.equal(image.readUInt32BE(20),1350);
+  assert.equal(createHash('sha256').update(image).digest('hex'),plan.media_sha256);
+ }
+ assert.equal(ownedCompanyCardIntent({source:{...companySource,topic_key:'Andere bron'},runDate}),null);
+ assert.equal(ownedCompanyCardIntent({source:{...companySource,evidence:{source_backed:false}},runDate}),null);
+ const actual={tenant_id:'canonical',channel,live_proven_at:'2026-12-03T08:00:00Z',external_id:'urn:li:share:21',evidence:{
+  provider_truth_verified:true,transport_contract:'linkedin-composio-single-image-v1',provider_post_id:'urn:li:share:21',
+  linkedin_image_upload_receipt:{uploaded_media_sha256:item.media_sha256,provider_image_urn:urn},
+  linkedin_attachment_readback:{format:'IMAGE',asset_urns:[urn]}
+ }};
+ assert.equal(ownedCompanyCardIntent({source:companySource,runDate,obligations:[actual]}),null);
+ assert.deepEqual(ownedCompanyCardIntent({source:companySource,runDate,obligations:[{...actual,live_proven_at:null}]}),item);
+});
+
+test('the existing publisher writes exact owned image bytes and never overwrites a stored asset',async()=>{
+ const plan=ownedCompanyCardIntent({
+  source:{...source,recommendation_type:'source_backed_market_problem',topic_key:'AFAS',evidence:{source_backed:true}},runDate
+ });
+ const cardBytes=Buffer.from(ownedCompanyCard(plan).png,'base64');
+ const storage={from:bucket=>{
+  assert.equal(bucket,'media');
+  return {upload:async(path,bytes,options)=>{
+   assert.equal(path,'linkedin-reviewed/'+plan.media_sha256+'.png');
+   assert.deepEqual(Buffer.from(bytes),cardBytes);
+   assert.deepEqual(options,{contentType:'image/png',upsert:false});
+   return {error:{message:'already exists'}};
+  }};
+ }};
+ await storeOwnedCompanyCard({storage,plan,storageBase:opts.storageBase,fetchFile:async()=>response(cardBytes)});
+ await assert.rejects(storeOwnedCompanyCard({storage,plan,storageBase:opts.storageBase,fetchFile:async()=>response(bytes)}),/STORAGE_UNAVAILABLE/);
 });

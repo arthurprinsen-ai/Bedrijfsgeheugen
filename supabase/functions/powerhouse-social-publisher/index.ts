@@ -1,5 +1,5 @@
 import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinkedInImage,LINKEDIN_IMAGE_TRANSPORT} from '../_shared/linkedin-single-image-transport.mjs';
-import {companyImageIntent,prepareCompanyImage} from '../_shared/linkedin-company-image-upload.mjs';
+import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
@@ -289,9 +289,9 @@ async function preflightLinkedInCompanyViaComposio(db:any){
 async function readCurrentCompanyImagePlan(db:any,art:any,runDate:string){
   const plan=art.generation_evidence.linkedin_image_preparation_intent;
   const {data:source,error:sourceError}=await db.from('powerhouse_content_recommendations')
-    .select('recommendation_id,run_date,target_channel,status,evidence').eq('recommendation_id',plan.source_id).maybeSingle();
+    .select('recommendation_id,run_date,target_channel,recommendation_type,topic_key,status,evidence').eq('recommendation_id',plan.source_id).maybeSingle();
   if(sourceError)throw new Error('LINKEDIN_IMAGE_SOURCE_READ_FAILED');
-  const freshPlan=companyImageIntent({source,runDate});
+  const freshPlan=plan.owned_card_id?ownedCompanyCardIntent({source,runDate}):companyImageIntent({source,runDate});
   if(!freshPlan||Object.entries(freshPlan).some(([field,value])=>plan[field]!==value)
     ||art.generation_evidence.recommendation_id!==freshPlan.source_id)
     throw new Error('LINKEDIN_IMAGE_SOURCE_APPROVAL_CHANGED');
@@ -320,6 +320,8 @@ async function prepareCompanyImageHandoff(db:any,storageBase:string,row:any,art:
     return true;
   };
   const checkpoint=evidence.linkedin_image_upload_checkpoint;
+  if(freshPlan.owned_card_id&&!checkpoint)
+    await storeOwnedCompanyCard({storage:db.storage,plan:freshPlan,storageBase,fetchFile:fetch});
   const receipt=await prepareCompanyImage({ctx,intent,checkpoint,storageBase,saveCheckpoint,fetchProxy:fetch,fetchFile:fetch});
   if(!receipt)return 'LINKEDIN_IMAGE_UPLOAD_PENDING';
   if(!await saveCheckpoint({intent,phase:'AVAILABLE',image_urn:receipt.provider_image_urn},receipt))
