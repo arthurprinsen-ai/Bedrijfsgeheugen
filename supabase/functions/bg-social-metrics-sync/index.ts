@@ -203,7 +203,7 @@ async function registerPersonalProofs(db:any){
 
 // Reuse the same six-hour provider sync. Link read-only third-party post metrics
 // only when canonical LIVE_PROVEN + independent organization author exactly match.
-async function reconcileCompanyMetricEvidence(db:any){
+async function reconcileCompanyMetricEvidence(db:any,freshObservations:any[]){
   const since=new Date(Date.now()-14*86400000).toISOString().slice(0,10);
   const {data:observations,error:sourceError}=await db.from('powerhouse_growth_source_daily_v1')
     .select('tenant_id,metric_date,source_key,quality,source_observed_at,metrics,evidence')
@@ -225,13 +225,29 @@ async function reconcileCompanyMetricEvidence(db:any){
   const matched=buildVerifiedCompanyMetricSnapshots({
     observations:observations||[],publicationProofs:proofs||[],ownedPosts:posts||[],now:new Date(),max:30
   });
-  if(!matched.length)return {state:'NO_EXACT_INDEPENDENTLY_LINKABLE_ANALYTICS',
+  const freshWindows=buildVerifiedCompanyMetricSnapshots({
+    observations:freshObservations,publicationProofs:proofs||[],ownedPosts:posts||[],
+    now:new Date(),max:30,measurementWindowsOnly:true
+  });
+  let recordedWindows=0;
+  if(freshWindows.length){
+    // Preserve the first valid observation for each post and measurement window.
+    const {data:recorded,error:windowError}=await db.from('social_metric_snapshots')
+      .upsert(freshWindows,{onConflict:'tenant_id,source_event_id',ignoreDuplicates:true})
+      .select('source_event_id');
+    if(windowError)throw new Error('COMPANY_ANALYTICS_WINDOW_SNAPSHOT_WRITE:'+windowError.message);
+    recordedWindows=(recorded||[]).length;
+  }
+  if(matched.length){
+    const {error:writeError}=await db.from('social_metric_snapshots')
+      .upsert(matched,{onConflict:'tenant_id,source_event_id'});
+    if(writeError)throw new Error('COMPANY_ANALYTICS_CANONICAL_SNAPSHOT_WRITE:'+writeError.message);
+  }
+  if(!matched.length&&!freshWindows.length)return {state:'NO_EXACT_INDEPENDENTLY_LINKABLE_ANALYTICS',
     source_rows:(observations||[]).length,linked:0,unlinked_cannot_be_inferred:true};
-  const {error:writeError}=await db.from('social_metric_snapshots')
-    .upsert(matched,{onConflict:'tenant_id,source_event_id'});
-  if(writeError)throw new Error('COMPANY_ANALYTICS_CANONICAL_SNAPSHOT_WRITE:'+writeError.message);
   return {state:'VERIFIED_OWNED_COMPANY_PROVIDER_METRICS_LINKED',
     source_rows:(observations||[]).length,linked:matched.length,
+    measurement_windows_eligible:freshWindows.length,measurement_windows_recorded:recordedWindows,
     source:'windsor.ai',verified_by:'canonical LIVE_PROVEN organization author and exact post URN',
     inference_limits:'impressions are not customers and video views are not reach'};
 }
@@ -415,7 +431,7 @@ async function refreshOriginalCompanyWindsorSources(db:any){
   if(keys.some(k=>!observedKeys.has(k)))
     throw new Error('WINDSOR_ORIGINAL_SOURCE_MISMATCH_OR_OTHER_WRITER');
   const missingAccount=Boolean(accountFailure)||!staged.account_row;
-  return {state:missingAccount?'ORIGINAL_COMPANY_SOURCE_REFRESH_UNAVAILABLE'
+  return {freshObservations:staged.source_rows,receipt:{state:missingAccount?'ORIGINAL_COMPANY_SOURCE_REFRESH_UNAVAILABLE'
        :'PROVIDER_ACCOUNT_SOURCE_REFRESHED_AND_STAGED',
     ...(missingAccount?{
       failure_class:accountFailure||'WINDSOR_ACCOUNT_SOURCE_NOT_OBSERVED',
@@ -430,7 +446,7 @@ async function refreshOriginalCompanyWindsorSources(db:any){
     verified_daily_readback:observedKeys.size,
     rejected_unverified:staged.rejected,
     provider_delivery_proven:false,
-    independent_learning_proven:false};
+    independent_learning_proven:false}};
 }
 
 // Company analytics come from the Windsor ingest (powerhouse_growth_source_daily_v1), not from Composio (403).
@@ -527,7 +543,12 @@ Deno.serve(async(req:Request)=>{
     try{companyRegistry=await registerCompanyProofs(db);}catch(e){
       companyRegistry={status:'REGISTRY_SOURCE_UNAVAILABLE',error:clean((e as Error).message).slice(0,120)};
     }
-    try{companySourceRefresh=await refreshOriginalCompanyWindsorSources(db);}catch(e){
+    let freshCompanyObservations:any[]=[];
+    try{
+      const refresh=await refreshOriginalCompanyWindsorSources(db);
+      companySourceRefresh=refresh.receipt;
+      freshCompanyObservations=refresh.freshObservations;
+    }catch(e){
       const error=clean((e as Error)?.message);
       companySourceRefresh={state:'ORIGINAL_COMPANY_SOURCE_REFRESH_UNAVAILABLE',
         failure_class:/^WINDSOR_[A-Z0-9_]+$/.test(error)?error:'WINDSOR_SOURCE_UNKNOWN_ERROR',
@@ -535,7 +556,7 @@ Deno.serve(async(req:Request)=>{
         recovery_action:'RETRY_ORIGINAL_AUTHORIZED_WINDSOR_SOURCE_ON_NEXT_EXISTING_177_SLOT',
         provider_delivery_proven:false,learning_proven:false};
     }
-    try{companyMetricLink=await reconcileCompanyMetricEvidence(db);}catch(e){
+    try{companyMetricLink=await reconcileCompanyMetricEvidence(db,freshCompanyObservations);}catch(e){
       companyMetricLink={state:'COMPANY_METRIC_LINK_SOURCE_ERROR',error:clean((e as Error).message).slice(0,120)};
     }
     try{companyExperimentHandoff=await auditCompanyExperimentHandoffs(db);}catch(e){
