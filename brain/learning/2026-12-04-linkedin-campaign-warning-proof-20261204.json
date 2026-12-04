@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|company-campaign-warning-proof|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-social-metrics-sync",
+  "root_cause": "Live LinkedIn short links return a 200 external-link warning page, while the initial campaign validator accepted only a redirect.",
+  "fix": "Read the single marked LinkedIn onward anchor and require the exact verified campaign URL without visiting it.",
+  "prevention_rule": "An unmarked, duplicated, mismatched, or missing outbound anchor cannot establish attribution. The link check is never a site session.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_CAMPAIGN_WARNING_PAGE_UNRECOGNIZED",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "shadow": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "canary": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6353",
+    "live_effect": null
+  }
+}
