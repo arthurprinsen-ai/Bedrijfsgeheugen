@@ -1698,7 +1698,14 @@ Deno.serve(async (req) => {
     if(linkedinImagePlanned) reviewPayload={...reviewPayload,channel:row.channel,run_date:runDate,linkedin_image_review_requested:true};
     let gate: any;
     try {
-      gate = await review(url, reviewPayload, linkedinImagePlanned?key:'');
+      if(linkedinImagePlanned){
+        gate = await review(url, reviewPayload, key);
+        if(gate?.http===200 && gate.linkedin_image_review?.approved!==true){
+          gate={...gate,can_publish:false,violations:[{code:'LINKEDIN_IMAGE_APPROVAL_RECEIPT_REQUIRED'}]};
+        }
+      }else{
+        gate = await review(url, reviewPayload);
+      }
     } catch (error) {
       gate = { http: 503, review_transport_error: error instanceof Error ? error.message : String(error) };
     }
@@ -1725,7 +1732,7 @@ Deno.serve(async (req) => {
       results.push({ channel: row.channel, status: 'review_retry_pending', review_status: gate.http });
       continue;
     }
-    if (gate.http !== 200 || gate.can_publish !== true || gate.identity_gate_decision !== 'PASS' || gate.final_text_hash !== textHash || (linkedinImagePlanned && gate.linkedin_image_review?.approved!==true)) {
+    if (gate.http !== 200 || gate.can_publish !== true || gate.identity_gate_decision !== 'PASS' || gate.final_text_hash !== textHash) {
       const evidence = { ...(row.delivery_evidence || {}), pre_publish_gate: 'blocked', identity_gate_version: GATE, reviewed_text_hash: textHash, violations: gate.violations || [], review_status: gate.http, provider_truth_verified: false };
       await db.from('powerhouse_channel_decisions').update({ state: 'blocked', delivery_evidence: evidence, updated_at: new Date().toISOString() }).eq('run_date', runDate).eq('channel', row.channel);
       await recordObligation(db, runDate, row.channel, 'BLOCKED', null, evidence, 'Repair canonical gate evidence before any dispatch.', 'PRE_PUBLISH_GATE_BLOCKED');
