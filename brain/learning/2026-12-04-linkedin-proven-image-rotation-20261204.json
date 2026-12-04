@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|proven-image-rotation|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The original LinkedIn editorial history counted only text even after the canonical publisher gained verified single-image delivery.",
+  "fix": "Classify an exact single-image readback on the matching original post and author as a separate format, preserving existing text and unknown classifications.",
+  "prevention_rule": "Count a LinkedIn image exposure only when the canonical transport and the provider attachment identify the same expected image.",
+  "compiler": {
+    "failure_class": "LINKEDIN_VERIFIED_IMAGE_OMITTED_FROM_FORMAT_HISTORY",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"],
+    "shadow": ["tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"],
+    "canary": ["tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6340",
+    "live_effect": null
+  }
+}
