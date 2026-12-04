@@ -72,4 +72,6 @@ SELECT bo.id AS obligation_id,
           ORDER BY (o1.correlation_id = bo.business_entity) DESC, o1.updated_at DESC, o1.created_at DESC
          LIMIT 1) o ON true;
 
+REVOKE ALL ON public.powerhouse_control_plane_next_action_v1 FROM PUBLIC, anon, authenticated;
+
 COMMIT;
