@@ -26,7 +26,7 @@ export function linkedInImageReadbackMatches(post, expectedImageUrn) {
 export async function publishPreparedLinkedInImage({apiKey,accountId,userId,author,commentary,image,fetchProxy=fetch}) {
   if (!apiKey || !accountId || !userId || !commentary || image?.author_urn!==author || !imageUrn.test(image?.provider_image_urn))
     throw new Error('LINKEDIN_IMAGE_TRANSPORT_BINDING_REQUIRED');
-  const response = await fetchProxy('https://backend.composio.dev/api/v3/tools/execute/proxy',{
+  const response = await fetchProxy('https://backend.composio.dev/api/v3.1/tools/execute/proxy',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
     headers:{'content-type':'application/json','x-api-key':apiKey},
     body:JSON.stringify({
