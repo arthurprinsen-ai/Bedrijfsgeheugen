@@ -1,6 +1,7 @@
 // Original provider metrics -> original publication obligation handoff.
 // Pure identity/source/maturity check: never publishes, guesses missing metrics,
 // or creates experiment/learning outcomes.
+import {linkedInCompanyMeasurementFormat} from './linkedin-editorial-strategy.mjs';
 const clean=v=>String(v??'').trim();
 const millis=v=>Date.parse(clean(v));
 const validNumber=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
@@ -61,6 +62,7 @@ function accept(ob,post,snapshot,now){
    provider_post_id:ref,observed_at:new Date(seen).toISOString(),
    source:snapshot.source,data_quality:snapshot.data_quality,
    measurement_scope:isInstagram?'owned_instagram_media_insights':isPersonal?'reactions_only':'company_post_analytics',
+   ...(!isInstagram&&!isPersonal?linkedInCompanyMeasurementFormat(ob):{}),
    observed_metrics:observed,post_age_hours:Math.round((seen-published)/360000)/10,
    impression_source_available:!isPersonal&&!isInstagram,reach_source_available:isInstagram&&validNumber(m.reach),
    views_source_available:isInstagram&&validNumber(m.views),provider_post_verified:true,
@@ -72,7 +74,15 @@ export function reconcileOriginalPublicationMeasurement(ob,post,snapshot,now){
  const proof=accept(ob,post,snapshot,now);
  if(!proof)return null;
  const old=ob?.metrics?.original_provider_metric_handoff;
- if(old?.source_event_id===proof.source_event_id)return null; // idempotent source event
+ if(old?.source_event_id===proof.source_event_id){
+   const format=linkedInCompanyMeasurementFormat(ob);
+   if(old.linkedin_publication_format||!format.linkedin_publication_format
+     ||old.provider_post_id!==proof.provider_post_id||old.post_id!==proof.post_id
+     ||old.observed_at!==proof.observed_at)return null;
+   return {measured_at:ob.measured_at||old.observed_at,
+     metrics:{...(ob.metrics||{}),original_provider_metric_handoff:{...old,...format}},
+     status:'LIVE_PROVEN',learned_at:ob.learned_at??null};
+ }
  const oldTime=millis(old?.observed_at);
  if(Number.isFinite(oldTime)&&millis(proof.observed_at)<=oldTime)return null; // no stale overwrite
  return {
@@ -94,10 +104,10 @@ export function identifyOriginalPublicationHandoff(ob,posts,snapshots,now){
  for(const candidate of s){
    const proof=accept(ob,exact[0],candidate,now);
    if(!proof)continue;
-   if(ob?.metrics?.original_provider_metric_handoff?.source_event_id===proof.source_event_id)
-     return {reason:'ALREADY_RECONCILED'};
    const patch=reconcileOriginalPublicationMeasurement(ob,exact[0],candidate,now);
    if(patch)return {reason:'VERIFIED_MATURED_PROVIDER_METRIC',patch,source_event_id:candidate.source_event_id};
+   if(ob?.metrics?.original_provider_metric_handoff?.source_event_id===proof.source_event_id)
+     return {reason:'ALREADY_RECONCILED'};
  }
  return {reason:'PROVIDER_METRIC_MISSING_OR_NOT_MATURED'};
 }

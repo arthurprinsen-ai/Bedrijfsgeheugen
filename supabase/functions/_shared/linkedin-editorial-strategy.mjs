@@ -79,6 +79,18 @@ function verifiedLinkedInTransportFormat(proof) {
    ||(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0)))return null;
  return 'tekstpost';
 }
+
+export function linkedInCompanyMeasurementFormat(proof) {
+ if(proof?.tenant_id!=='canonical'||proof.channel!=='linkedin_company'||proof.status!=='LIVE_PROVEN'
+   ||!urn(proof.external_id)||instant(proof.live_proven_at)===null
+   ||proof.evidence?.author_urn!=='urn:li:organization:18234216')return {};
+ const format=verifiedLinkedInTransportFormat(proof);
+ return format?{
+   linkedin_publication_format:format,
+   linkedin_format_evidence:'CANONICAL_LINKEDIN_POST_READBACK',
+   ...(format==='afbeelding'?{linkedin_image_urn:proof.evidence.linkedin_expected_image_urn}:{})
+ }:{};
+}
 // Called only by the existing source owner. Exact publication proof is joined to
 // the canonical obligation independently; merely published status is insufficient.
 export function verifiedLinkedInEditorialHistory({channel,posts=[],obligations=[],at}={}){
