@@ -1,0 +1,27 @@
+{
+  "fingerprint": "powerhouse|social-learning|measurement-receipt-direct-update-denied|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning evaluator and store",
+  "root_cause": "The original owner persisted both exact measurement receipts but attempted a direct table update of brain_obligations. Supabase denied the existing service role with 42501.",
+  "prevention_rule": "Use the existing service-role Brain transition RPC, preserve exact owner, window, source and version gates and acknowledge only matching returned evidence. Retry exact version conflicts on the existing schedule.",
+  "compiler": {
+    "failure_class": "SOCIAL_MEASUREMENT_RECEIPT_WRITE_PATH",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-obligation-evidence-ack-20261110.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6339",
+    "observed_utc": "2026-12-04T13:01:30.892Z",
+    "confirmed_source_receipts": 2,
+    "confirmed_brain_receipts": 0,
+    "sqlstate": "42501",
+    "production_verified": false
+  }
+}
