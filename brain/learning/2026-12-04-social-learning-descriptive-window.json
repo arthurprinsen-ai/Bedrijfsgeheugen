@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|social-learning|descriptive-evaluation-suppresses-hourly-window|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning evaluator and store",
+  "root_cause": "The existing due-post store matched any numeric evaluation by post and window, including descriptive variant observations whose IDs the original measurement receipt does not accept.",
+  "prevention_rule": "Suppress a due window only if the existing tenant-scoped hourly evaluator has an exact deterministic evaluation ID and a valid observed metric. Let the original evaluator revalidate provider observations using its unchanged data gates.",
+  "compiler": {
+    "failure_class": "SOCIAL_MEASUREMENT_IDENTITY_MISMATCH",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-learning-canonical-window-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "baseline_open_with_descriptive_evaluation": 46,
+    "baseline_open_with_canonical_evaluation": 2,
+    "production_verified": false
+  }
+}
