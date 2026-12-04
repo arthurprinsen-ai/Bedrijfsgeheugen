@@ -23,18 +23,25 @@ export async function reviewLinkedInImageBytes({channel,runDate,textHash,manifes
     || !author.test(uploadReceipt.author_urn)
     || manifest.author_urn !== uploadReceipt.author_urn) return null;
 
-  const url = new URL('/storage/v1/object/public/media/linkedin-reviewed/' + manifest.final_media_sha256 + '.' + mimeExtensions[manifest.mime_type],storageBase);
+  const bytes = await readVerifiedLinkedInImageBytes({storageBase, mime:manifest.mime_type, sha:manifest.final_media_sha256, fetchFile});
+  if (!bytes) return null;
+  return {contract:'LINKEDIN-INDEPENDENT-IMAGE-REVIEW-v1',approved:true,exact_file_bytes_verified:true,approved_manifest:manifest};
+}
+
+export async function readVerifiedLinkedInImageBytes({storageBase, mime, sha, maxBytes = MAX_BYTES, fetchFile = fetch}) {
+  if (!Object.hasOwn(mimeExtensions,mime) || typeof sha!=='string' || !digestPattern.test(sha)) return null;
+  const url = new URL('/storage/v1/object/public/media/linkedin-reviewed/' + sha + '.' + mimeExtensions[mime],storageBase);
   if (url.protocol !== 'https:') return null;
   const response = await fetchFile(url,{redirect:'error',signal:AbortSignal.timeout(7000)});
-  if (!response.ok || !response.body || response.headers.get('content-type')?.split(';')[0] !== manifest.mime_type) return null;
-  const bytes = new Uint8Array(MAX_BYTES);
+  if (!response.ok || !response.body || response.headers.get('content-type')?.split(';')[0] !== mime) return null;
+  const bytes = new Uint8Array(maxBytes);
   const reader = response.body.getReader();
   let length = 0;
   try {
     while (true) {
       const {done,value} = await reader.read();
       if (done) break;
-      if (length + value.length > MAX_BYTES) return null;
+      if (length + value.length > maxBytes) return null;
       bytes.set(value,length);
       length += value.length;
     }
@@ -42,10 +49,9 @@ export async function reviewLinkedInImageBytes({channel,runDate,textHash,manifes
     await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
-  const header = manifest.mime_type === 'image/png' ? [137,80,78,71,13,10,26,10] : [255,216,255];
+  const header = mime === 'image/png' ? [137,80,78,71,13,10,26,10] : [255,216,255];
   if (length <= header.length || !header.every((byte,i) => bytes[i] === byte)) return null;
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.subarray(0,length)))]
     .map(byte => byte.toString(16).padStart(2,'0')).join('');
-  if (hash !== manifest.final_media_sha256) return null;
-  return {contract:'LINKEDIN-INDEPENDENT-IMAGE-REVIEW-v1',approved:true,exact_file_bytes_verified:true,approved_manifest:manifest};
+  return hash===sha ? bytes.subarray(0,length) : null;
 }
