@@ -3616,8 +3616,12 @@
     {
       "version": "20261203185000",
       "name": "original_handoff_cockpit_identity_v1"
+    },
+    {
+      "version": "20261203190947",
+      "name": "linkedin_single_image_publication_binding_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-03T19:02:54.615185Z"
+  "captured_at": "2026-12-04T07:30:12.151Z"
 }
