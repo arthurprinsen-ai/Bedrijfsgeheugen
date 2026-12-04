@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|image-proxy-version|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "powerhouse-social-publisher",
+  "root_cause": "The original single-image transport used the disabled Composio v3 Proxy Execute endpoint.",
+  "fix": "Use the documented v3.1 direct Proxy Execute endpoint with the same explicit account and user binding.",
+  "prevention_rule": "Assert the supported endpoint against documented provider behavior and never retry a rejected or ambiguous image create.",
+  "compiler": {
+    "failure_class": "LINKEDIN_IMAGE_PROXY_API_VERSION_RETIRED",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-single-image-transport-20261204.test.mjs"],
+    "shadow": ["tests/brain-linkedin-single-image-transport-20261204.test.mjs"],
+    "canary": ["tests/brain-linkedin-single-image-transport-20261204.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source": "https://docs.composio.dev/reference/api-reference/tools/postToolsExecuteProxy",
+    "live_effect": null
+  }
+}

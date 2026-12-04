@@ -16,14 +16,21 @@ test('send the approved image id with exact account and never retry an ambiguous
  const base={apiKey:'fixture',accountId:'account-fixture',userId:'user-fixture',author,commentary:'Kopij.',image};
  let tries=0;
  const actual=await publishPreparedLinkedInImage({...base,fetchProxy:async(url,request)=>{
-  assert.match(url,/v3\/tools\/execute\/proxy$/);const args=JSON.parse(request.body);
-  assert.equal(args.connected_account_id,base.accountId);assert.equal(args.body.author,author);
+  assert.equal(url,'https://backend.composio.dev/api/v3.1/tools/execute/proxy');
+  const args=JSON.parse(request.body);
+  assert.equal(args.connected_account_id,base.accountId);assert.equal(args.user_id,base.userId);
+  assert.equal(args.endpoint,'https://api.linkedin.com/rest/posts');assert.equal(args.body.author,author);
   assert.equal(args.body.content.media.id,urn);assert.equal(request.redirect,'error');
   return new Response(JSON.stringify({status:201,headers:{'X-RestLi-Id':post}}));
  }});
  assert.equal(actual,post);
  await assert.rejects(publishPreparedLinkedInImage({...base,fetchProxy:async()=>{tries++;return new Response(JSON.stringify({status:201,headers:{}}));}}),/CREATE_RECEIPT_UNVERIFIED/);
  assert.equal(tries,1);
+ for (const status of [403,410]) {
+  const denied=new Response('{}',{status});
+  await assert.rejects(publishPreparedLinkedInImage({...base,fetchProxy:async()=>{tries++;return denied;}}),/CREATE_RECEIPT_UNVERIFIED/);
+ }
+ assert.equal(tries,3);
 });
 test('media success requires an exact single image attachment',()=>{
  const rb=id=>({lifecycleState:'PUBLISHED',content:{media:{id}}});
