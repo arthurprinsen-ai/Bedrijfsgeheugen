@@ -147,7 +147,8 @@ export async function runScheduledTenants({
       : {checked:0,resolved:0};
     return {...result,
       obligationReceiptsResolved:receipts.resolved||0,
-      obligationReceiptsChecked:receipts.checked||0};
+      obligationReceiptsChecked:receipts.checked||0,
+      brainReceiptsAcknowledged:receipts.brain_receipts_acknowledged||0};
   }));
   const done=settled.map((result,i)=>result.status==='fulfilled'
     ? {tenantId:distinct[i],...result.value,ok:true}
@@ -158,6 +159,8 @@ export async function runScheduledTenants({
     tenants:done,healthy,
     totals:{evaluated:done.reduce((a,x)=>a+x.evaluated,0),
       missedObligations:done.reduce((a,x)=>a+x.missedObligations,0),
+      obligationReceiptsResolved:done.reduce((a,x)=>a+(x.obligationReceiptsResolved||0),0),
+      brainReceiptsAcknowledged:done.reduce((a,x)=>a+(x.brainReceiptsAcknowledged||0),0),
       dueBacklog:healthy?done.reduce((a,x)=>a+x.unprocessedDue,0):null,
       failedTenantScopes:done.filter(x=>!x.ok).length},
     status:healthy?'COMPLETE':'PARTIAL_FAILURE_RETRY_EXISTING_HOURLY_OWNER'};

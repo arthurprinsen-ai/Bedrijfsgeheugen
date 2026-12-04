@@ -5,6 +5,8 @@ import { completedSocialEvaluationWindows } from '../supabase/functions/_shared/
 
 import { verifiedSocialWindowAck } from '../supabase/functions/_shared/social-learning-window-ack.mjs';
 
+import { runScheduledTenants } from '../netlify/functions/social-learning-evaluate.mjs';
+
 const observed={post_id:'linkedin:example',window_hours:24,metric_vector:{impressions:32}};
 
 test('a descriptive observation leaves the original hourly window due',()=>{
@@ -50,4 +52,18 @@ test('the original consumer accepts a historically staged Windsor source only af
     ['independent_proof',null],['source_quality_before_link','OBSERVED_PARTIAL_SCOPE']]){
     assert.equal(verify({...snapshot,metrics:{...snapshot.metrics,[key]:value}}),null);
   }
+});
+
+test('the original hourly run reports original Brain receipts independently from window resolutions',async()=>{
+  const result=await runScheduledTenants({tenants:['canonical','bedrijfsgeheugen'],
+    now:new Date('2026-12-04T08:00:00Z'),
+    storeFactory:({tenantId})=>({
+      listDuePosts:async()=>[],
+      reconcileVerifiedObligations:async()=>tenantId==='canonical'?
+        {checked:3,resolved:1,brain_receipts_acknowledged:0}:
+        {checked:2,resolved:1,brain_receipts_acknowledged:1}
+    })});
+  assert.equal(result.healthy,true);
+  assert.equal(result.totals.obligationReceiptsResolved,2);
+  assert.equal(result.totals.brainReceiptsAcknowledged,1);
 });
