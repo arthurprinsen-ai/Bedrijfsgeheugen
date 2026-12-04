@@ -3620,8 +3620,12 @@
     {
       "version": "20261203190947",
       "name": "linkedin_single_image_publication_binding_v1"
+    },
+    {
+      "version": "20261204213500",
+      "name": "cro_planner_original_intake_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-04T07:30:12.151Z"
+  "captured_at": "2026-12-04T21:53:16.247Z"
 }
