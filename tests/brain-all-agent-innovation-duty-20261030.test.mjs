@@ -5,7 +5,7 @@ import {DEFAULT_AGENT_TEAM} from '../platform/agents/agent-team.mjs';
 import {buildAutonomousInnovationPortfolio} from '../brain/self-improvement/autonomous-innovation-portfolio.mjs';
 import {buildAllAgentInnovationDuties,ALL_AGENT_INNOVATION_DUTY_CONTRACT}
   from '../brain/self-improvement/all-agent-innovation-duties.mjs';
-import {buildDailySelfEvolutionSnapshot} from '../scripts/brain/daily-self-evolution.mjs';
+import {buildDailySelfEvolutionSnapshot,readDailyGrowthReceipt} from '../scripts/brain/daily-self-evolution.mjs';
 import {projectCompoundImprovementProof} from '../netlify/functions/_powerhouse-compound-improvement-proof.mjs';
 const at='2026-10-30T12:30:00Z';
 const portfolio=buildAutonomousInnovationPortfolio({at});
@@ -83,6 +83,39 @@ test('all specialists receive one priority with named and ordered company handof
  const partial=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM.filter(a=>a.id!=='agent-growth-market'),
    innovationPortfolio:missionPortfolio,at});
  assert.equal(partial.companyGrowth.mission,null);
+});
+
+test('daily mission accepts only the unique current original Brain receipt for the exact revision',async()=>{
+ const now='2026-12-03T23:15:00Z';
+ const revision='a'.repeat(64);
+ const ack={accepted:true,consumer:'original powerhouse-content-orchestrator-140',
+   consumed_at:'2026-12-03T23:08:00Z',consumed_revision:revision};
+ const row={stage:'ORIGINAL_BRAIN_INPUT_ACCEPTED_WAIT_CRO_OUTCOME',revision,ack,missing:5};
+ const env={SUPABASE_URL:'https://adhjwmvyoixzjtmiroln.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture',
+  GITHUB_ACTIONS:'true',GITHUB_REF:'refs/heads/main'};
+ const read=(rows,options={})=>readDailyGrowthReceipt({now,env,fetchImpl:async(url,request)=>{
+   const target=new URL(url);
+   assert.equal(target.pathname,'/rest/v1/brain_obligations');
+   assert.equal(target.searchParams.get('business_period'),'eq.2026-12-04');
+   assert.equal(target.searchParams.get('evidence->>tenant_id'),'eq.bedrijfsgeheugen');
+   assert.equal(request.method,'GET');
+   return {ok:true,json:async()=>rows};
+ },...options});
+ const receipt=await read([row]);
+ assert.equal(receipt.missingSources,5);
+ const duty=buildDailySelfEvolutionSnapshot({now,growthReceipt:receipt}).all_registered_agents_innovation_duty;
+ assert.equal(duty.companyGrowth.mission.executionState,row.stage);
+ assert.equal(duty.companyGrowth.mission.sourceHandoff.revision,revision);
+ assert.equal(duty.companyGrowth.mission.decisionMode,'MEASURE');
+ assert.equal(duty.appliedToNaturalRunVerified,false);
+ assert.equal(duty.customerOrRevenueUpliftVerified,false);
+ for(const rows of [[],[row,row],[{...row,ack:{...ack,consumed_revision:'b'.repeat(64)}}],
+   [{...row,ack:{...ack,consumed_at:'2026-12-03T22:59:00Z'}}],[{...row,ack:{...ack,consumer:'other'}}]]){
+   assert.equal(await read(rows),null);
+ }
+ assert.equal(await read([row],{env:{...env,GITHUB_REF:'refs/heads/another'}}),null);
+ assert.equal(buildDailySelfEvolutionSnapshot({now}).all_registered_agents_innovation_duty.companyGrowth.mission.executionState,
+   'AWAITING_ORIGINAL_HANDOFF');
 });
 
 test('unknown, duplicate or unprotected roster and candidate source fail closed',()=>{
