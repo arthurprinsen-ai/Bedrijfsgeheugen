@@ -21,7 +21,7 @@ export function originalBoundWindowSnapshot(post,snapshot){
 /** Deterministic source-time windows; never widen the hard ±6h contract.
  * This only schedules the EXISTING hourly reader's bounded fair selection.
  * Final learning and original consumer ACK require their own source proof. */
-export function tagDuePostsWithObservedWindows(due=[],snapshots=[],{toleranceHours=6}={}){
+export function tagDuePostsWithObservedWindows(due=[],snapshots=[],{toleranceHours=6,coverageComplete=true}={}){
   const requested=Number(toleranceHours);
   const tolerance=Number.isFinite(requested)&&requested>=0?
     Math.min(6,requested):6;
@@ -39,7 +39,7 @@ export function tagDuePostsWithObservedWindows(due=[],snapshots=[],{toleranceHou
     const match=Number.isFinite(published)&&[24,48,72].includes(window)&&
       (byId.get(p.postId)||[]).some(({observed,s})=>
         originalBoundWindowSnapshot(p,s)&&Math.abs(observed-target)<=tolerance*3600000);
-    return {...p,hasWindowSnapshot:match};
+    return {...p,hasWindowSnapshot:match||(coverageComplete?false:undefined)};
   });
 }
 

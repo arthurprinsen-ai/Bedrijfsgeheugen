@@ -44,13 +44,12 @@ Deno.serve(async(req:Request)=>{
       const since=new Date(now.getTime()-100*86400000).toISOString();
       const {data:observations,error:snapshotError}=await db.from('social_metric_snapshots')
         .select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)
-        .gte('observed_at',since).order('observed_at',{ascending:false}).limit(900);
+        .gte('observed_at',since).order('observed_at',{ascending:false}).order('snapshot_id').limit(900);
       if(snapshotError)throw snapshotError;
-      // Fail closed on read truncation. The evaluator falls back to existing
-      // rotating debt handling rather than misclassifying unseen observations.
+      // A partial scan can prove individual windows. Unseen windows stay unknown.
       const complete=(observations||[]).length<900;
-      const annotated=complete?tagDuePostsWithObservedWindows(out,observations||[],{toleranceHours:6}):out;
-      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_FALLBACK',provider_rows_scanned:(observations||[]).length});
+      const annotated=tagDuePostsWithObservedWindows(out,observations||[],{toleranceHours:6,coverageComplete:complete});
+      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_POSITIVE_ONLY',provider_rows_scanned:(observations||[]).length});
     }
     if(action==='get_cohort'){
       const input=body.query||{},target=input.post||{},windowHours=Number(input.windowHours||24),tolerance=Number(input.toleranceHours||6);
