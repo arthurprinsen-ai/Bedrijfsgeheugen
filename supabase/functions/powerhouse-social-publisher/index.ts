@@ -878,7 +878,7 @@ async function bufferRequest(token: string, query: string, variables?: Record<st
 async function getPost(token: string, id: string) { if (!clean(id)) return null; const body = await bufferRequest(token, `query { post(input:{id:"${esc(id)}"}) { id text status dueAt channelId } }`); if (body?.errors?.length) { const message = clean(body.errors[0]?.message).toLowerCase(); if (message.includes('not found') || message.includes('could not find') || message.includes('unknown post')) return null; throw new Error(`BUFFER_GQL:${clean(body.errors[0]?.message)}`); } return body?.data?.post || null; }
 async function createPost(token: string, input: Record<string,unknown>) { const body = await bufferRequest(token, 'mutation($input:CreatePostInput!){createPost(input:$input){__typename ... on PostActionSuccess{post{id text status dueAt channelId}} ... on MutationError{message}}}', { input }); if (body?.errors?.length) throw new Error(`BUFFER_GQL:${clean(body.errors[0]?.message)}`); const action = body?.data?.createPost || {}; return { post: action.post || null, error: action.message || null }; }
 async function deletePost(token: string, id: string) { const body = await bufferRequest(token, `mutation { deletePost(input:{id:"${esc(id)}"}) { __typename ... on DeletePostSuccess { id } ... on VoidMutationError { message } } }`); const result = body?.data?.deletePost || {}; return { ok: result.__typename === 'DeletePostSuccess' && result.id === id, id: result.id || null, error: result.message || body?.errors?.[0]?.message || null }; }
-async function review(url: string, payload: any) { const response = await fetch(`${url}/functions/v1/bg-pre-publish-review`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); const body = await response.json().catch(() => ({})); return { http: response.status, ...body }; }
+async function review(url: string, payload: any, imageReviewKey = '') { const response = await fetch(`${url}/functions/v1/bg-pre-publish-review`, { method: 'POST', redirect:'error', headers: { 'content-type': 'application/json', ...(imageReviewKey?{authorization:'Bearer '+imageReviewKey}:{}) }, body: JSON.stringify(payload) }); const body = await response.json().catch(() => ({})); return { http: response.status, ...body }; }
 async function recordObligation(db: any, runDate: string, channel: string, status: string, externalId: string | null, evidence: any, nextAction: string | null, error: string | null = null) { const mapped = obligationChannels[channel]; if (!mapped) return; const { error: rpcError } = await db.rpc('record_content_publication_state', { p_tenant_id: 'canonical', p_publication_date: runDate, p_channel: mapped, p_status: status, p_content_id: null, p_slug: null, p_external_id: externalId, p_canonical_url: null, p_evidence: evidence || {}, p_metrics: {}, p_next_action: nextAction, p_error: error }); if (rpcError) throw new Error(`OBLIGATION_WRITE:${rpcError.message}`); }
 
 async function ingestDirectInstagramSocialPost(db:any,runDate:string,art:any,direct:any,textHash:string){
@@ -1693,9 +1693,12 @@ Deno.serve(async (req) => {
     }
     // Temporary reviewer outages are not content/identity rejections. Keep the original
     // content_ready claim retryable; never call any provider without a complete PASS.
+    const linkedinImagePlanned=(row.channel==='linkedin_personal'||row.channel==='linkedin_company')
+      && Object.hasOwn(art.generation_evidence||{},'linkedin_image_manifest');
+    if(linkedinImagePlanned) reviewPayload={...reviewPayload,channel:row.channel,run_date:runDate,linkedin_image_review_requested:true};
     let gate: any;
     try {
-      gate = await review(url, reviewPayload);
+      gate = await review(url, reviewPayload, linkedinImagePlanned?key:'');
     } catch (error) {
       gate = { http: 503, review_transport_error: error instanceof Error ? error.message : String(error) };
     }
@@ -1722,7 +1725,7 @@ Deno.serve(async (req) => {
       results.push({ channel: row.channel, status: 'review_retry_pending', review_status: gate.http });
       continue;
     }
-    if (gate.http !== 200 || gate.can_publish !== true || gate.identity_gate_decision !== 'PASS' || gate.final_text_hash !== textHash) {
+    if (gate.http !== 200 || gate.can_publish !== true || gate.identity_gate_decision !== 'PASS' || gate.final_text_hash !== textHash || (linkedinImagePlanned && gate.linkedin_image_review?.approved!==true)) {
       const evidence = { ...(row.delivery_evidence || {}), pre_publish_gate: 'blocked', identity_gate_version: GATE, reviewed_text_hash: textHash, violations: gate.violations || [], review_status: gate.http, provider_truth_verified: false };
       await db.from('powerhouse_channel_decisions').update({ state: 'blocked', delivery_evidence: evidence, updated_at: new Date().toISOString() }).eq('run_date', runDate).eq('channel', row.channel);
       await recordObligation(db, runDate, row.channel, 'BLOCKED', null, evidence, 'Repair canonical gate evidence before any dispatch.', 'PRE_PUBLISH_GATE_BLOCKED');
@@ -1748,6 +1751,18 @@ Deno.serve(async (req) => {
       independent_final_review_verified_at:new Date().toISOString(),
       ...(priorRejectedReview?{prior_rejected_review:priorRejectedReview}:{})
     };
+    if(linkedinImagePlanned){
+      // A reviewed image plan must wait for the governed attachment transport.
+      // Keep the draft retryable and never consume a text-only capability for it.
+      const evidence={...gatePassedEvidence,linkedin_image_review:gate.linkedin_image_review,
+        linkedin_image_status:'REVIEWED_AWAITING_ATTACHMENT_TRANSPORT'};
+      const {error:imageReviewWriteError}=await db.from('powerhouse_channel_decisions')
+        .update({delivery_evidence:evidence,updated_at:new Date().toISOString()})
+        .eq('run_date',runDate).eq('channel',row.channel).eq('state','content_ready');
+      if(imageReviewWriteError)throw new Error('LINKEDIN_IMAGE_REVIEW_WRITE:'+imageReviewWriteError.message);
+      results.push({channel:row.channel,status:'image_reviewed_awaiting_transport'});
+      continue;
+    }
     if(prepareOnly){
       // An early independent review is PREPARATION, not an irrevocable approval.
       // Validate original LinkedIn auth without creating a post or claiming a lease.
