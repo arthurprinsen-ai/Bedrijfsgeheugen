@@ -12,8 +12,8 @@
       "tests/brain-original-cro-owner-handoff-projection-20261204.test.mjs"
     ]
   },
-  "finding": "The canonical planner did not match the existing original CRO operation because its correlation key uses the innovation-delivery prefix.",
-  "guard": "The fallback requires the exact original obligation, operation, owner, change and source evidence. It remains in review without dispatch authority.",
+  "root_cause": "The canonical planner did not match the existing original CRO operation because its correlation key uses the innovation-delivery prefix.",
+  "prevention": "The fallback requires the exact original obligation, operation, owner, change and source evidence. It remains in review without dispatch authority.",
   "evidence": {
     "issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
     "pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6355",
