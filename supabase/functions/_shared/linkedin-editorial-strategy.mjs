@@ -1,4 +1,7 @@
- // Original LinkedIn strategy, shared by BRAIN and the existing Edge editor; never publication authority.
+import {readLinkedInPostAttachments} from './linkedin-post-attachment-readback.mjs';
+import {LINKEDIN_IMAGE_TRANSPORT} from './linkedin-single-image-transport.mjs';
+
+// Original LinkedIn strategy, shared by BRAIN and the existing Edge editor; never publication authority.
 export function stableIndex(value,length){
   const text=String(value||'');
   let hash=0;
@@ -20,7 +23,7 @@ export const LINKEDIN_EDITORIAL_PILLARS=Object.freeze({
  linkedin_personal:Object.freeze(['persoonlijk_ondernemerschap','thought_leadership','kennisdeling','storytelling','vernieuwing','opinie','persoonlijke_reflectie','onderzoek']),
  linkedin_company:Object.freeze(['herkenning','educatie','product','onderzoek','bewijs','innovatie','conversie','kennisproducten'])
 });
-export const LINKEDIN_EDITORIAL_FORMATS=Object.freeze(['tekstpost','carrousel','infographic','video','onderzoek','artikel','checklist','magazine_document']);
+export const LINKEDIN_EDITORIAL_FORMATS=Object.freeze(['tekstpost','afbeelding','carrousel','infographic','video','onderzoek','artikel','checklist','magazine_document']);
 export function selectLinkedInEditorialStrategy({channel,seed='',eligiblePillars=[],eligibleFormats=[],recentPillars=[],recentFormats=[],experimentModes=[]}={}){
  const catalog=LINKEDIN_EDITORIAL_PILLARS[channel];
  if(!catalog)return null;
@@ -49,16 +52,31 @@ function verifiedLinkedInTransportFormat(proof) {
  const evidence=proof?.evidence;
  const readback=evidence?.linkedin_readback;
  const attachment=evidence?.linkedin_attachment_readback;
- if(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0))return null;
- // This version of the original transport posts commentary only. Incomplete
- // readback and legacy registry labels cannot establish an attachment.
- if(evidence?.transport_contract!=='linkedin-composio-direct-v2'
-   ||evidence.provider_truth_verified!==true||evidence.provider_post_id!==proof.external_id
+ if(evidence?.provider_truth_verified!==true||evidence.provider_post_id!==proof.external_id
    ||!readback||readback.id!==proof.external_id||typeof evidence.author_urn!=='string'
    ||!evidence.author_urn||readback.author!==evidence.author_urn
    ||readback.lifecycleState?.toUpperCase?.()!=='PUBLISHED'
-   ||typeof readback.commentary!=='string'||!readback.commentary.trim()
-   ||readback.content!=null)return null;
+   ||typeof readback.commentary!=='string'||!readback.commentary.trim())return null;
+
+ if(evidence.transport_contract===LINKEDIN_IMAGE_TRANSPORT){
+   const expected=evidence.linkedin_expected_image_urn;
+   const correctAuthor=proof.channel==='linkedin_company'
+     ? evidence.author_urn==='urn:li:organization:18234216'
+     : /^urn:li:person:[A-Za-z0-9_-]+$/.test(evidence.author_urn);
+   if(!correctAuthor||typeof expected!=='string'||!/^urn:li:image:[A-Za-z0-9_-]+$/.test(expected)
+     ||attachment?.format!=='IMAGE'||!Array.isArray(attachment.asset_urns)
+     ||attachment.asset_urns.length!==1||attachment.asset_urns[0]!==expected)return null;
+   // The existing publisher stores a compact readback and separate attachment
+   // metadata. If the full provider content is also present, it must agree.
+   if(Object.hasOwn(readback,'content')){
+     const parsed=readLinkedInPostAttachments(readback);
+     if(parsed.format!=='IMAGE'||parsed.asset_urns[0]!==expected)return null;
+   }
+   return 'afbeelding';
+ }
+
+ if(evidence.transport_contract!=='linkedin-composio-direct-v2'||readback.content!=null
+   ||(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0)))return null;
  return 'tekstpost';
 }
 // Called only by the existing source owner. Exact publication proof is joined to
