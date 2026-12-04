@@ -1,0 +1,33 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|single-image-authorization-bind|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The canonical single-use publisher capability rejected every LinkedIn media digest.",
+  "fix": "Bind a single image digest and provider image ID to the original independent review, date, author channel and exact copy at issuance and consumption.",
+  "prevention_rule": "Keep current text and Instagram gates. An approved receipt has no provider side effect and is not publication proof.",
+  "compiler": {
+    "failure_class": "LINKEDIN_EXACT_IMAGE_AUTHORIZATION_GAP",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-single-image-publication-binding-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-single-image-publication-binding-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-single-image-publication-binding-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6329",
+    "live_effect": null
+  }
+}
