@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { completedSocialEvaluationWindows } from '../supabase/functions/_shared/social-learning-due-evidence.mjs';
 
+import { verifiedSocialWindowAck } from '../supabase/functions/_shared/social-learning-window-ack.mjs';
+
 const observed={post_id:'linkedin:example',window_hours:24,metric_vector:{impressions:32}};
 
 test('a descriptive observation leaves the original hourly window due',()=>{
@@ -26,4 +28,26 @@ test('the original due-post path reads and checks canonical evaluation IDs',()=>
   const edge=readFileSync(new URL('../supabase/functions/social-learning-store/index.ts',import.meta.url),'utf8');
   assert.match(edge,/select\('evaluation_id,post_id,window_hours,metric_vector'\)[^\n]*\.like\('evaluation_id','evaluation:%'\)/);
   assert.match(edge,/const done=completedSocialEvaluationWindows\(evals\|\|\[\]\)/);
+});
+
+test('the original consumer accepts a historically staged Windsor source only after exact linking',()=>{
+  const tenant='bedrijfsgeheugen',postId='linkedin:example',urn='urn:li:share:75000000000001';
+  const publishedAt='2026-11-27T07:05:07.890Z',observedAt='2026-11-28T12:18:08.523Z';
+  const identity={tenant_id:tenant,post_id:postId};
+  const obligation={...identity,type:'MISSED_OBLIGATION',status:'OPEN',window_hours:24};
+  const post={...identity,external_post_id:urn,published_at:publishedAt};
+  const evaluation={...identity,window_hours:24,evaluation_id:'evaluation:'+postId+':24',
+    observed_at:observedAt,metric_vector:{impressions:32}};
+  const snapshot={...identity,observed_at:observedAt,source:'windsor-linkedin-company',
+    source_event_id:'windsor:linkedin-company:'+urn+':2026-11-28',data_quality:'PROVIDER_OBSERVED_LINKED',
+    metrics:{impressions:32,provider_post_urn:urn,provider_organization_urn:'urn:li:organization:18234216',
+      independent_proof:'EXACT_CANONICAL_LIVE_PROVEN_AUTHOR_AND_PROVIDER_ACCOUNT',
+      source_quality_before_link:'PROVIDER_OBSERVED_UNLINKED',scope:'company_post_analytics'}};
+  const verify=s=>verifiedSocialWindowAck({obligation,post,evaluation,snapshots:[s]});
+  assert.equal(verify(snapshot)?.status,'MEASUREMENT_VERIFIED');
+  assert.equal(verify({...snapshot,data_quality:'PROVIDER_OBSERVED_UNLINKED'}),null);
+  for(const [key,value] of [['provider_post_urn','other'],['provider_organization_urn','other'],
+    ['independent_proof',null],['source_quality_before_link','OBSERVED_PARTIAL_SCOPE']]){
+    assert.equal(verify({...snapshot,metrics:{...snapshot.metrics,[key]:value}}),null);
+  }
 });

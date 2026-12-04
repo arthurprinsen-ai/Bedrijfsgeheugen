@@ -26,7 +26,7 @@ export function isSourceQualifiedSocialSnapshot(s,externalPostId){
     m.provider_post_urn===externalPostId&&
     m.provider_organization_urn==='urn:li:organization:18234216'&&
     m.independent_proof==='EXACT_CANONICAL_LIVE_PROVEN_AUTHOR_AND_PROVIDER_ACCOUNT'&&
-    m.source_quality_before_link==='PROVIDER_OBSERVED'&&
+    ['PROVIDER_OBSERVED','PROVIDER_OBSERVED_UNLINKED'].includes(m.source_quality_before_link)&&
     m.scope==='company_post_analytics'&&
     typeof m.impressions==='number'&&Number.isFinite(m.impressions)&&m.impressions>=0;
 }
