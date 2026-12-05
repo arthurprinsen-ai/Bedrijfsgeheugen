@@ -7,6 +7,14 @@ function defaultConfig(){
   try{return JSON.parse(fs.readFileSync(new URL('../../config/social-learning-engine.json',import.meta.url),'utf8'));}
   catch{return {windowsHours:[24,48,72],windowToleranceHours:6,promotion:{minSampleSize:5,minPublicationDates:2,minConfidence:.75},explorationTarget:.2,metricPriority:['revenue','orders','offers','qualified_leads','meetings','dms','substantive_interactions','clicks','likes']};}
 }
+const LEARNING_STATES=new Set(['CANDIDATE','TESTING','PROVEN','WEAKENING','RETIRED']);
+const PENDING_POST_STATES=new Set(['pending_measurement','pending','PENDING']);
+
+function initialLearningState(postStatus){
+  if(!postStatus||PENDING_POST_STATES.has(postStatus))return 'CANDIDATE';
+  return LEARNING_STATES.has(postStatus)?postStatus:null;
+}
+
 const dateOnly=value=>String(value||'').slice(0,10);
 
 function deriveEvidence(target,cohort,config){
@@ -110,13 +118,14 @@ export async function runEvaluation({store,now=new Date(),config=defaultConfig()
     const evaluation={evaluationId,postId:post.postId,tenantId,windowHours,observedAt:snapshot.observedAt,metricVector:observedVector,cohortSize:cohort.length,evidence};
     await store.putEvaluation(evaluation);
     evaluated++;
-    if(evidence&&store.upsertLearning){
+    const currentLearningState=initialLearningState(post.learningStatus);
+    if(evidence&&currentLearningState&&store.upsertLearning){
       const fingerprint=[post.platform,post.hookType,post.narrativeType,post.emotion,post.ctaType].filter(Boolean).join('|')||`post:${post.postId}`;
-      const status=transitionLearningState(post.learningStatus||'CANDIDATE',evidence,config);
+      const status=transitionLearningState(currentLearningState,evidence,config);
       await store.upsertLearning({tenantId,learningId:post.learningId||`learning:${fingerprint}`,fingerprint,componentScope:'social_components',claim:`${fingerprint} effect on ${evidence.metric}`,baselineDefinition:`cohort:${cohort.length}:window:${windowHours}`,effectMetric:evidence.metric,effectSize:evidence.effectSize,sampleSize:evidence.sampleSize,confidence:evidence.confidence,status,evidenceWindow:`${windowHours}h`,firstSeenAt:post.learningFirstSeenAt||new Date(now).toISOString(),lastValidatedAt:new Date(now).toISOString(),expiresOrReviewAt:new Date(new Date(now).getTime()+30*864e5).toISOString(),evidenceRefs:[evaluationId]});
       learningsUpdated++;
     }
-    if(store.reconcileApplications) await store.reconcileApplications({tenantId,postId:post.postId,windowHours,evaluationId,effect:evidence?.effectSize??null,verificationStatus:evidence?'VERIFIED':'INSUFFICIENT_EVIDENCE'});
+    if(store.reconcileApplications) await store.reconcileApplications({tenantId,postId:post.postId,windowHours,evaluationId,effect:currentLearningState?evidence?.effectSize??null:null,verificationStatus:evidence&&currentLearningState?'VERIFIED':'INSUFFICIENT_EVIDENCE'});
   }
   return {evaluated,missedObligations,learningsUpdated,dueTotal:due.length,attempted:bounded.length,unprocessedDue:Math.max(0,due.length-bounded.length)};
 }

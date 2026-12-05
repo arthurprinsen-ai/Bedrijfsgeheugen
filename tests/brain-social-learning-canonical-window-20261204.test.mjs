@@ -121,3 +121,33 @@ test('hourly store inserts pending work without replacing receipts and waits for
     edge.indexOf(".update({status:'MEASUREMENT_VERIFIED'"));
   assert.match(edge,/db\.rpc\('brain_transition_obligation'/);
 });
+
+test('provider post states do not abort the original learning handoff',async()=>{
+ const publishedAt='2026-12-04T07:05:00Z',observedAt='2026-12-05T06:18:00Z';
+ for(const [learningStatus,expected] of [
+   ['pending_measurement','TESTING'],['PENDING','TESTING'],
+   ['RETIRED','RETIRED'],['quarantined_identity_mismatch',null]
+ ]){
+   const learnings=[], receipts=[], evaluations=[];
+   const store={
+     listDuePosts:async()=>[{postId:'company:actual',tenantId:'bedrijfsgeheugen',externalPostId:'urn:li:share:75000000000002',
+       publishedAt,platform:'linkedin',dueWindow:24,hasWindowSnapshot:true,learningStatus}],
+     getSnapshots:async()=>[{observedAt,metrics:{impressions:2,comments:0},dataQuality:'OBSERVED'}],
+     getCohort:async()=>[{postId:'company:cohort',platform:'linkedin',observedAt,metrics:{impressions:4,comments:0}}],
+     putEvaluation:async(e)=>{evaluations.push(e);},
+     upsertLearning:async(l)=>{
+       assert.ok(['CANDIDATE','TESTING','PROVEN','WEAKENING','RETIRED'].includes(l.status));
+       learnings.push(l);
+     },
+     reconcileApplications:async(r)=>{receipts.push(r);},
+     reconcileVerifiedObligations:async()=>({checked:1,resolved:1,brain_receipts_acknowledged:1})
+   };
+   const result=await runScheduledTenants({storeFactory:()=>store,tenants:['bedrijfsgeheugen'],
+     now:new Date('2026-12-05T08:01:00Z'),config:{metricPriority:['substantive_interactions']}});
+   assert.equal(result.healthy,true);
+   assert.equal(result.totals.brainReceiptsAcknowledged,1);
+   assert.equal(evaluations.length,1);
+   assert.equal(learnings[0]?.status??null,expected);
+   if(expected===null)assert.equal(receipts[0].verificationStatus,'INSUFFICIENT_EVIDENCE');
+ }
+});
