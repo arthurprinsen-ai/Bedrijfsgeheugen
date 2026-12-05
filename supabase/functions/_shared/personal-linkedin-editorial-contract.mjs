@@ -1,3 +1,4 @@
+import {hasLinkedInInternalEditorialNote} from './linkedin-internal-editorial-note.mjs';
 // Canonical Notion: "Skill — Persoonlijk LinkedIn: persoonlijke ondernemersreis & leven"
 // and "Persoonlijk profiel — wat er wel en niet op mag" (read 2026-10-10).
 // This is a deterministic delivery veto, NOT a substitute for source verification.
@@ -26,6 +27,7 @@ export function personalEditorialViolations(value, evidence={}) {
   const text=String(value??'').trim();
   const out=[];
   const fail=(code,reason)=>out.push({code,message:reason});
+  if(hasLinkedInInternalEditorialNote(text)) fail('PERSONAL_EDITORIAL_INTERNAL_NOTE','Verwijder de interne redactienotitie en behoud de geverifieerde inhoud voor de lezer.');
   const builder=evidence?.ai_native_builder_story_verified===true||isVerifiedPersonalFounderPerspective(evidence);
   const observation=evidence?.observational_personal_theme_verified===true&&!builder;
   if(!builder&&personalNonBuilderBusinessSignal(text,{observational:observation}))
