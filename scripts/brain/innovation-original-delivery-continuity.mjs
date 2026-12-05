@@ -83,7 +83,27 @@ export function sourceQualityNextAction({candidate,obligation,operation,decision
   });
 }
 
-function currentCroMeasurement(operation, decision){
+function acceptedGrowthSource(task, row){
+  const evidence=row?.evidence;
+  const ack=evidence?.consumer_ack;
+  const revision=evidence?.source_revision;
+  const sourceAt=Date.parse(evidence?.revision_changed_at??evidence?.producer_observed_at??'');
+  const acceptedAt=Date.parse(ack?.consumed_at??'');
+  if(row?.id!==task.latest_daily_obligation_id||
+    row.obligation_type!=='GROWTH_SOURCE_DAILY_HANDOFF'||
+    row.business_entity!=='bedrijfsgeheugen.nl:bedrijfsgeheugen'||
+    row.business_timezone!=='Europe/Amsterdam'||
+    evidence?.tenant_id!==task.tenant_id||
+    evidence.contract!=='original-daily-growth-source-one-loop-v1'||
+    evidence.stage!=='ORIGINAL_BRAIN_INPUT_ACCEPTED_WAIT_CRO_OUTCOME'||
+    !/^[a-f0-9]{64}$/i.test(revision??'')||
+    ack?.accepted!==true||ack.consumer!=='original powerhouse-content-orchestrator-140'||
+    ack.consumed_revision!==revision||evidence.analysis?.source_revision!==revision||
+    !Number.isFinite(sourceAt)||!Number.isFinite(acceptedAt)||acceptedAt<sourceAt)return null;
+  return {obligation_id:row.id,source_revision:revision,consumer:ack.consumer,accepted_at:ack.consumed_at};
+}
+
+function currentCroMeasurement(operation, decision, dailySource){
   const task=operation.evidence?.cro_current_source_measurement_followup_v1;
   if(decision?.decision!=='CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'||
     operation.capability_id!=='agent:agent-growth-market'||
@@ -98,20 +118,22 @@ function currentCroMeasurement(operation, decision){
     !/^https:\/\/www\.bedrijfsgeheugen\.nl\/[a-z0-9][a-z0-9/_-]*$/.test(task.target_page??'')||
     task.consumer_ack_verified!==false||task.assignment_verified!==false||
     task.customer_outcome_verified!==false)return null;
+  const accepted=acceptedGrowthSource(task,dailySource);
   return Object.freeze({
-    status:'CURRENT_SOURCE_AND_OWNER_ACK_DUE',
+    status:accepted?'CURRENT_SOURCE_ACCEPTED_CRO_OWNER_ACK_DUE':'CURRENT_SOURCE_AND_OWNER_ACK_DUE',
     original_owner:operation.capability_id,
     daily_obligation_id:task.latest_daily_obligation_id,
-    daily_source_revision:task.latest_daily_source_revision,
+    daily_source_revision:accepted?.source_revision??task.latest_daily_source_revision,
+    ...(accepted?{accepted_daily_source:accepted}:{}),
     target_page:task.target_page,
-    next_action:'VERIFY_CURRENT_SOURCE_REVISION_AND_TRACE_CONSENTED_CTA_TO_ONE_BRAIN',
+    next_action:accepted?'TRACE_CONSENTED_CTA_TO_ONE_BRAIN':'VERIFY_CURRENT_SOURCE_REVISION_AND_TRACE_CONSENTED_CTA_TO_ONE_BRAIN',
     consumer_ack_verified:false,
     assignment_verified:false,
     customer_outcome_verified:false
   });
 }
 
-export function examineOriginalDelivery({candidate,obligation,operation,githubPr=null,production=null,legacyPr=null,sourceAudit=null,checkedAt=new Date().toISOString()}={}){
+export function examineOriginalDelivery({candidate,obligation,operation,githubPr=null,production=null,legacyPr=null,sourceAudit=null,dailySource=null,checkedAt=new Date().toISOString()}={}){
   assert(Number.isFinite(Date.parse(checkedAt)),'CLOCK_INVALID');
   assert(UUID.test(candidate?.candidate_id)&&candidate.source_key===obligation?.change_id&&
     obligation.business_entity===candidate.candidate_id&&
@@ -326,7 +348,7 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         'ORIGINAL_QUALITY_CANNOT_REPLACE_CODE_OR_IMPACT');
     }
   }
-  const measurement=alreadyVerified?null:currentCroMeasurement(operation,decision);
+  const measurement=alreadyVerified?null:currentCroMeasurement(operation,decision,dailySource);
   // Neither a PR nor a deploy can attest measured business impact.
   const assessment={contract:CONTRACT,candidate_id:candidate.candidate_id,
     source_revision:obligation.evidence.source_revision,
@@ -353,7 +375,7 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
   return Object.freeze({...assessment,assessment_fingerprint:fingerprint(stable)});
 }
 
-export function planOriginalContinuity({snapshot,report,githubPrByCandidate={},productionByCandidate={},legacyPrByCandidate={},sourceAuditByCandidate={},checkedAt=new Date().toISOString()}={}){
+export function planOriginalContinuity({snapshot,report,githubPrByCandidate={},productionByCandidate={},legacyPrByCandidate={},sourceAuditByCandidate={},dailySourceById={},checkedAt=new Date().toISOString()}={}){
   assert(report?.contract==='ORIGINAL_INNOVATION_AGENT_OWNER_READBACK_V1'&&
     [snapshot?.candidates,snapshot?.obligations,snapshot?.intakes].every(Array.isArray)&&
     report.counts?.candidates===snapshot.candidates.length&&
@@ -371,7 +393,8 @@ export function planOriginalContinuity({snapshot,report,githubPrByCandidate={},p
       githubPr:githubPrByCandidate[candidate.candidate_id]??null,
       production:productionByCandidate[candidate.candidate_id]??null,
       legacyPr:legacyPrByCandidate[candidate.candidate_id]??null,
-      sourceAudit:sourceAuditByCandidate[candidate.candidate_id]??null,checkedAt})}));
+      sourceAudit:sourceAuditByCandidate[candidate.candidate_id]??null,
+      dailySource:dailySourceById[operation.evidence?.cro_current_source_measurement_followup_v1?.latest_daily_obligation_id]??null,checkedAt})}));
   }
   assert(plans.length===snapshot.obligations.length&&plans.length===snapshot.intakes.length,
     'SOURCE_CARDINALITY_DRIFT');
@@ -402,6 +425,16 @@ async function originalGet(config,id){
   assert(Array.isArray(rows)&&rows.length===1,'ORIGINAL_GET_CARDINALITY');
   return rows[0];
 }
+async function readOriginalGrowthSource(config,id){
+  const params=new URLSearchParams({select:'id,obligation_type,business_entity,business_timezone,evidence',
+    id:'eq.'+id,limit:'2'});
+  const response=await fetch(config.origin+'/rest/v1/brain_obligations?'+params,
+    {headers:{apikey:config.key,Authorization:'Bearer '+config.key,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
+  assert(response.ok,'ORIGINAL_GROWTH_SOURCE_READ_HTTP_'+response.status);
+  const rows=await response.json();
+  assert(Array.isArray(rows)&&rows.length<=1,'ORIGINAL_GROWTH_SOURCE_CARDINALITY');
+  return rows[0]??null;
+}
 async function persistOriginal(config,{operation,assessment}){
   // An externally proven owner ACK is immutable evidence, not a new CAS write.
   // Keep the effect stage visible but never reset VERIFIED back to PLANNED.
@@ -414,7 +447,9 @@ async function persistOriginal(config,{operation,assessment}){
     fresh.idempotency_key===operation.idempotency_key&&
     fresh.evidence?.original_owner_decision?.source_revision===assessment.source_revision,
     'ORIGINAL_CAS_IDENTITY_DRIFT');
-  assert(fingerprint(currentCroMeasurement(fresh,fresh.evidence?.original_owner_decision))===
+  const accepted=assessment.current_cro_measurement?.accepted_daily_source;
+  const dailySource=accepted?await readOriginalGrowthSource(config,accepted.obligation_id):null;
+  assert(fingerprint(currentCroMeasurement(fresh,fresh.evidence?.original_owner_decision,dailySource))===
     fingerprint(assessment.current_cro_measurement??null),'ORIGINAL_CRO_MEASUREMENT_SOURCE_CHANGED');
   if(fresh.evidence?.original_innovation_continuity?.assessment_fingerprint===assessment.assessment_fingerprint)return false;
   const response=await fetch(config.origin+'/rest/v1/rpc/brain_transition_operation',{
@@ -445,6 +480,12 @@ async function main(){
   const productionByCandidate={};
   const legacyPrByCandidate={};
   const sourceAuditByCandidate={};
+  const dailySourceById={};
+  for(const operation of snapshot.intakes){
+    const measurement=currentCroMeasurement(operation,operation.evidence?.original_owner_decision);
+    if(!measurement||Object.hasOwn(dailySourceById,measurement.daily_obligation_id))continue;
+    dailySourceById[measurement.daily_obligation_id]=await readOriginalGrowthSource(config,measurement.daily_obligation_id);
+  }
   let currentProduction=null;
   try{currentProduction=await netlifyProduction();}catch{
     // Provider unavailable: release remains unverified, never fabricated.
@@ -505,7 +546,7 @@ async function main(){
       baseUrl:config.origin,key:config.key});
   }
   const plans=planOriginalContinuity({snapshot,report,githubPrByCandidate,productionByCandidate,
-    legacyPrByCandidate,sourceAuditByCandidate});
+    legacyPrByCandidate,sourceAuditByCandidate,dailySourceById});
   const counts={};let writes=0;
   for(const item of plans){
     counts[item.assessment.stage]=(counts[item.assessment.stage]??0)+1;

@@ -1,0 +1,24 @@
+{
+  "fingerprint": "growth|cro|current-accepted-daily-source|20261205-v1",
+  "date": "2026-12-05",
+  "status": "CANDIDATE",
+  "owner": "original Growth/Market and Heartbeat",
+  "root_cause": "The original CRO assessment reused the source revision of an attached measurement task after the same daily Growth obligation had a newer independently acknowledged revision.",
+  "prevention_rule": "Resolve the current original daily source by exact ID and tenant and accept only a source, analysis and original dated consumer receipt that agree. Re-read before the existing versioned writeback without claiming owner ACK or outcome.",
+  "compiler": {
+    "failure_class": "CRO_DAILY_SOURCE_RECEIPT_STALE",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-innovation-delivery-continuity-20261117.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "prior_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6354",
+    "natural_source_received_at": "2026-12-05T07:04:00.034622Z",
+    "production_verified": false
+  }
+}

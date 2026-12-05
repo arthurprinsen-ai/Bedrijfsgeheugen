@@ -270,3 +270,43 @@ test('original CRO continuity exposes the durable measurement reference for the 
    assert.equal(examineOriginalDelivery(f).current_cro_measurement,undefined);
  }
 });
+
+test('CRO follows the current daily revision only with the original Heartbeat receipt',()=>{
+ const f=fixture({owner:'cro',decision:'CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'});
+ const operation=f.operation, owner=operation.evidence.original_owner_decision;
+ owner.fingerprint='f'.repeat(64);
+ operation.evidence.cro_current_source_measurement_followup_v1={
+   status:'EVIDENCE_ATTACHED_AWAIT_ORIGINAL_OWNER',tenant_id:'bedrijfsgeheugen',
+   original_owner:operation.capability_id,original_cro_operation_id:operation.id,
+   original_decision_fingerprint:owner.fingerprint,latest_daily_obligation_id:id,
+   latest_daily_source_revision:'e'.repeat(64),target_page:'https://www.bedrijfsgeheugen.nl/product',
+   consumer_ack_verified:false,assignment_verified:false,customer_outcome_verified:false
+ };
+ const next='a'.repeat(64);
+ const evidence={contract:'original-daily-growth-source-one-loop-v1',
+   tenant_id:'bedrijfsgeheugen',stage:'ORIGINAL_BRAIN_INPUT_ACCEPTED_WAIT_CRO_OUTCOME',
+   source_revision:next,revision_changed_at:'2026-12-05T06:46:00Z',
+   analysis:{source_revision:next},
+   consumer_ack:{accepted:true,consumer:'original powerhouse-content-orchestrator-140',
+     consumed_at:'2026-12-05T07:04:00Z',consumed_revision:next}
+ };
+ const dailySource={id,obligation_type:'GROWTH_SOURCE_DAILY_HANDOFF',
+   business_entity:'bedrijfsgeheugen.nl:bedrijfsgeheugen',business_timezone:'Europe/Amsterdam',evidence};
+ const assessment=examineOriginalDelivery({...f,dailySource});
+ assert.equal(assessment.current_cro_measurement.daily_source_revision,next);
+ assert.deepEqual(assessment.current_cro_measurement.accepted_daily_source,
+   {obligation_id:id,source_revision:next,consumer:evidence.consumer_ack.consumer,
+     accepted_at:evidence.consumer_ack.consumed_at});
+ assert.equal(assessment.current_cro_measurement.consumer_ack_verified,false);
+ assert.equal(assessment.current_cro_measurement.assignment_verified,false);
+ assert.equal(assessment.stage,'CRO_CONSENT_BASELINE_AND_HOLDOUT_DUE');
+ assert.equal(assessment.independent_impact_verified,false);
+ for(const invalid of [{id:operation.id},{business_entity:'different'},{evidence:{...evidence,tenant_id:'different'}},
+   {evidence:{...evidence,analysis:{source_revision:'b'.repeat(64)}}},
+   ...[{accepted:false},{consumer:'another'},{consumed_revision:'e'.repeat(64)},{consumed_at:'2026-12-04T07:04:00Z'}]
+      .map(ack=>({evidence:{...evidence,consumer_ack:{...evidence.consumer_ack,...ack}}}))]){
+   const checked=examineOriginalDelivery({...f,dailySource:{...dailySource,...invalid}});
+   assert.equal(checked.current_cro_measurement.accepted_daily_source,undefined);
+   assert.equal(checked.current_cro_measurement.daily_source_revision,'e'.repeat(64));
+ }
+});
