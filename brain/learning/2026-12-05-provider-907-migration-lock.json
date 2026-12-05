@@ -1,0 +1,27 @@
+{
+  "fingerprint": "delivery|supabase|provider-907-exact-lock|20261205-v1",
+  "date": "2026-12-05",
+  "status": "CANDIDATE",
+  "owner": "original Supabase migration inventory owner",
+  "root_cause": "The existing protected migration was applied by Supabase, but the Git inventory had not captured its exact version and name, blocking all dependent release checks.",
+  "prevention_rule": "Record only versions independently verified against original production history and source statements. Keep the existing preview and protected CI gates.",
+  "compiler": {
+    "failure_class": "PROVIDER_MIGRATION_HISTORY_DRIFT",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "blocked_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6362",
+    "source_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6363",
+    "native_inventory_count": 907,
+    "native_inventory_md5": "9af7d065016bbd3755e1549918d09ff6",
+    "matching_provider_statements": 7,
+    "production_verified": true
+  }
+}
