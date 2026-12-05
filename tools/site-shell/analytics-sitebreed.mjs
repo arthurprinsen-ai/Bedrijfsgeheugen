@@ -76,9 +76,12 @@ export function banner_en(html) {
     .replace(/(id="bgCookieAccept">)Accepteren(<\/button>)/, '$1Accept$2');
 }
 
-export function metAnalytics(input) {
+export function metAnalytics(input, pagePath = '') {
   let html = String(input).replaceAll(`${TOESTEMMING_BASE}?v=1"`, `${TOESTEMMING_SRC}"`);
   if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) return html;
+  if (pagePath === 'frisse-blik.html' || pagePath === 'zelfscan.html') {
+    html = html.replace(/(src="(?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/assets\/stijl\.js)"/g, '$1?v=20261205-consent"');
+  }
   const kop = [];
   if (!html.includes("gtag('consent','default'")) kop.push(CONSENT_DEFAULT);
   if (!html.includes('name="bg-ga4"')) kop.push(`<meta name="bg-ga4" content="${GA4_ID}">`);
@@ -97,7 +100,7 @@ export async function applySitewideAnalytics() {
   const paginas = await publiekePaginas();
   for (const p of paginas) {
     const oud = await readFile(p, 'utf8');
-    const nieuw = metAnalytics(oud);
+    const nieuw = metAnalytics(oud, p);
     if (nieuw !== oud) { await writeFile(p, nieuw); gewijzigd++; }
   }
   console.log(`Analytics na toestemming: ${gewijzigd} van ${paginas.length} pagina's aangevuld (${GA4_ID})`);

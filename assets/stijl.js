@@ -61,7 +61,7 @@
     if(a)a.addEventListener('click',function(){choose('granted');});
     if(d)d.addEventListener('click',function(){choose('denied');});
     var stored=null;try{stored=localStorage.getItem(KEY);}catch(e){}
-    if(stored==='granted'||stored==='denied')applyConsent(stored);
+    if(stored==='granted'||stored==='denied'){applyConsent(stored);}
     else show();
   });
 })();

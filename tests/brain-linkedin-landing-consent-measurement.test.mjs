@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
+import { metAnalytics, TOESTEMMING_SRC } from '../tools/site-shell/analytics-sitebreed.mjs';
 
 const measurementId = 'G-912L0PB68G';
 const googleUrl = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
@@ -100,9 +101,20 @@ test('an existing Google tag elsewhere is not initialized twice', () => {
 test('both campaign source pages use the shared consent script without their legacy copies', () => {
   for (const path of ['frisse-blik.html', 'zelfscan.html']) {
     const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-    assert.ok(html.includes('<script src="/assets/stijl.js?v=20261205-consent" defer></script>'), path);
+    assert.ok(html.includes('<script src="/assets/stijl.js" defer></script>'), path);
+    const built = metAnalytics(html, path);
+    assert.ok(built.includes('/assets/stijl.js?v=20261205-consent"'), path);
+    assert.equal(metAnalytics(built, path), built);
     assert.ok(html.includes('<meta name="bg-ga4" content="' + measurementId + '">'), path);
     assert.ok(!html.includes(googleUrl), path);
     assert.ok(!html.includes('function applyConsent('), path);
   }
+});
+
+test('the generated shell refreshes previously embedded consent assets exactly once', () => {
+  const old = '<html><head><script src="https://www.bedrijfsgeheugen.nl/assets/toestemming.js?v=1" defer data-bg-toestemming></script></head><body></body></html>';
+  const built = metAnalytics(old, 'frisse-blik.html');
+  assert.ok(built.includes('src="' + TOESTEMMING_SRC + '"'));
+  assert.ok(!built.includes('toestemming.js?v=1'));
+  assert.equal(metAnalytics(built, 'frisse-blik.html'), built);
 });
