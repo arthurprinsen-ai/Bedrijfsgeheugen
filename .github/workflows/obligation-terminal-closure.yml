@@ -665,11 +665,17 @@ jobs:
                 gh api --paginate --slurp "$replay_query" | node tools/delivery/skill-projection-replay.mjs index "$expected_title" "$since"
               fi
             }
+            find_exact_replay_check() {
+              gh api "repos/$GITHUB_REPOSITORY/commits/$MERGE_SHA/check-runs?check_name=skill-projection-contract&filter=latest&per_page=100" |
+                node tools/delivery/skill-projection-replay.mjs exact-check-id "$GITHUB_REPOSITORY" "$MERGE_SHA"
+            }
             indexed="$(read_replay_index)"
-            if [ "$(jq -r '.safe_to_dispatch' <<<"$indexed")" = true ]; then
+            exact_check_run="$(find_exact_replay_check || true)"
+            if [ -z "$exact_check_run" ] && [ "$(jq -r '.safe_to_dispatch' <<<"$indexed")" = true ]; then
               sleep 2
               indexed="$(read_replay_index)"
-              if [ "$(jq -r '.safe_to_dispatch' <<<"$indexed")" = true ]; then
+              exact_check_run="$(find_exact_replay_check || true)"
+              if [ -z "$exact_check_run" ] && [ "$(jq -r '.safe_to_dispatch' <<<"$indexed")" = true ]; then
                 original="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/powerhouse-skill-projection.yml/runs?head_sha=$MERGE_SHA&event=push&per_page=20")"
                 [ "$(jq -r '.total_count' <<<"$original")" = 0 ] || { echo "::error::SKILL_REPLAY_ORIGINAL_EVENT_ARRIVED"; exit 78; }
                 if [ -n "$recovery_proof" ]; then
@@ -683,6 +689,7 @@ jobs:
             for replay_attempt in $(seq 1 48); do
               indexed="$(read_replay_index)"
               replay_id="$(jq -r '.run_id // empty' <<<"$indexed")"
+              if [ -z "$replay_id" ]; then replay_id="$(find_exact_replay_check || true)"; fi
               if [ -n "$replay_id" ]; then
                 native="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$replay_id")"
                 jq -e --arg title "$expected_title" '.event=="workflow_dispatch" and .head_branch=="main" and .display_title==$title and .path==".github/workflows/powerhouse-skill-projection.yml"' <<<"$native" >/dev/null
