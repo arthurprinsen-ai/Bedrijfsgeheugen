@@ -26,3 +26,9 @@ test('accepting source evidence never promotes historical or unmatched CRO advic
   assert.match(migration, /'actual_experiment_not_claimed',true/);
   assert.doesNotMatch(migration, /PROPOSE_REVERSIBLE_(CTA_VISIBILITY|CONTACT_FORM_FRICTION)|cron\.schedule\s*\(/);
 });
+
+test('the existing functions retain service-only execution', () => {
+  assert.match(migration, /REVOKE EXECUTE ON FUNCTION public\.powerhouse_daily_source_consume_v1\(date\) FROM PUBLIC, anon, authenticated;/);
+  assert.match(migration, /REVOKE EXECUTE ON FUNCTION public\.powerhouse_content_closed_loop_tick_v1\(timestamp with time zone\) FROM PUBLIC, anon, authenticated;/);
+  assert.doesNotMatch(migration, /\bGRANT\s+EXECUTE\b/i);
+});

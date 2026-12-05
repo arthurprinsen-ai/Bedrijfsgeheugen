@@ -390,4 +390,8 @@ begin
 end
 $function$;
 
+-- Preserve the existing service-only execute permissions explicitly.
+REVOKE EXECUTE ON FUNCTION public.powerhouse_daily_source_consume_v1(date) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.powerhouse_content_closed_loop_tick_v1(timestamp with time zone) FROM PUBLIC, anon, authenticated;
+
 COMMIT;
