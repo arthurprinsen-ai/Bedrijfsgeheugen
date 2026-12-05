@@ -70,7 +70,7 @@ jobs:
           git checkout --detach "$MERGE_SHA"
           test "$(git rev-parse HEAD)" = "$MERGE_SHA"
           printf 'base_sha=%s\nhead_sha=%s\n' "$parent" "$MERGE_SHA" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - uses: actions/cache@v4
