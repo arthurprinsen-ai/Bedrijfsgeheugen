@@ -21,7 +21,8 @@ import { publiekePaginas } from './cta-conversie.mjs';
  * selectoren uit assets/cta-conversie.css, en alleen na toestemming.
  * Het klantportaal (eigen ontwerp) blijft erbuiten, net als bij de knopkleur. */
 export const GA4_ID = 'G-912L0PB68G';
-export const TOESTEMMING_SRC = 'https://www.bedrijfsgeheugen.nl/assets/toestemming.js?v=1';
+const TOESTEMMING_BASE = 'https://www.bedrijfsgeheugen.nl/assets/toestemming.js';
+export const TOESTEMMING_SRC = `${TOESTEMMING_BASE}?v=2`;
 export const TOESTEMMING_MARKER = 'data-bg-toestemming';
 export const KLIK_EVENT = 'primaire_knop_klik';
 /* Eigen, privacyarme meting (11 sept 2026, besluit Arthur: alles meten om te optimaliseren):
@@ -75,9 +76,12 @@ export function banner_en(html) {
     .replace(/(id="bgCookieAccept">)Accepteren(<\/button>)/, '$1Accept$2');
 }
 
-export function metAnalytics(input) {
-  let html = String(input);
+export function metAnalytics(input, pagePath = '') {
+  let html = String(input).replaceAll(`${TOESTEMMING_BASE}?v=1"`, `${TOESTEMMING_SRC}"`);
   if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) return html;
+  if (pagePath === 'frisse-blik.html' || pagePath === 'zelfscan.html') {
+    html = html.replace(/(src="(?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/assets\/stijl\.js)"/g, '$1?v=20261205-consent"');
+  }
   const kop = [];
   if (!html.includes("gtag('consent','default'")) kop.push(CONSENT_DEFAULT);
   if (!html.includes('name="bg-ga4"')) kop.push(`<meta name="bg-ga4" content="${GA4_ID}">`);
@@ -96,7 +100,7 @@ export async function applySitewideAnalytics() {
   const paginas = await publiekePaginas();
   for (const p of paginas) {
     const oud = await readFile(p, 'utf8');
-    const nieuw = metAnalytics(oud);
+    const nieuw = metAnalytics(oud, p);
     if (nieuw !== oud) { await writeFile(p, nieuw); gewijzigd++; }
   }
   console.log(`Analytics na toestemming: ${gewijzigd} van ${paginas.length} pagina's aangevuld (${GA4_ID})`);
