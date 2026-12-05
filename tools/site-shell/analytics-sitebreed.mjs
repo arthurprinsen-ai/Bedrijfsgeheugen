@@ -21,7 +21,8 @@ import { publiekePaginas } from './cta-conversie.mjs';
  * selectoren uit assets/cta-conversie.css, en alleen na toestemming.
  * Het klantportaal (eigen ontwerp) blijft erbuiten, net als bij de knopkleur. */
 export const GA4_ID = 'G-912L0PB68G';
-export const TOESTEMMING_SRC = 'https://www.bedrijfsgeheugen.nl/assets/toestemming.js?v=1';
+const TOESTEMMING_BASE = 'https://www.bedrijfsgeheugen.nl/assets/toestemming.js';
+export const TOESTEMMING_SRC = `${TOESTEMMING_BASE}?v=2`;
 export const TOESTEMMING_MARKER = 'data-bg-toestemming';
 export const KLIK_EVENT = 'primaire_knop_klik';
 /* Eigen, privacyarme meting (11 sept 2026, besluit Arthur: alles meten om te optimaliseren):
@@ -76,7 +77,7 @@ export function banner_en(html) {
 }
 
 export function metAnalytics(input) {
-  let html = String(input);
+  let html = String(input).replaceAll(`${TOESTEMMING_BASE}?v=1"`, `${TOESTEMMING_SRC}"`);
   if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) return html;
   const kop = [];
   if (!html.includes("gtag('consent','default'")) kop.push(CONSENT_DEFAULT);

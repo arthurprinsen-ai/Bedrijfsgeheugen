@@ -100,7 +100,7 @@ test('an existing Google tag elsewhere is not initialized twice', () => {
 test('both campaign source pages use the shared consent script without their legacy copies', () => {
   for (const path of ['frisse-blik.html', 'zelfscan.html']) {
     const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-    assert.ok(html.includes('<script src="/assets/stijl.js" defer></script>'), path);
+    assert.ok(html.includes('<script src="/assets/stijl.js?v=20261205-consent" defer></script>'), path);
     assert.ok(html.includes('<meta name="bg-ga4" content="' + measurementId + '">'), path);
     assert.ok(!html.includes(googleUrl), path);
     assert.ok(!html.includes('function applyConsent('), path);
