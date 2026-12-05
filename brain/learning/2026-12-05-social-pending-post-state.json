@@ -1,0 +1,26 @@
+{
+  "fingerprint": "social-learning|provider-post-state-not-learning-state|20261205-v1",
+  "date": "2026-12-05",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning agent",
+  "root_cause": "The evaluator passed the provider post lifecycle state pending_measurement into the canonical learning table and hit its SQLSTATE 23514 status constraint after writing the evaluation.",
+  "prevention_rule": "Map known pending post states to the existing candidate state and persist only schema-valid learning states. Unknown or quarantined post states cannot attest an effect.",
+  "compiler": {
+    "failure_class": "SOCIAL_LEARNING_STATE_DOMAIN_MISMATCH",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-learning-canonical-window-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6348",
+    "observed_utc": "2026-12-05T08:01:10.912Z",
+    "verified_provider_evaluations": 3,
+    "sqlstate": "23514",
+    "production_verified": false
+  }
+}

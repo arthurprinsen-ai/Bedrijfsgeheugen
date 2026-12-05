@@ -42,3 +42,15 @@ test('step runs after localization and the commercial pricing pass', () => {
   const step = pipeline.indexOf("['frisse-blik-concreet'");
   assert.ok(locale > 0 && pricing > locale && step > pricing);
 });
+
+test('the free consultation uses the existing direct booking link in both languages', () => {
+  const nl = applyFrisseBlikConcreet(live, 'nl');
+  const en = applyFrisseBlikConcreet(live, 'en');
+  const link = /<a\b[^>]*data-bg-conversion="adviesgesprek" href="https:\/\/calendly\.com\/arthur-prinsen\/adviesgesprek-slimmer-geregeld"[^>]*>([^<]+)<\/a>/;
+  assert.equal(nl.match(link)?.[1], 'Plan gratis adviesgesprek (30 min)');
+  assert.equal(en.match(link)?.[1], 'Book a free consultation (30 min)');
+  assert.equal((nl.match(/data-bg-conversion="adviesgesprek"/g) ?? []).length, 1);
+  assert.match(nl, /Gratis zelfscan/);
+  assert.match(nl, /Bedrijfsgeheugen Scan/);
+  assert.ok(nl.indexOf('data-bg-conversion="adviesgesprek"') < nl.indexOf('<ol'));
+});
