@@ -2,25 +2,67 @@
 
 (function(){
   var KEY='bg_consent';
-  /* Basic Consent Mode: gtag.js laadt pas na toestemming, met de config erbij.
-     Het meet-ID staat in <meta name="bg-ga4">, gezet door de canonieke schil. */
+  var consentDenied={
+    analytics_storage:'denied',
+    ad_storage:'denied',
+    ad_user_data:'denied',
+    ad_personalization:'denied'
+  };
   var geladen=false;
-  function laadAnalytics(){if(geladen)return;var m=document.querySelector('meta[name="bg-ga4"]');var id=m&&m.getAttribute('content');if(!id||!/^G-[A-Z0-9]+$/.test(id))return;geladen=true;window.dataLayer=window.dataLayer||[];if(typeof window.gtag!=='function'){window.gtag=function(){window.dataLayer.push(arguments);};}window.gtag('js',new Date());window.gtag('config',id,{anonymize_ip:true});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);}
-  function applyConsent(state){try{if(typeof gtag==='function')gtag('consent','update',{analytics_storage:(state==='granted'?'granted':'denied'),ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}catch(e){}if(state==='granted')laadAnalytics();}
+
+  function meetId(){
+    var meta=document.querySelector('meta[name="bg-ga4"]');
+    var id=meta&&meta.getAttribute('content');
+    return /^G-[A-Z0-9]+$/.test(id||'') ? id : null;
+  }
+
+  function laadAnalytics(id){
+    if(geladen)return;
+    geladen=true;
+    var src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
+    // An older page can still own its Google tag. Do not initialize a second tag.
+    if(document.querySelector('script[src="'+src+'"]'))return;
+    window.gtag('js',new Date());
+    window.gtag('config',id,{anonymize_ip:true});
+    var script=document.createElement('script');
+    script.async=true;
+    script.src=src;
+    document.head.appendChild(script);
+  }
+
+  function applyConsent(state){
+    var id=meetId();
+    var granted=state==='granted';
+    if(id)window['ga-disable-'+id]=!granted;
+    if(granted&&id&&typeof window.gtag!=='function'){
+      window.dataLayer=window.dataLayer||[];
+      window.gtag=function(){window.dataLayer.push(arguments);};
+      window.gtag('consent','default',consentDenied);
+    }
+    if(typeof window.gtag==='function'){
+      window.gtag('consent','update',Object.assign({},consentDenied,{
+        analytics_storage:granted?'granted':'denied'
+      }));
+    }
+    if(granted&&id)laadAnalytics(id);
+  }
+
   function el(){return document.getElementById('bgCookie');}
   function show(){var b=el();if(b)b.classList.add('bgShow');}
   function hide(){var b=el();if(b)b.classList.remove('bgShow');}
-  function choose(state){try{localStorage.setItem(KEY,state);localStorage.setItem(KEY+'_ts',new Date().toISOString());}catch(e){}applyConsent(state);hide();}
+  function choose(state){
+    try{localStorage.setItem(KEY,state);localStorage.setItem(KEY+'_ts',new Date().toISOString());}catch(e){}
+    applyConsent(state);
+    hide();
+  }
   window.bgOpenCookies=function(){show();};
   document.addEventListener('DOMContentLoaded',function(){
     var a=document.getElementById('bgCookieAccept'),d=document.getElementById('bgCookieDeny');
     if(a)a.addEventListener('click',function(){choose('granted');});
     if(d)d.addEventListener('click',function(){choose('denied');});
     var stored=null;try{stored=localStorage.getItem(KEY);}catch(e){}
-    /* Zonder dit werd een bezoeker die eerder had geweigerd bij het volgende
-       bezoek alsnog gemeten: de keuze werd opgeslagen maar nooit toegepast. */
-    if(stored==='granted'||stored==='denied'){applyConsent(stored);}
-    else{show();}
+    if(stored==='granted'||stored==='denied')applyConsent(stored);
+    else show();
   });
 })();
 

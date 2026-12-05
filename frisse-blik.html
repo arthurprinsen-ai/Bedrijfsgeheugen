@@ -2,7 +2,8 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<script src="/assets/js/bg-landing-analytics.js"></script>
+<meta name="bg-ga4" content="G-912L0PB68G">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Frisse blik — de scan die je bedrijf doorlicht</title>
 <meta name="description" content="Frisse Blik Scan voor het mkb: twaalf dimensies, benchmark, businesscase en een concrete verbeteragenda. Vaste prijs vooraf, verrekend bij verdere uitvoering.">
@@ -2128,22 +2129,7 @@ go('landing');renderQ();
   </div>
 </div>
 <script>
-(function(){
-  var KEY='bg_consent';
-  function applyConsent(state){if(typeof window.bgSetLandingAnalyticsConsent==='function')window.bgSetLandingAnalyticsConsent(state);}
-  function el(){return document.getElementById('bgCookie');}
-  function show(){var b=el();if(b)b.classList.add('bgShow');}
-  function hide(){var b=el();if(b)b.classList.remove('bgShow');}
-  function choose(state){try{localStorage.setItem(KEY,state);localStorage.setItem(KEY+'_ts',new Date().toISOString());}catch(e){}applyConsent(state);hide();}
-  window.bgOpenCookies=function(){show();};
-  document.addEventListener('DOMContentLoaded',function(){
-    var a=document.getElementById('bgCookieAccept'),d=document.getElementById('bgCookieDeny');
-    if(a)a.addEventListener('click',function(){choose('granted');});
-    if(d)d.addEventListener('click',function(){choose('denied');});
-    var stored=null;try{stored=localStorage.getItem(KEY);}catch(e){}
-    if(stored!=='granted'&&stored!=='denied'){show();}
-  });
-})();
+
 
 function tekenRemmen(){
   const dimAvg=window.__dimAvg; if(!dimAvg) return;
