@@ -1,0 +1,34 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|editorial-note-leaked|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The deterministic editorial contracts did not catch a standalone internal note about evidence restrictions that survived the independent review.",
+  "fix": "Reject the observed internal note through the shared editorial rule for both owners, preserving actual uncertainty in reader-facing copy.",
+  "prevention_rule": "Run the same veto on both generator and independent final-copy review. Apply existing source and approval requirements to corrected copy.",
+  "compiler": {
+    "failure_class": "LINKEDIN_INTERNAL_EDITORIAL_NOTE_LEAK",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-internal-editorial-note-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-internal-editorial-note-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-internal-editorial-note-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6322",
+    "observed_state": "A December 3 personal artifact contained the exact note and the stored independent review was true.",
+    "live_effect": null
+  }
+}

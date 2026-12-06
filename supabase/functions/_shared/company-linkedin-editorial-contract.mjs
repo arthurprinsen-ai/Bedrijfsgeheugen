@@ -1,3 +1,4 @@
+import {hasLinkedInInternalEditorialNote} from './linkedin-internal-editorial-note.mjs';
 // Canonical prepublication editor for the Bedrijfsgeheugen LinkedIn company page.
 // A provider acknowledgement does not imply editorial fitness.
 // Kept dependency-free so both orchestration and independent review can apply it.
@@ -42,6 +43,7 @@ function nearDuplicate(a,b) {
 export function companyEditorialViolations(text, {recentPosts=[]}={}) {
   const t=clean(text),out=[];
   const fail=(code)=>out.push({code,message:code});
+  if(hasLinkedInInternalEditorialNote(t)) fail('COMPANY_EDITORIAL_INTERNAL_NOTE');
   const n=normalized(t),words=t.split(/\s+/u).filter(Boolean).length;
   if(words<70 || words>175 || [...t].length>1650)fail('COMPANY_READER_LENGTH_INVALID');
   if(/^\s*(?:signaal\s*:|context\s*:|concrete probleem voor|probleem\s*\(zakelijk\)|aantoonbare externe signalen|beslissing\s*\(|waargenomen gevolg)/i.test(t))fail('COMPANY_REPORT_OPENING_FORBIDDEN');
