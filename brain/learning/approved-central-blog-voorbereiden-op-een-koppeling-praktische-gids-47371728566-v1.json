@@ -1,0 +1,39 @@
+{
+  "fingerprint": "native-brain-blog:2026-11-30:voorbereiden-op-een-koppeling-praktische-gids|voorbereiden-op-een-koppeling-praktische-gids|candidate-delivery|47371728566",
+  "observed_at": "2026-12-04",
+  "obligation_id": "approved-central-blog|native-brain-blog:2026-11-30:voorbereiden-op-een-koppeling-praktische-gids|428da36a-ac8a-819f-98f4-eb659182f85c",
+  "source": {
+    "content_id": "native-brain-blog:2026-11-30:voorbereiden-op-een-koppeling-praktische-gids",
+    "queue_page": "428da36a-ac8a-819f-98f4-eb659182f85c",
+    "source_hash": "a25600fd8175266e4a9f05a61e7239026f9937dc285e7358a3288d2d22238f5c",
+    "writer_run_id": "47371728566",
+    "source_base_sha": "30396b1ca891021dd65189df012a1416b260767b",
+    "slug": "voorbereiden-op-een-koppeling-praktische-gids"
+  },
+  "root_causes": [
+    "An approved queue article is only a source candidate; creation of HTML, PR, and CI do not constitute public publication."
+  ],
+  "prevention": [
+    "Preserve the exact approved source, queue page, immutable hash and producer run across the original candidate, protected BG169 release and public readback.",
+    "Keep the original queue Pending until independently verified exact production URL and release SHA, then reconcile ONE BRAIN and Heartbeat.",
+    "Never duplicate canonical or redirected pages."
+  ],
+  "evidence": {
+    "candidate_url": "https://www.bedrijfsgeheugen.nl/blog/voorbereiden-op-een-koppeling-praktische-gids/",
+    "writer_source_base_sha": "30396b1ca891021dd65189df012a1416b260767b",
+    "provider_readback": "NOT_YET_PROVEN"
+  },
+  "compiler": {
+    "failure_class": "GITHUB_DELIVERY",
+    "scope": "GITHUB",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-central-blog-candidate-contract-20261123.test.mjs"
+    ]
+  },
+  "current_state": "CANDIDATE_NOT_LIVE"
+}
