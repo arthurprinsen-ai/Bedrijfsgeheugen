@@ -147,20 +147,23 @@ export async function runScheduledTenants({
   }
   const settled=await Promise.allSettled(distinct.map(async tenantId=>{
     const store=storeFactory({tenantId});
-    const result=await runEvaluation({store,now,maxDuePosts,config});
+    const [evaluation]=await Promise.allSettled([runEvaluation({store,now,maxDuePosts,config})]);
     // Same ORIGINAL hourly owner performs post→evaluation→obligation ACK.
     // The provider snapshot and deterministic evaluation must agree in the
     // original authenticated store. This also heals previously orphaned ACKs.
-    const receipts=store.reconcileVerifiedObligations
-      ? await store.reconcileVerifiedObligations()
-      : {checked:0,resolved:0};
-    return {...result,
+    const [handoff]=await Promise.allSettled([Promise.resolve().then(()=>store.reconcileVerifiedObligations?.())]);
+    const receipts=handoff.status==='fulfilled'?handoff.value??{}:{};
+    const result=evaluation.status==='fulfilled'?evaluation.value:{
+      evaluated:0,missedObligations:0,learningsUpdated:0,unprocessedDue:null};
+    const error_class=evaluation.status==='rejected'?'TENANT_EVALUATION_FAILED'
+      :handoff.status==='rejected'?'TENANT_HANDOFF_FAILED':null;
+    return {...result,ok:error_class===null,error_class,
       obligationReceiptsResolved:receipts.resolved||0,
       obligationReceiptsChecked:receipts.checked||0,
       brainReceiptsAcknowledged:receipts.brain_receipts_acknowledged||0};
   }));
   const done=settled.map((result,i)=>result.status==='fulfilled'
-    ? {tenantId:distinct[i],...result.value,ok:true}
+    ? {tenantId:distinct[i],...result.value}
     : {tenantId:distinct[i],ok:false,error_class:'TENANT_EVALUATION_FAILED',
        evaluated:0,missedObligations:0,learningsUpdated:0,unprocessedDue:null});
   const healthy=done.every(result=>result.ok);
