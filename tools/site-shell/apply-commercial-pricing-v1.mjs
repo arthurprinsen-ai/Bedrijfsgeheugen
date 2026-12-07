@@ -1,4 +1,4 @@
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { CONSULTATION_URL, CONSULTATION_LABELS, normalizeConsultationLinks } from './finalize-site-contracts.mjs';
 
 const catalog=JSON.parse(await readFile('config/commercial-offers-v1.json','utf8'));
@@ -261,8 +261,13 @@ function englishPage(){
 }
 
 async function apply(path,locale='nl'){
- try{await access(path)}catch{return}
- let html=await readFile(path,'utf8');
+ let html;
+ try{
+  html=await readFile(path,'utf8');
+ }catch(error){
+  if(error.code==='ENOENT')return;
+  throw error;
+ }
  const normalized=normalizeConsultationLinks(html);
  if(locale==='nl' && html.includes('data-bg-commercial-pricing-v1')){
   if(normalized!==html)await writeFile(path,normalized,'utf8');

@@ -22,3 +22,9 @@ De eerste kandidaat `525ec21485178279d5e89e5b15ac59bc67c36a59` in [PR #6374](htt
 De Engelse test voert nu de werkelijke heropbouw uit. De bestaande money-page-poort accepteert daarnaast uitsluitend de exacte canonical Calendly-afspraak met primary- en adviesgesprekmarkering. De oorspronkelijke previewfout is lokaal gereproduceerd vóór deze correctie. Op 7 december 2026 om 08:51:11 UTC slagen zestien controles, waaronder de daadwerkelijke bouwvolgorde over negen pagina’s en negatieve gevallen voor contact, betaald aanbod, rapport en onjuist gemarkeerde afspraken. Homepage, vrijblijvende positionering en werkboek blijven bewaakt.
 
 Status blijft CANDIDATE: één gebundelde vervolgcommit op dezelfde PR, daarna nieuwe exacte-head-controles en productie-readback. Geen conversie-effect of boeking geclaimd.
+
+## Vervolg — daadwerkelijke CodeQL-melding hersteld
+
+De tweede kandidaat `710a21450a1cf924fb898c05e5dc70cf53786fb9` behaalde een geslaagde [Netlify-preview](https://app.netlify.com/projects/bedrijfsgeheugen/deploys/6b1674345a470dd58d41ce36). De individuele CodeQL-jobs slaagden, maar de aparte [code-scanningcontrole](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/runs/146512212116) meldde één nieuw high-signaal: een mogelijke race tussen `access(path)` en de prijzenwrite. Daarom is niet tot publicatie overgegaan.
+
+De bestaande generator doet nu de leesbewerking direct en behandelt uitsluitend ENOENT als een ontbrekende optionele pagina. Andere I/O-fouten blijven fouten. Dezelfde zestien controles slagen na deze kleine correctie. De oorspronkelijke scan blijft als bewijs bewaard; een nieuwe scan op de volgende kandidaat moet het herstel bevestigen. Geen dismissal, onderdrukking of aanpassing van beveiligingsregels.
