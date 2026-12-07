@@ -1,5 +1,6 @@
 import {readLinkedInPostAttachments} from './linkedin-post-attachment-readback.mjs';
 import {LINKEDIN_IMAGE_TRANSPORT} from './linkedin-single-image-transport.mjs';
+import {LINKEDIN_DOCUMENT_TRANSPORT} from './linkedin-document-media.mjs';
 
 // Original LinkedIn strategy, shared by BRAIN and the existing Edge editor; never publication authority.
 export function stableIndex(value,length){
@@ -75,6 +76,22 @@ function verifiedLinkedInTransportFormat(proof) {
    return 'afbeelding';
  }
 
+ if(evidence.transport_contract===LINKEDIN_DOCUMENT_TRANSPORT){
+   const expected=evidence.linkedin_expected_document_urn;
+   const correctAuthor=proof.channel==='linkedin_company'
+     ? evidence.author_urn==='urn:li:organization:18234216'
+     : /^urn:li:person:[A-Za-z0-9_-]+$/.test(evidence.author_urn);
+   if(!correctAuthor||evidence.linkedin_document_editorial_format!=='carrousel'
+     ||typeof expected!=='string'||!/^urn:li:document:[A-Za-z0-9_-]+$/.test(expected)
+     ||attachment?.format!=='DOCUMENT'||!Array.isArray(attachment.asset_urns)
+     ||attachment.asset_urns.length!==1||attachment.asset_urns[0]!==expected)return null;
+   if(Object.hasOwn(readback,'content')){
+     const parsed=readLinkedInPostAttachments(readback);
+     if(parsed.format!=='DOCUMENT'||parsed.asset_urns.length!==1||parsed.asset_urns[0]!==expected)return null;
+   }
+   return 'carrousel';
+ }
+
  if(evidence.transport_contract!=='linkedin-composio-direct-v2'||readback.content!=null
    ||(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0)))return null;
  return 'tekstpost';
@@ -88,7 +105,8 @@ export function linkedInCompanyMeasurementFormat(proof) {
  return format?{
    linkedin_publication_format:format,
    linkedin_format_evidence:'CANONICAL_LINKEDIN_POST_READBACK',
-   ...(format==='afbeelding'?{linkedin_image_urn:proof.evidence.linkedin_expected_image_urn}:{})
+   ...(format==='afbeelding'?{linkedin_image_urn:proof.evidence.linkedin_expected_image_urn}:{}),
+   ...(format==='carrousel'?{linkedin_document_urn:proof.evidence.linkedin_expected_document_urn}:{})
  }:{};
 }
 // Called only by the existing source owner. Exact publication proof is joined to

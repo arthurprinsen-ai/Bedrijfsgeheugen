@@ -1,7 +1,7 @@
 import {linkedinDailyTextStructure,linkedinTextEditorialBrief} from '../_shared/linkedin-daily-text-structure.mjs';
 import {prepareOriginalLinkedInEditorialDecision,originalLinkedInSourceAngles} from '../_shared/linkedin-editorial-strategy.mjs';
 import {companyImageIntent,ownedCompanyCardIntent,ownedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
-import {chooseCompanyEditorialWindow} from '../_shared/linkedin-company-editorial-window.mjs';
+import {chooseCompanyEditorialWindow,chooseLinkedInDocumentEditorialWindow,claimLinkedInDocumentCopyRepair,persistLinkedInDocumentCopyRepair,failLinkedInDocumentCopyRepair} from '../_shared/linkedin-company-editorial-window.mjs';
 import {spaceDenseLinkedInParagraphs} from '../_shared/linkedin-readable-commentary.mjs';
 import {personalLengthPreference,personalLengthGuide,personalLengthDraftReceipt} from '../_shared/personal-observational-length-guide.mjs';
 import {loadContentFeedback as loadContentFeedback_raw,CONTENT_FEEDBACK_GUIDE} from '../_shared/content-feedback-context.mjs';
@@ -145,6 +145,10 @@ function normalizeJsonValue(value:any){
 }
 function normalizeRowJson(table:string,row:any){
  if(!row||typeof row!=='object'||Array.isArray(row))return row;
+ // postgres@3.4.7 returns a selected SQL date as a Date. Preserve its stored calendar day before source gates inspect it.
+ if(table==='powerhouse_content_recommendations'&&row.run_date instanceof Date){
+   row.run_date=Number.isFinite(row.run_date.getTime())?row.run_date.toISOString().slice(0,10):null;
+ }
  const prefix=table+'.';
  for(const key of DB_JSON_COLUMNS){
    if(!key.startsWith(prefix))continue;
@@ -508,6 +512,7 @@ function recoverableObligationUniquenessDenial(row:any,obligation:any,consumedCa
 
 function shouldPreserveExisting(row:any, channel:string, personalSource:any, consumedCapabilityChannels:Set<string>,obligation:any=null) {
   if (!row) return false;
+  if(['linkedin_personal','linkedin_company'].includes(channel)&&row.delivery_evidence?.linkedin_document_editorial_repair?.contract==='LINKEDIN-DOCUMENT-COPY-REPAIR-v1')return true;
   if(channel==='blog'&&row.state==='decided'&&row.delivery_evidence?.blog_quality_repair?.token)return true;
   // A consumed daily authority is not proof of a post, but it IS evidence of a
   // possibly attempted provider mutation. Never re-decide or resend until
@@ -560,6 +565,7 @@ Deno.serve(async (req) => {
   let stage = 'materialize-source-backed-candidates';
   let blogRepairClaim:any=null;
   let blogRepair:any=null;
+  let linkedinDocumentRepair:any=null;
   let selectedGeneration: {channel:string; evidence:any}|null = null;
   try {
     // The unscoped bootstrap alone owns materialization; scoped workers share
@@ -600,7 +606,7 @@ Deno.serve(async (req) => {
     stage = 'load-context';
     const [runResult,recResult,rulesResult,governanceResult,existingResult,obligationsResult,mediaProofResult,capabilitiesResult] = await Promise.all([
       db.from('powerhouse_daily_runs').select('run_date').eq('run_date',runDate).maybeSingle(),
-      db.from('powerhouse_content_recommendations').select('recommendation_id,topic_key,target_channel,recommendation_type,priority,reason,evidence,status').eq('run_date',runDate).order('priority',{ascending:false}).limit(50),
+      db.from('powerhouse_content_recommendations').select('recommendation_id,run_date,topic_key,target_channel,recommendation_type,priority,reason,evidence,status').eq('run_date',runDate).order('priority',{ascending:false}).limit(50),
       db.from('bg_schrijfregels').select('regel_id,onderwerp,regel,vertrouwen,status').eq('status','actief').order('vertrouwen',{ascending:false}).order('bijgewerkt_op',{ascending:false}).limit(30),
       db.from('brain_ai_governance_registry').select('model_id,provider,approved,lifecycle_status').eq('tenant_id','canonical').eq('use_case_id','supabase-bg-native-content-generate-v4').maybeSingle(),
       db.from('powerhouse_channel_decisions').select('channel,decision,state,priority,delivery_ref,delivery_evidence').eq('run_date',runDate),
@@ -668,8 +674,11 @@ Deno.serve(async (req) => {
     // another recommendation ID creates the same story and repeated denials.
     // No independently fresh source: leave the original claim blocked and let
     // other channels proceed. The provider uniqueness gate remains mandatory.
+    const personalDocumentRepairSource=priorPersonal?.delivery_evidence?.linkedin_document_editorial_repair?.contract==='LINKEDIN-DOCUMENT-COPY-REPAIR-v1'
+      ?clean(priorPersonal.delivery_evidence.linkedin_document_editorial_repair.source_id):'';
     const eligiblePersonal = recs.filter(validPersonalSource).filter((source:any)=>
-      !personalRejectedSourceIds.includes(clean(source.recommendation_id)));
+      !personalRejectedSourceIds.includes(clean(source.recommendation_id)))
+      .filter((source:any)=>!personalDocumentRepairSource||clean(source.recommendation_id)===personalDocumentRepairSource);
     const personalSource = eligiblePersonal.find((s:any)=>!isStalePersonalSource(s,recentPersonalTypes))
       || null;
     const instagramObligation = obligations.find((o:any) => o.channel === 'instagram') || null;
@@ -773,8 +782,20 @@ Deno.serve(async (req) => {
       console.error('PENDING_READ_FAILED', pendingError.code, pendingError.message, pendingError.details);
       throw new Error(`PENDING_READ_FAILED:${pendingError.code || 'UNKNOWN'}`);
     }
-    const pendingRows=includeOwnedBlogRepair(pendingRowsSnapshot,blogRepair);
-    const pending = selectNextContentChannel(pendingRows, Date.now());
+    // A prior document claim belongs only to its claiming invocation; it must
+    // never be picked by a second tick as ordinary unclaimed generation work.
+    const pendingRows=includeOwnedBlogRepair(pendingRowsSnapshot,blogRepair)
+      .filter((row:any)=>!row.delivery_evidence?.linkedin_document_editorial_repair);
+    let pending = selectNextContentChannel(pendingRows, Date.now());
+    if(!pending){
+      for(const channel of ['linkedin_personal','linkedin_company'].filter(channel=>!channelScope||channelScope===channel)){
+        const repair=await claimLinkedInDocumentCopyRepair(directSql,runDate,channel,{digest,
+          verifySource:(source:any)=>channel==='linkedin_personal'
+            ?clean(source.recommendation_id)===clean(personalSource?.recommendation_id)&&validPersonalSource(source)
+            :recs.some((candidate:any)=>clean(candidate.recommendation_id)===clean(source.recommendation_id))&&recommendationEligible(source,channel)});
+        if(repair.claimed){linkedinDocumentRepair=repair;pending=repair.row;break;}
+      }
+    }
     if (!pending) return json({ok:true,runDate,generated:false,reason:Array.isArray(pendingRows) && pendingRows.length ? 'ALL_PENDING_CHANNELS_IN_BOUNDED_COOLDOWN' : 'NO_PENDING_ARTIFACT',cooldown_channels:Array.isArray(pendingRows)?pendingRows.map((row:any)=>clean(row.channel)):[],executor_capabilities,personal_source_ready:!!personalSource});
     selectedGeneration = {channel:clean(pending.channel),evidence:pending.delivery_evidence||{}};
     if (pending.channel === 'linkedin_personal' && !personalSource) throw new Error('PERSONAL_TRUTH_SOURCE_UNVERIFIED');
@@ -798,6 +819,12 @@ Deno.serve(async (req) => {
     if(pending.channel==='blog'&&blogRepairClaim&&!pinnedRecommendation)throw new Error('BLOG_REPAIR_PINNED_SOURCE_UNAVAILABLE');
     const recommendation = pinnedRecommendation || (['linkedin_company','blog'].includes(pending.channel)
       ? pickRecommendation(recs,pending.channel,requiredRecommendationId?[requiredRecommendationId]:[]):null);
+    if(linkedinDocumentRepair){
+      const exactSource=pending.channel==='linkedin_personal'?personalSource:recommendation;
+      const revision=exactSource?await digest(JSON.stringify({id:clean(exactSource.recommendation_id),reason:exactSource.reason||null,evidence:exactSource.evidence||null})):null;
+      if(clean(exactSource?.recommendation_id)!==linkedinDocumentRepair.claim.source_id||revision!==linkedinDocumentRepair.claim.source_revision)
+        throw new Error('LINKEDIN_DOCUMENT_COPY_REPAIR_SOURCE_DRIFT');
+    }
     const sourceFreshnessFallback = !!requiredRecommendationId && !pinnedRecommendation && !!recommendation;
     if(sourceFreshnessFallback)console.warn('HISTORICAL_SOURCE_FALLBACK',pending.channel);
     if (pending.channel==='instagram_company' && (!instagramWinner || !recommendation)) throw new Error('INSTAGRAM_DAILY_WINNER_LINEAGE_REQUIRED');
@@ -973,6 +1000,7 @@ Deno.serve(async (req) => {
     let originalEditorialInput:any=null;
     let editorialHistoryUnavailable=false;
     let companyImageSource:any=null;
+    let linkedinDocumentSource:any=null;
     if(['linkedin_personal','linkedin_company'].includes(pending.channel)){
       const channel=pending.channel;
       const source=channel==='linkedin_personal'?personalSource:recommendation;
@@ -1001,8 +1029,13 @@ Deno.serve(async (req) => {
           companyImageSource=companyImageIntent({source:current,runDate})
             ||ownedCompanyCardIntent({source:current,runDate,obligations:exactProofs});
         }
+        // Draft eligibility is not media approval. The existing prepare/review/capability
+        // chain must render and independently verify the exact final copy before sending.
+        if(verified&&sourceId&&sourceRevision&&source.run_date===runDate&&source.target_channel===channel
+          &&['suggested','accepted'].includes(clean(source.status)))
+          linkedinDocumentSource={source_id:sourceId,source_revision:sourceRevision};
         const eligibleFormats=executor_capabilities[channel]?.executable===true
-          ? (companyImageSource?['tekstpost','afbeelding']:['tekstpost']) : [];
+          ? ['tekstpost',...(companyImageSource?['afbeelding']:[]),...(linkedinDocumentSource?['carrousel']:[])] : [];
         originalEditorialInput={channel,runDate,at:new Date().toISOString(),posts:posts||[],obligations:exactProofs,source:{channel,verified,sourceId,sourceRevision,eligiblePillars:angles,eligibleFormats}};
       }catch{
         editorialHistoryUnavailable=true;
@@ -1011,9 +1044,14 @@ Deno.serve(async (req) => {
     const companyImageCandidate=companyImageSource&&originalEditorialInput
       &&prepareOriginalLinkedInEditorialDecision({...originalEditorialInput,experimentOwner:'NO_NEW_EXPERIMENT'}).selection?.format==='afbeelding'
       ?companyImageSource:null;
+    const linkedinDocumentCandidate=linkedinDocumentSource&&originalEditorialInput
+      &&prepareOriginalLinkedInEditorialDecision({...originalEditorialInput,experimentOwner:'NO_NEW_EXPERIMENT'}).selection?.format==='carrousel'
+      ?linkedinDocumentSource:null;
     let linkedinLoop:any={state:'NOT_APPLICABLE'};
     try{
-      if(pending.channel==='linkedin_company'){
+      if(linkedinDocumentCandidate){
+        linkedinLoop=await chooseLinkedInDocumentEditorialWindow(directSql,runDate,pending.channel,linkedinDocumentCandidate);
+      }else if(pending.channel==='linkedin_company'){
         linkedinLoop=await chooseCompanyEditorialWindow(directSql,runDate,companyImageCandidate);
       }else if(pending.channel==='linkedin_personal'){
         const lr=await db.rpc('bg_social_lus_cyclus',{p_channel:pending.channel,p_run_date:runDate});
@@ -1021,6 +1059,7 @@ Deno.serve(async (req) => {
       }
     }catch(error){linkedinLoop={state:'SOURCE_UNAVAILABLE',error:String(error instanceof Error?error.message:error).slice(0,200)};}
     const companyImageWindow=linkedinLoop.state==='EDITORIAL_IMAGE_WINDOW';
+    const linkedinDocumentWindow=linkedinLoop.state==='EDITORIAL_DOCUMENT_WINDOW';
     const editorialExperiment=arbitrateOriginalEditorialExperiment({
       channel:pending.channel,linkedinLoop,measured:measuredNextPostTest,creative:creativeExploration
     });
@@ -1029,13 +1068,16 @@ Deno.serve(async (req) => {
     let originalEditorialDecision:any=null;
     if(originalEditorialInput){
       if(!companyImageWindow) originalEditorialInput.source.eligibleFormats=originalEditorialInput.source.eligibleFormats.filter((format:string)=>format!=='afbeelding');
+      if(!linkedinDocumentWindow) originalEditorialInput.source.eligibleFormats=originalEditorialInput.source.eligibleFormats.filter((format:string)=>format!=='carrousel');
       originalEditorialDecision=prepareOriginalLinkedInEditorialDecision({...originalEditorialInput,experimentOwner:editorialExperiment.owner});
     }else if(editorialHistoryUnavailable){
       originalEditorialDecision={contract:'ORIGINAL_LINKEDIN_EDITORIAL_DECISION-v1',channel:pending.channel,runDate,state:'SOURCE_HISTORY_UNAVAILABLE',learningApplied:false,authorizesPublication:false};
     }
     const originalEditorialBrief=originalEditorialDecision?.state==='EDITORIAL_CANDIDATE'?{pillar:originalEditorialDecision.selection.pillar,format:originalEditorialDecision.selection.format,mode:originalEditorialDecision.selection.mode}:null;
     const companyImageForPreparation=originalEditorialBrief?.format==='afbeelding'?companyImageSource:null;
+    const linkedinDocumentForPreparation=originalEditorialBrief?.format==='carrousel'?linkedinDocumentSource:null;
     const companyChecklist=companyImageForPreparation?ownedCompanyCard(companyImageForPreparation):null;
+    if(linkedinDocumentRepair&&!linkedinDocumentForPreparation)throw new Error('LINKEDIN_DOCUMENT_COPY_REPAIR_FORMAT_DRIFT');
 
     const measuredNextPostGuide = measuredNextPostTest?.state==='ELIGIBLE_BOUNDED_NEXT_POST_TEST'
       ? ' Het meegestuurde measured_next_post_test is slechts een te toetsen hypothese uit echte postmetingen. Pas uitsluitend die ene concrete, omkeerbare opening, vraag of CTA als test toe; behoud onderwerp, waarheids- en identiteitsregels. Presenteer dit nooit als bewezen oorzaak, winnaar, garantie of geobserveerde klantomzet. Voorzie geen tweede experimentele verandering.'
@@ -1096,7 +1138,7 @@ Deno.serve(async (req) => {
     if(pending.channel==='linkedin_personal') {
       editorialSystem += ' GESPREKSKWALITEIT — echte inhoud, geen engagementtruc: Maak het verhaal de moeite waard om inhoudelijk op te reageren. Kies ÉÉN natuurlijke discussiekans die past bij de geverifieerde bron: een technische ontwerpafweging waar redelijke vakgenoten anders over kunnen denken, een eerlijke les of fout met ruimte voor een tegenvoorbeeld, een menselijk dilemma waarin lezers zich herkennen, of een concrete grens tussen automatiseren en menselijk beslissen. Schrijf eerst een op zichzelf waardevolle post met herkenbare situatie en een scherpe persoonlijke visie; een oprechte specifieke vraag mag uitsluitend wanneer echte ervaringsantwoorden iets toevoegen, is optioneel en NOOIT standaard aan begin of einde. Geen “wat vinden jullie?”, “herkenbaar?”, “eens?”, “reageer met JA”, “typ X”, likes, tags, deelverzoeken, comment-gated content, nepcontroverse of kunstmatige spanning. Varieer tussen menselijke observatie, persoonlijke ontwerpkeuze, onverwachte maar onderbouwde les, concreet technisch dilemma en af en toe een ervaringsvraag; herhaal geen openings- of slotformule. Geen klantgesprekken, reacties of resultaten verzinnen. Houd privacy en het onderscheid tussen visie, ontwerp en bewezen effect. In een echt privéverhaal mag menselijke herkenning ontstaan zonder geforceerde MKB- of AI-les. Optimaliseer voor echte vakinhoudelijke gesprekken en nuttige tegenvoorbeelden, niet voor kale reactieaantallen. Onderzoek blijft hypothese, nooit algoritmegarantie.';
     }
-    const dailyTextStructure=linkedinDailyTextStructure({channel:pending.channel,runDate,experimentOwner:companyImageWindow?'ORIGINAL_COMPANY_IMAGE_FORMAT':editorialExperiment.owner});
+    const dailyTextStructure=linkedinDailyTextStructure({channel:pending.channel,runDate,experimentOwner:linkedinDocumentWindow?'ORIGINAL_LINKEDIN_DOCUMENT_FORMAT':companyImageWindow?'ORIGINAL_COMPANY_IMAGE_FORMAT':editorialExperiment.owner});
     const textEditorialBrief=linkedinTextEditorialBrief(pending.channel,dailyTextStructure);
     if(textEditorialBrief) {
       editorialSystem += ' Volg de meegegeven redactiebrief voor de huidige tekstpost. Gebruik het posttype, de leesbare vormgeving en het lezersinzicht. Neem interne rubrieknamen en meetdoelen nooit over in de post. Bronregels en gecontroleerde tests hebben voorrang.';
@@ -1106,13 +1148,15 @@ Deno.serve(async (req) => {
     if(pending.channel==='linkedin_personal'||pending.channel==='linkedin_company') {
       editorialSystem += ' Zet bij een nieuwe gedachte een witregel en houd samenhangende zinnen bij elkaar. Kies de opbouw die bij de bron past: een concrete keuze, een korte situatie of een bruikbare les. Laat interne opmerkingen over bronbewijs en goedkeuring en classificatiekoppen voor feit, mening, voorbeeld of gevolg weg uit de openbare tekst. Houd noodzakelijke nuance in gewone zinnen. Formuleer een voorbeeld of verwachte uitkomst waar nodig als mogelijkheid.';
     }
+    if(linkedinDocumentForPreparation) editorialSystem += ' De gekozen carrousel wordt later deterministisch opgebouwd uit exact deze volledig goedgekeurde tekst. Schrijf natuurlijke, zelfstandig leesbare alinea’s met dezelfde eigen auteursblik of hetzelfde ondernemersprobleem. Voeg geen slide-instructies, paginanummers, ontwerplabels, extra feiten of aparte PDF-copy toe.';
+    if(linkedinDocumentRepair) editorialSystem += ' EENMALIG DOCUMENTHERSTEL: herstel alleen de concrete private kopij/layoutfout in linkedin_document_copy_repair. Houd exact dezelfde geverifieerde bron, betekenis en kanaalstem. Gebruik natuurlijke alinea’s met een korte complete openingsgedachte en intacte slotgedachte; splits een te lange gedachte zonder feiten toe te voegen. Gebruik bij een niet-renderbaar teken gewone passende Nederlandse woorden, nooit stilzwijgend schrappen of nieuwe claims. Vul een te korte bron niet met verzonnen inhoud. Noem de foutcode, techniek of herstelopdracht nooit publiek. Dit is nieuwe conceptkopij; alle tekst- en documentreviews moeten opnieuw slagen.';
     if(originalEditorialBrief) editorialSystem += ' Gebruik de meegeleverde original_editorial_strategy als brongebonden redactionele invalshoek voor de tekst. Bij een goedgekeurde afbeelding blijft de tekst zelfstandig begrijpelijk. Voeg geen extra experiment, nieuwe feitelijke claim of verkoopbrug toe. Bestaande waarheids- en reviewregels hebben voorrang. Noem de interne pillar of experimentmodus niet in de openbare tekst.';
     if(companyChecklist) editorialSystem += ' De afbeelding bevat drie vragen over hetzelfde bedrijfsprobleem. Maak de tekst zelfstandig leesbaar en sluit inhoudelijk aan bij company_checklist. Presenteer die vragen als praktische suggesties en verzin geen feiten of resultaten.';
     // Original editor owns the brief; source guidance never overrides hard gates or issues a delivery claim.
     stage = 'artifact-ai';
     if(resolvedMira?.kind==='approved_frozen_library_mapping')resolvedMira=bindMiraGrowthExperiment(resolvedMira,{runDate,measured:measuredNextPostTest,creative:creativeExploration});
     const miraContext=resolvedMira?miraResolvedEvidence(resolvedMira):null;
-    const artifactInput={channel:pending.channel,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
+    const artifactInput={channel:pending.channel,linkedin_document_copy_repair:linkedinDocumentRepair?{failure_code:linkedinDocumentRepair.claim.failure_code,rejected_body:linkedinDocumentRepair.rejected_body,source_id:linkedinDocumentRepair.claim.source_id,source_revision:linkedinDocumentRepair.claim.source_revision}:null,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
       editorial_council:editorialCouncil,commercial_feedback:commercialFeedback,verified_brand_content_learnings:verifiedBrandLearnings,measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,tracking_url:companyTrackingUrl,recent_company_posts:pending.channel==='linkedin_company'?recentCompanyPosts.map(x=>x.slice(0,850)).slice(0,15):null,recent_personal_post_patterns:pending.channel==='linkedin_personal'?recentPersonalPosts.map(x=>({opening:x.slice(0,180),ending:x.slice(-180)})).slice(0,12):null,verified_personal_source:pending.channel==='linkedin_personal'?personalSource:null,entrepreneur_problem_sources:personalBuilder?personalEntrepreneurProblemSources:null,entrepreneur_problem_context_status:personalBuilder?(personalEntrepreneurProblemSources.length?'SOURCE_CONTEXT_ONLY':'NO_VALID_EXTERNAL_CONTEXT'):null,instagram_media_proof:pending.channel==='instagram_company'?instagramProof:null,active_rules:rules};
     if(pending.channel==='linkedin_personal'){
       // Prevent commercial and brand intelligence from contaminating a verified life story.
@@ -1279,6 +1323,9 @@ Deno.serve(async (req) => {
       daily_text_structure_draft:dailyTextStructure?.key||null,
       linkedin_text_editorial_brief_draft:textEditorialBrief,
       ...(companyImageForPreparation?{linkedin_image_preparation_intent:companyImageForPreparation}:{}),
+      ...(linkedinDocumentForPreparation?{linkedin_document_preparation_intent:{contract:'LINKEDIN-APPROVED-COPY-DOCUMENT-INTENT-v1',
+        ...linkedinDocumentForPreparation,run_date:runDate,channel:pending.channel,final_text_hash:finalTextHash,
+        template_version:'LINKEDIN-APPROVED-COPY-PDF-v1',editorial_format:'carrousel'}}:{}),
       measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,personal_observational_length_draft:personalObservational&&generationProvider!=='approved-frozen-source'?personalLengthDraftReceipt(personalLengthDecision,bodyText):null,source_freshness_fallback:sourceFreshnessFallback,
       blog_quality_repair:blogRepairClaim?{contract:blogRepairClaim.contract,rejected_body_sha256:blogRepairClaim.rejected_body_sha256,rejection_codes:blogRepairClaim.rejection_codes,recommendation_id:blogRepairClaim.recommendation_id,requested_at:blogRepairClaim.requested_at,quality_review_id:blogRepairClaim.quality_review?.review_id||null}:null,seo_slug:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.seo_slug||null:null,
       recommendation_id:recommendation?.recommendation_id||null,
@@ -1291,7 +1338,10 @@ Deno.serve(async (req) => {
       daily_winner_score_version:pending.channel==='instagram_company'?instagramWinner?.score_version||null:pending.delivery_evidence?.daily_winner_score_version||null,
       daily_winner_format:pending.channel==='instagram_company'?instagramWinner?.selected_format||null:pending.delivery_evidence?.daily_winner_format||null,
       identity_gate_evidence:personalEvidence,instagram_media_proof:instagramEvidence},updated_at:new Date().toISOString()};
-    if(pending.channel==='blog'&&blogRepairClaim){
+    if(linkedinDocumentRepair){
+      await persistLinkedInDocumentCopyRepair(directSql,runDate,pending.channel,linkedinDocumentRepair,artifactPayload,decisionPayload,{digest,
+        verifySource:(source:any)=>pending.channel==='linkedin_personal'?validPersonalSource(source):recommendationEligible(source,pending.channel)});
+    }else if(pending.channel==='blog'&&blogRepairClaim){
       await persistRepairedBlog(db,runDate,blogRepairClaim,artifactPayload,decisionPayload);
     }else{
       const aw=await db.from('powerhouse_content_artifacts').upsert(artifactPayload);if(aw.error)throw new Error('ARTIFACT_WRITE_FAILED');
@@ -1304,7 +1354,10 @@ Deno.serve(async (req) => {
     // A failed text generation has no provider publication side-effect. Cool down only
     // that channel, so another due channel can progress without lowering any content,
     // identity, authorization or publication gate. The canonical executor stays active.
-    if (stage === 'artifact-ai' && selectedGeneration) {
+    if(linkedinDocumentRepair){
+      try{await failLinkedInDocumentCopyRepair(directSql,runDate,linkedinDocumentRepair.row.channel,linkedinDocumentRepair,message);}
+      catch(repairError){console.error('LINKEDIN_DOCUMENT_COPY_REPAIR_BLOCK_WRITE_FAILED',clean((repairError as Error)?.message));}
+    }else if (stage === 'artifact-ai' && selectedGeneration) {
       try {
         const prior = selectedGeneration.evidence?.artifact_generation_failure;
         const failure = contentGenerationCooldown(message, Date.now(), Number(prior?.attempts||0));

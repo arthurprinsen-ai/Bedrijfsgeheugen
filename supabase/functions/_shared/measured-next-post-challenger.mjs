@@ -207,6 +207,12 @@ export function arbitrateOriginalEditorialExperiment({channel,linkedinLoop,measu
    creative:suppressCreative('ORIGINAL_LINKEDIN_EXPERIMENT_PREEMPTS_NEW_EXPLORATION'),
    max_distinct_experimental_copy_changes:1,causal_effect_proven:false
  };
+  if(['linkedin_personal','linkedin_company'].includes(channel)&&linkedinLoop?.state==='EDITORIAL_DOCUMENT_WINDOW')return {
+    owner:'NO_NEW_EXPERIMENT',experiment_id:null,
+    measured:suppressMeasured('KEEP_APPROVED_COPY_DOCUMENT_AS_ONLY_FORMAT_CHANGE'),
+    creative:suppressCreative('KEEP_APPROVED_COPY_DOCUMENT_AS_ONLY_FORMAT_CHANGE'),
+    max_distinct_experimental_copy_changes:0,causal_effect_proven:false
+  };
  if(channel==='linkedin_company'&&linkedinLoop?.state==='EDITORIAL_IMAGE_WINDOW')return {
    owner:'NO_NEW_EXPERIMENT',experiment_id:null,
    measured:suppressMeasured('KEEP_COMPANY_IMAGE_AS_ONLY_FORMAT_CHANGE'),
