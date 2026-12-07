@@ -1,0 +1,57 @@
+{
+  "fingerprint": "powerhouse|learning-evaluation|postgres17-local-test-service|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "existing protected BRAIN delivery / BG169",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original Required preflight, protected admission and skill-projection jobs execute changed-learning evaluations on separate runners. A PostgreSQL service in the existing lease replay job cannot serve those runners. The trusted main delivery workflow also invokes its own reusable admission workflow, so candidate-only service configuration cannot bootstrap a database-backed learning requirement.",
+  "prevention_rule": "Provide the same isolated PostgreSQL 17 test service in each existing job that evaluates changed learning. Expose its local test URL only to the original evaluation step through ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL. Preserve the compiler, required modes, admission conditions, protected-main workflow authority, permissions, test commands and evidence gates. Land this configuration through the original protected chain before a learning record requires the new database-backed regression.",
+  "compiler": {
+    "failure_class": "CI_TEST_SERVICE_UNAVAILABLE",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-learning-canonicalization-gate-v1.test.mjs",
+      "tests/brain-required-admission-learning-gate-v1.test.mjs",
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs",
+      "tests/brain-skill-projection-exact-replay-20261127.test.mjs"
+    ],
+    "scope_reason": "The change configures the execution environment of existing protected admission and learning-security gates. It therefore requires the original CI_SECURITY_GATE with historical replay, shadow and canary. All three modes use existing regressions that need no new PostgreSQL adapter. Production authentication implementations, secrets, token permissions, deployment writers and database authority remain unchanged.",
+    "coverage": [
+      "original compiler keeps required replay and security-sensitive shadow/canary precedence",
+      "protected admission evaluates learning before reporting success",
+      "actual dependency-install shell preserves fail-closed admission evidence",
+      "skill projection requires exact native flight and complete evaluation evidence",
+      "workflow structural comparison permits only the local service and evaluation-step test URL"
+    ],
+    "unchanged_regressions": true,
+    "database_service_execution_proof": "The original native CI must start and health-check postgres:17. This configuration release does not add or claim execution of the subsequent technical-audit PostgreSQL regression.",
+    "shadow": [
+      "tests/brain-learning-canonicalization-gate-v1.test.mjs",
+      "tests/brain-required-admission-learning-gate-v1.test.mjs",
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs",
+      "tests/brain-skill-projection-exact-replay-20261127.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-learning-canonicalization-gate-v1.test.mjs",
+      "tests/brain-required-admission-learning-gate-v1.test.mjs",
+      "tests/brain-admission-learning-dependency-bootstrap-20261130.test.mjs",
+      "tests/brain-skill-projection-exact-replay-20261127.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "changed_workflows": [
+      ".github/workflows/required-test.yml",
+      ".github/workflows/powerhouse-delivery-hygiene.yml",
+      ".github/workflows/powerhouse-skill-projection.yml"
+    ],
+    "production_verified": false,
+    "remaining_proof": "Protected merge and original native evaluation/projection receipts are required. The later technical-audit receipt change must independently pass its actual PostgreSQL adapter, security-sensitive evaluations and production acceptance."
+  }
+}
