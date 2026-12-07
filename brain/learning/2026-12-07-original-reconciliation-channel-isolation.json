@@ -1,0 +1,41 @@
+{
+  "fingerprint": "powerhouse|content-reconciliation|personal-identity-rolls-back-company-proof|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "agent-integration-engineer",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original daily content reconciler uses one transaction for independent channels. The personal LinkedIn identity trigger aborts that transaction and rolls back company URL reconciliation despite exact existing company publication receipts.",
+  "prevention_rule": "Within the original reconciler, isolate only the exact existing personal identity P0001 denial in its own channel subtransaction, restore rolled-back channel counters, retain a durable unhealthy receipt, and propagate every unexpected error. Preserve original IDs, publisher authority and independent proof gates.",
+  "compiler": {
+    "failure_class": "CROSS_CHANNEL_IDENTITY_DENIAL_ROLLBACK",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-reconciliation-channel-isolation-20261207.test.mjs"
+    ],
+    "database_engine": "PostgreSQL 17.5, isolated PGlite 0.3.14",
+    "real_database_tests": "3 passed, 0 failed, 0 skipped",
+    "coverage": [
+      "original rollback reproduced",
+      "five synthetic company identities survive personal denial",
+      "personal row and guard unchanged",
+      "unknown SQL errors propagate",
+      "same denial on another channel propagates",
+      "rolled-back counters restored",
+      "exact migration repeat and service-only ACL preserved"
+    ],
+    "database_test_requirement": "Set ORIGINAL_RECONCILE_TEST_DATABASE_URL with psql or ORIGINAL_RECONCILE_TEST_PGLITE_MODULE. A default skipped database case is not runtime verification."
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "reviewed_main_sha": "6eb33a53cf2e5e325e79baddfaf3a03f515f9fcb",
+    "original_function_md5": "8159ced3fe497497d47eea817c0d6d10",
+    "candidate_function_md5": "8b53c3301e9ac56699185e0d1b491e79",
+    "production_verified": false,
+    "fixture_scope": "Isolated synthetic PostgreSQL fixture; no production records or provider requests.",
+    "remaining_proof": "Protected native checks and preview, migration application, function and ACL readback, and an original scheduled execution receipt."
+  }
+}
