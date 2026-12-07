@@ -49,6 +49,8 @@ jobs:
         run: node tools/site-shell/test-live-contract.mjs
       - name: Test live SEO order contract
         run: node --test tests/seo-order-live-readback.test.mjs
+      - name: Test production audit identity and failure evidence
+        run: node --test tests/brain-canonical-seo-proof-identity-20261207.test.mjs
 
   production-readback:
     if: github.event_name != 'pull_request'
@@ -80,7 +82,7 @@ jobs:
               delta="$(git diff --name-only "$observed...$HEAD_COMMIT")"
               safe="$(printf '%s\n' "$delta" | node --input-type=module -e '
                 import fs from "node:fs";
-                const paths=fs.readFileSync(0,"utf8").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+                const paths=fs.readFileSync(0,"utf8").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
                 // Canonical Netlify source-of-truth: browser verifiers and skills
                 // are governance, not deployed website/runtime artifacts.
                 // Preserve the exact deployed commit when the delta is governance-only.
@@ -99,7 +101,8 @@ jobs:
           echo "accepted_runtime_commit=$accepted" >> "$GITHUB_OUTPUT"
           echo "runtime_mode=$mode" >> "$GITHUB_OUTPUT"
           echo "RUNTIME_APPLICABILITY mode=$mode head=$HEAD_COMMIT live=${observed:-none} accepted=$accepted"
-      - name: Wait for exact Netlify production commit and verify canonical shell + SEO order engine
+      - id: production
+        name: Wait for exact Netlify production commit and verify canonical shell + SEO order engine
         env:
           EXPECTED_COMMIT: ${{ steps.runtime.outputs.accepted_runtime_commit }}
         run: |
@@ -120,6 +123,7 @@ jobs:
               supersession_json="$(node tools/site-shell/production-supersession.mjs --expected "$EXPECTED_COMMIT" --observed "$observed_commit" 2>/dev/null || true)"
               supersession_ok="$(node -e 'try{const x=JSON.parse(process.argv[1]);process.stdout.write(String(x.ok===true))}catch{process.stdout.write("false")}' "$supersession_json")"
               if [ "$supersession_ok" = "true" ]                 && EXPECTED_COMMIT="$observed_commit" node tools/site-shell/check-live-production.mjs                 && node tools/seo-order-engine/live-readback.mjs                 && [ "$growth_status" = "405" ]; then
+                echo "observed_production_commit=$observed_commit" >> "$GITHUB_OUTPUT"
                 echo "Production shell + SEO order + growth endpoint readback green; expected=${EXPECTED_COMMIT} observed=${observed_commit} supersession=${supersession_json}"
                 exit 0
               fi
@@ -134,20 +138,30 @@ jobs:
           EXPECTED_COMMIT="$observed_commit" node tools/site-shell/check-live-production.mjs
           node tools/seo-order-engine/live-readback.mjs
           test "$(curl -sS -o /tmp/growth-health.txt -w '%{http_code}' https://www.bedrijfsgeheugen.nl/api/growth-event || true)" = "405"
+          echo "observed_production_commit=$observed_commit" >> "$GITHUB_OUTPUT"
       - name: Install production visual readback browser
         run: |
           PLAYWRIGHT_PACKAGE=playwright@1.61.0 bash tools/ci/install-chromium.sh
       - name: Verify every public production page is visibly rendered
         env:
+          EXPECTED_COMMIT: ${{ steps.production.outputs.observed_production_commit }}
           UI_VR_BASE_URL: https://www.bedrijfsgeheugen.nl
           UI_VR_ROUTE_CONCURRENCY: '2'
           UI_VR_VIEWPORT_CONCURRENCY: '1'
         run: timeout --signal=TERM --kill-after=30s 10m node tools/site-shell/standalone-visibility-check.mjs
       - name: Production UI visual regression readback
         env:
-          EXPECTED_COMMIT: ${{ steps.runtime.outputs.accepted_runtime_commit }}
+          EXPECTED_COMMIT: ${{ steps.production.outputs.observed_production_commit }}
           UI_VR_BASE_URL: https://www.bedrijfsgeheugen.nl
         run: node tools/site-shell/ui-visual-regression/browser-check.mjs
+      - name: Retain original production technical SEO report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitewide-seo-health-production-${{ github.sha }}
+          path: .artifacts/sitewide-seo-health-report.json
+          include-hidden-files: true
+          if-no-files-found: warn
       - name: Upload production visual regression diagnostics
         if: always()
         uses: actions/upload-artifact@v4
