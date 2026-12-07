@@ -3,16 +3,57 @@
  * No Ahrefs proprietary index or 170-rule parity is claimed.
  */
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 
 // Reusable workflows can check out a candidate different from GITHUB_SHA.
 // Read the actual scanner checkout; a caller/trigger SHA is not a fallback.
 export function readAuditSourceSha(cwd=new URL('../../',import.meta.url)){
+  const diagnostic=(status,reason,scopedRetry=false)=>console.warn('AUDIT_SOURCE_IDENTITY '+JSON.stringify({
+    status,reason,scoped_retry:scopedRetry
+  }));
+  let checkout;
+  try{checkout=realpathSync(cwd);}catch{
+    diagnostic('UNKNOWN','CHECKOUT_PATH_UNAVAILABLE');
+    return 'UNKNOWN';
+  }
+  const failureReason=error=>{
+    const stderr=String(error?.stderr||'');
+    if(error?.status===128&&stderr.split(/\r?\n/).includes(`fatal: detected dubious ownership in repository at '${checkout}'`))
+      return 'GIT_OWNERSHIP_DENIED';
+    if(/(?:^|\n)fatal: not a git repository(?:\s|:)/.test(stderr))return 'GIT_REPOSITORY_MISSING';
+    if(error?.code==='ENOENT')return 'GIT_UNAVAILABLE';
+    if(error?.code==='ETIMEDOUT')return 'GIT_READ_TIMEOUT';
+    if(error?.code==='ENOBUFS')return 'GIT_OUTPUT_LIMIT';
+    return 'GIT_READ_FAILED';
+  };
+  const read=scoped=>execFileSync('git',[
+    ...(scoped?['-c',`safe.directory=${checkout}`]:[]),'rev-parse','--verify','HEAD'
+  ],{cwd:checkout,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:5000,maxBuffer:4096}).trim();
+  let sha,scopedRetry=false;
   try{
-    const sha=execFileSync('git',['rev-parse','--verify','HEAD'],{
-      cwd,encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:5000
-    }).trim();
-    return /^[0-9a-f]{40}$/.test(sha)?sha:'UNKNOWN';
-  }catch{return 'UNKNOWN';}
+    sha=read(false);
+  }catch(error){
+    const reason=failureReason(error);
+    let workspaceMatches=false;
+    if(reason==='GIT_OWNERSHIP_DENIED'&&process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_WORKSPACE){
+      try{workspaceMatches=realpathSync(process.env.GITHUB_WORKSPACE)===checkout;}catch{}
+    }
+    if(!workspaceMatches){diagnostic('UNKNOWN',reason);return 'UNKNOWN';}
+    // checkout@v5 trusts this exact workspace in temporary Git configuration,
+    // then removes it. Reuse that same scope for one read-only metadata command.
+    // No persistent/global trust, wildcard, other repository or SHA fallback.
+    scopedRetry=true;
+    try{sha=read(true);}catch(retryError){
+      diagnostic('UNKNOWN',failureReason(retryError),scopedRetry);
+      return 'UNKNOWN';
+    }
+  }
+  if(!/^[0-9a-f]{40}$/.test(sha)){
+    diagnostic('UNKNOWN','INVALID_GIT_HEAD',scopedRetry);
+    return 'UNKNOWN';
+  }
+  if(scopedRetry)diagnostic('RECOVERED','EXACT_WORKSPACE_GIT_OWNERSHIP',true);
+  return sha;
 }
 
 export const SEO_AUDIT_VERSION='sitewide-seo-health-v2-20261124';

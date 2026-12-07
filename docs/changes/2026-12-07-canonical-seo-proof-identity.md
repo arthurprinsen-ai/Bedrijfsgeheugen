@@ -16,7 +16,9 @@ Na succesvolle bestaande shell-, SEO-order- en endpointcontroles geeft de workfl
 
 Het rapport behoudt de oorspronkelijke on-page-regels, score, waarschuwingen en grenzen. `on_page_status` beschrijft die begrensde regels; `browser_audit` bevat de volledige viewportdekking en fouten. Een mobiele fout kan daardoor naast volledige desktopdekking bestaan, terwijl de totale audit `BROWSER_AUDIT_FAILED` blijft. Previewdiagnostiek krijgt geen productie-identiteitsclaim.
 
-De bestaande workflow bewaart het exacte `.artifacts/sitewide-seo-health-report.json` ook wanneer een latere controle faalt. Voor uitsluitend dit bestandspad staat `include-hidden-files` aan; [het oorspronkelijke upload-actioncontract](https://github.com/actions/upload-artifact/blob/v4/action.yml) sluit verborgen bestanden standaard uit. Het artifact bevat diagnostiek van openbare pagina's en bron-/release-identiteit; de upload omvat geen cookies, omgevingsvariabelen, browserprofielen of authenticatiegegevens. Er komt geen nieuwe uitvoerder, queue of planning.
+De bestaande workflow bewaart het exacte `.artifacts/sitewide-seo-health-report.json` ook wanneer een latere controle faalt. Voor uitsluitend dit bestandspad staat `include-hidden-files` expliciet aan. De retentiefix is het juiste rapportpad; deze instelling is geen claim dat een expliciet bestandspad zonder die vlag altijd wordt uitgesloten. Het artifact bevat diagnostiek van openbare pagina's en bron-/release-identiteit; de upload omvat geen cookies, omgevingsvariabelen, browserprofielen of authenticatiegegevens. Er komt geen nieuwe uitvoerder, queue of planning.
+
+De Git-readback bewaart een begrensde reden wanneer de checkoutidentiteit niet leesbaar is. Bij exact herkende Git-ownershipweigering binnen de werkelijke bestaande Actions-workspace mag één read-only commando diezelfde directory expliciet vertrouwen. Dit schrijft geen Git-configuratie, vertrouwt geen andere directory en neemt geen SHA uit de workflowomgeving over. Een echte Git-regressie reproduceert die weigering; de concrete historische containerexception was niet gelogd en wordt hiermee niet achteraf als bewezen oorzaak voorgesteld.
 
 ## Verificatie
 
@@ -28,7 +30,7 @@ De rapporttests gebruiken de werkelijk aangeroepen rapportfunctie. Zij bewaken g
 node --test tests/brain-canonical-seo-proof-identity-20261207.test.mjs tests/brain-sitewide-seo-health-score-20261112.test.mjs tests/brain-sitewide-seo-audit-intelligence-20261112.test.mjs
 ```
 
-Lokaal resultaat: 34 geslaagd, geen mislukkingen en geen overgeslagen cases. De nieuwe regressie draait ook binnen de oorspronkelijke contractjob. Er is hiermee nog geen productie-audit uitgevoerd.
+Lokaal resultaat: 38 geslaagd, geen mislukkingen en geen overgeslagen cases. Dit omvat een echte Git-ownershipweigering, een andere workspace, een andere Git-fout, ontbrekende repository en behoud van configuratie en bronidentiteit. De nieuwe regressie draait ook binnen de oorspronkelijke contractjob. Er is hiermee nog geen productie-audit uitgevoerd.
 
 ## Productieacceptatie
 

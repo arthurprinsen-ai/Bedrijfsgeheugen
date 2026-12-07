@@ -8,7 +8,9 @@ De bestaande browsersweep neemt alle viewportfouten op in het oorspronkelijke SE
 
 De onafhankelijke review verduidelijkte dat een herbruikbare workflow een andere kandidaat kan uitchecken dan haar triggercommit. De checker leest daarom de echte Git-checkoutidentiteit; een synthetische Git-regressie bewaakt dat verschil. Voor het exacte rapport in `.artifacts` staat hidden-file-upload expliciet aan.
 
-De regressie voert de echte workflow-shellbody met de bestaande pathpolicy uit en controleert de werkelijk gebruikte rapportfunctie met synthetische fixtures. Samen met de bestaande relevante SEO-tests zijn 34 tests geslaagd zonder skips.
+Een echte Git-regressie reproduceert een ownershipweigering voor een checkout met een bekende commit. Alleen bij die exacte weigering binnen dezelfde bestaande Actions-workspace mag één metadata-read die ene directory vertrouwen. Andere fouten blijven onbekend met begrensde diagnostiek. De wijziging schrijft geen Git-configuratie en gebruikt geen trigger-SHA als vervanging. De oorspronkelijke historische containerexception was niet gelogd; de volgende native run moet de werkelijke bronidentiteit bevestigen.
+
+De regressie voert de echte workflow-shellbody met de bestaande pathpolicy uit en controleert de werkelijk gebruikte rapportfunctie met synthetische fixtures. Samen met de bestaande relevante SEO-tests zijn 38 tests geslaagd zonder skips.
 
 Machineleesbare preventieregel: `brain/learning/2026-12-07-canonical-seo-proof-identity.json`. Technische toelichting: `docs/changes/2026-12-07-canonical-seo-proof-identity.md`.
 

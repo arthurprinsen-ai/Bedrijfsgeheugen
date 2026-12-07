@@ -15,12 +15,14 @@
     "historical_replay": [
       "tests/brain-canonical-seo-proof-identity-20261207.test.mjs"
     ],
-    "tests": "34 passed, 0 failed, 0 skipped",
+    "tests": "38 passed, 0 failed, 0 skipped",
     "coverage": [
       "actual workflow shell body with the original deployment-path policy",
       "LF and CRLF governance-only and mixed runtime deltas",
       "full known ancestor and failed delta read",
       "actual Git checkout SHA when reusable workflow trigger SHA differs",
+      "real Git ownership denial recovered only for the exact existing Actions workspace without configuration writes",
+      "other Git errors and missing source identity remain unknown with bounded diagnostics",
       "exact report path retained with hidden-file upload enabled",
       "checker SHA distinct from observed production SHA",
       "mobile navigation failure despite complete desktop SEO coverage",

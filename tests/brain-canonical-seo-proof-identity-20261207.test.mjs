@@ -98,6 +98,93 @@ test('audit source is the actual checkout even when the reusable workflow trigge
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+function withSourceIdentityFixture(callback,{commit=true}={}){
+  const directory=mkdtempSync(join(tmpdir(),'canonical-seo-private-source-'));
+  const environment={...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(directory,'isolated-global-config'),
+    GIT_CONFIG_COUNT:'0',GIT_CONFIG_PARAMETERS:'',GIT_TEST_ASSUME_DIFFERENT_OWNER:'0',
+    GITHUB_ACTIONS:'true',GITHUB_WORKSPACE:directory,GITHUB_SHA:checkerSha,COMMIT_REF:otherSha};
+  try{
+    const commands=[['init']];
+    if(commit)commands.push(['-c','user.name=Synthetic audit fixture','-c','user.email=audit@example.invalid',
+      '-c','commit.gpgsign=false','commit','--allow-empty','-m','Synthetic checkout identity']);
+    for(const args of commands){
+      const result=spawnSync('git',args,{cwd:directory,encoding:'utf8',env:environment,timeout:10000});
+      assert.equal(result.status,0,result.stderr);
+    }
+    const checkout=commit?spawnSync('git',['rev-parse','HEAD'],{cwd:directory,encoding:'utf8',env:environment}).stdout.trim():null;
+    const config=readFileSync(join(directory,'.git','config'),'utf8');
+    callback({directory,environment,checkout,config});
+  }finally{rmSync(directory,{recursive:true,force:true});}
+}
+
+function readSourceIdentityInChild(directory,environment,expectedSha='UNKNOWN'){
+  const moduleUrl=new URL('../tools/site-shell/seo-health-score.mjs',import.meta.url).href;
+  const result=spawnSync(process.execPath,['--input-type=module','-e',
+    'const {readAuditSourceSha}=await import(process.argv[1]); const {pathToFileURL}=await import("node:url"); process.stdout.write(readAuditSourceSha(pathToFileURL(process.argv[2])));',
+    moduleUrl,directory],{encoding:'utf8',env:environment,timeout:10000});
+  assert.ifError(result.error);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout,expectedSha);
+  assert.ok(!result.stderr.includes(directory),'Diagnostic must not disclose a workspace path');
+  assert.ok(!result.stderr.includes('fatal:'),'Diagnostic must not copy raw Git stderr');
+  const lines=result.stderr.trim().split('\n');
+  assert.equal(lines.length,1,'One bounded source identity diagnostic is expected');
+  assert.ok(lines[0].startsWith('AUDIT_SOURCE_IDENTITY '),result.stderr);
+  const diagnostic=JSON.parse(lines[0].slice('AUDIT_SOURCE_IDENTITY '.length));
+  assert.deepEqual(Object.keys(diagnostic).sort(),['reason','scoped_retry','status']);
+  return{sha:result.stdout,diagnostic};
+}
+
+test('source identity recovers the exact Actions workspace after a real Git ownership denial only',()=>{
+  withSourceIdentityFixture(({directory,environment,checkout,config})=>{
+    // Git's own ownership regression switch exercises its real refusal path.
+    // https://github.com/git/git/blob/v2.43.0/t/t0033-safe-directory.sh
+    const deniedEnv={...environment,GIT_TEST_ASSUME_DIFFERENT_OWNER:'1'};
+    const denied=spawnSync('git',['rev-parse','--verify','HEAD'],{cwd:directory,encoding:'utf8',env:deniedEnv});
+    assert.equal(denied.status,128);
+    assert.match(denied.stderr,/detected dubious ownership/);
+    const result=readSourceIdentityInChild(directory,deniedEnv,checkout);
+    assert.equal(result.sha,checkout);
+    assert.notEqual(result.sha,checkerSha);
+    assert.deepEqual(result.diagnostic,{status:'RECOVERED',reason:'EXACT_WORKSPACE_GIT_OWNERSHIP',scoped_retry:true});
+    assert.equal(readFileSync(join(directory,'.git','config'),'utf8'),config);
+    assert.throws(()=>readFileSync(environment.GIT_CONFIG_GLOBAL),{code:'ENOENT'});
+  });
+});
+
+test('source identity refuses ownership recovery for a mismatching workspace or outside Actions',()=>{
+  withSourceIdentityFixture(({directory,environment,config})=>{
+    for(const overrides of [{GITHUB_WORKSPACE:tmpdir()},{GITHUB_ACTIONS:'false'}]){
+      const result=readSourceIdentityInChild(directory,{...environment,GIT_TEST_ASSUME_DIFFERENT_OWNER:'1',...overrides});
+      assert.equal(result.sha,'UNKNOWN');
+      assert.deepEqual(result.diagnostic,{status:'UNKNOWN',reason:'GIT_OWNERSHIP_DENIED',scoped_retry:false});
+    }
+    assert.equal(readFileSync(join(directory,'.git','config'),'utf8'),config);
+    assert.throws(()=>readFileSync(environment.GIT_CONFIG_GLOBAL),{code:'ENOENT'});
+  });
+});
+
+test('source identity never retries another Git error or uses a trigger SHA as source',()=>{
+  withSourceIdentityFixture(({directory,environment,config})=>{
+    const denied=spawnSync('git',['rev-parse','--verify','HEAD'],{cwd:directory,encoding:'utf8',env:environment});
+    assert.notEqual(denied.status,0);
+    assert.doesNotMatch(denied.stderr,/detected dubious ownership/);
+    const result=readSourceIdentityInChild(directory,environment);
+    assert.equal(result.sha,'UNKNOWN');
+    assert.deepEqual(result.diagnostic,{status:'UNKNOWN',reason:'GIT_READ_FAILED',scoped_retry:false});
+    assert.equal(readFileSync(join(directory,'.git','config'),'utf8'),config);
+  },{commit:false});
+});
+
+test('source identity reports a missing repository without raw stderr, paths or an environment SHA fallback',()=>{
+  withSourceIdentityFixture(({directory,environment})=>{
+    rmSync(join(directory,'.git'),{recursive:true,force:true});
+    const result=readSourceIdentityInChild(directory,environment);
+    assert.equal(result.sha,'UNKNOWN');
+    assert.deepEqual(result.diagnostic,{status:'UNKNOWN',reason:'GIT_REPOSITORY_MISSING',scoped_retry:false});
+  });
+});
+
 test('original production upload retains only the actual hidden-directory SEO report after failure',()=>{
   const start=workflow.indexOf('      - name: Retain original production technical SEO report\n');
   assert.notEqual(start,-1);
