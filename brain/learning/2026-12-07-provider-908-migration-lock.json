@@ -1,0 +1,41 @@
+{
+  "fingerprint": "delivery|supabase|provider-908-exact-lock|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "original Supabase migration inventory owner",
+  "root_cause": "After the original protected migration is applied, the canonical Git lock must record its independently verified native version and name before dependent delivery can rely on current source/provider parity.",
+  "prevention_rule": "After each original protected provider apply, read the complete native version/name inventory and exact applied SQL, preserve the immutable lock prefix and metadata, append only independently verified applied identities, and capture the actual observation time through the same protected source-only lineage. Retain the existing preview, CI and original terminal proof gates.",
+  "compiler": {
+    "failure_class": "PROVIDER_MIGRATION_HISTORY_DRIFT",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/supabase-migration-history-integrity.test.mjs",
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs",
+      "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "related_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "source_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6372",
+    "source_merge_sha": "c152271eaa34dfc64958be280288131b67f1f2e9",
+    "source_migration": "supabase/migrations/20261207074500_original_reconciliation_channel_isolation_v1.sql",
+    "source_sha256": "badb92e408750bf8b5bd354fb533334f8fa05cb184ade57866a921fd9071381f",
+    "native_inventory_count": 908,
+    "native_inventory_md5": "6d871ef7065ff116257dd23cfe022a87",
+    "inventory_digest_encoding": "UTF-8 newline-joined version:name pairs in ascending version order; no trailing newline",
+    "native_observed_at": "2026-12-07T08:05:19.465391Z",
+    "matching_provider_statements": 5,
+    "statement_equivalence": "All five native SQL statements match reviewed source; quoted bodies are exact, external whitespace/comments are normalized.",
+    "sql_token_digest_sha256": "7ff523be2bee3095faca9354e162b0b7162b400a0afd47acf754489848c11c06",
+    "installed_function_md5": "8b53c3301e9ac56699185e0d1b491e79",
+    "immutable_prefix_preserved": true,
+    "native_migration_identity_verified": true,
+    "runtime_outcomes_claimed": false,
+    "protected_followup_acceptance": "PENDING"
+  }
+}
