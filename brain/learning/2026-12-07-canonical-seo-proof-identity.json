@@ -31,12 +31,13 @@
       "preview evidence never claims production identity",
       "existing deterministic SEO rules and unknown external measurements retained"
     ],
-    "fixture_scope": "Synthetic commit identities and local Git/curl I/O fixtures; no production browser run or provider mutation."
+    "fixture_scope": "Synthetic commit identities and local Git/curl I/O fixtures; no production browser run or provider mutation.",
+    "diagnostic_validation": "Syntax check and one execution of the actual observer callback with bounded DOM fixtures; attribution caps, largest-entry retention and failure-tolerant CLS accumulation verified. This is diagnostic validation, not a browser or layout repair claim."
   },
   "evidence": {
     "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
     "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
-    "reviewed_main_sha": "6d991c11df58f94a30a7d475153df4a733c047cc",
+    "reviewed_main_sha": "710d8b440f1985dc7d9bafeaa360276e2bdbe2e5",
     "original_workflow": ".github/workflows/canonical-brand-shell-live-readback.yml",
     "production_verified": false,
     "remaining_proof": "Protected native checks and release, then the original production audit on stable production, independent native artifact digest/source/run/deployment verification, and an exact original consumer receipt."

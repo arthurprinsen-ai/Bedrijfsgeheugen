@@ -170,6 +170,7 @@ async function readVisibleState(page, url, navigationResponse) {
                   cls: Number(window.__bgCls || 0),
                   clsSources: Array.isArray(window.__bgClsSources) ? window.__bgClsSources.slice(-8) : [],
                   layoutShifts: Array.isArray(window.__bgLayoutShifts) ? window.__bgLayoutShifts.slice(0, 12) : [],
+                  clsContext: window.__bgClsContext || null,
                 };
       });
       const headers = await navigationResponse.headers();
@@ -203,6 +204,9 @@ let hrefRoutesChecked = 0;
 const seoPages = [];
 const seoIntelligencePages = [];
 const browserObservations = [];
+const clsDiagnostics = [];
+const clsDiagnosticLimit = 24;
+let clsDiagnosticsOmitted = 0;
 try {
   const runViewport = async viewport => {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
@@ -215,6 +219,73 @@ try {
           window.__bgCls = 0;
           window.__bgClsSources = [];
           window.__bgLayoutShifts = [];
+          window.__bgClsContext = { baseline: null, largest: null, fontEvents: [], fontEventsTruncated: false };
+          const observedTime = () => Number(performance.now().toFixed(1));
+          const captureContext = trigger => {
+            try {
+              const fontStates = [];
+              const seenFonts = new Set();
+              for (const font of document.fonts || []) {
+                const state = {
+                  family: String(font.family || '').slice(0, 100),
+                  weight: String(font.weight || '').slice(0, 24),
+                  style: String(font.style || '').slice(0, 24),
+                  status: String(font.status || '').slice(0, 24),
+                };
+                const key = JSON.stringify(state);
+                if (!seenFonts.has(key)) {
+                  seenFonts.add(key);
+                  fontStates.push(state);
+                }
+              }
+              const fontPriority = state => /(?:Fraunces|Instrument Sans) R\b/.test(state.family) ? 0
+                : /Instrument|Bricolage/.test(state.family) ? 1 : 2;
+              fontStates.sort((a, b) => fontPriority(a) - fontPriority(b));
+              const elements = [
+                ['h1', 'main h1'],
+                ['intro', '.inhoud-kop .intro, main .intro'],
+                ['author', '#bg-order-author'],
+                ['articleHeader', '.artikelkop'],
+                ['firstH2', '.inhoud-body h2, main article h2, main h2'],
+              ].map(([name, selector]) => {
+                const element = document.querySelector(selector);
+                if (!element) return { name, present: false };
+                const bounds = element.getBoundingClientRect();
+                const style = getComputedStyle(element);
+                return {
+                  name, present: true,
+                  rect: [bounds.x, bounds.y, bounds.width, bounds.height].map(value => Number(value.toFixed(1))),
+                  fontFamily: style.fontFamily.slice(0, 160),
+                  fontSize: style.fontSize.slice(0, 32),
+                  lineHeight: style.lineHeight.slice(0, 32),
+                  padding: style.padding.slice(0, 64),
+                  text: (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160),
+                };
+              });
+              return { trigger, observedAtMs: observedTime(), readyState: document.readyState,
+                fontStatus: document.fonts?.status || 'unknown', fontStates: fontStates.slice(0, 12),
+                fontStatesTruncated: fontStates.length > 12, elements };
+            } catch (error) {
+              // Diagnostic failure must not stop accumulation of subsequent CLS entries.
+              return { trigger, observedAtMs: observedTime(), error: String(error?.message || error).slice(0, 160), elements: [] };
+            }
+          };
+          const captureBaseline = trigger => {
+            if (window.__bgClsContext.baseline) return;
+            const snapshot = captureContext(trigger);
+            if (snapshot.elements.some(element => element.present)) window.__bgClsContext.baseline = snapshot;
+          };
+          // One early frame, with explicit fallback timing. A baseline observed
+          // after a shift is not represented as a pre-shift DOM measurement.
+          requestAnimationFrame(() => captureBaseline('first-animation-frame'));
+          for (const type of ['loading', 'loadingdone', 'loadingerror']) {
+            document.fonts?.addEventListener(type, () => {
+              const evidence = window.__bgClsContext;
+              if (evidence.fontEvents.length < 8) {
+                evidence.fontEvents.push({ type, observedAtMs: observedTime(), status: document.fonts.status });
+              } else evidence.fontEventsTruncated = true;
+            });
+          }
           // Capture DOM ancestry while nodes are connected: layout-shift source
           // nodes can be detached by the time PerformanceObserver delivers them.
           const sourceAncestry = new WeakMap();
@@ -255,6 +326,7 @@ try {
             }).observe(document, { childList: true, subtree: true });
             document.addEventListener('DOMContentLoaded', () => {
               document.querySelectorAll('div.wrap').forEach(remember);
+              captureBaseline('DOMContentLoaded');
             }, { once: true });
           } catch {}
           try {
@@ -265,30 +337,33 @@ try {
                   // Diagnostic only: preserve the exact 0.100 fail gate and every route.
                   // CLS attribution never replaces a failed visibility assertion.
                   const rect = r => r ? [r.x, r.y, r.width, r.height].map(n => Number(Number(n || 0).toFixed(1))) : null;
-                  const sources = Array.from(entry.sources || []).slice(0, 3).map(source => {
+                  const sources = Array.from(entry.sources || []).slice(0, 10).map(source => {
                     const node = source.node;
                     const tag = node?.tagName?.toLowerCase() || 'detached';
                     const id = node?.id ? '#' + String(node.id).slice(0, 70) : '';
-                    const className = typeof node?.className === 'string' ? node.className.trim().split(/\s+/).slice(0, 3).join('.') : '';
+                    const className = typeof node?.className === 'string' ? node.className.trim().split(/\s+/).slice(0, 3).join('.').slice(0, 120) : '';
                     return { node: tag + id + (className ? '.' + className : ''), previous: rect(source.previousRect), current: rect(source.currentRect) };
                   });
                   window.__bgClsSources.push({ value: Number(entry.value.toFixed(5)), timeMs: Math.round(entry.startTime), sources });
                   if (window.__bgClsSources.length > 12) window.__bgClsSources.shift();
-                  if (window.__bgLayoutShifts.length < 12) {
-                    const preciseRect = r => r ? { x:r.x, y:r.y, width:r.width, height:r.height } : null;
-                    window.__bgLayoutShifts.push({
+                  const preciseRect = r => r ? { x:r.x, y:r.y, width:r.width, height:r.height } : null;
+                  const layoutShift = {
                       score: entry.value,
                       timeMs: Math.round(entry.startTime),
                       fontStatus: document.fonts?.status || 'unknown',
-                      sources: Array.from(entry.sources || []).slice(0, 3).map(source => ({
-                        tag: source.node?.tagName || 'unknown',
-                        id: source.node?.id || '',
+                      sources: Array.from(entry.sources || []).slice(0, 10).map(source => ({
+                        tag: String(source.node?.tagName || 'unknown').slice(0, 32),
+                        id: String(source.node?.id || '').slice(0, 80),
                         previous: preciseRect(source.previousRect),
                         current: preciseRect(source.currentRect),
                         connected: source.node?.isConnected === true,
                         ancestry: sourceAncestry.get(source.node) || identify(source.node)
                       }))
-                    });
+                  };
+                  if (window.__bgLayoutShifts.length < 12) window.__bgLayoutShifts.push(layoutShift);
+                  if (!window.__bgClsContext.largest || entry.value > window.__bgClsContext.largest.entry.score) {
+                    captureBaseline('first-layout-shift-observer');
+                    window.__bgClsContext.largest = { entry: layoutShift, context: captureContext('largest-layout-shift-observer') };
                   }
                 }
               }
@@ -325,8 +400,15 @@ try {
                 seoIntelligencePages.push(inspectRenderedSeoPage({route,meta:state.seo}));
                 for (const finding of hrefAudit.failures) failures.push(`${route} desktop href: ${finding}`);
               }
-              if (state.cls > 0.1) console.log(`CLS_HEADLINE_FONT ${route} ${viewport.name} ${JSON.stringify(await collectHeadlineFontEvidence(context, url))}`);
-              if (state.cls > 0.1) failures.push(`${route} ${viewport.name}: CLS ${state.cls.toFixed(3)} exceeds 0.100; layout-shift sources=${JSON.stringify(state.clsSources || []).slice(0, 1800)}; attribution=${formatClsFailure(route, viewport.name, state.cls, state.layoutShifts) || 'UNAVAILABLE'}`);
+              if (state.cls > 0.1) {
+                if (clsDiagnostics.length < clsDiagnosticLimit) {
+                  const diagnostic = { route, viewport: viewport.name, cls: state.cls, context: state.clsContext };
+                  clsDiagnostics.push(diagnostic);
+                  console.log(`CLS_LAYOUT_CONTEXT ${JSON.stringify(diagnostic)}`);
+                } else clsDiagnosticsOmitted++;
+                console.log(`CLS_HEADLINE_FONT ${route} ${viewport.name} ${JSON.stringify(await collectHeadlineFontEvidence(context, url))}`);
+                failures.push(`${route} ${viewport.name}: CLS ${state.cls.toFixed(3)} exceeds 0.100; layout-shift sources=${JSON.stringify(state.clsSources || []).slice(0, 1800)}; attribution=${formatClsFailure(route, viewport.name, state.cls, state.layoutShifts) || 'UNAVAILABLE'}; bounded DOM/font context: browser_audit.cls_diagnostics / CLS_LAYOUT_CONTEXT`);
+              }
             } catch (error) {
               failures.push(`${route} ${viewport.name}: ${error.message || error}`);
             }
@@ -367,6 +449,7 @@ const seoReport=attachBrowserAuditEvidence(onPageReport,{
   failures,sourceSha,
   expectedProductionSha:process.env.EXPECTED_COMMIT,isCanonicalProduction
 });
+seoReport.browser_audit.cls_diagnostics = { limit: clsDiagnosticLimit, omitted: clsDiagnosticsOmitted, cases: clsDiagnostics };
 seoReport.supporting_intelligence=seoSiteReadout;
 mkdirSync('.artifacts',{recursive:true});
 writeFileSync('.artifacts/sitewide-seo-health-report.json',JSON.stringify(seoReport,null,2)+'\n');

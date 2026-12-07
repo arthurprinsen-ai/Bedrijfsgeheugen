@@ -6,6 +6,8 @@ Deze kandidaat herstelt de echte newlineverwerking in de bestaande productie-aud
 
 De bestaande browsersweep neemt alle viewportfouten op in het oorspronkelijke SEO-rapport. De oorspronkelijke workflow bewaart dat exacte openbare diagnostiekartifact ook bij een fout. De SEO-eigenaar, planning, releasebeveiliging en oorspronkelijke consumer blijven behouden. De wijziging claimt geen productie- of consumerbewijs.
 
+De oorspronkelijke CLS-waarneming bewaart nu ook begrensde DOM- en fontcontext van de eerste beschikbare snapshot en de grootste entry, met expliciete timing en weglatingsvelden. Dit voorkomt dat de korte logweergave de relevante bronattributie afkapt. De bestaande gate blijft beslissend; de diagnostiek is geen claim van een gerepareerde layout.
+
 De onafhankelijke review verduidelijkte dat een herbruikbare workflow een andere kandidaat kan uitchecken dan haar triggercommit. De checker leest daarom de echte Git-checkoutidentiteit; een synthetische Git-regressie bewaakt dat verschil. Voor het exacte rapport in `.artifacts` staat hidden-file-upload expliciet aan.
 
 Een echte Git-regressie reproduceert een ownershipweigering voor een checkout met een bekende commit. Alleen bij die exacte weigering binnen dezelfde bestaande Actions-workspace mag één metadata-read die ene directory vertrouwen. Andere fouten blijven onbekend met begrensde diagnostiek. De wijziging schrijft geen Git-configuratie en gebruikt geen trigger-SHA als vervanging. De oorspronkelijke historische containerexception was niet gelogd; de volgende native run moet de werkelijke bronidentiteit bevestigen.
