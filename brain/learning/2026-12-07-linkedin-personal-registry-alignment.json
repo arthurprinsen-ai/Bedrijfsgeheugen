@@ -10,7 +10,8 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs"
+      "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs",
+      "tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs"
     ],
     "canary": [
       "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs"
@@ -75,7 +76,7 @@
       },
       "baseline_failure_kind": "Substantive timestamp-contract failures with real original transitive dependencies; not missing-import failures."
     },
-    "evaluation_scope": "Deterministic replay and component canary execute the original publisher, reconciliation and public-page functions with explicit provider/account/source-gate test doubles and real existing image/document attachment helpers. No provider request, post, live upload or engagement experiment is performed.",
+    "evaluation_scope": "Deterministic historical replay includes the ten personal publication-time cases and the three unchanged original public-proof harness cases. The component canary remains the ten publication-time cases. They execute original publisher, reconciliation and public-page functions with explicit provider/account/source-gate test doubles and real existing attachment helpers. No provider request, post, live upload or engagement experiment is performed.",
     "database_regression": {
       "test": "tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs",
       "runtime": "PGlite 0.6.2 / PostgreSQL 19.0 WASM with actual pgcrypto extension",
@@ -121,10 +122,10 @@
         "skipped": 0,
         "basis": "Document native-reader correction; all other source bytes identical to that document publisher."
       },
-      "metadata_scope": "The final author-base metadata is evaluated by the existing canonicalization gate on these exact frozen learning bytes; its receipt is attached separately to the eight-file freeze manifest. The SQL replay is not rerun by this metadata-only finalization."
+      "metadata_scope": "The corrected learning bytes and root-applied helper relocation are evaluated by the unchanged canonicalization gate; its separate receipt binds the historical and canary executions to the corrected eight-file manifest. No local SQL replay is repeated by this metadata update."
     },
     "native_postgres17_replay_required": true,
-    "native_postgres17_status": "PENDING_NATIVE_CI",
+    "native_postgres17_status": "FIRST_HEAD_PASSED_CORRECTED_HEAD_PENDING_NATIVE_CI",
     "original_function_scope": [
       "public.enforce_linkedin_personal_obligation_identity_gate_v3()",
       "public.record_content_publication_state(text,date,text,text,text,text,text,text,jsonb,jsonb,text,text)",
@@ -164,7 +165,7 @@
       "new_writer_authority": false
     },
     "same_daily_owners_and_cadence": true,
-    "release_state": "LOCAL_CANDIDATE_NOT_MERGED",
+    "release_state": "OPEN_PR_LOCAL_CORRECTION_NATIVE_GATES_PENDING",
     "production_sql_acl_readback": "PENDING_PROTECTED_RELEASE",
     "source_lock_parity_status": "PENDING_NATIVE_APPLICATION_AND_ORIGINAL_OWNER_RECONCILIATION",
     "natural_registry_receipt": "OPEN",
@@ -182,7 +183,24 @@
       "publisher_independent": "log_PUXGCCbDZjnj",
       "author_base_contents": "log_48SD9EGNHSBe",
       "dependent_source_lock_parity": "log_GQCEm2N5NIJM",
-      "post_lock_original_document_edge_metadata": "log_YNCxoIiWNDxN"
+      "post_lock_original_document_edge_metadata": "log_YNCxoIiWNDxN",
+      "first_head_native_ci": [
+        "log_xON0sA5xMN0b",
+        "log_86rhKAtdVnnj",
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_K_BOENCYoPlR",
+        "log_sOZKittS44i0",
+        "log_eJn8WLUUfcuX"
+      ],
+      "first_head_native_pg17": [
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_YBeW4I_4NWQq"
+      ],
+      "public_helper_relocation_diagnosis": "log_Nn4rPgEhiv3y",
+      "document_terminal": "log_ReYYMOWWTQMw",
+      "source_lock_terminal": "log_WW-W8fDHspJp"
     },
     "dependent_document_candidate": {
       "pr_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6385",
@@ -207,8 +225,20 @@
       "production_attested_function_count": 48,
       "relevant_edge_import_closure_count": 4,
       "source_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/99024b6e4711669b1d91d87b063735ed8655150c",
-      "terminal_closure": "PENDING",
-      "natural_pdf_and_learning_outcomes": "PENDING"
+      "terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "natural_pdf_and_learning_outcomes": "PENDING",
+      "terminal_run_id": 47860223432,
+      "terminal_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47860223432",
+      "terminal_main_sha": "99024b6e4711669b1d91d87b063735ed8655150c",
+      "terminal_controller_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "writer_lease_state": "RELEASED",
+      "brain_state": "FULFILLED",
+      "natural_business_outcome_proven": false,
+      "delivery_skill_projection": {
+        "run_id": 47860350193,
+        "status": "APPLIED",
+        "scope": "Technical delivery lesson only; not a measured LinkedIn content lesson."
+      }
     },
     "preauthor_original_sql_baseline": {
       "observed_at": "2026-12-07T15:07:06.229342+00:00",
@@ -263,11 +293,18 @@
       "complete_provider_source_identities_match": true,
       "provider_and_source_parity_log": "log_GQCEm2N5NIJM",
       "scope": "Four source-lock/documentation paths only; no runtime or migration body change",
-      "terminal_closure": "PENDING"
+      "terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "terminal_run_id": 47858864434,
+      "terminal_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47858864434",
+      "terminal_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "terminal_controller_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "writer_lease_state": "RELEASED",
+      "brain_state": "FULFILLED",
+      "natural_business_outcome_proven": false
     },
     "pending_release_gates": {
-      "document_6385_terminal_closure": "PENDING",
-      "source_lock_6386_terminal_closure": "PENDING",
+      "document_6385_terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "source_lock_6386_terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
       "personal_merge": "PENDING",
       "personal_native_postgres17": "PENDING_NATIVE_CI",
       "personal_exact_head_required_codeql_preview": "PENDING",
@@ -275,6 +312,106 @@
       "personal_native_migration_and_source_lock_reconciliation": "PENDING_NATIVE_APPLICATION_AND_ORIGINAL_OWNER_RECONCILIATION",
       "personal_natural_registry_and_metrics": "PENDING",
       "personal_original_consumer_ack_and_learning_outcome": "PENDING"
+    },
+    "personal_pull_request": {
+      "number": 6389,
+      "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6389",
+      "first_head_sha": "9c52339a4c20005ce6067f2bc00da2c4f6d64f37",
+      "corrected_head_sha": null,
+      "corrected_head_native_gates": "PENDING",
+      "correction_source_state": "LOCAL_CANDIDATE_NOT_PUSHED",
+      "corrected_publisher_sha256": "1709ef64b0b7729f97a85b0a5447fd002b54ca7afdd4fe325cda3232970d02cb",
+      "corrected_publisher_git_blob": "a6c2aa100181766c5ee0c4d841cc8caaece37a3f",
+      "scope_budget": 8
+    },
+    "native_first_head_history": {
+      "head_sha": "9c52339a4c20005ce6067f2bc00da2c4f6d64f37",
+      "required": {
+        "run_id": 47862813955,
+        "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47862813955",
+        "conclusion": "failure",
+        "failure_scope": "Existing public-proof harness omitted the newly referenced time helper from its extracted original-function source segment."
+      },
+      "codeql": {
+        "run_id": 47862813817,
+        "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47862813817",
+        "conclusion": "success"
+      },
+      "supabase_preview": {
+        "check_id": 146784444358,
+        "conclusion": "success"
+      },
+      "postgres": {
+        "server_version": "PostgreSQL 17.12",
+        "job_id": 146781757620,
+        "job_conclusion": "success",
+        "personal": {
+          "tests": 29,
+          "suites": 0,
+          "pass": 29,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 20505.233587
+        },
+        "personal_composition": {
+          "sql_cases": 19,
+          "publisher_runtime_cases": 10
+        },
+        "document": {
+          "tests": 67,
+          "suites": 0,
+          "pass": 67,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 22045.737357
+        },
+        "original_document_files_retained": 4
+      },
+      "scope_limit": "These native results belong only to the initial PR head. Required remained red; they do not prove corrected-head checks, merge, production or outcomes.",
+      "read_logs": [
+        "log_xON0sA5xMN0b",
+        "log_86rhKAtdVnnj",
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_K_BOENCYoPlR",
+        "log_sOZKittS44i0",
+        "log_eJn8WLUUfcuX"
+      ],
+      "postgres_read_logs": [
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_YBeW4I_4NWQq"
+      ]
+    },
+    "public_proof_harness_compatibility": {
+      "test": "tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs",
+      "test_git_blob": "f8f25b813da3da33e05daeb204e4c4584d3ee4e8",
+      "test_sha256": "5f63bbf8d4c52ebec29ed920d08909ee750b04cfeeb15968648028c1371db1ce",
+      "test_modified": false,
+      "baseline_original_test": {
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "corrected_original_test": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "change": "Relocate the identical public publication-time helper as a module-scope declaration directly after originalLinkedInPersonalPublicReadback and before reconcileExistingProviderTruth, within the source block read by the unchanged original harness, and remove only its TypeScript parameter type annotation.",
+      "helper_body_unchanged": true,
+      "source_checks_and_return_fields_unchanged": true,
+      "date_only_and_naive_datetime": {
+        "existing_public_proof_can_remain_ok": true,
+        "publication_time": null
+      },
+      "actual_production_failure_claimed": false,
+      "diagnosis_log": "log_Nn4rPgEhiv3y",
+      "corrected_head_native_checks": "PENDING"
     }
   },
   "terminal_success": false

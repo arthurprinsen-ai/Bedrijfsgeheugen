@@ -673,18 +673,6 @@ function linkedInNativePublicationTime(value:any){
   const date=new Date(value);
   return Number.isFinite(date.getTime())?{publishedAt:value,published_at:date.toISOString()}:{publishedAt:null,published_at:null};
 }
-function linkedInExactPublicPublicationTime(value:any){
-  const raw=typeof value==='string'?value.trim():'';
-  const parts=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(raw);
-  if(!parts||Number(parts[2])>23||Number(parts[3])>59||Number(parts[4])>59
-    ||Number(parts[8]||0)>23||Number(parts[9]||0)>59)return null;
-  const epoch=Date.parse(raw);if(!Number.isFinite(epoch))return null;
-  const offset=parts[6]==='Z'?0:(parts[7]==='-'?-1:1)*(Number(parts[8])*60+Number(parts[9]));
-  const wallTime=new Date(epoch+offset*60000);
-  const expected=parts[1]+'T'+parts[2]+':'+parts[3]+':'+parts[4]+'.'+(parts[5]||'').padEnd(3,'0')+'Z';
-  if(!Number.isFinite(wallTime.getTime())||wallTime.toISOString()!==expected)return null;
-  return new Date(epoch).toISOString();
-}
 
 async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any,image:any=null,document:any=null){
   // Last-metre transport veto: re-hash the actual bytes about to be sent.
@@ -1284,6 +1272,19 @@ async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUr
   }};
  }catch(_error){return fail('PUBLIC_LINKEDIN_PROVIDER_READBACK_UNAVAILABLE')}
  finally{clearTimeout(timer)}
+}
+
+function linkedInExactPublicPublicationTime(value){
+  const raw=typeof value==='string'?value.trim():'';
+  const parts=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(raw);
+  if(!parts||Number(parts[2])>23||Number(parts[3])>59||Number(parts[4])>59
+    ||Number(parts[8]||0)>23||Number(parts[9]||0)>59)return null;
+  const epoch=Date.parse(raw);if(!Number.isFinite(epoch))return null;
+  const offset=parts[6]==='Z'?0:(parts[7]==='-'?-1:1)*(Number(parts[8])*60+Number(parts[9]));
+  const wallTime=new Date(epoch+offset*60000);
+  const expected=parts[1]+'T'+parts[2]+':'+parts[3]+':'+parts[4]+'.'+(parts[5]||'').padEnd(3,'0')+'Z';
+  if(!Number.isFinite(wallTime.getTime())||wallTime.toISOString()!==expected)return null;
+  return new Date(epoch).toISOString();
 }
 
 async function reconcileExistingProviderTruth(db: any, token: string | null, runDate: string) {
