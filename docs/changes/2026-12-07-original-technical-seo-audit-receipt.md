@@ -47,6 +47,8 @@ Een ontbrekend rapport wordt als `null` bewaard. Onbekende meetwaarden blijven e
 
 Eén canonieke migratie registreert de oorspronkelijke technische auditbron zonder een bestaande afwijkende eigenaar te overschrijven. De registratie maakt geen tweede algemene full-cycle-verplichting; de al bestaande dagelijkse technische qualitygate blijft leidend.
 
+De migratie gebruikt versie `20261207120000`. De oorspronkelijke kandidaatversie raakte vóór promotie bezet door een andere beschermde migratie. Daarom zijn alleen de bestandsnaam en bijbehorende testreferentie aangepast; de SQL-inhoud blijft identiek. De huidige beschermde basis is [190f4bbd42634a074a6dca08733299672e52260c](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/190f4bbd42634a074a6dca08733299672e52260c).
+
 Alleen de technische branch van de bestaande observation-RPC krijgt vaste bronbinding, gereserveerde dedupe-namespace en onveranderlijke conflictregels. De unieke key beslecht gelijktijdige inserties. Een exact gelijk bewijs retourneert dezelfde rij zonder `UPDATE`; afwijkende feiten geven een conflict. De generieke branch kan de technische namespace niet aanmaken of samenvoegen. Andere bronnen behouden hun oorspronkelijke mergegedrag.
 
 De oorspronkelijke functiehandtekening, eigenaar, search path, RLS en service-only bevoegdheid blijven behouden. De bestaande RPC-rechten staan ook expliciet in de migratie. Exacte definitieguards beschermen de gereviewde bron en de idempotente herhaling.

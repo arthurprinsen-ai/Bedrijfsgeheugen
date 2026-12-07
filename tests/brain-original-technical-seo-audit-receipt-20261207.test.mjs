@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { randomBytes } from 'node:crypto';
 
 const read=p=>readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
-const migration=read('supabase/migrations/20261207110000_original_technical_seo_audit_receipt_v1.sql');
+const migration=read('supabase/migrations/20261207120000_original_technical_seo_audit_receipt_v1.sql');
 const names={
   writer:'public.powerhouse_record_evidence_source_observation_v1(text,text,text,timestamp with time zone,jsonb)',
   archive:'public.powerhouse_daily_source_archive_v1(date)',

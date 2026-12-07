@@ -65,7 +65,7 @@
     "production_verified": false,
     "remaining_proof": "The source-identity and isolated test-service prerequisites have been protected-merged. The original release owners must now prove the actual PostgreSQL adapter in native CI, the applied migration and service-only ACL, stable ACTIVE ingest source parity, the exact website build and deployed pricing CTA, a fresh authentic canonical audit after a stable website release, exact durable observation readback, and the original archive, consumer and Heartbeat receipt for that source. Local regression or learning eligibility does not supply these production facts.",
     "prerequisite_test_service_change": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6379",
-    "protected_base_sha": "20b393d8dc9033cc8d0eda05b39a4ddc85a278dc",
+    "protected_base_sha": "190f4bbd42634a074a6dca08733299672e52260c",
     "original_pricing_renderer": "tools/seo-order-engine/apply-revenue-links.mjs"
   },
   "pricing_build_root_cause": "The original commercial-pricing render runs after earlier SEO enrichment and validation, replaces the pricing main element and removes its explicit primary-conversion marker. The existing revenue-link renderer then restores the same registry-owned Frisse Blik CTA without that marker. The original live audit correctly rejects the final HTML. The original tracker can still infer the action from the href, so this finding does not prove lost clicks or events."
