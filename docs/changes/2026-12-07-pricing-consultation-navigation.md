@@ -12,10 +12,10 @@ De gratis zelfscan, de betaalde Bedrijfsgeheugen Scan van € 2.950 en het rappo
 
 ## Controle
 
-De bestaande pricing- en coherence-opdrachten zijn uitgevoerd op geïsoleerde fixtures voor Nederlands en Engels. Vier tests slagen, zonder fouten of overgeslagen tests. Zij controleren de directe afspraaklink, de tekst, verwijderde interne routering, de aparte betaalde scan, behoud van rapport- en toestemmingsmarkup en dezelfde uitkomst bij een tweede uitvoering.
+De bestaande pricing- en coherence-opdrachten zijn uitgevoerd op geïsoleerde fixtures voor Nederlands en Engels. De eerste vier gerichte tests slagen. Na aansluiting op de bestaande bouwpoort slagen zestien controles, zonder fouten of overgeslagen tests. Zij controleren de directe afspraaklink, de tekst, verwijderde interne routering, de aparte betaalde scan, behoud van rapport- en toestemmingsmarkup en dezelfde uitkomst bij een tweede uitvoering.
 
 ```sh
-node --test tests/final-site-navigation-contract.test.mjs tests/brain-pricing-primary-cta-last-writer-v1.test.mjs
+node --test tests/final-site-navigation-contract.test.mjs tests/brain-pricing-primary-cta-last-writer-v1.test.mjs tests/brain-commercial-pricing-last-writer-v1.test.mjs tests/brain-seven-leaks-homepage-build-persistence-v1.test.mjs
 ```
 
 Dit is gerichte lokale controle. De volledige websitebuild, verplichte controles op de kandidaatcommit, beschermde release en livecontrole blijven afzonderlijke stappen. Er zijn geen gemiste boekingen vastgesteld en er is geen conversiestijging gemeten.
@@ -23,3 +23,9 @@ Dit is gerichte lokale controle. De volledige websitebuild, verplichte controles
 ## Oorspronkelijke opdracht
 
 Deze afgebakende aanvulling hoort bij [groeiopdracht #4900](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900) en [incident #4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198). De eerdere verplichting `growth|cro|frisse-blik-direct-consultation|20261205-v1` heeft de status FULFILLED voor de eerdere scope. Deze resterende prijzen- en navigatiecorrectie gebruikt `growth|cro|pricing-consultation-navigation|20261207-v1` en verandert die eerdere terminale registratie niet.
+
+## Integratie met de bestaande bouwpoort
+
+De eerste [Required-run](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47782876422) vond een oude test op de letterlijke Nederlandse early return. Die test controleert nu met de echte generator dat een reeds opgebouwde Engelse pagina opnieuw wordt samengesteld. De [previewbuild](https://app.netlify.com/projects/bedrijfsgeheugen/deploys/6b16717c5a470dd58d3fe830) wees daarnaast de genormaliseerde primaire gespreksknop af omdat de bestaande bouwpoort alleen de interne Frisse Blik-route kende.
+
+Dezelfde bouwpoort accepteert nu ook de exacte bestaande Calendly-afspraak, uitsluitend met zowel de primary-markering als de adviesgesprekmarkering. De homepage blijft aan de zelfscan gekoppeld. De tests reproduceren de oorspronkelijke fout en doorlopen daarna de navigatienormalisatie, de echte bouwpoort voor negen pagina’s en de commerciële generator. Een betaald aanbod, rapportanker, andere Calendly-afspraak of ontbrekende markering voldoet niet. De release blijft kandidaat totdat de nieuwe automatische ronde en productiecontrole slagen.

@@ -15,3 +15,10 @@ Onafhankelijke lokale heruitvoering op 7 december 2026 om 08:34:02 UTC: `node --
 Vervolg binnen dezelfde bestaande releaseketen: verplichte controles op de exacte kandidaatcommit, beschermde merge, exacte Netlify-productie-identiteit, onafhankelijke livecontrole van beide taalversies en oorspronkelijke delivery-/learning-readback. Conversie-effect en nieuwe boekingen blijven NOT_MEASURED. Een technische knopklik is geen Calendly-boeking.
 
 [Groeiopdracht #4900](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900) · [Oorspronkelijk incident #4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198)
+## Vervolg — bestaande bouwcontracten aangesloten
+
+De eerste kandidaat `525ec21485178279d5e89e5b15ac59bc67c36a59` in [PR #6374](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6374) passeerde admission. De [Required-run](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47782876422) stopte op een verouderde letterlijke sourceassertion over de Nederlandse early return. De [Netlify-preview](https://app.netlify.com/projects/bedrijfsgeheugen/deploys/6b16717c5a470dd58d3fe830) stopte afzonderlijk in `homepage-pricing-cleanup`: de bestaande money-page-poort herkende alleen de interne Frisse Blik-route als primaire conversie.
+
+De Engelse test voert nu de werkelijke heropbouw uit. De bestaande money-page-poort accepteert daarnaast uitsluitend de exacte canonical Calendly-afspraak met primary- en adviesgesprekmarkering. De oorspronkelijke previewfout is lokaal gereproduceerd vóór deze correctie. Op 7 december 2026 om 08:51:11 UTC slagen zestien controles, waaronder de daadwerkelijke bouwvolgorde over negen pagina’s en negatieve gevallen voor contact, betaald aanbod, rapport en onjuist gemarkeerde afspraken. Homepage, vrijblijvende positionering en werkboek blijven bewaakt.
+
+Status blijft CANDIDATE: één gebundelde vervolgcommit op dezelfde PR, daarna nieuwe exacte-head-controles en productie-readback. Geen conversie-effect of boeking geclaimd.

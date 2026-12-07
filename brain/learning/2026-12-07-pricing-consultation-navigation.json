@@ -5,7 +5,7 @@
   "owner": "existing Growth/Market and website delivery owner",
   "parent_obligation": "growth|cro|frisse-blik-direct-consultation|20261205-v1",
   "root_cause": "The earlier Frisse Blik repair added a direct consultation button to its offer block, but did not change the separately generated free service card on Prijzen or the shared navigation booking links. Those links still returned visitors to the scan landing page. A retained data-view attribute could also let the homepage router intercept a corrected external booking link.",
-  "prevention_rule": "Normalize only known consultation booking labels with the known internal Frisse Blik destination in the existing shared finalizer and post-localization coherence pass. Generate the free pricing card with the canonical Calendly URL and consultation conversion marker, remove its internal data-view routing, and verify Dutch and English output through the actual existing pricing and coherence commands. Preserve informational scan links, the paid scan destination, and report-form consent separately.",
+  "prevention_rule": "Normalize only known consultation booking labels with the known internal Frisse Blik destination in the existing shared finalizer and post-localization coherence pass. Generate the free pricing card with the canonical Calendly URL and consultation conversion marker, remove its internal data-view routing, and verify Dutch and English output through the actual existing pricing and coherence commands. Preserve informational scan links, the paid scan destination, and report-form consent separately. Keep the existing final money-page gate aligned with the exact canonical consultation URL plus both primary and advice-conversion markers; retain homepage, generic-contact and risk-reversal checks.",
   "compiler": {
     "failure_class": "FREE_CONSULTATION_PRICING_AND_NAVIGATION_DESTINATION_MISMATCH",
     "scope": "delivery",
@@ -13,7 +13,8 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-pricing-primary-cta-last-writer-v1.test.mjs"
+      "tests/brain-pricing-primary-cta-last-writer-v1.test.mjs",
+      "tests/brain-commercial-pricing-last-writer-v1.test.mjs"
     ]
   },
   "evidence": {
@@ -55,6 +56,36 @@
       "Protected merge and exact Netlify production identity.",
       "Independent live Dutch and English CTA destination and interaction readback.",
       "Original delivery readback and learning projection for this scoped obligation."
-    ]
+    ],
+    "delivery_attempts": [
+      {
+        "candidate_head": "525ec21485178279d5e89e5b15ac59bc67c36a59",
+        "pr_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6374",
+        "required_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47782876422",
+        "admission": "PASS",
+        "required_result": "FAIL",
+        "required_cause": "Existing English recomposition test asserted the exact obsolete Dutch early-return source line instead of the preserved generated behavior.",
+        "preview_deploy": "https://app.netlify.com/projects/bedrijfsgeheugen/deploys/6b16717c5a470dd58d3fe830",
+        "preview_result": "FAIL",
+        "preview_cause": "The existing final money-page gate accepted only a marked internal /frisse-blik primary CTA on non-home pages and rejected the normalized canonical consultation anchor on prijzen.html.",
+        "response": "Preserve the English regeneration behavior with real CLI replay and allow only a marked canonical Calendly consultation as an additional valid non-home primary route; retain the homepage self-scan and all contact/risk-reversal failures."
+      }
+    ],
+    "recovery_validation": {
+      "observed_at": "2026-12-07T08:51:11Z",
+      "command": "node --test tests/final-site-navigation-contract.test.mjs tests/brain-pricing-primary-cta-last-writer-v1.test.mjs tests/brain-commercial-pricing-last-writer-v1.test.mjs tests/brain-seven-leaks-homepage-build-persistence-v1.test.mjs",
+      "exit_code": 0,
+      "tests_passed": 16,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "red_reproduced": "The actual normalized pricing source reproduced the preview failure in the original money-page gate before the strict canonical consultation alternative was added.",
+      "verified_behaviors": [
+        "Actual navigation normalization, nine-page money-page CLI and later NL/EN commercial writer succeed in their real order.",
+        "Paid, report, wrong-event and missing-marker cases remain rejected by the existing gate.",
+        "Homepage self-scan, explicit risk reversal and the existing free-workbook contract remain enforced.",
+        "English pricing is recomposed from stale already generated content, without relying on the obsolete literal early-return implementation."
+      ],
+      "production_verified": false
+    }
   }
 }
