@@ -5,7 +5,7 @@
   "owner": "existing Powerhouse SEO Order Engine / BG169",
   "independent_verifier": "agent-reliability",
   "root_cause": "The original canonical production audit retained workflow results without an authenticated durable observation for the existing technical_seo_audit daily source. The original archive projected resolver health and a constant missing independent-audit quality. The existing generic observation writer merged conflicting evidence under a repeated key, which is unsuitable for an immutable audit receipt.",
-  "prevention_rule": "Accept technical audit observations only through the original canonical main-workflow OIDC authority and independently verified native run, completed job, required steps and artifact identities. Preserve checker and observed production identities separately. Keep every authentic failed or missing-report audit explicitly red, select the newest authentic source before testing whether it passed, and never replace unknown measurements with zero. Bind the existing service-only observation RPC to the original source owner, reserve its dedupe namespace, preserve exact immutable replay and reject conflicts. Change only the existing technical daily archive branch; the original consumer and Heartbeat must acknowledge their own exact source revision. Receipt persistence, local learning evaluation and production or business outcomes remain separate facts. Preserve the exact existing Dutch pricing CTA identity through the original commercial and revenue build order. Restore only its explicit original conversion marker and verify the actual final HTML with the original audit, while preserving tracker href inference, consent, automation suppression, other offers and other locales.",
+  "prevention_rule": "Accept technical audit observations only through the original canonical main-workflow OIDC authority and independently verified native run, completed job, required steps and artifact identities. Preserve checker and observed production identities separately. Keep every authentic failed or missing-report audit explicitly red, select the newest authentic source before testing whether it passed, and never replace unknown measurements with zero. Bind the existing service-only observation RPC to the original source owner, reserve its dedupe namespace, preserve exact immutable replay and reject conflicts. Change only the existing technical daily archive branch; the original consumer and Heartbeat must acknowledge their own exact source revision. Receipt persistence, local learning evaluation and production or business outcomes remain separate facts. Preserve the exact existing Dutch pricing CTA identity through the original commercial and revenue build order. Restore only its explicit original conversion marker and verify the actual final HTML with the original audit, while preserving tracker href inference, consent, automation suppression, other offers and other locales. Preserve existing canonical workflow step identities and dependency bootstrap. Explicitly register the unchanged original workflow contract regressions in every required learning mode; targeted new-feature regressions alone do not replace those contracts.",
   "compiler": {
     "failure_class": "ORIGINAL_TECHNICAL_AUDIT_RECEIPT_AUTHORITY_GAP",
     "scope": "runtime",
@@ -17,23 +17,28 @@
     "historical_replay": [
       "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
       "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
-      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs",
+      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs",
+      "tests/brain-website-readback-parser-install-20261130.test.mjs"
     ],
     "shadow": [
       "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
       "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
-      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs",
+      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs",
+      "tests/brain-website-readback-parser-install-20261130.test.mjs"
     ],
     "canary": [
       "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
       "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
-      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs",
+      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs",
+      "tests/brain-website-readback-parser-install-20261130.test.mjs"
     ],
     "handler_regression": "23 JavaScript cases execute the actual handler, RS256 verifier, bounded ZIP parser and workflow shell bodies with synthetic data at external SDK and network boundaries.",
     "database_regression": "19 registered test results execute the original public migration layers and candidate on isolated PostgreSQL 17, including immutable replay, conflicts, roles, source preservation, original consumer revision handling, native completion ordering and Amsterdam daylight-saving boundaries.",
     "database_engine": "Locally verified PostgreSQL 17.5 through PGlite 0.3.14; the existing native CI jobs use postgres:17 and psql.",
     "database_test_requirement": "Use only ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL for the local CI service, or an explicitly verified ORIGINAL_TECHNICAL_SEO_AUDIT_TEST_PGLITE_MODULE for local evaluation. Selected HISTORICAL_REPLAY, SHADOW and CANARY modes fail when the database runtime is absent. The regression rejects server versions outside PostgreSQL 17.",
-    "expected_results_per_mode": 45,
     "coverage": [
       "real signature verification and immutable issuer, audience, repository, workflow, ref, event, run and attempt authority",
       "native completed job and required-step binding before any durable writer claim",
@@ -46,11 +51,14 @@
       "newest failed audit supersedes older passing facts, including numeric run and attempt ties",
       "original obligation identity and current source revision remain separate from the original consumer ACK",
       "original consumer and Heartbeat definitions remain byte-identical",
-      "actual pricing build order preserves the original exact conversion marker, idempotence, separate offers/locales, and unchanged tracker inference, consent and automation suppression"
+      "actual pricing build order preserves the original exact conversion marker, idempotence, separate offers/locales, and unchanged tracker inference, consent and automation suppression",
+      "preserve the original artifact step identity and hidden-report retention contract and the original dependency bootstrap after each Node setup"
     ],
     "fixture_scope": "All audit payloads, database records, provider metadata, credentials and signing keys in these tests are isolated synthetic fixtures. Public repository sources supply the actual original function definitions. PGlite has one local backend; independent psql-session concurrency is evaluated by the original native CI service.",
     "local_evaluation_is_production_proof": false,
-    "pricing_regression": "3 cases execute the actual commercial-pricing renderer, original revenue renderer, finalizer, live SEO audit and generated original tracker on isolated synthetic HTML. The original renderer gives two failures and one passing tracker case; the scoped correction passes all three without production events."
+    "pricing_regression": "3 cases execute the actual commercial-pricing renderer, original revenue renderer, finalizer, live SEO audit and generated original tracker on isolated synthetic HTML. The original renderer gives two failures and one passing tracker case; the scoped correction passes all three without production events.",
+    "workflow_contract_regressions": "24 cases from the two unchanged original regression files: 22 canonical production identity and failed-report retention cases, plus 2 dependency-bootstrap cases. The exact two failed assertions reproduce on the previous workflow; the corrected workflow passes all 24 cases without skips. All three required modes explicitly execute these files alongside the 45 feature regression results.",
+    "expected_results_per_mode": 69
   },
   "evidence": {
     "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
@@ -65,8 +73,9 @@
     "production_verified": false,
     "remaining_proof": "The source-identity and isolated test-service prerequisites have been protected-merged. The original release owners must now prove the actual PostgreSQL adapter in native CI, the applied migration and service-only ACL, stable ACTIVE ingest source parity, the exact website build and deployed pricing CTA, a fresh authentic canonical audit after a stable website release, exact durable observation readback, and the original archive, consumer and Heartbeat receipt for that source. Local regression or learning eligibility does not supply these production facts.",
     "prerequisite_test_service_change": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6379",
-    "protected_base_sha": "190f4bbd42634a074a6dca08733299672e52260c",
-    "original_pricing_renderer": "tools/seo-order-engine/apply-revenue-links.mjs"
+    "protected_base_sha": "4ea783a74edcc660ca1f01f9b7923b280b802402",
+    "original_pricing_renderer": "tools/seo-order-engine/apply-revenue-links.mjs",
+    "applied_migration_lock_prerequisite": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6381"
   },
   "pricing_build_root_cause": "The original commercial-pricing render runs after earlier SEO enrichment and validation, replaces the pricing main element and removes its explicit primary-conversion marker. The existing revenue-link renderer then restores the same registry-owned Frisse Blik CTA without that marker. The original live audit correctly rejects the final HTML. The original tracker can still infer the action from the href, so this finding does not prove lost clicks or events."
 }

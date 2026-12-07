@@ -47,7 +47,7 @@ Een ontbrekend rapport wordt als `null` bewaard. Onbekende meetwaarden blijven e
 
 Eén canonieke migratie registreert de oorspronkelijke technische auditbron zonder een bestaande afwijkende eigenaar te overschrijven. De registratie maakt geen tweede algemene full-cycle-verplichting; de al bestaande dagelijkse technische qualitygate blijft leidend.
 
-De migratie gebruikt versie `20261207120000`. De oorspronkelijke kandidaatversie raakte vóór promotie bezet door een andere beschermde migratie. Daarom zijn alleen de bestandsnaam en bijbehorende testreferentie aangepast; de SQL-inhoud blijft identiek. De huidige beschermde basis is [190f4bbd42634a074a6dca08733299672e52260c](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/190f4bbd42634a074a6dca08733299672e52260c).
+De migratie gebruikt versie `20261207120000`. De oorspronkelijke kandidaatversie raakte vóór promotie bezet door een andere beschermde migratie. Daarom zijn alleen de bestandsnaam en bijbehorende testreferentie aangepast; de SQL-inhoud blijft identiek. De huidige beschermde basis is [4ea783a74edcc660ca1f01f9b7923b280b802402](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/4ea783a74edcc660ca1f01f9b7923b280b802402).
 
 Alleen de technische branch van de bestaande observation-RPC krijgt vaste bronbinding, gereserveerde dedupe-namespace en onveranderlijke conflictregels. De unieke key beslecht gelijktijdige inserties. Een exact gelijk bewijs retourneert dezelfde rij zonder `UPDATE`; afwijkende feiten geven een conflict. De generieke branch kan de technische namespace niet aanmaken of samenvoegen. Andere bronnen behouden hun oorspronkelijke mergegedrag.
 
@@ -59,7 +59,7 @@ Alle bestaande bronkeys, de afzonderlijke derived SEO-bron, cardinaliteitscontro
 
 ## Verificatie en verplichte evaluatie
 
-De learning is `security_sensitive=true`. De oorspronkelijke compiler moet daarom `CI_SECURITY_GATE` kiezen en alle drie modi verlangen: `HISTORICAL_REPLAY`, `SHADOW` en `CANARY`. Elke modus verwijst naar de echte handlerregressie, de echte PostgreSQL-regressie en de drie prijsbuild-/auditcases. Samen zijn dit 45 geregistreerde testresultaten per modus.
+De learning is `security_sensitive=true`. De oorspronkelijke compiler moet daarom `CI_SECURITY_GATE` kiezen en alle drie modi verlangen: `HISTORICAL_REPLAY`, `SHADOW` en `CANARY`. Elke modus verwijst naar de echte handlerregressie, de echte PostgreSQL-regressie, de drie prijsbuild-/auditcases en beide ongewijzigde oorspronkelijke workflowregressies. De 45 feature-resultaten worden aangevuld met 22 oorspronkelijke identity-/artifactcases en twee bootstrapcases: samen 69 geregistreerde testresultaten per modus.
 
 De handlerregressie bevat 23 cases. Zij voert de werkelijke handler, cryptografische verificatie, ZIP-parser en workflow-shellstappen uit. Alleen externe netwerk- en SDK-grenzen krijgen synthetische fixtures. De eerste positieve handlercase wees de oorspronkelijke ontbrekende route aantoonbaar af. Verkeerde autoriteit, gewijzigde artifactinhoud, decompressiebommen, native metadatafouten en afwijkende duurzame readback blijven blokkeren.
 
@@ -76,7 +76,9 @@ ORIGINAL_TECHNICAL_SEO_AUDIT_TEST_PGLITE_MODULE=/absolute/path/to/verified-postg
 POWERHOUSE_LEARNING_EVAL_MODE=CANARY \
   node --test tests/brain-original-technical-seo-audit-receipt-v1.test.mjs \
     tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs \
-    tests/brain-pricing-primary-cta-production-20261207.test.mjs
+    tests/brain-pricing-primary-cta-production-20261207.test.mjs \
+    tests/brain-canonical-seo-proof-identity-20261207.test.mjs \
+    tests/brain-website-readback-parser-install-20261130.test.mjs
 ```
 
 De twaalf gewijzigde kandidaatbestanden bestaan uit de oorspronkelijke auditworkflow, ingestentrypoint, functiesconfiguratie, één migratie, drie regressies, de bestaande Required-workflow, de oorspronkelijke revenue-linkrenderer en deze drie metadata- en documentatiebestanden. Historische migratiebestanden dienen alleen als ongewijzigde testdependencies. Hygiene en skillprojection zijn gelijk aan de beschermde basis. De lokale testservices uit [#6379](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6379) zijn beschermd geland op [20b393d8dc9033cc8d0eda05b39a4ddc85a278dc](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/20b393d8dc9033cc8d0eda05b39a4ddc85a278dc), zodat ook de oorspronkelijke main-gebaseerde promotieworkflow de verplichte evaluaties kan uitvoeren.
@@ -88,3 +90,9 @@ Dit blijft een kandidaat voor de oorspronkelijke beschermde releaseketen. De ide
 Lokale `CANARY` betekent hier geïsoleerde evaluatie van synthetische bronnen. De tests verzenden geen providerpublicatie en leveren geen echte productieaudit of downstream-ACK. Een learning die lokaal evaluatiegeschikt is, bewijst ook geen SEO-verkeerswinst, conversielift of omzet. Echte browser- en auditfouten blijven als rode bronfeiten zichtbaar.
 
 Machineleesbare preventieregel: `brain/learning/2026-12-07-original-technical-seo-audit-receipt.json`.
+
+### Behoud van de oorspronkelijke workflowcontracten
+
+De volledige beschermde backendcontrole vond twee bestaande contractfouten die buiten de beperkte Required-backendlijst en de eerste drie learningreferenties vielen. De artifactstap begint weer met haar oorspronkelijke `name`, gevolgd door hetzelfde `id`; alle artifactvelden blijven gelijk. De nieuwe receiptjob gebruikt de bestaande checkout en oorspronkelijke `npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error` na Node24. De ontvangstcode, OIDC-rechten en bewijscontroles blijven bytegelijk.
+
+De exacte twee oorspronkelijke assertions zijn eerst op de vorige workflow gereproduceerd. De volledige twee ongewijzigde regressiebestanden slagen op de correctie met 24 resultaten en nul skips. Beide bestanden staan nu expliciet in iedere verplichte learningmodus: `tests/brain-canonical-seo-proof-identity-20261207.test.mjs` en `tests/brain-website-readback-parser-install-20261130.test.mjs`. De tests worden niet versoepeld en veranderen niet mee met deze kandidaat.

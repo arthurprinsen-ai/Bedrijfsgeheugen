@@ -212,8 +212,8 @@ jobs:
           await writeFile(path,JSON.stringify(report));
           }catch{console.error('AUDIT_REPORT_CONTEXT_CAPTURE_FAILED');process.exitCode=1;}
           NODE
-      - id: technical-report
-        name: Retain original production technical SEO report
+      - name: Retain original production technical SEO report
+        id: technical-report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -241,9 +241,14 @@ jobs:
       actions: read
       id-token: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
       - name: Record original technical audit source receipt
         env:
           GH_TOKEN: ${{ github.token }}
