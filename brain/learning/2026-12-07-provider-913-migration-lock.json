@@ -1,0 +1,140 @@
+{
+  "fingerprint": "delivery|supabase|provider-913-exact-lock|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "original Supabase migration inventory owner",
+  "root_cause": "The original protected personal registry/source-and-time migration was actually applied by the native provider after PR6389 while the canonical Git lock still described its prior immutable prefix of 912 rows. This is the same applied-only SOURCE_LOCK_DRIFT handled by the original inventory owner in PR6386; a source-only protected followup restores exact version/name parity. The established fractional UTC-Z capture rule is reused from the first render, preserving the actual provider instant and every fractional digit.",
+  "prevention_rule": "After each original protected provider apply, reconcile the complete native version/name inventory and exact prior prefix into a source-only protected lock followup before a dependent new-SQL candidate uses that base. Preserve metadata and historical identities. Serialize the actual captured_at instant as fractional UTC-Z, retaining every original fractional digit: a native +00:00 suffix becomes Z without changing the instant or substituting the current time. Run the existing original provider-841 consumer test through this same historical replay contract. Retain the original ordinary-candidate head-lock-equals-base-lock rule; never predeclare proposed SQL applied or add a new gate exception.",
+  "compiler": {
+    "failure_class": "PROVIDER_MIGRATION_HISTORY_DRIFT",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs",
+      "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs",
+      "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs"
+    ]
+  },
+  "tests": [
+    "tests/supabase-migration-history-integrity.test.mjs",
+    "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+    "tests/brain-cro-production-migration-lock-20261029.test.mjs",
+    "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs",
+    "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs"
+  ],
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6389",
+    "previous_lock_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6386",
+    "source_merge_sha": "041ef48aeeb01220c02d59703740a9a8eb5275f0",
+    "current_main_sha": "041ef48aeeb01220c02d59703740a9a8eb5275f0",
+    "source_candidate_sha": "50f1393e68d941e8234fa2046d4de1411253d421",
+    "source_merge_time": "2026-12-07T16:49:25Z",
+    "source_bg169_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47870323049",
+    "source_migration": "supabase/migrations/20261207134500_linkedin_personal_registry_source_and_time_alignment.sql",
+    "source_blob_sha": "1e0d411ab1bf7b777f8437a33804fc2d5199d2a1",
+    "source_sha256": "eafe4b1f23ac62cc790ceb1b64a499c4aba318dd764c93fa94bb7c6025349f47",
+    "previous_lock_blob_sha": "872cb188f7b0c95922fd7cc68911c8bb4085f2e6",
+    "original_owner": "agent-data-quality",
+    "original_owner_task": "reconcile-native-applied-supabase-migration-lock-before-postmerge-brain-green",
+    "source_lock_drift_class": "SOURCE_LOCK_DRIFT",
+    "new_incident_observation_written": false,
+    "claim_scope": "Applied provider/source-lock identity reconciliation only; original personal runtime, registry and measurement evidence remains separately owned.",
+    "immutable_prefix_count": 912,
+    "immutable_prefix_md5": "3b744736aea5ba479c1f3c35897353a9",
+    "native_inventory_count": 913,
+    "executable_identity_count": 913,
+    "native_inventory_md5": "efa9e6d7762f336370ae150209bdebd7",
+    "inventory_digest_encoding": "UTF-8 newline-joined version:name pairs in ascending version order; no trailing newline",
+    "native_observed_at": "2026-12-07T16:51:22.516521+00:00",
+    "canonical_lock_captured_at": "2026-12-07T16:51:22.516521Z",
+    "provider_raw_snapshot_sha256": "91f38d2ad16106174e6726fb322552a868a957c7e093df1d626921b38133b17d",
+    "actual_append_identities": [
+      {
+        "name": "linkedin_personal_registry_source_and_time_alignment",
+        "version": "20261207134500"
+      }
+    ],
+    "native_applied_statement_count": 19,
+    "native_statement_jsonb_md5": "ae74baf178fd44f27e76290d623671f3",
+    "native_migration_identity_verified": true,
+    "source_bytes_verified": true,
+    "native_statement_source_comparison": "All19 real provider statements match the protected SQL source after only outer whitespace and one final statement delimiter normalization; independent source release readback.",
+    "native_readback_log": "log_2FEauy3qmqN9",
+    "identity_verification_log": "log_YUrYsQDTLH8Y",
+    "independent_target_readback_log": "log_J_aoDs43kIql",
+    "independent_target_comparison_log": "log_CboGzWL5Lz7M",
+    "immutable_prefix_objects_preserved": true,
+    "immutable_prefix_raw_bytes_preserved": true,
+    "other_lock_metadata_preserved": true,
+    "provider_capture_normalization": {
+      "raw_native_timestamp": "2026-12-07T16:51:22.516521+00:00",
+      "canonical_lock_timestamp": "2026-12-07T16:51:22.516521Z",
+      "same_instant": true,
+      "fractional_digits_preserved": "516521",
+      "raw_provider_snapshot_sha256": "91f38d2ad16106174e6726fb322552a868a957c7e093df1d626921b38133b17d",
+      "raw_provider_snapshot_unchanged": true,
+      "new_observation_time_substituted": false
+    },
+    "targeted_assertion_replay": {
+      "baseline": {
+        "passed": 6,
+        "failed": 2,
+        "not_run": 1
+      },
+      "candidate": {
+        "passed": 8,
+        "failed": 0,
+        "not_run": 1
+      },
+      "method": "Exact original assertion callbacks with read-only in-memory adapters to the actual GitHub inventory and source files. Assertion bodies unchanged; no fake SQL source.",
+      "actual_readback_log": "log_9QJjM-MHU2Bm"
+    },
+    "original_841_timestamp_regression": {
+      "test": "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs",
+      "test_blob": "646567279c521ef47d462b6703de9e68a3d8e8a0",
+      "baseline": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "candidate": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test_and_three_authentic_dependencies_unchanged": true,
+      "scope_note": "Baseline912 already has canonical UTC-Z. The original841 consumer remains green across this real append; previous6386 failure is not attributed to this candidate.",
+      "actual_readback_log": "log_9QJjM-MHU2Bm"
+    },
+    "owner_dedupe": {
+      "open_prs": 28,
+      "complete_changed_paths": 234,
+      "candidate_path_overlaps": 0,
+      "existing_lock_owner_metadata_matches": 0,
+      "matching_proposed_branch_refs": 0,
+      "all_pages_complete": true,
+      "stable_head_and_base_set_after_single_6306_refresh": true,
+      "read_logs": [
+        "log_XlTtuDnr4f_u",
+        "log_L5GuAOeTOOy1"
+      ]
+    },
+    "required_regression_scope": {
+      "original_integrity_files": 5,
+      "historical_replay_refs": 4,
+      "new_exact_head_native_evaluation": "PENDING"
+    },
+    "protected_followup_acceptance": "PENDING_EXACT_CANDIDATE",
+    "native_ci_evaluation": "PENDING_EXACT_CANDIDATE",
+    "local_full_inventory_replay": "NOT_RUN_FULL_SQL_CONTENT_CHECKOUT_UNAVAILABLE",
+    "runtime_outcomes_claimed": false,
+    "natural_personal_publication_proven_by_this_lock": false,
+    "daily_metrics_coverage_proven_by_this_lock": false,
+    "linkedin_engagement_uplift_proven": false
+  }
+}
