@@ -87,6 +87,30 @@
           "tests/brain-personal-linkedin-buyer-story-retry-20261103.test.mjs",
           "tests/brain-personal-linkedin-editorial-contract-p0-4198.test.mjs"
         ]
+      },
+      "sql_acl_followup": {
+        "failed_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47810851608",
+        "failed_stage": "supabase_source_contract / preview-contract",
+        "cause": "SECURITY DEFINER migration lacked explicit EXECUTE revocation required by the existing source checker.",
+        "change": "Append REVOKE EXECUTE from PUBLIC, anon, authenticated and GRANT EXECUTE to service_role on the exact existing function signature.",
+        "function_body_and_edge_runtime_unchanged": true,
+        "observed_preview_and_production_acl": {
+          "owner": "postgres",
+          "execute": [
+            "postgres",
+            "service_role"
+          ],
+          "public_anon_authenticated_execute": false
+        },
+        "independent_acl_readback": "log_G4erTs8jQjfG",
+        "checker_original_errors": 1,
+        "checker_candidate_errors": 0,
+        "checker_selftests_passed": true,
+        "checker_exception_added": false,
+        "existing_preview_migration_rerun_claimed": false,
+        "production_release_proven": false,
+        "independent_checker_review": "log_UpyD2koFumCA",
+        "exact_patch_sha256": "d5275f25b84e02cddd24d8d77fd25e90cfd3a41772c2b0c2bca4e556c6e8af6d"
       }
     }
   },

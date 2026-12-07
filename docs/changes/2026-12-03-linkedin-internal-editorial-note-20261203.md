@@ -39,3 +39,11 @@ De Required-preflight op e870de262ff2c42920d39b2ba8afe0af114b51c4 ontdekte acht 
 Alleen de verwachtingen voor de vervangen gezamenlijke openingsinstructie en ingetrokken niet-ik-observatieroute zijn aangepast. Declaratievolgorde, oorspronkelijke modelaanroepen, council-koppeling, bronwaarheid en publicatiegrenzen blijven getest. De tests voeren de werkelijke pure kanaalsamenstelling en final-truth-validator uit; zowel afwijzing van een externe observatie met toegevoegd ik als acceptatie van een geldige synthetische eigen bron worden gecontroleerd. Runtimecode en SQL blijven byte voor byte gelijk aan de al beoordeelde kandidaat.
 
 De volledige PR omvat nu zeventien bestanden. De eerste elf bestanden zijn aangevuld met zes bestaande regressietests. Supabase Preview bevat aantoonbaar de vier gewijzigde gedeelde modules, de ongewijzigde reviewerindex en de aangepaste SQL-functie. Dit is previewbewijs; de nieuwe commit moet opnieuw de beschermde controles doorlopen en productie-readback blijft vereist.
+
+## Expliciete SQL-uitvoerrechten
+
+De Required-run op d0393516d8ebe1c301c8d4780e409f86543ce1d7 slaagde voor preflight, backend, admission, lease-replay, beide CodeQL-controles en Supabase Preview. De broncontractcontrole wees de nieuwe SECURITY DEFINER-migratie af omdat expliciete intrekking van EXECUTE-rechten ontbrak. Daarom legt dezelfde migratie nu expliciet vast: geen EXECUTE voor PUBLIC, anon of authenticated; wel voor service_role. De functiebody en alle Edge-code blijven ongewijzigd.
+
+Twee onafhankelijke readbacks bevestigen dat preview en productie deze beperkte rechten al hebben; de nieuwe statements behouden dus de bestaande bevoegdheden. De ongewijzigde securitychecker reproduceert de oorspronkelijke fout en accepteert de kandidaat. Er is geen uitzondering of versoepeling van de controle toegevoegd. De scope blijft zeventien bestanden.
+
+Een reeds geregistreerde previewmigratie wordt niet als opnieuw uitgevoerd beschouwd. De exacte functiebody en effectieve rechten zijn afzonderlijk teruggelezen. Nieuwe exact-head Required-controles, de oorspronkelijke beschermde release en productie-readback blijven vereist.

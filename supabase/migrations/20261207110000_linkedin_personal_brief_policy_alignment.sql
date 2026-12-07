@@ -179,3 +179,7 @@ begin
   return jsonb_build_object('state', 'NIEUW_EXPERIMENT', 'meting_state', v_state, 'experiment_id', v_eid, 'dimensie', v_dim, 'waarde', v_waarde,
     'baseline', v_basis - 'post_ids', 'bewijs', v_bewijs, 'beoordeeld', v_beoordeeld, 'instructie', v_instr, 'tags_backfill', v_tags, 'personal_observational_analysis',v_personal_analysis);
 end $function$;
+
+-- Preserve the existing internal-only execute policy of this SECURITY DEFINER RPC.
+REVOKE EXECUTE ON FUNCTION public.bg_social_lus_cyclus(text, date) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.bg_social_lus_cyclus(text, date) TO service_role;
