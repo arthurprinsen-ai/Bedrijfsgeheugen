@@ -3644,8 +3644,12 @@
     {
       "version": "20261207120000",
       "name": "original_technical_seo_audit_receipt_v1"
+    },
+    {
+      "name": "linkedin_document_capability_binding",
+      "version": "20261207131500"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-07T13:04:46.676698Z"
+  "captured_at": "2026-12-07T14:48:53.421926Z"
 }
