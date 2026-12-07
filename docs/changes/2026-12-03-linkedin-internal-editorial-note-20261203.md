@@ -28,6 +28,14 @@ De 270 woorden van het incident zijn geen zelfstandige afkeuringsreden. [De wijz
 - De echte bedrijfstekst van 7 december passeert zowel de oorspronkelijke als de kandidaat-bedrijfsvalidator. Dit bewijst alleen compatibiliteit met die concrete tekst.
 - De exacte vervanging in de echte actieve persoonlijke briefing is read-only gecontroleerd: de oude algemene clausule verdwijnt, de gekozen vraagbehandeling en no-winner-claim blijven staan, de vervanging is idempotent en terugdraaien levert de oorspronkelijke instructie op.
 
-De patch omvat vijf bestaande runtimebestanden, twee bestaande tests, de bestaande learning en twee bestaande documentatiebestanden; de gerichte nieuwe SQL-migration brengt de gezamenlijke wijziging op elf bestanden. De basis is main 2f6680c0903e8837ed6b91201f8ff3fc7099b2a4; de bestaande PR liep van 59d7cd2395fab476dccb01d8471cf86f85adb957 naar gesynchroniseerde basis 539e460e7f34c912cd9529c07f330b396f93d2f0.
+De patch omvat vijf bestaande runtimebestanden, twee bestaande tests, de bestaande learning en twee bestaande documentatiebestanden; de gerichte nieuwe SQL-migration bracht de oorspronkelijke runtimecorrectie op elf bestanden. De hieronder beschreven CI-afstemming brengt de volledige PR op zeventien bestanden. De basis is main 2f6680c0903e8837ed6b91201f8ff3fc7099b2a4; de bestaande PR liep van 59d7cd2395fab476dccb01d8471cf86f85adb957 naar gesynchroniseerde basis 539e460e7f34c912cd9529c07f330b396f93d2f0.
 
 Dit is offline bewijs voor de genoemde controles. Productiepromotie, migration-uitvoering, gedeployde bronpariteit en de eerstvolgende natuurlijke publicatie moeten afzonderlijk worden vastgesteld. Er wordt geen stijging van views, likes of reacties uit deze tests afgeleid.
+
+## CI-afstemming 7 december 2026
+
+De Required-preflight op e870de262ff2c42920d39b2ba8afe0af114b51c4 ontdekte acht verouderde verwachtingen in zes bestaande regressiebestanden. Admission en de lease-replay slaagden. De zes oorspronkelijke tests reproduceerden samen 16 geslaagde en 8 falende tests. De aangepaste tests geven 24 van 24 geslaagde tests, zonder skips; een onafhankelijke uitvoering bevestigt dat resultaat.
+
+Alleen de verwachtingen voor de vervangen gezamenlijke openingsinstructie en ingetrokken niet-ik-observatieroute zijn aangepast. Declaratievolgorde, oorspronkelijke modelaanroepen, council-koppeling, bronwaarheid en publicatiegrenzen blijven getest. De tests voeren de werkelijke pure kanaalsamenstelling en final-truth-validator uit; zowel afwijzing van een externe observatie met toegevoegd ik als acceptatie van een geldige synthetische eigen bron worden gecontroleerd. Runtimecode en SQL blijven byte voor byte gelijk aan de al beoordeelde kandidaat.
+
+De volledige PR omvat nu zeventien bestanden. De eerste elf bestanden zijn aangevuld met zes bestaande regressietests. Supabase Preview bevat aantoonbaar de vier gewijzigde gedeelde modules, de ongewijzigde reviewerindex en de aangepaste SQL-functie. Dit is previewbewijs; de nieuwe commit moet opnieuw de beschermde controles doorlopen en productie-readback blijft vereist.

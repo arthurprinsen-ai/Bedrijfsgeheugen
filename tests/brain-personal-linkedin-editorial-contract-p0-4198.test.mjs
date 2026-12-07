@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {personalFirstPersonSourceViolations} from '../supabase/functions/_shared/personal-first-person-story-gate.mjs';
 import {personalEditorialViolations,personalNonBuilderBusinessSignal,PERSONAL_EDITORIAL_POLICY} from '../supabase/functions/_shared/personal-linkedin-editorial-contract.mjs';
 
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -84,7 +85,7 @@ test('a relatable verified founder opening is not rejected as a technical report
  assert.ok(!codes(newOpening).some(x=>x==='PERSONAL_EDITORIAL_INTERNAL_METRICS_REPORT'||x==='PERSONAL_EDITORIAL_GENERIC_AI_HOOK'||x==='PERSONAL_EDITORIAL_BUYER_RELEVANT_OPENING'));
 });
 
-test('2026-11-15 observational source does not inherit builder correction copy',()=>{
+test('historical observational source cannot bypass the current own-author policy or borrow builder authority',()=>{
   const observation={observational_personal_theme_verified:true,ai_native_builder_story_verified:false};
   assert.equal(personalNonBuilderBusinessSignal('De trein was vertraagd terwijl iemand op het perron wachtte.',{observational:true}),false);
   assert.equal(personalNonBuilderBusinessSignal('Het bedrijf mist klanten door de fout.',{observational:true}),true);
@@ -93,8 +94,13 @@ test('2026-11-15 observational source does not inherit builder correction copy',
     .some(v=>v.code==='PERSONAL_EDITORIAL_PREPUBLISH_BUSINESS_SIGNAL'));
   assert.ok(!personalEditorialViolations('Het bedrijf mist klanten door de fout.',{ai_native_builder_story_verified:true})
     .some(v=>v.code==='PERSONAL_EDITORIAL_PREPUBLISH_BUSINESS_SIGNAL'));
-  assert.match(orchestrator,/personalSource\?\.evidence\?\.observational_personal_theme_verified===true/);
-  assert.match(orchestrator,/Gebruik uitsluitend de feiten uit verified_personal_source/);
+  assert.doesNotMatch(orchestrator,/OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT|Gebruik GEEN ik\/mijn\/mij\/me-vorm/);
+  assert.match(orchestrator,/personalFirstPersonSourceViolations\(e,clean\(row\?\.run_date\|\|e.calendar_date\)\)/);
+  assert.ok(personalFirstPersonSourceViolations(observation,'2026-12-07')
+    .includes('PERSONAL_PUBLIC_NEWS_OR_BUSINESS_FALLBACK_FORBIDDEN'));
+  assert.ok(personalEditorialViolations('De trein was vertraagd terwijl iemand wachtte.',observation)
+    .some(v=>v.code==='PERSONAL_EDITORIAL_AUTHENTIC_VOICE'));
+  assert.match(orchestrator,/Volg alleen het geverifieerde eerstehands persoonlijke voorval in verified_personal_source/);
   assert.match(reviewer,/personalNonBuilderBusinessSignal\(text,\{observational:observationalMode\}\)/);
   assert.doesNotMatch(reviewer,/const businessBlocked = observationalMode/);
 });

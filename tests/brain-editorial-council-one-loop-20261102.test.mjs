@@ -9,7 +9,25 @@ test('original generator owns advice with unchanged hard publication gates',()=>
  assert.match(orchestrator,/buildEditorialCouncilBrief\(/);
  assert.match(orchestrator,/editorial_council:editorialCouncil/);
  assert.match(orchestrator,/let editorialSystem = \(pending\.channel/);
-  assert.match(orchestrator,/editorialSystem \+= ' VERPLICHTE BUYER-FIRST REDACTIE/);
+  const openingStart=orchestrator.indexOf("if(pending.channel==='linkedin_personal'||pending.channel==='linkedin_company') {");
+  const councilStart=orchestrator.indexOf("editorialSystem += ' '+editorialCouncil.instruction",openingStart);
+  const councilEnd=orchestrator.indexOf('\n',councilStart);
+  assert.ok(openingStart>0&&councilStart>openingStart&&councilEnd>councilStart);
+  const appendPolicies=new Function('pending','editorialSystem','editorialCouncil',
+    orchestrator.slice(openingStart,councilEnd)+'\nreturn editorialSystem;');
+  const council={instruction:'COUNCIL_INSTRUCTION',editorial:'COUNCIL_EDITORIAL',single_variable_experiment:'COUNCIL_EXPERIMENT'};
+  for(const channel of ['linkedin_personal','linkedin_company','instagram_company','blog','email_newsletter','email_outreach']){
+    const composed=appendPolicies({channel},'EXISTING_POLICY',council);
+    assert.ok(composed.startsWith('EXISTING_POLICY'));
+    assert.match(composed,/COUNCIL_INSTRUCTION KANAALREDACTIE: COUNCIL_EDITORIAL EXPERIMENT: COUNCIL_EXPERIMENT$/);
+    if(channel==='linkedin_personal'){
+      assert.match(composed,/VERPLICHTE PERSOONLIJKE AUTEURSSTEM/);
+      assert.doesNotMatch(composed,/VERPLICHTE BUYER-FIRST REDACTIE/);
+    }else if(channel==='linkedin_company'){
+      assert.match(composed,/VERPLICHTE BUYER-FIRST REDACTIE/);
+      assert.doesNotMatch(composed,/VERPLICHTE PERSOONLIJKE AUTEURSSTEM/);
+    }
+  }
   assert.match(orchestrator,/editorialSystem \+= ' '\+editorialCouncil\.instruction/);
   assert.equal((orchestrator.match(/callAI\(apiKey,gov\.model_id,editorialSystem,artifactInput/g)||[]).length,2);
  assert.match(orchestrator,/email_newsletter: \{ executable: false/);

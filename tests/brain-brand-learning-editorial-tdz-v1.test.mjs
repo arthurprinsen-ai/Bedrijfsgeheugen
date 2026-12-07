@@ -12,7 +12,21 @@ test('every company/blog/Instagram editorial path initializes the verified learn
   assert.ok(read>0,'editorial composition must exist');
   assert.ok(declaration<read,'avoid temporal dead zone at content-generation runtime');
   assert.ok(read<render,'editorial prompt must be ready before generation');
-  assert.ok(source.includes("editorialSystem += ' VERPLICHTE BUYER-FIRST REDACTIE"),'original buyer-first editorial policy must be preserved');
+  const openingStart=source.indexOf("if(pending.channel==='linkedin_personal'||pending.channel==='linkedin_company') {",read);
+  const openingEnd=source.indexOf("editorialSystem += ' '+editorialCouncil.instruction",openingStart);
+  assert.ok(read<openingStart&&openingStart<openingEnd&&openingEnd<render,'channel policy is composed before generation');
+  // Execute the inspected pure append block, not a copied version of its logic.
+  const appendOpening=new Function('pending','editorialSystem',source.slice(openingStart,openingEnd)+'\nreturn editorialSystem;');
+  const personal=appendOpening({channel:'linkedin_personal'},'EXISTING_PERSONAL');
+  const company=appendOpening({channel:'linkedin_company'},'EXISTING_COMPANY');
+  assert.ok(personal.startsWith('EXISTING_PERSONAL'));
+  assert.ok(company.startsWith('EXISTING_COMPANY'));
+  assert.match(personal,/VERPLICHTE PERSOONLIJKE AUTEURSSTEM/);
+  assert.doesNotMatch(personal,/VERPLICHTE BUYER-FIRST REDACTIE/);
+  assert.match(company,/VERPLICHTE BUYER-FIRST REDACTIE/);
+  assert.doesNotMatch(company,/VERPLICHTE PERSOONLIJKE AUTEURSSTEM/);
+  for(const channel of ['blog','instagram_company'])
+    assert.equal(appendOpening({channel},'EXISTING_OTHER'),'EXISTING_OTHER');
   assert.equal(source.split("const verifiedBrandLearningGuide =").length-1,1);
 });
 test('brand learnings remain gated by PROVEN, correct tenant, expiration and evidence',()=>{

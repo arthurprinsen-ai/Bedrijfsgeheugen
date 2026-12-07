@@ -61,7 +61,33 @@
         "fixture_scope": "Exact published body in repository regression; synthetic minimal source fixture is explicitly marked. Unchanged actual identity evidence used only by the separate temporary offline replay."
       },
       "company_actual_20261207": "Root replay of the exact existing December 7 company body passed both original and candidate pure company validators; no semantic or performance assertion.",
-      "brief_alignment": "Read-only exact legacy-clause replacement on the real active personal instruction removed the obsolete generic guard, preserved slotvraag=keuzevraag and no-winner-claim, was idempotent and reversed to the original. Migration execution remains a separate release check."
+      "brief_alignment": "Read-only exact legacy-clause replacement on the real active personal instruction removed the obsolete generic guard, preserved slotvraag=keuzevraag and no-winner-claim, was idempotent and reversed to the original. Migration execution remains a separate release check.",
+      "required_ci_followup": {
+        "failed_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47807756291",
+        "failed_stage": "Run tests that read changed files before merge",
+        "cause": "Eight stale prompt/observational expectations in six existing tests; admission and lease replay passed.",
+        "original_six_tests": {
+          "total": 24,
+          "passed": 16,
+          "failed": 8
+        },
+        "corrected_six_tests": {
+          "total": 24,
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        "independent_review": "log_32d3murTJVdq",
+        "runtime_and_sql_unchanged": true,
+        "test_files": [
+          "tests/brain-brand-learning-editorial-tdz-v1.test.mjs",
+          "tests/brain-editorial-council-one-loop-20261102.test.mjs",
+          "tests/brain-linkedin-personal-no-gap-observational-v1.test.mjs",
+          "tests/brain-personal-final-truth-editorial-parity-20261115.test.mjs",
+          "tests/brain-personal-linkedin-buyer-story-retry-20261103.test.mjs",
+          "tests/brain-personal-linkedin-editorial-contract-p0-4198.test.mjs"
+        ]
+      }
     }
   },
   "evidence": {
@@ -81,6 +107,16 @@
       "main": "2f6680c0903e8837ed6b91201f8ff3fc7099b2a4",
       "original_pr_head": "59d7cd2395fab476dccb01d8471cf86f85adb957",
       "synced_pr_head": "539e460e7f34c912cd9529c07f330b396f93d2f0"
+    },
+    "candidate_preview": {
+      "scope": "Preview only; no production or outcome claim",
+      "project": "plioykxxqulgbunjfxuf",
+      "runtime_source_commit": "e870de262ff2c42920d39b2ba8afe0af114b51c4",
+      "reviewer_active_version": 1166,
+      "shared_modules_matched": 4,
+      "reviewer_index_unchanged": true,
+      "sql_normalized_sha256": "acd20aa5ae3c4c15be167e69405bf6872f25c5c66885b7b35ec31a2c98102519",
+      "readback_log": "log_XDnqmpleePsY"
     }
   },
   "updated_at": "2026-12-07"
