@@ -36,7 +36,16 @@ test('candidate changes only the original application eligibility predicate and 
   assert.equal(candidateFunction.split(before)[0],baselineFunction.split(before)[0]);
   assert.equal(candidateFunction.split(after)[1],baselineFunction.split(after)[1]);
   const outsideFunction=candidateSql.replace(candidateFunction,'');
-  assert.doesNotMatch(outsideFunction,/\b(?:INSERT|UPDATE|DELETE|TRUNCATE|ALTER|GRANT|REVOKE)\b/i);
+  const originalAcl=[
+    `REVOKE ALL ON FUNCTION ${producerName} FROM PUBLIC, anon, authenticated;`,
+    `GRANT EXECUTE ON FUNCTION ${producerName} TO service_role;`
+  ];
+  let outsideFunctionAndAcl=outsideFunction;
+  for(const statement of originalAcl){
+    assert.equal(outsideFunctionAndAcl.split(statement).length,2,'The original service-only ACL must be declared exactly once');
+    outsideFunctionAndAcl=outsideFunctionAndAcl.replace(statement,'');
+  }
+  assert.doesNotMatch(outsideFunctionAndAcl,/\b(?:INSERT|UPDATE|DELETE|TRUNCATE|ALTER|GRANT|REVOKE)\b/i);
   assert.match(outsideFunction,/ORIGINAL_LEARNING_PRODUCER_REVIEW_BASE_CHANGED/);
   assert.match(outsideFunction,/ORIGINAL_LEARNING_PRODUCER_DEFINITION_MISMATCH/);
 });

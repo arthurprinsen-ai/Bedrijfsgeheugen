@@ -261,6 +261,10 @@ begin
 end;
 $$;
 
+-- Preserve the original service-only execution authority explicitly.
+REVOKE ALL ON FUNCTION public.powerhouse_backfill_social_learning_applications_v1(timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.powerhouse_backfill_social_learning_applications_v1(timestamp with time zone) TO service_role;
+
 DO $verify$
 BEGIN
   IF md5(pg_get_functiondef(

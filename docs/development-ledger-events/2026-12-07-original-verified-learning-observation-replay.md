@@ -8,6 +8,8 @@ Deze kandidaat laat uitsluitend `VERIFIED` aanvullend toe tot de bestaande begre
 
 De PostgreSQL-regressie reproduceerde eerst de ontbrekende late receipt; de auditorregressie reproduceerde eerst de onterechte ACK-blokkade. De kandidaat wordt afzonderlijk getoetst op de oorspronkelijke bounds, negatieve brongevallen, immutabiliteit, rechten en herhaling. De tests gebruiken synthetische fixtures.
 
+De oorspronkelijke productiecontrole moet daarnaast de werkelijk uitgepakte gedeelde helper bewijzen. De bestaande read-only download wordt voor de oorspronkelijke metrics-functie begrensd door twee identieke actieve provideridentiteiten. Entry- en helperbytes moeten exact bij de beschermde checkout passen; de positieve receipt verschijnt pas na volledige convergence. Een echte regressie van de oorspronkelijke vergelijkingsbranch toont dat een oude helper eerder door een identieke entrypoint verborgen kon blijven. De service-only SQL-rechten zijn expliciet behouden.
+
 Machineleesbare preventieregel: `brain/learning/2026-12-07-original-verified-learning-observation-replay.json`. Technische toelichting: `docs/changes/2026-12-07-original-verified-learning-observation-replay.md`.
 
 Status: kandidaat voor de bestaande beschermde releaseketen. Native providerreadback, werkelijk uitgevoerde bronverwerking en exacte oorspronkelijke consumerontvangst blijven vereist; er wordt geen productie-uitkomst vooruitgelopen.

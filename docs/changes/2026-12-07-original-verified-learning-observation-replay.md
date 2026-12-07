@@ -17,12 +17,19 @@ De oorspronkelijke writerroute is zichtbaar in [social-learning-evaluate](https:
 | Oorspronkelijke SQL-producer | De drie bestaande statussen blijven een leeg effect vereisen. Alleen `VERIFIED` krijgt daarnaast toegang tot het verwerken van een nieuw, exact gekoppeld beschrijvend meetevent. |
 | Oorspronkelijke auditor | `VERIFIED` telt alleen als ontvangen wanneer de nieuwste geldige providerobservatie een exacte beschrijvende evaluatie voor dezelfde tenant, post, application en bron heeft. |
 | Primaire handoff-consumer | Ongewijzigd: de actuele meetbron moet exact bij de evaluatie passen. |
+| Oorspronkelijke productiecontrole | Vergelijkt naast de entrypoint ook de echte uitgepakte gedeelde analytics-helper, met dezelfde actieve providerversie en bundlehash vóór en na de bestaande download. |
 
 Alle bestaande bron-, organisatie-, provider-, post-, tenant-, role-, tijd- en metricvoorwaarden blijven gelden. De bestaande begrenzing blijft vier observaties per application en twintig geselecteerde observaties per uitvoering, met de oudste eerst. De deterministische evaluation-ID en `ON CONFLICT DO NOTHING` blijven de oorspronkelijke receipts beschermen.
 
 Een geverifieerde application behoudt haar volledige bestaande status en effect. Een `PROVEN` learning blijft ongewijzigd; alleen de bestaande toegestane `TESTING`-geheugenroute kan een nieuw bronbewijs toevoegen zonder baseline, effect, sample size of causaliteitsclaim te vervangen. Het resultaat blijft `DESCRIPTIVE_EXPOSURE_NOT_CAUSAL_LIFT`.
 
-De migratie accepteert alleen de exact gereviewde oorspronkelijke of kandidaatdefinitie, controleert de nieuwe definitie binnen dezelfde transactie en wijzigt geen rechten. Er is geen datamigratie buiten de bestaande functie, geen nieuwe worker, planning, providerrequest of publicatie. Er wordt geen status teruggezet om een gate te laten slagen.
+De migratie accepteert alleen de exact gereviewde oorspronkelijke of kandidaatdefinitie, controleert de nieuwe definitie binnen dezelfde transactie en bevestigt expliciet de bestaande service-only uitvoeringsrechten met de oorspronkelijke REVOKE/GRANT-statements. Andere rollen krijgen geen uitvoeringsrecht. Er is geen datamigratie buiten de bestaande functie, geen nieuwe worker, planning, providerrequest of publicatie. Er wordt geen status teruggezet om een gate te laten slagen.
+
+## Productie-identiteit van de gedeelde code
+
+De oorspronkelijke Edge-authority vergeleek alleen de eigen functiemap. Een gelijk gebleven entrypoint kon daardoor een oude sibling onder `_shared` verbergen. De bestaande, gepinde CLI-download levert deze gedeelde bron al terug. De kandidaat vergelijkt voor `bg-social-metrics-sync` zowel de entrypoint als `_shared/linked-company-analytics.mjs` byte voor byte met de beschermde checkout. Dezelfde bestaande read-only providerroute moet direct vóór en na de download dezelfde geldige `ACTIVE`-versie en bundlehash tonen.
+
+Ontbrekende bron, afwijkende bytes of gewijzigde identiteit leveren geen bewijs. Metadata- of authenticatiefouten stoppen de controle. De definitieve receipt wordt pas na de bestaande volledige functionsconvergence opgeslagen en bevat commit, functie, versie, bundlehash en twee relatieve bestandsnamen met digests. De bestaande scopebepaling, Supabase GitHubIntegration als writer, CLI-versie, permissions en publisher blijven behouden.
 
 ## Verificatie
 
@@ -33,8 +40,11 @@ De JavaScript-regressie reproduceert eerst de onterechte `ORIGINAL_APPLICATION_A
 ```sh
 ORIGINAL_LEARNING_REPLAY_TEST_PGLITE_MODULE=/absolute/path/to/pglite/dist/index.js \
   node --test tests/brain-original-verified-learning-observation-replay-20261207.test.mjs \
-    tests/brain-windsor-native-learning-provider-repair-20261105.test.mjs
+    tests/brain-windsor-native-learning-provider-repair-20261105.test.mjs \
+    tests/brain-original-company-learning-provider-source-20261207.test.mjs
 ```
+
+De extra authority-regressie voert de echte per-function-vergelijkingsbranch en metadatareader uit. De oude branch accepteerde ten onrechte een oude gedeelde helper met een identieke entrypoint. De kandidaat weigert dat, evenals ontbrekende bron, gewijzigde provideridentiteit, symlinks, ongeldige typen en autorisatieweigering. Positieve fixtures moeten een exacte commitgebonden digestreceipt leveren zonder broncode of credentials.
 
 Een ontbrekende optionele database-runtime maakt de databasecase zichtbaar overgeslagen en levert geen databasebewijs. De vereiste productieacceptatie blijft hieronder afzonderlijk staan.
 
