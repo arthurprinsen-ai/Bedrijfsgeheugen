@@ -1,0 +1,54 @@
+{
+  "fingerprint": "powerhouse|delivery|linkedin-20261207110000-source-lock-parity|20261207-v1",
+  "root_cause": "The original protected LinkedIn release #6324 applied migration 20261207110000 in production while the canonical repository lock retained the preceding 909 identities. Independent readback proved 910 applied identities and exactly one missing lock row. Existing executable-inventory assertions reject that source projection gap.",
+  "prevention_rule": "The existing agent-data-quality source-projection task must reconcile the full native version/name inventory and immutable prior prefix after each canonical migration release, before terminal closure. Use the existing protected source-only delivery route; do not reapply SQL, change provider history, invent an owner ACK or weaken the migration-integrity checks.",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+      "tests/supabase-migration-history-integrity.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6324",
+    "protected_source": "190f4bbd42634a074a6dca08733299672e52260c",
+    "original_promotion_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47813882811",
+    "project_ref": "adhjwmvyoixzjtmiroln",
+    "observed_at": "2026-12-07T12:06:13.578798Z",
+    "native_count": 910,
+    "previous_lock_count": 909,
+    "executable_sql_count": 910,
+    "migration": "20261207110000:linkedin_personal_brief_policy_alignment",
+    "old_identities_sha256": "6f71b35dd20d932a5e0747888fea7372ab1b2f69614f81c74de4ae61bd45a3a5",
+    "full_native_sha256": "05c89852e16cc5f3e7e909c08a3e6de5a9f1556e09aea0b4e89a36b3c65d729a",
+    "digest_serialization": "UTF-8 JSON ensure_ascii=false, separators=(comma,colon), sort_keys=true",
+    "registered_task_owner": "agent-data-quality",
+    "registered_task": "reconcile-native-applied-supabase-migration-lock-before-postmerge-brain-green",
+    "owner_consumer_ack": "NOT_PROVEN",
+    "local_validation": {
+      "baseline_selected_assertions": {
+        "passed": 6,
+        "failed": 2
+      },
+      "candidate_selected_assertions": {
+        "passed": 8,
+        "failed": 0
+      },
+      "negative_identity_canaries_passed": 5,
+      "method": "Unchanged original assertion callbacks with read-only adapters to exact GitHub directory inventories, lock bytes and the original SQL dependency; full provider identity and immutable-prefix comparison.",
+      "not_run": "The existing all-migration SQL-nonempty assertion was not locally executed because no SQL source changes and the focused analysis does not export every SQL file. Native CI retains the complete test.",
+      "release_state": "SOURCE_ONLY_CANDIDATE_NOT_MERGED"
+    }
+  },
+  "terminal_success": false
+}
