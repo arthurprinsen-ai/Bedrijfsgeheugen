@@ -109,6 +109,15 @@ jobs:
           tests/brain-linkedin-document-format-learning-20261207.test.mjs
           tests/brain-linkedin-document-media-20261207.test.mjs
           tests/brain-linkedin-document-runtime-20261207.test.mjs
+      - name: Replay original personal registry and provider timestamps in PostgreSQL 17
+        shell: bash
+        env:
+          PERSONAL_REGISTRY_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+          PERSONAL_REGISTRY_REQUIRE_POSTGRES: '1'
+        run: >-
+          node --test
+          tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs
+          tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs
   hygiene:
     uses: ./.github/workflows/powerhouse-delivery-hygiene.yml
     with:
