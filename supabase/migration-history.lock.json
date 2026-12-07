@@ -3640,8 +3640,12 @@
     {
       "version": "20261207110000",
       "name": "linkedin_personal_brief_policy_alignment"
+    },
+    {
+      "version": "20261207120000",
+      "name": "original_technical_seo_audit_receipt_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-07T11:58:00.841056Z"
+  "captured_at": "2026-12-07T13:04:46.676698Z"
 }
