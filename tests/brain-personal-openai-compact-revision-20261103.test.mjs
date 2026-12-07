@@ -21,11 +21,12 @@ test('original rejected-personal retry uses concise source-locked instruction an
  assert.match(block,/verified_personal_source:personalSource/);
  assert.match(block,/rejected_draft:bodyText/);
  assert.match(source,/const PERSONAL_LIFE_CORRECTION_PROMPT=.*zonder vaste lengte/);
- assert.match(block,/observational_personal_theme_verified===true/);
+ assert.doesNotMatch(block,/observational_personal_theme_verified===true/);
  assert.match(block,/ai_native_builder_story_verified===true/);
- assert.match(block,/OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT/);
- assert.match(source,/const OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT=.*strikt observerende, niet-zakelijke LinkedIn-post/);
- assert.match(source,/const OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT=.*zonder te doen alsof Arthur het zelf heeft meegemaakt/);
+ assert.doesNotMatch(block,/OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT/);
+ assert.doesNotMatch(source,/const OBSERVATIONAL_PERSONAL_CORRECTION_PROMPT=/);
+ assert.match(source,/observational_personal_theme_verified === true\) return false/);
+ assert.match(source,/personalFirstPersonSourceViolations\(e,clean\(row\?\.run_date\|\|e.calendar_date\)\)/);
  assert.match(block,/PERSONAL_LIFE_CORRECTION_PROMPT/);
  assert.match(source,/const PERSONAL_LIFE_CORRECTION_PROMPT=.*Schrijf nooit over bedrijven/);
  assert.match(block,/verzin nooit klanten/);
