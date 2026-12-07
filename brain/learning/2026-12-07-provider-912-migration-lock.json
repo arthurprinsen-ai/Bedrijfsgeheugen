@@ -1,0 +1,78 @@
+{
+  "fingerprint": "delivery|supabase|provider-912-exact-lock|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "original Supabase migration inventory owner",
+  "root_cause": "The original protected LinkedIn document-capability migration advanced the native provider inventory while the canonical Git lock still described its prior immutable prefix. This is the same applied-only source-lock drift handled by the original inventory owner in PRs 6381 and 6384; a source-only protected followup restores exact version/name parity before a dependent ordinary SQL candidate uses this base.",
+  "prevention_rule": "After each original protected provider apply, reconcile the complete native version/name inventory and exact prior prefix into a source-only protected lock followup before a dependent new-SQL candidate uses that base. Preserve metadata and historical identities, capture the actual observation time, and retain the original ordinary-candidate head-lock-equals-base-lock rule. Never predeclare proposed SQL applied or add a new gate exception.",
+  "compiler": {
+    "failure_class": "PROVIDER_MIGRATION_HISTORY_DRIFT",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+      "tests/brain-cro-production-migration-lock-20261029.test.mjs",
+      "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs"
+    ]
+  },
+  "tests": [
+    "tests/supabase-migration-history-integrity.test.mjs",
+    "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
+    "tests/brain-cro-production-migration-lock-20261029.test.mjs",
+    "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs"
+  ],
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6385",
+    "previous_lock_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6384",
+    "historical_lock_pull_request": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6381",
+    "source_merge_sha": "99024b6e4711669b1d91d87b063735ed8655150c",
+    "source_migration": "supabase/migrations/20261207131500_linkedin_document_capability_binding.sql",
+    "source_blob_sha": "448e0f1bb0ab6dd57efbe8142c15062d065f94e4",
+    "source_sha256": "908fbc28a84fe614e9b733d6e8186deb74b55dc2ab9c55464556076a523994a9",
+    "previous_lock_blob_sha": "f1c4cdc23e6ef2aab1061d2755c35b2e4cd9f084",
+    "original_owner": "agent-data-quality",
+    "original_owner_task": "reconcile-native-applied-supabase-migration-lock-before-postmerge-brain-green",
+    "source_lock_drift_class": "SOURCE_LOCK_DRIFT",
+    "new_incident_observation_written": false,
+    "immutable_prefix_count": 911,
+    "immutable_prefix_md5": "feeac2e0b8896b186480abde547c6c42",
+    "native_inventory_count": 912,
+    "executable_identity_count": 912,
+    "native_inventory_md5": "3b744736aea5ba479c1f3c35897353a9",
+    "inventory_digest_encoding": "UTF-8 newline-joined version:name pairs in ascending version order; no trailing newline",
+    "native_observed_at": "2026-12-07T14:48:53.421926+00:00",
+    "native_applied_statement_count": 9,
+    "native_statement_jsonb_md5": "f90067a3ac7f02f29bc6c025f310b00f",
+    "immutable_prefix_preserved": true,
+    "native_migration_identity_verified": true,
+    "source_bytes_verified": true,
+    "native_readback_log": "log_c7yZ9ykWPKhC",
+    "identity_verification_log": "log_ucKYJ8Avonap",
+    "targeted_assertion_replay": {
+      "baseline": {
+        "passed": 6,
+        "failed": 2,
+        "not_run": 1
+      },
+      "candidate": {
+        "passed": 8,
+        "failed": 0,
+        "not_run": 1
+      },
+      "method": "Original assertion callbacks with read-only adapters to the actual GitHub directory inventory and exact original source bytes; assertion bodies unchanged and no fake SQL source.",
+      "log": "log_5UibIgxeIfC_"
+    },
+    "runtime_outcomes_claimed": false,
+    "protected_followup_acceptance": "PENDING",
+    "local_full_inventory_replay": "NOT_RUN_FULL_SQL_CONTENT_CHECKOUT_UNAVAILABLE",
+    "native_ci_evaluation": "PENDING_EXACT_CANDIDATE",
+    "original_document_runtime_readback": "SEPARATE_ORIGINAL_OWNER_GATE",
+    "original_document_terminal_closure": "SEPARATE_ORIGINAL_OWNER_GATE",
+    "natural_document_publication_proven": false,
+    "linkedin_engagement_uplift_proven": false
+  }
+}
