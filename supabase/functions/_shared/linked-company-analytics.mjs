@@ -162,7 +162,10 @@ export function evaluateCompanyExperimentHandoffs({
    else if(!evalPresent)state=age>=evaluationDueHours?'BRAIN_EVALUATION_HANDOFF_OVERDUE':'WAITING_BRAIN_EVALUATION';
    else if(newerUnconsumed)state=newerAge>=evaluationDueHours?
      'BRAIN_REFRESH_HANDOFF_OVERDUE':'WAITING_BRAIN_REFRESH';
-   else if(!String(a.verification_status||'').startsWith('PROVIDER_METRICS_OBSERVED_'))
+   // Existing effect verification can coexist with a later descriptive receipt.
+   // A VERIFIED application still needs the newest exact provider evaluation.
+   else if(!String(a.verification_status||'').startsWith('PROVIDER_METRICS_OBSERVED_')&&
+     !(a.verification_status==='VERIFIED'&&validMetric&&hasExactEvaluation(validMetric)))
      state=age>=evaluationDueHours?'ORIGINAL_APPLICATION_ACK_OVERDUE':'WAITING_APPLICATION_ACK';
    else state='EVALUATED_DESCRIPTIVE_NO_CAUSAL_LIFT';
    const overdue=state==='ORIGINAL_POST_IDENTITY_MISSING'||state.endsWith('_OVERDUE');

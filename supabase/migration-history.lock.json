@@ -3632,8 +3632,12 @@
     {
       "version": "20261207074500",
       "name": "original_reconciliation_channel_isolation_v1"
+    },
+    {
+      "version": "20261207093000",
+      "name": "original_verified_learning_observation_replay_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-07T08:05:19.465391Z"
+  "captured_at": "2026-12-07T10:11:03.245778Z"
 }
