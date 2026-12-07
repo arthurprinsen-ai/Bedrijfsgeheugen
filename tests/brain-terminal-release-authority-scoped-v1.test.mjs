@@ -10,7 +10,7 @@ import {resolveEdgeRuntimeFunctions} from '../tools/supabase/edge-runtime-scope.
 const workflow=readFileSync('.github/workflows/obligation-terminal-closure.yml','utf8');
 const config=readFileSync('supabase/config.toml','utf8');
 
-const migration='supabase/migrations/20260101000000_example_v1.sql';
+const migration='supabase/migrations/20261207093000_original_verified_learning_observation_replay_v1.sql';
 const combinedSupabase=[
   'supabase/functions/_shared/example.mjs',migration,
   'tools/supabase/example-verifier.mjs','tests/brain-example.test.mjs',
