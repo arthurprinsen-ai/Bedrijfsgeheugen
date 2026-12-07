@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,16 +24,23 @@ function identity(value) {
 }
 
 function readRegularSource(root, relative, side) {
+  let descriptor;
   try {
     const realRoot = realpathSync(root);
     const filename = path.resolve(realRoot, relative);
-    if (!lstatSync(filename).isFile() || realpathSync(filename) !== filename) {
+    descriptor = openSync(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    // The existing Linux authority runner checks the actual opened file's full
+    // canonical path, then reads that same descriptor without reopening a path.
+    if (!fstatSync(descriptor).isFile() || realpathSync(`/proc/self/fd/${descriptor}`) !== filename) {
       fail(`${side}_FILE_NOT_REGULAR`, relative);
     }
-    return readFileSync(filename);
+    return readFileSync(descriptor);
   } catch (error) {
     if (error instanceof SourceProofError) throw error;
+    if (error?.code === 'ELOOP') fail(`${side}_FILE_NOT_REGULAR`, relative);
     fail(`${side}_FILE_UNREADABLE`, relative);
+  } finally {
+    if (descriptor !== undefined) closeSync(descriptor);
   }
 }
 

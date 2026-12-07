@@ -148,6 +148,13 @@ test('missing source and a provider symlink cannot impersonate unpacked provider
   assert.throws(() => verifyOriginalCompanyProviderSource(args), /PROVIDER_FILE_NOT_REGULAR/);
   rmSync(sourceHelper);
   assert.throws(() => verifyOriginalCompanyProviderSource(args), /SOURCE_FILE_UNREADABLE/);
+  const parentLink = fixture(t);
+  const providerShared = path.join(parentLink.providerFunctions, '_shared');
+  rmSync(providerShared, { recursive: true });
+  symlinkSync(path.join(parentLink.sourceFunctions, '_shared'), providerShared, 'dir');
+  assert.throws(() => verifyOriginalCompanyProviderSource({
+    ...args, sourceFunctionsRoot: parentLink.sourceFunctions, providerFunctionsRoot: parentLink.providerFunctions,
+  }), /PROVIDER_FILE_NOT_REGULAR/);
 });
 
 test('a missing metadata file fails without printing paths, source, or credentials', t => {
@@ -168,15 +175,19 @@ function runActualMetadataCapture(files, response) {
   assert.ok(functionStart >= 0 && start > functionStart && end > start);
   const actual = workflow.slice(start, end).replace(/^ {10}/gm, '');
   const prelude = `
+const fixtureResponse = JSON.parse(process.env.ORIGINAL_COMPANY_PROVIDER_FIXTURE_RESPONSE);
 globalThis.fetch = async (url, options) => {
   if (url !== 'https://api.supabase.com/v1/projects/synthetic-project/functions/bg-social-metrics-sync') throw new Error('unexpected URL');
   if (options.headers.authorization !== 'Bearer synthetic-private-token' || !(options.signal instanceof AbortSignal)) throw new Error('unexpected request');
-  return { ok: ${response.status === 200}, status: ${response.status}, json: async () => (${JSON.stringify(response.body)}) };
+  return { ok: fixtureResponse.status === 200, status: fixtureResponse.status, json: async () => fixtureResponse.body };
 };
 `;
   const destination = path.join(files.downloadRoot, 'captured-metadata.json');
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', prelude + actual], {
-    env: { PROJECT_REF: 'synthetic-project', SUPABASE_ACCESS_TOKEN: 'synthetic-private-token', PROVIDER_METADATA_FILE: destination },
+    env: {
+      PROJECT_REF: 'synthetic-project', SUPABASE_ACCESS_TOKEN: 'synthetic-private-token', PROVIDER_METADATA_FILE: destination,
+      ORIGINAL_COMPANY_PROVIDER_FIXTURE_RESPONSE: JSON.stringify(response),
+    },
     encoding: 'utf8', timeout: 5000,
   });
   return { ...result, destination };
