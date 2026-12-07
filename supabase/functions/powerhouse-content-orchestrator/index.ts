@@ -674,11 +674,12 @@ Deno.serve(async (req) => {
     // another recommendation ID creates the same story and repeated denials.
     // No independently fresh source: leave the original claim blocked and let
     // other channels proceed. The provider uniqueness gate remains mandatory.
-    const eligiblePersonal = recs.filter(validPersonalSource).filter((source:any)=>
-      !personalRejectedSourceIds.includes(clean(source.recommendation_id)));
     const personalDocumentRepairSource=priorPersonal?.delivery_evidence?.linkedin_document_editorial_repair?.contract==='LINKEDIN-DOCUMENT-COPY-REPAIR-v1'
       ?clean(priorPersonal.delivery_evidence.linkedin_document_editorial_repair.source_id):'';
-    const personalSource = eligiblePersonal.find((s:any)=>(!personalDocumentRepairSource||clean(s.recommendation_id)===personalDocumentRepairSource)&&!isStalePersonalSource(s,recentPersonalTypes))
+    const eligiblePersonal = recs.filter(validPersonalSource).filter((source:any)=>
+      !personalRejectedSourceIds.includes(clean(source.recommendation_id)))
+      .filter((source:any)=>!personalDocumentRepairSource||clean(source.recommendation_id)===personalDocumentRepairSource);
+    const personalSource = eligiblePersonal.find((s:any)=>!isStalePersonalSource(s,recentPersonalTypes))
       || null;
     const instagramObligation = obligations.find((o:any) => o.channel === 'instagram') || null;
     const instagramProof = {

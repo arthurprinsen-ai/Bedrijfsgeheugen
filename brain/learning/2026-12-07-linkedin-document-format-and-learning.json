@@ -94,9 +94,10 @@
     },
     "local_verification": {
       "targeted_builtin_tests": {
-        "passed": 82,
+        "passed": 67,
         "failed": 0,
-        "skipped": 0
+        "skipped": 0,
+        "scope": "34 unchanged historical source readers and33 current document-runtime cases after native-reader repair"
       },
       "changed_typescript_syntax": {
         "passed": 3,
@@ -108,11 +109,19 @@
         "skipped": 0
       },
       "independent_runtime_replay": {
-        "passed": 31,
+        "passed": 67,
         "failed": 0,
-        "skipped": 0
+        "skipped": 0,
+        "scope": "34 unchanged historical source readers and33 current document-runtime cases",
+        "log": "log_N7OuQyZo9kQi"
       },
-      "native_postgres17_status": "PENDING_NATIVE_CI"
+      "native_postgres17_status": "PENDING_NATIVE_CI",
+      "prior_targeted_builtin_tests": {
+        "passed": 82,
+        "failed": 0,
+        "skipped": 0,
+        "candidate_head": "9f0e1641eb5caefdfa54ccf234c7908fd5cf31b6"
+      }
     },
     "original_editor_repair": {
       "permanent_copy_layout_codes": 8,
@@ -127,6 +136,23 @@
       "actual_select_projects_run_date": true,
       "postgres_date_normalized_to_utc_day": true,
       "missing_or_invalid_date_not_replaced_with_today": true
+    },
+    "native_initial_attempt": {
+      "head_sha": "9f0e1641eb5caefdfa54ccf234c7908fd5cf31b6",
+      "required_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47840611614",
+      "postgres17_document_step": {
+        "passed": 65,
+        "failed": 0,
+        "skipped": 0
+      },
+      "changed_readers": {
+        "passed": 30,
+        "failed": 4,
+        "skipped": 0
+      },
+      "source_readers_unchanged": true,
+      "repair": "Preserve original stale-source selection after an additional same-source eligibility filter, and preserve canonical company commentary matching after an additional exact-document veto. Two new executed behavior cases protect the repair-source no-fallback and exact document text boundaries.",
+      "new_exact_head_native_gates_required": true
     }
   },
   "terminal_success": false

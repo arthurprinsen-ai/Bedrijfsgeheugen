@@ -913,7 +913,8 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any,image:any=null,d
     const readback=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_POST_CONTENT',{post_id:postUrn});
     const rb=readback?.data||readback;
     const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
-    const commentaryMatch=document?commentary===clean(rb?.commentary):await linkedInCompanyCommentaryMatches(db,commentary,clean(rb?.commentary));
+    if(document&&commentary!==clean(rb?.commentary))throw new Error('LINKEDIN_DOCUMENT_COMMENTARY_READBACK_MISMATCH');
+    const commentaryMatch=await linkedInCompanyCommentaryMatches(db,commentary,clean(rb?.commentary));
     const truth=rbUrn===postUrn&&clean(rb?.author)===author&&commentaryMatch&&clean(rb?.lifecycleState).toUpperCase()==='PUBLISHED';
     if(!truth)throw new Error('COMPOSIO_LINKEDIN_COMPANY_EXACT_READBACK_MISMATCH');
     if(!linkedInImageReadbackMatches(rb,image?.provider_image_urn||''))throw new Error('LINKEDIN_IMAGE_ATTACHMENT_READBACK_MISMATCH');
@@ -951,7 +952,8 @@ async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expected
   const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
   const commentary=clean(rb?.commentary);
   const lifecycleState=clean(rb?.lifecycleState).toUpperCase();
-  const commentaryMatch=!clean(expectedCommentary)||(expectedDocumentUrn?clean(expectedCommentary)===commentary:await linkedInCompanyCommentaryMatches(db,clean(expectedCommentary),commentary));
+  if(expectedDocumentUrn&&(!clean(expectedCommentary)||clean(expectedCommentary)!==commentary))throw new Error('LINKEDIN_DOCUMENT_COMMENTARY_READBACK_MISMATCH');
+  const commentaryMatch=!clean(expectedCommentary)||await linkedInCompanyCommentaryMatches(db,clean(expectedCommentary),commentary);
   const idMatch=rbUrn===ref;
   const authorMatch=clean(rb?.author)===author;
   const truth=idMatch&&authorMatch&&lifecycleState==='PUBLISHED'&&commentaryMatch&&linkedInImageReadbackMatches(rb,expectedImageUrn)&&linkedInDocumentReadbackMatches(rb,expectedDocumentUrn);

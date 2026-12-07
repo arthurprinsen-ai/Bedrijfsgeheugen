@@ -410,3 +410,42 @@ test('actual runtime routes claimed repair through the existing editor and all o
  assert.match(publisher,/status:copyRepairRecorded\?'blocked':'document_preparation_pending'/);
  assert.match(reviewer,/wantsLinkedInDocumentReview && blockers\.length===0/);
 });
+
+
+test('document repair source pin is an additional filter and never permits a stale, rejected or missing personal source',()=>{
+ const start=orchestrator.indexOf('const personalDocumentRepairSource='),end=orchestrator.indexOf('const instagramObligation =',start);
+ assert.ok(start>=0&&end>start);
+ const block=orchestrator.slice(start,end).replaceAll(':any','');
+ const choose=new Function('priorPersonal','recs','validPersonalSource','personalRejectedSourceIds','clean','recentPersonalTypes','isStalePersonalSource',block+';return personalSource;');
+ const fresh={recommendation_id:'fresh',valid:true},pinned={recommendation_id:'pinned',valid:true},stale={recommendation_id:'stale',valid:true},invalid={recommendation_id:'invalid',valid:false};
+ const rows=[fresh,stale,pinned,invalid];
+ const pick=(pin='',rejected=[])=>choose(pin?{delivery_evidence:{linkedin_document_editorial_repair:{contract:'LINKEDIN-DOCUMENT-COPY-REPAIR-v1',source_id:pin}}}:null,
+  rows,row=>row.valid,rejected,v=>String(v??'').trim(),new Set(['stale']),(row,types)=>types.has(row.recommendation_id));
+ assert.equal(pick(),fresh);assert.equal(pick('pinned'),pinned);
+ for(const pin of ['stale','missing','invalid'])assert.equal(pick(pin),null,'No other fresh-source fallback for '+pin);
+ assert.equal(pick('pinned',['pinned']),null);assert.equal(pick('fresh',['fresh']),null);
+});
+test('actual company document veto precedes normalization while ordinary company text retains canonical normalization',async()=>{
+ const matcherStart=publisher.indexOf('async function linkedInCompanyCommentaryMatches('),matcherEnd=publisher.indexOf('\n}\n',matcherStart)+2;
+ const matcherSource=publisher.slice(matcherStart,matcherEnd).replace('(db:any,expected:string,observed:string)','(db,expected,observed)');
+ const clean=value=>String(value??'').trim();
+ const matcher=new Function('clean',matcherSource+';return linkedInCompanyCommentaryMatches;')(clean);
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const expected='Een brongetrouwe afweging. https://example.invalid/original',observed='Een brongetrouwe afweging. https://example.invalid/canonical';
+ for(const [name,startMarker,endMarker] of [
+  ['publish','if(document&&commentary!==clean(rb?.commentary))','    const truth=rbUrn===postUrn'],
+  ['reconcile','if(expectedDocumentUrn&&(!clean(expectedCommentary)||clean(expectedCommentary)!==commentary))','  const idMatch=rbUrn===ref;']
+ ]){
+  const start=publisher.indexOf(startMarker),end=publisher.indexOf(endMarker,start);assert.ok(start>=0&&end>start,name);
+  const block=publisher.slice(start,end);let rpcCalls=0;
+  const db={rpc:async()=>{rpcCalls++;return {data:'same canonical text',error:null};}};
+  const execute=name==='publish'
+   ?new AsyncFunction('document','commentary','rb','db','clean','linkedInCompanyCommentaryMatches',block+'return commentaryMatch;')
+   :new AsyncFunction('expectedDocumentUrn','expectedCommentary','commentary','db','clean','linkedInCompanyCommentaryMatches',block+'return commentaryMatch;');
+  const run=(doc,text,readback)=>name==='publish'?execute(doc,text,{commentary:readback},db,clean,matcher):execute(doc,text,readback,db,clean,matcher);
+  assert.equal(await run('',expected,observed),true,name+' retains ordinary normalization');assert.equal(rpcCalls,2);
+  rpcCalls=0;assert.equal(await run('urn:li:document:fixture',expected,expected),true);assert.equal(rpcCalls,0);
+  await assert.rejects(run('urn:li:document:fixture',expected,observed),/DOCUMENT_COMMENTARY_READBACK_MISMATCH/);assert.equal(rpcCalls,0,'A normalizer cannot approve different PDF commentary');
+  if(name==='reconcile')await assert.rejects(run('urn:li:document:fixture','',''),/DOCUMENT_COMMENTARY_READBACK_MISMATCH/);
+ }
+});
