@@ -1,0 +1,42 @@
+{
+  "fingerprint": "powerhouse|technical-seo-audit|source-production-identity-and-failure-evidence|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "agent-seo-content",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original production audit split a real multiline Git delta with a literal-backslash expression. A governance path could therefore hide a later deployed runtime path. Its SEO report also labeled the checker commit as the release commit, omitted other viewport failures and was not retained by the production workflow.",
+  "prevention_rule": "Execute the original path policy against every actual changed path. Keep checker source identity separate from release markers observed across every expected route and viewport. Preserve incomplete coverage, mixed or missing markers and every browser failure in the original retained report. A report, workflow success or on-page score alone never supplies a provider deployment receipt or original consumer ACK.",
+  "compiler": {
+    "failure_class": "TECHNICAL_AUDIT_IDENTITY_AND_FAILURE_EVIDENCE_GAP",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs"
+    ],
+    "tests": "34 passed, 0 failed, 0 skipped",
+    "coverage": [
+      "actual workflow shell body with the original deployment-path policy",
+      "LF and CRLF governance-only and mixed runtime deltas",
+      "full known ancestor and failed delta read",
+      "actual Git checkout SHA when reusable workflow trigger SHA differs",
+      "exact report path retained with hidden-file upload enabled",
+      "checker SHA distinct from observed production SHA",
+      "mobile navigation failure despite complete desktop SEO coverage",
+      "missing, partial and mixed release markers",
+      "missing and duplicate browser observations",
+      "preview evidence never claims production identity",
+      "existing deterministic SEO rules and unknown external measurements retained"
+    ],
+    "fixture_scope": "Synthetic commit identities and local Git/curl I/O fixtures; no production browser run or provider mutation."
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "reviewed_main_sha": "6d991c11df58f94a30a7d475153df4a733c047cc",
+    "original_workflow": ".github/workflows/canonical-brand-shell-live-readback.yml",
+    "production_verified": false,
+    "remaining_proof": "Protected native checks and release, then the original production audit on stable production, independent native artifact digest/source/run/deployment verification, and an exact original consumer receipt."
+  }
+}

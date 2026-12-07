@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import { routesFromSitemap } from './public-route-inventory.mjs';
 import { auditRenderedHrefs } from './sitewide-href-integrity.mjs';
-import { auditSeoPage, summarizeSeoAudit } from './seo-health-score.mjs';
+import { auditSeoPage, summarizeSeoAudit, attachBrowserAuditEvidence, readAuditSourceSha } from './seo-health-score.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { inspectRenderedSeoPage, summarizeRenderedSeoAudit } from './seo-site-audit-intelligence.mjs';
 import { visibilityRetryPolicy } from './visibility-retry-policy.mjs';
@@ -11,6 +11,7 @@ import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 
 const baseUrl = process.env.UI_VR_BASE_URL || process.argv[2];
 if (!baseUrl) throw new Error('UI_VR_BASE_URL/base URL is required');
+const sourceSha = readAuditSourceSha();
 
 const canonicalOrigin = 'https://www.bedrijfsgeheugen.nl';
 const navigationTimeoutMs = Number(process.env.UI_VR_NAVIGATION_TIMEOUT_MS || 8000);
@@ -136,6 +137,7 @@ async function readVisibleState(page, url, navigationResponse) {
                   };
                 };
                 return {
+                  releaseCommit: document.querySelector('meta[name="bg-release-commit"]')?.content || '',
                   header: inspect('header, nav.bgkop, .v17-header'),
                   h1: inspect('main h1'),
                   main: inspect('main'),
@@ -200,6 +202,7 @@ let hrefsChecked = 0;
 let hrefRoutesChecked = 0;
 const seoPages = [];
 const seoIntelligencePages = [];
+const browserObservations = [];
 try {
   const runViewport = async viewport => {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
@@ -300,6 +303,7 @@ try {
             try {
               const navigationResponse = await openReachable(page, url);
               const state = await readVisibleState(page, url, navigationResponse);
+              browserObservations.push({ route, viewport: viewport.name, releaseSha: state.releaseCommit });
               for (const [name, item] of Object.entries({ header: state.header, main: state.main, h1: state.h1 })) {
                 if (!item.present || item.width < 1 || item.height < 1 || item.display === 'none' || item.visibility === 'hidden' || item.opacity <= 0) {
                   failures.push(`${route} ${viewport.name}: ${name} is not visibly rendered`);
@@ -340,33 +344,43 @@ try {
     assertBudget('viewport-batch', viewports[viewportIndex]?.name || 'unknown');
     await Promise.all(viewports.slice(viewportIndex, viewportIndex + viewportConcurrency).map(runViewport));
   }
+} catch (error) {
+  failures.push(`BROWSER_SWEEP_ABORTED: ${error.message || error}`);
 } finally {
   await closeBounded('browser', () => browser.close());
 }
 
 const seoSiteReadout=summarizeRenderedSeoAudit({
   reports:seoIntelligencePages,expectedRoutes:routes.length,hrefsChecked,
-  sourceSha:process.env.GITHUB_SHA||process.env.COMMIT_REF||'UNVERIFIED'
+  sourceSha
 });
 console.log('SEO_SITE_AUDIT_V1 '+JSON.stringify(seoSiteReadout));
 if (!seoSiteReadout.coverageComplete) failures.push('SEO_SITE_AUDIT_COVERAGE_INCOMPLETE');
-const seoReport=summarizeSeoAudit({
-  pages:seoPages,sitemapRoutes:routes,releaseSha:process.env.GITHUB_SHA||'UNKNOWN',
+const onPageReport=summarizeSeoAudit({
+  pages:seoPages,sitemapRoutes:routes,
   source:baseUrl
+});
+if(!onPageReport.coverage_complete) failures.push('SEO_HEALTH_COVERAGE_INCOMPLETE: '+onPageReport.pages.scanned+'/'+onPageReport.pages.expected);
+if (hrefRoutesChecked !== routes.length) failures.push(`HREF_AUDIT_ROUTE_COVERAGE_INCOMPLETE: ${hrefRoutesChecked}/${routes.length}`);
+const seoReport=attachBrowserAuditEvidence(onPageReport,{
+  sitemapRoutes:routes,viewports:viewports.map(viewport=>viewport.name),observations:browserObservations,
+  failures,sourceSha,
+  expectedProductionSha:process.env.EXPECTED_COMMIT,isCanonicalProduction
 });
 seoReport.supporting_intelligence=seoSiteReadout;
 mkdirSync('.artifacts',{recursive:true});
 writeFileSync('.artifacts/sitewide-seo-health-report.json',JSON.stringify(seoReport,null,2)+'\n');
 console.log('SITEWIDE_SEO_HEALTH_REPORT '+JSON.stringify({
   status:seoReport.status,health_score_percent:seoReport.health_score_percent,
+  source_sha:seoReport.source_sha,release_sha:seoReport.release_sha,
+  browser_status:seoReport.browser_audit.status,production_identity:seoReport.production_identity.status,
   expected:seoReport.pages.expected,scanned:seoReport.pages.scanned,
   issues:seoReport.issue_counts,rule_count:seoReport.rule_count,
   top_issues:seoReport.issue_types.slice(0,8)
 }));
-if(!seoReport.coverage_complete) failures.push('SEO_HEALTH_COVERAGE_INCOMPLETE: '+seoReport.pages.scanned+'/'+seoReport.pages.expected);
-if (hrefRoutesChecked !== routes.length) failures.push(`HREF_AUDIT_ROUTE_COVERAGE_INCOMPLETE: ${hrefRoutesChecked}/${routes.length}`);
-if (failures.length) {
-  const message = `Public page visibility failed (${failures.length} issue(s)):\n${failures.join('\n')}`;
+const auditFailures=seoReport.browser_audit.failures;
+if (auditFailures.length) {
+  const message = `Public page visibility failed (${auditFailures.length} issue(s)):\n${auditFailures.join('\n')}`;
   if (cleanupTimedOut) {
     console.error(message);
     process.exit(1);

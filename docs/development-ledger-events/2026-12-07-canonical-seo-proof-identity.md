@@ -1,0 +1,15 @@
+# Oorspronkelijke SEO-audit bewaart bron, productie-identiteit en fouten
+
+Parent: [#4900](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900). Gerelateerd: [#4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198).
+
+Deze kandidaat herstelt de echte newlineverwerking in de bestaande productie-audit. De oorspronkelijke Netlify-pathpolicy blijft beslissen welke governancewijzigingen een reeds gedeployde voorouder toestaan. De checkercommit en de geobserveerde productiecommit krijgen afzonderlijke rapportvelden; ontbrekende of gemengde route-/viewportidentiteit blijft falen.
+
+De bestaande browsersweep neemt alle viewportfouten op in het oorspronkelijke SEO-rapport. De oorspronkelijke workflow bewaart dat exacte openbare diagnostiekartifact ook bij een fout. De SEO-eigenaar, planning, releasebeveiliging en oorspronkelijke consumer blijven behouden. De wijziging claimt geen productie- of consumerbewijs.
+
+De onafhankelijke review verduidelijkte dat een herbruikbare workflow een andere kandidaat kan uitchecken dan haar triggercommit. De checker leest daarom de echte Git-checkoutidentiteit; een synthetische Git-regressie bewaakt dat verschil. Voor het exacte rapport in `.artifacts` staat hidden-file-upload expliciet aan.
+
+De regressie voert de echte workflow-shellbody met de bestaande pathpolicy uit en controleert de werkelijk gebruikte rapportfunctie met synthetische fixtures. Samen met de bestaande relevante SEO-tests zijn 34 tests geslaagd zonder skips.
+
+Machineleesbare preventieregel: `brain/learning/2026-12-07-canonical-seo-proof-identity.json`. Technische toelichting: `docs/changes/2026-12-07-canonical-seo-proof-identity.md`.
+
+Status: kandidaat voor onafhankelijke review en de bestaande beschermde releaseketen. Productieacceptatie vereist een oorspronkelijke audit op stabiele productie en onafhankelijke verificatie van native bron-, artifact-, deployment- en consumerreceipts.
