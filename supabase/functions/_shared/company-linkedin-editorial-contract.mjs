@@ -1,7 +1,8 @@
+import {personalAuthorOpeningSignal} from './personal-first-person-story-gate.mjs';
 import {hasLinkedInInternalEditorialNote} from './linkedin-internal-editorial-note.mjs';
 // Canonical prepublication editor for the Bedrijfsgeheugen LinkedIn company page.
 // A provider acknowledgement does not imply editorial fitness.
-// Kept dependency-free so both orchestration and independent review can apply it.
+// Pure shared helpers let orchestration and independent review apply the same vetoes.
 export const COMPANY_EDITORIAL_POLICY = 'linkedin-company-entrepreneur-value-v2';
 
 const clean = (value) => String(value ?? '').trim();
@@ -45,6 +46,9 @@ export function companyEditorialViolations(text, {recentPosts=[]}={}) {
   const fail=(code)=>out.push({code,message:code});
   if(hasLinkedInInternalEditorialNote(t)) fail('COMPANY_EDITORIAL_INTERNAL_NOTE');
   const n=normalized(t),words=t.split(/\s+/u).filter(Boolean).length;
+  const opening=t.replace(/\r\n?/gu,'\n').split(/\n[ \t]*\n/u,1)[0];
+  // Necessary opening context only; keywords do not prove semantic quality.
+  if(personalAuthorOpeningSignal(opening))fail('COMPANY_PERSONAL_NARRATOR_FORBIDDEN');
   if(words<70 || words>175 || [...t].length>1650)fail('COMPANY_READER_LENGTH_INVALID');
   if(/^\s*(?:signaal\s*:|context\s*:|concrete probleem voor|probleem\s*\(zakelijk\)|aantoonbare externe signalen|beslissing\s*\(|waargenomen gevolg)/i.test(t))fail('COMPANY_REPORT_OPENING_FORBIDDEN');
   const reportHeadings=(t.match(/^\s*(?:signaal|context|gevolg|beslissing|actie|resultaat|leren|eigenaarschap|meetpunt|controleerbare uitkomst|concrete bestuurlijke beslissing|wat verandert er|risico)\s*(?::|\()/gim)||[]).length;
@@ -58,7 +62,7 @@ export function companyEditorialViolations(text, {recentPosts=[]}={}) {
     fail('COMPANY_INTERNAL_METRICS_REPORT');
   if(/\b(?:compliance.exposure|bi.refresh(?:es)?|lineage|readback|runtime|pipeline|deliverable|stakeholder.matrix|vendor.lock.in|cloud.agents|gekalibreerde prioriteitenlijst|pilot.dossier)\b/i.test(t))fail('COMPANY_TECHNICAL_JARGON');
   if(/\b(?:signaal\s*[→>-]\s*context|context\s*[→>-]\s*gevolg|resultaat\s*[→>-]\s*leren)\b/i.test(t))fail('COMPANY_INTERNAL_PROCESS_FORMULA');
-  if(!/\b(?:klant(?:en)?|offert(?:e|es)|order(?:s)?|omzet|marge|kosten|tijd|uren|planning|factur(?:en|atie)|voorraad|kennis|overdracht|medewerker(?:s)?|levering|ondernemer(?:s)?|cashflow|risico(?:s)?|fout(?:en)?|betalingen|proces(?:sen)?|werkdruk)\b/i.test(t))
+  if(!/\b(?:klant(?:en)?|offert(?:e|es)|order(?:s)?|omzet|marge|kosten|planning|factuur|factur(?:en|atie)|voorraad|kennis|overdracht|medewerker(?:s)?|levering|ondernemer(?:s)?|cashflow|risico(?:s)?|fout(?:en)?|betaling(?:en)?|proces(?:sen)?|werkdruk)\b/i.test(opening))
     fail('COMPANY_ENTREPRENEUR_PROBLEM_REQUIRED');
   if(!/\b(?:bespaar|bespaart|verliest|kost|kosten|duurt|wacht|blijft liggen|mist|missen|risico|marge|omzet|tijd|werkdruk|voorkom|voorkomt|sneller|duidelijk|betere?|levert|verlies|groei)\b/i.test(t))
     fail('COMPANY_BUSINESS_CONSEQUENCE_REQUIRED');

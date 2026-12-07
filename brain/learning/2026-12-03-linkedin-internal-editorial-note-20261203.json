@@ -5,14 +5,15 @@
   "fingerprint": "powerhouse|linkedin|editorial-note-leaked|20261203-v1",
   "status": "CANDIDATE",
   "owner": "original-powerhouse-editorial-and-social-analytics",
-  "root_cause": "The deterministic editorial contracts did not catch a standalone internal note about evidence restrictions that survived the independent review.",
-  "fix": "Reject the observed internal note through the shared editorial rule for both owners, preserving actual uncertainty in reader-facing copy.",
-  "prevention_rule": "Run the same veto on both generator and independent final-copy review. Apply existing source and approval requirements to corrected copy.",
+  "root_cause": "The shared deterministic editorial contracts missed explicit classification rubrics and treated any first-person token in the first 260 characters as an author opening. The December 7 public text passed those checks with a generic opening followed by editorial labels. The generator also retained contradictory personal/business opening instructions and a retired non-first-person observational branch.",
+  "fix": "Extend the existing internal-note helper, share a bounded unquoted author-opening signal, remove the retired non-first-person exception, and align original generation/revision prompts by channel. Require company problem context in the opening. Normalize the exact obsolete personal loop guard through the existing function migration while retaining the selected experiment treatment.",
+  "prevention_rule": "The existing generator, independent review and publisher continue to consume shared source and copy vetoes. Structural checks are necessary conditions, not semantic or engagement guarantees. Corrected text still requires its own source verification and exact final-text review.",
   "compiler": {
     "failure_class": "LINKEDIN_INTERNAL_EDITORIAL_NOTE_LEAK",
     "scope": "SOCIAL",
     "machine_enforceable": true,
-    "repeat_count": 1
+    "repeat_count": 2,
+    "machine_enforcement_limit": "Explicit editorial rubric forms, opening author signal and opening problem vocabulary; not full semantic authorship, business relevance or engagement prediction."
   },
   "evaluation": {
     "historical_replay": [
@@ -23,12 +24,64 @@
     ],
     "canary": [
       "tests/brain-linkedin-internal-editorial-note-20261203.test.mjs"
-    ]
+    ],
+    "executed_20261207": {
+      "scope": "Offline pure-function replay and targeted Node regressions; no provider create, live semantic review or shadow/canary deployment.",
+      "baseline_extended_internal_note_tests": {
+        "passed": 6,
+        "failed": 6,
+        "total": 12
+      },
+      "candidate_internal_note_tests": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12
+      },
+      "candidate_existing_revision_and_founder_tests": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12
+      },
+      "candidate_first_person_source_tests_selected_by_name": {
+        "passed": 7,
+        "failed": 0,
+        "total": 7
+      },
+      "actual_evidence_replay": {
+        "input_finalbody_sha256": "8edc93e990146d780e6458555ee812ac3cfee47946314955d21e93c01f1c21e2",
+        "baseline_first_person_violations": [],
+        "baseline_editorial_violations": [],
+        "candidate_first_person_violations": [
+          "PERSONAL_FIRST_PERSON_OPENING_REQUIRED"
+        ],
+        "candidate_editorial_violations": [
+          "PERSONAL_EDITORIAL_INTERNAL_NOTE",
+          "PERSONAL_EDITORIAL_AUTHENTIC_VOICE"
+        ],
+        "fixture_scope": "Exact published body in repository regression; synthetic minimal source fixture is explicitly marked. Unchanged actual identity evidence used only by the separate temporary offline replay."
+      },
+      "company_actual_20261207": "Root replay of the exact existing December 7 company body passed both original and candidate pure company validators; no semantic or performance assertion.",
+      "brief_alignment": "Read-only exact legacy-clause replacement on the real active personal instruction removed the obsolete generic guard, preserved slotvraag=keuzevraag and no-winner-claim, was idempotent and reversed to the original. Migration execution remains a separate release check."
+    }
   },
   "evidence": {
     "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
     "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6322",
     "observed_state": "A December 3 personal artifact contained the exact note and the stored independent review was true.",
-    "live_effect": null
-  }
+    "live_effect": null,
+    "december7_observation": {
+      "provider_id": "urn:li:share:7535600263328583680",
+      "published_text_sha256": "8edc93e990146d780e6458555ee812ac3cfee47946314955d21e93c01f1c21e2",
+      "stored_independent_review_passed": true,
+      "provider_readback": "403; screenshot corroborated only the visible body portion; complete provider-content readback unavailable",
+      "scope": "Known structural false pass; no measured engagement conclusion."
+    },
+    "policy_resolution": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/343ebb43a75da3d2fe84f0807711b4c6d159d8ec",
+    "patch_base": {
+      "main": "2f6680c0903e8837ed6b91201f8ff3fc7099b2a4",
+      "original_pr_head": "59d7cd2395fab476dccb01d8471cf86f85adb957",
+      "synced_pr_head": "539e460e7f34c912cd9529c07f330b396f93d2f0"
+    }
+  },
+  "updated_at": "2026-12-07"
 }

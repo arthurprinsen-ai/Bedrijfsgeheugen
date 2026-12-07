@@ -2,7 +2,7 @@ import {hasLinkedInInternalEditorialNote} from './linkedin-internal-editorial-no
 // Canonical Notion: "Skill — Persoonlijk LinkedIn: persoonlijke ondernemersreis & leven"
 // and "Persoonlijk profiel — wat er wel en niet op mag" (read 2026-10-10).
 // This is a deterministic delivery veto, NOT a substitute for source verification.
-import {isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective} from './personal-first-person-story-gate.mjs';
+import {isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,personalAuthorOpeningSignal} from './personal-first-person-story-gate.mjs';
 export const PERSONAL_EDITORIAL_POLICY = 'personal-linkedin-founder-editorial-v4';
 
 // Shared source of truth: pre-publication and generator use the same personal
@@ -72,10 +72,8 @@ export function personalEditorialViolations(value, evidence={}) {
       /^https:\/\/\S+/i.test(String(item?.source_url||''))&&!!item?.checked_at);
     if(!verified){fail('PERSONAL_EDITORIAL_UNSOURCED_STATISTIC','Publieke cijferclaim zonder exacte externe broncontrole: '+claim);break;}
   }
-  if(!observation) {
-    if(!/\b(?:ik|mijn|mij|me)\b/iu.test(text.slice(0,260)))
-      fail('PERSONAL_EDITORIAL_AUTHENTIC_VOICE','Begin vanuit een eigen overtuiging, echt moment of geverifieerde oprichtersfrictie.');
-  }
+  if(!personalAuthorOpeningSignal(text,evidence))
+    fail('PERSONAL_EDITORIAL_AUTHENTIC_VOICE','Begin vanuit een eigen overtuiging, echt moment of geverifieerde oprichtersfrictie.');
   if(builder&&!/\b(?:ondernemers?|bedrijven|organisaties?|strategie|keuzes?|risico|klanten?|mensen)\b/iu.test(text))
     fail('PERSONAL_EDITORIAL_ENTREPRENEUR_RELEVANCE','Een oprichtersverhaal moet een herkenbaar menselijk ondernemersprobleem raken.');
   // Compare ORIGINAL published personal posts, never a caller-supplied winner label.
