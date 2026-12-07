@@ -1,4 +1,5 @@
 import { readFile, writeFile, glob } from 'node:fs/promises';
+import { normalizeConsultationLinks } from './finalize-site-contracts.mjs';
 
 const ORIGIN='https://www.bedrijfsgeheugen.nl';
 const STYLE='/assets/site-coherence-v1.css?v=20261001';
@@ -146,7 +147,7 @@ for(const path of [...new Set(files)]){
   try{html=await readFile(path,'utf8')}catch{continue}
   if(!/<html\b/i.test(html)||!/<body\b/i.test(html)) continue;
   const route=routeFor(path);
-  let next=fixContactLinks(html);
+  let next=normalizeConsultationLinks(fixContactLinks(html));
   next=markRoute(next,route);
   next=ensureStyle(next);
   next=ensureProductTruth(next,route);

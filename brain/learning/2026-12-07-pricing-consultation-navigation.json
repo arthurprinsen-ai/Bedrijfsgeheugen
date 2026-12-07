@@ -1,0 +1,60 @@
+{
+  "fingerprint": "growth|cro|pricing-consultation-navigation|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "existing Growth/Market and website delivery owner",
+  "parent_obligation": "growth|cro|frisse-blik-direct-consultation|20261205-v1",
+  "root_cause": "The earlier Frisse Blik repair added a direct consultation button to its offer block, but did not change the separately generated free service card on Prijzen or the shared navigation booking links. Those links still returned visitors to the scan landing page. A retained data-view attribute could also let the homepage router intercept a corrected external booking link.",
+  "prevention_rule": "Normalize only known consultation booking labels with the known internal Frisse Blik destination in the existing shared finalizer and post-localization coherence pass. Generate the free pricing card with the canonical Calendly URL and consultation conversion marker, remove its internal data-view routing, and verify Dutch and English output through the actual existing pricing and coherence commands. Preserve informational scan links, the paid scan destination, and report-form consent separately.",
+  "compiler": {
+    "failure_class": "FREE_CONSULTATION_PRICING_AND_NAVIGATION_DESTINATION_MISMATCH",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-pricing-primary-cta-last-writer-v1.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "prior_scoped_repair": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6362",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_revision": "6d991c11df58f94a30a7d475153df4a733c047cc",
+    "observed_date": "2026-12-07",
+    "public_routes": [
+      "https://www.bedrijfsgeheugen.nl/prijzen",
+      "https://www.bedrijfsgeheugen.nl/frisse-blik",
+      "https://www.bedrijfsgeheugen.nl/zelfscan"
+    ],
+    "canonical_booking_url": "https://calendly.com/arthur-prinsen/adviesgesprek-slimmer-geregeld",
+    "local_validation": {
+      "observed_at": "2026-12-07T08:34:02Z",
+      "command": "node --test tests/final-site-navigation-contract.test.mjs tests/brain-pricing-primary-cta-last-writer-v1.test.mjs",
+      "exit_code": 0,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "scope": "Actual existing pricing and coherence CLI commands against isolated fixtures; shared finalizer assertions; no full-site build or live browser claim.",
+      "verified_behaviors": [
+        "Dutch and English free consultation buttons use the same canonical Calendly destination and their explicit 30-minute labels.",
+        "Changed consultation anchors carry data-bg-conversion=adviesgesprek and do not retain data-view routing.",
+        "The existing paid Bedrijfsgeheugen Scan destination and EUR 2950 price remain separate.",
+        "Informational scan links, anchored report links, report form markup and consent controls remain unchanged in the fixtures.",
+        "Already generated Dutch pricing is repaired, and repeated generator/coherence runs are idempotent.",
+        "The English shell is repaired after localization and before locale validation; the canonical shell fixture receives the same change."
+      ]
+    },
+    "production_verified": false,
+    "full_site_build_verified": false,
+    "live_browser_verified": false,
+    "booking_outcome_verified": false,
+    "conversion_effect": "NOT_MEASURED",
+    "remaining_evidence": [
+      "Required, hygiene/admission and CodeQL results for the exact candidate head.",
+      "Protected merge and exact Netlify production identity.",
+      "Independent live Dutch and English CTA destination and interaction readback.",
+      "Original delivery readback and learning projection for this scoped obligation."
+    ]
+  }
+}
