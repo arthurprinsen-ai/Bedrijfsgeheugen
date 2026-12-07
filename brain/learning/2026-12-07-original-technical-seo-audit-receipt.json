@@ -1,0 +1,72 @@
+{
+  "fingerprint": "powerhouse|original-technical-seo-audit|authenticated-durable-source-receipt|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "existing Powerhouse SEO Order Engine / BG169",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original canonical production audit retained workflow results without an authenticated durable observation for the existing technical_seo_audit daily source. The original archive projected resolver health and a constant missing independent-audit quality. The existing generic observation writer merged conflicting evidence under a repeated key, which is unsuitable for an immutable audit receipt.",
+  "prevention_rule": "Accept technical audit observations only through the original canonical main-workflow OIDC authority and independently verified native run, completed job, required steps and artifact identities. Preserve checker and observed production identities separately. Keep every authentic failed or missing-report audit explicitly red, select the newest authentic source before testing whether it passed, and never replace unknown measurements with zero. Bind the existing service-only observation RPC to the original source owner, reserve its dedupe namespace, preserve exact immutable replay and reject conflicts. Change only the existing technical daily archive branch; the original consumer and Heartbeat must acknowledge their own exact source revision. Receipt persistence, local learning evaluation and production or business outcomes remain separate facts. Preserve the exact existing Dutch pricing CTA identity through the original commercial and revenue build order. Restore only its explicit original conversion marker and verify the actual final HTML with the original audit, while preserving tracker href inference, consent, automation suppression, other offers and other locales.",
+  "compiler": {
+    "failure_class": "ORIGINAL_TECHNICAL_AUDIT_RECEIPT_AUTHORITY_GAP",
+    "scope": "runtime",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
+      "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
+      "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-technical-seo-audit-receipt-v1.test.mjs",
+      "tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs",
+      "tests/brain-pricing-primary-cta-production-20261207.test.mjs"
+    ],
+    "handler_regression": "23 JavaScript cases execute the actual handler, RS256 verifier, bounded ZIP parser and workflow shell bodies with synthetic data at external SDK and network boundaries.",
+    "database_regression": "19 registered test results execute the original public migration layers and candidate on isolated PostgreSQL 17, including immutable replay, conflicts, roles, source preservation, original consumer revision handling, native completion ordering and Amsterdam daylight-saving boundaries.",
+    "database_engine": "Locally verified PostgreSQL 17.5 through PGlite 0.3.14; the existing native CI jobs use postgres:17 and psql.",
+    "database_test_requirement": "Use only ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL for the local CI service, or an explicitly verified ORIGINAL_TECHNICAL_SEO_AUDIT_TEST_PGLITE_MODULE for local evaluation. Selected HISTORICAL_REPLAY, SHADOW and CANARY modes fail when the database runtime is absent. The regression rejects server versions outside PostgreSQL 17.",
+    "expected_results_per_mode": 45,
+    "coverage": [
+      "real signature verification and immutable issuer, audience, repository, workflow, ref, event, run and attempt authority",
+      "native completed job and required-step binding before any durable writer claim",
+      "original artifact ZIP digest, size, report digest, entry path, CRC and bounded decompression",
+      "authentic technical failure, incomplete coverage, unavailable measurements and proven report absence retained as red",
+      "actual workflow exceptions expose only fixed bounded failure categories",
+      "exact receipt replay performs no UPDATE, while changed facts and generic namespace collisions fail",
+      "original owner, service-only ACL, RLS and other sources' generic merge behavior remain intact",
+      "all existing daily source keys and all archive code outside the technical branch remain intact",
+      "newest failed audit supersedes older passing facts, including numeric run and attempt ties",
+      "original obligation identity and current source revision remain separate from the original consumer ACK",
+      "original consumer and Heartbeat definitions remain byte-identical",
+      "actual pricing build order preserves the original exact conversion marker, idempotence, separate offers/locales, and unchanged tracker inference, consent and automation suppression"
+    ],
+    "fixture_scope": "All audit payloads, database records, provider metadata, credentials and signing keys in these tests are isolated synthetic fixtures. Public repository sources supply the actual original function definitions. PGlite has one local backend; independent psql-session concurrency is evaluated by the original native CI service.",
+    "local_evaluation_is_production_proof": false,
+    "pricing_regression": "3 cases execute the actual commercial-pricing renderer, original revenue renderer, finalizer, live SEO audit and generated original tracker on isolated synthetic HTML. The original renderer gives two failures and one passing tracker case; the scoped correction passes all three without production events."
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "prerequisite_proof_identity_change": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6375",
+    "original_workflow": ".github/workflows/canonical-brand-shell-live-readback.yml",
+    "existing_ingest": "supabase/functions/growth-datahub-ingest/index.ts",
+    "existing_writer": "public.powerhouse_record_evidence_source_observation_v1",
+    "existing_archive": "public.powerhouse_daily_source_archive_v1",
+    "unchanged_consumer": "public.powerhouse_daily_source_consume_v1",
+    "unchanged_heartbeat": "public.powerhouse_commercial_intelligence_heartbeat_v1",
+    "production_verified": false,
+    "remaining_proof": "The source-identity and isolated test-service prerequisites have been protected-merged. The original release owners must now prove the actual PostgreSQL adapter in native CI, the applied migration and service-only ACL, stable ACTIVE ingest source parity, the exact website build and deployed pricing CTA, a fresh authentic canonical audit after a stable website release, exact durable observation readback, and the original archive, consumer and Heartbeat receipt for that source. Local regression or learning eligibility does not supply these production facts.",
+    "prerequisite_test_service_change": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6379",
+    "protected_base_sha": "20b393d8dc9033cc8d0eda05b39a4ddc85a278dc",
+    "original_pricing_renderer": "tools/seo-order-engine/apply-revenue-links.mjs"
+  },
+  "pricing_build_root_cause": "The original commercial-pricing render runs after earlier SEO enrichment and validation, replaces the pricing main element and removes its explicit primary-conversion marker. The existing revenue-link renderer then restores the same registry-owned Frisse Blik CTA without that marker. The original live audit correctly rejects the final HTML. The original tracker can still infer the action from the href, so this finding does not prove lost clicks or events."
+}

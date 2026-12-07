@@ -101,7 +101,11 @@ export async function applyRevenueLinks(){
         }
         const ctaUrl=localizedUrl(entry.primary_cta?.url||'',locale);
         if(entry.primary_cta?.url && pages.has(ctaUrl) && !hasLink(owner.html,ctaUrl)){
-          links.push('<a href="'+esc(ctaUrl)+'" data-bg-revenue-link="conversion" data-bg-revenue-cta="'+esc(entry.primary_cta.action||'next-step')+'">'+esc(locale==='en'?'Take the next step':'Ga naar de volgende stap')+' →</a>');
+          // The later commercial pricing render replaces the earlier audited CTA.
+          // Mark its existing registry-owned successor with the same inferred action.
+          const pricingConversion=ownerUrl===ORIGIN+'/prijzen'&&ctaUrl===ORIGIN+'/frisse-blik'&&entry.primary_cta.action==='frisse-blik'
+            ? ' data-bg-conversion="frisse-blik"' : '';
+          links.push('<a href="'+esc(ctaUrl)+'" data-bg-revenue-link="conversion" data-bg-revenue-cta="'+esc(entry.primary_cta.action||'next-step')+'"'+pricingConversion+'>'+esc(locale==='en'?'Take the next step':'Ga naar de volgende stap')+' →</a>');
         }
         if(links.length){
           const heading=locale==='en'?'From comparison to business value':'Van vergelijken naar bedrijfswaarde';

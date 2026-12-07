@@ -92,6 +92,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
         run: node --test tests/brain-forecast-resolution-temporal-fence.test.mjs
+      - name: Replay original technical audit receipt in PostgreSQL 17
+        shell: bash
+        env:
+          ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+          ORIGINAL_TECHNICAL_SEO_AUDIT_REQUIRE_POSTGRES: '1'
+        run: node --test tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs
   hygiene:
     uses: ./.github/workflows/powerhouse-delivery-hygiene.yml
     with:
