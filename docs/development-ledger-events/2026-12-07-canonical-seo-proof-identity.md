@@ -12,7 +12,9 @@ De onafhankelijke review verduidelijkte dat een herbruikbare workflow een andere
 
 Een echte Git-regressie reproduceert een ownershipweigering voor een checkout met een bekende commit. Alleen bij die exacte weigering binnen dezelfde bestaande Actions-workspace mag één metadata-read die ene directory vertrouwen. Andere fouten blijven onbekend met begrensde diagnostiek. De wijziging schrijft geen Git-configuratie en gebruikt geen trigger-SHA als vervanging. De oorspronkelijke historische containerexception was niet gelogd; de volgende native run moet de werkelijke bronidentiteit bevestigen.
 
-De regressie voert de echte workflow-shellbody met de bestaande pathpolicy uit en controleert de werkelijk gebruikte rapportfunctie met synthetische fixtures. Samen met de bestaande relevante SEO-tests zijn 38 tests geslaagd zonder skips.
+De regressie voert de echte workflow-shellbody met de bestaande pathpolicy uit en controleert de werkelijk gebruikte rapportfunctie met synthetische fixtures. Samen met de bestaande relevante SEO-, attributie-, navigatie- en headline-tests zijn 46 tests geslaagd zonder skips.
+
+De bestaande `tests/brain-mobile-cls-attribution-20261022.test.mjs` is expliciet het achtste kandidaatbestand: zijn bronlimiet volgt het echte contract van tien attributiebronnen. De oorspronkelijke afzonderlijke CLS-failure-if blijft behouden. Deze test staat ook in het machineleesbare replaybereik; de andere twee bestaande preflighttests zijn ongewijzigd.
 
 Machineleesbare preventieregel: `brain/learning/2026-12-07-canonical-seo-proof-identity.json`. Technische toelichting: `docs/changes/2026-12-07-canonical-seo-proof-identity.md`.
 

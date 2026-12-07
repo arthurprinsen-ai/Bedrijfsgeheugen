@@ -18,6 +18,8 @@ Het rapport behoudt de oorspronkelijke on-page-regels, score, waarschuwingen en 
 
 Voor daadwerkelijk mislukte CLS-controles bewaart dezelfde scanner daarnaast begrensde publieke DOM- en fontcontext. De eerste beschikbare snapshot en de grootste layout-shift krijgen hun echte observatietijd en trigger. Maximaal tien attributiebronnen, vijf vaste elementen met begrensde tekst, twaalf unieke fontstates, acht fonttijdstippen en vierentwintig foutcases blijven in hetzelfde artifact terugleesbaar. Een te laat genomen beginsnapshot wordt niet als meting van vóór de verschuiving voorgesteld. Deze diagnostiek verandert de CLS-grens, routes, wachttijden, sitecode of uitkomst niet en claimt geen layoutherstel.
 
+De bestaande attributietest `tests/brain-mobile-cls-attribution-20261022.test.mjs` bewaakt nu de werkelijke limiet van tien bronnen. De scanner behoudt de oorspronkelijke afzonderlijke failure-if met grens `0.100`; de bestaande navigatie- en headline-evidencetests blijven ongewijzigd. Deze bestaande test is het achtste kandidaatbestand en staat ook in het machineleesbare replaybereik.
+
 De bestaande workflow bewaart het exacte `.artifacts/sitewide-seo-health-report.json` ook wanneer een latere controle faalt. Voor uitsluitend dit bestandspad staat `include-hidden-files` expliciet aan. De retentiefix is het juiste rapportpad; deze instelling is geen claim dat een expliciet bestandspad zonder die vlag altijd wordt uitgesloten. Het artifact bevat diagnostiek van openbare pagina's en bron-/release-identiteit; de upload omvat geen cookies, omgevingsvariabelen, browserprofielen of authenticatiegegevens. Er komt geen nieuwe uitvoerder, queue of planning.
 
 De Git-readback bewaart een begrensde reden wanneer de checkoutidentiteit niet leesbaar is. Bij exact herkende Git-ownershipweigering binnen de werkelijke bestaande Actions-workspace mag één read-only commando diezelfde directory expliciet vertrouwen. Dit schrijft geen Git-configuratie, vertrouwt geen andere directory en neemt geen SHA uit de workflowomgeving over. Een echte Git-regressie reproduceert die weigering; de concrete historische containerexception was niet gelogd en wordt hiermee niet achteraf als bewezen oorzaak voorgesteld.
@@ -29,10 +31,10 @@ De nieuwe regressie voert de daadwerkelijk gebruikte workflow-shellbody uit, inc
 De rapporttests gebruiken de werkelijk aangeroepen rapportfunctie. Zij bewaken gescheiden checker-/productie-identiteit, een mobiele navigatiefout bij volledige desktopdekking, ontbrekende en gemengde markers, ontbrekende en dubbele browserwaarnemingen en behoud van onbekende externe metingen. Een lokale Git-fixture controleert dat een afwijkende workflowtrigger de echte checkoutidentiteit niet overschrijft. De uploadcontrole bewaakt het exacte rapportpad en de expliciete hidden-file-instelling.
 
 ```sh
-node --test tests/brain-canonical-seo-proof-identity-20261207.test.mjs tests/brain-sitewide-seo-health-score-20261112.test.mjs tests/brain-sitewide-seo-audit-intelligence-20261112.test.mjs
+node --test tests/brain-mobile-cls-attribution-20261022.test.mjs tests/brain-standalone-visibility-navigation-race-v1.test.mjs tests/brain-website-cls-headline-evidence-20261130.test.mjs tests/brain-canonical-seo-proof-identity-20261207.test.mjs tests/brain-sitewide-seo-health-score-20261112.test.mjs tests/brain-sitewide-seo-audit-intelligence-20261112.test.mjs
 ```
 
-Lokaal resultaat: 38 geslaagd, geen mislukkingen en geen overgeslagen cases. Dit omvat een echte Git-ownershipweigering, een andere workspace, een andere Git-fout, ontbrekende repository en behoud van configuratie en bronidentiteit. De nieuwe regressie draait ook binnen de oorspronkelijke contractjob. Er is hiermee nog geen productie-audit uitgevoerd.
+Lokaal resultaat: 46 geslaagd, geen mislukkingen en geen overgeslagen cases. Dit omvat de drie bestaande CLS-, navigatie- en headline-contracttests, een echte Git-ownershipweigering, een andere workspace, een andere Git-fout, ontbrekende repository en behoud van configuratie en bronidentiteit. De nieuwe regressie draait ook binnen de oorspronkelijke contractjob. Er is hiermee nog geen productie-audit uitgevoerd.
 
 ## Productieacceptatie
 

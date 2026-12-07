@@ -13,9 +13,10 @@
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs"
+      "tests/brain-canonical-seo-proof-identity-20261207.test.mjs",
+      "tests/brain-mobile-cls-attribution-20261022.test.mjs"
     ],
-    "tests": "38 passed, 0 failed, 0 skipped",
+    "tests": "46 passed, 0 failed, 0 skipped",
     "coverage": [
       "actual workflow shell body with the original deployment-path policy",
       "LF and CRLF governance-only and mixed runtime deltas",
@@ -29,7 +30,8 @@
       "missing, partial and mixed release markers",
       "missing and duplicate browser observations",
       "preview evidence never claims production identity",
-      "existing deterministic SEO rules and unknown external measurements retained"
+      "existing deterministic SEO rules and unknown external measurements retained",
+      "existing ten-source attribution bound and original fail-closed CLS, navigation and headline-evidence contracts"
     ],
     "fixture_scope": "Synthetic commit identities and local Git/curl I/O fixtures; no production browser run or provider mutation.",
     "diagnostic_validation": "Syntax check and one execution of the actual observer callback with bounded DOM fixtures; attribution caps, largest-entry retention and failure-tolerant CLS accumulation verified. This is diagnostic validation, not a browser or layout repair claim."

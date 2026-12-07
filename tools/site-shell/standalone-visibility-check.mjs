@@ -407,8 +407,8 @@ try {
                   console.log(`CLS_LAYOUT_CONTEXT ${JSON.stringify(diagnostic)}`);
                 } else clsDiagnosticsOmitted++;
                 console.log(`CLS_HEADLINE_FONT ${route} ${viewport.name} ${JSON.stringify(await collectHeadlineFontEvidence(context, url))}`);
-                failures.push(`${route} ${viewport.name}: CLS ${state.cls.toFixed(3)} exceeds 0.100; layout-shift sources=${JSON.stringify(state.clsSources || []).slice(0, 1800)}; attribution=${formatClsFailure(route, viewport.name, state.cls, state.layoutShifts) || 'UNAVAILABLE'}; bounded DOM/font context: browser_audit.cls_diagnostics / CLS_LAYOUT_CONTEXT`);
               }
+              if (state.cls > 0.1) failures.push(`${route} ${viewport.name}: CLS ${state.cls.toFixed(3)} exceeds 0.100; layout-shift sources=${JSON.stringify(state.clsSources || []).slice(0, 1800)}; attribution=${formatClsFailure(route, viewport.name, state.cls, state.layoutShifts) || 'UNAVAILABLE'}; bounded DOM/font context: browser_audit.cls_diagnostics / CLS_LAYOUT_CONTEXT`);
             } catch (error) {
               failures.push(`${route} ${viewport.name}: ${error.message || error}`);
             }
