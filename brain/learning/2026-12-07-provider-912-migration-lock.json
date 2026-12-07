@@ -3,8 +3,8 @@
   "date": "2026-12-07",
   "status": "CANDIDATE",
   "owner": "original Supabase migration inventory owner",
-  "root_cause": "The original protected LinkedIn document-capability migration advanced the native provider inventory while the canonical Git lock still described its prior immutable prefix. This is the same applied-only source-lock drift handled by the original inventory owner in PRs 6381 and 6384; a source-only protected followup restores exact version/name parity before a dependent ordinary SQL candidate uses this base.",
-  "prevention_rule": "After each original protected provider apply, reconcile the complete native version/name inventory and exact prior prefix into a source-only protected lock followup before a dependent new-SQL candidate uses that base. Preserve metadata and historical identities, capture the actual observation time, and retain the original ordinary-candidate head-lock-equals-base-lock rule. Never predeclare proposed SQL applied or add a new gate exception.",
+  "root_cause": "The original protected LinkedIn document-capability migration advanced the native provider inventory while the canonical Git lock still described its prior immutable prefix. This is the same applied-only source-lock drift handled by the original inventory owner in PRs 6381 and 6384; a source-only protected followup restores exact version/name parity before a dependent ordinary SQL candidate uses this base. The initial owner followup retained the real provider capture instant with its +00:00 suffix, while the existing original provider-841 consumer contract requires fractional UTC-Z; the initial BG169 backend lane correctly rejected that serialization.",
+  "prevention_rule": "After each original protected provider apply, reconcile the complete native version/name inventory and exact prior prefix into a source-only protected lock followup before a dependent new-SQL candidate uses that base. Preserve metadata and historical identities. Serialize the actual captured_at instant as fractional UTC-Z, retaining every original fractional digit: a native +00:00 suffix becomes Z without changing the instant or substituting the current time. Run the existing original provider-841 consumer test through this same historical replay contract. Retain the original ordinary-candidate head-lock-equals-base-lock rule; never predeclare proposed SQL applied or add a new gate exception.",
   "compiler": {
     "failure_class": "PROVIDER_MIGRATION_HISTORY_DRIFT",
     "scope": "delivery",
@@ -14,14 +14,16 @@
     "historical_replay": [
       "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
       "tests/brain-cro-production-migration-lock-20261029.test.mjs",
-      "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs"
+      "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs",
+      "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs"
     ]
   },
   "tests": [
     "tests/supabase-migration-history-integrity.test.mjs",
     "tests/brain-supabase-migration-lock-provider-20261029.test.mjs",
     "tests/brain-cro-production-migration-lock-20261029.test.mjs",
-    "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs"
+    "tests/brain-original-provider-833-immutable-replay-lock-20261112.test.mjs",
+    "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs"
   ],
   "evidence": {
     "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
@@ -61,18 +63,82 @@
       "candidate": {
         "passed": 8,
         "failed": 0,
-        "not_run": 1
+        "not_run": 1,
+        "tested_head": "7ad128598a42dba06db26f68df3404230cf61b1a"
       },
       "method": "Original assertion callbacks with read-only adapters to the actual GitHub directory inventory and exact original source bytes; assertion bodies unchanged and no fake SQL source.",
       "log": "log_5UibIgxeIfC_"
     },
     "runtime_outcomes_claimed": false,
-    "protected_followup_acceptance": "PENDING",
+    "protected_followup_acceptance": "PENDING_CORRECTED_EXACT_HEAD_AFTER_INITIAL_BG169_FAILURE",
     "local_full_inventory_replay": "NOT_RUN_FULL_SQL_CONTENT_CHECKOUT_UNAVAILABLE",
     "native_ci_evaluation": "PENDING_EXACT_CANDIDATE",
     "original_document_runtime_readback": "SEPARATE_ORIGINAL_OWNER_GATE",
     "original_document_terminal_closure": "SEPARATE_ORIGINAL_OWNER_GATE",
     "natural_document_publication_proven": false,
-    "linkedin_engagement_uplift_proven": false
+    "linkedin_engagement_uplift_proven": false,
+    "canonical_lock_captured_at": "2026-12-07T14:48:53.421926Z",
+    "provider_capture_normalization": {
+      "raw_native_timestamp": "2026-12-07T14:48:53.421926+00:00",
+      "canonical_lock_timestamp": "2026-12-07T14:48:53.421926Z",
+      "same_instant": true,
+      "fractional_digits_preserved": "421926",
+      "raw_provider_snapshot_sha256": "038b433dd0a261ae19119c955443f322ad0d5970f92d0e2ae7177aa9da0eb572",
+      "raw_provider_snapshot_unchanged": true,
+      "new_observation_time_substituted": false
+    },
+    "initial_exact_head_ci": {
+      "head": "7ad128598a42dba06db26f68df3404230cf61b1a",
+      "required_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47849485550",
+      "required_conclusion": "success",
+      "codeql_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47849485232",
+      "codeql_conclusion": "success",
+      "native_original_integrity_cases": 17,
+      "native_historical_replay_refs": 3,
+      "log": "log_rz-fgdzQ51II",
+      "applies_to_corrected_head": false
+    },
+    "initial_bg169_failure": {
+      "run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47850683829",
+      "head": "7ad128598a42dba06db26f68df3404230cf61b1a",
+      "backend_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47850683829/job/146739257311",
+      "conclusion": "failure",
+      "tests": 8474,
+      "passed": 8466,
+      "failed": 1,
+      "skipped": 7,
+      "failing_test": "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs",
+      "failure_line": 24,
+      "failure_cause": "Actual captured_at +00:00 serialization did not satisfy the existing fractional UTC-Z assertion. Provider identities and immutable prefix were not the failing assertion.",
+      "handoff_skipped": true,
+      "merged": false,
+      "log": "log_uGKlfVhwZcNH"
+    },
+    "original_841_timestamp_regression": {
+      "source_ref": "99024b6e4711669b1d91d87b063735ed8655150c",
+      "test_blob": "646567279c521ef47d462b6703de9e68a3d8e8a0",
+      "test": "tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs",
+      "baseline": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0
+      },
+      "candidate": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "method": "Full unmodified original test and all three authentic protected source dependencies on a real temporary filesystem, using the native Node test runner; no adapter or fabricated SQL.",
+      "test_and_dependencies_unchanged": true,
+      "all_912_lock_rows_and_other_metadata_unchanged": true,
+      "readback_log": "log_gs49eCCQHiHv"
+    },
+    "required_regression_scope": {
+      "original_integrity_files": 5,
+      "original_integrity_cases": 20,
+      "historical_replay_refs": 4,
+      "historical_replay_cases": 15,
+      "corrected_exact_head_native_evaluation": "PENDING"
+    }
   }
 }
