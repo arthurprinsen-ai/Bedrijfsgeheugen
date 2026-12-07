@@ -103,6 +103,17 @@ jobs:
     if: needs.hygiene.outputs.admitted == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: technical_audit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     outputs:
       backend: ${{ steps.scope.outputs.backend }}
       portal: ${{ steps.scope.outputs.portal }}
@@ -418,6 +429,7 @@ jobs:
           fi
       - name: Evaluate changed Brain learning before protected merge
         env:
+          ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/technical_audit_test
           POWERHOUSE_BASE_SHA: ${{ steps.scope.outputs.base_sha }}
           POWERHOUSE_HEAD_SHA: ${{ steps.scope.outputs.change_head_sha }}
         run: node scripts/brain/learning-canonicalization-gate.mjs
