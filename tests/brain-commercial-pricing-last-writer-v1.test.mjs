@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile, writeFile, mkdtemp, mkdir, copyFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 
 test('canonical pricing source contains SaaS and consulting offers before build transforms', async()=>{
   const html=await readFile('prijzen.html','utf8');
@@ -29,9 +33,29 @@ test('English pricing composer removes residual Dutch commercial copy', async()=
   for(const token of ['Executive & AI Workshop','Preparation & analysis','Integrations with your systems','During delivery you receive Pro or Growth access.','Growth access']) assert.ok(source.includes(token), token);
 });
 
-test('English pricing route is always recomposed even when commercial marker already exists', async()=>{
-  const source=await readFile('tools/site-shell/apply-commercial-pricing-v1.mjs','utf8');
-  assert.ok(source.includes("if(locale==='nl' && html.includes('data-bg-commercial-pricing-v1'))return;"));
+test('English pricing route is always recomposed even when commercial marker already exists', async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'bg-commercial-pricing-en-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  await mkdir(join(dir,'config'));
+  await mkdir(join(dir,'en'));
+  await copyFile(new URL('../config/commercial-offers-v1.json',import.meta.url),join(dir,'config/commercial-offers-v1.json'));
+  const target=join(dir,'en/prijzen.html');
+  const shell='<header>Pricing fixture header</header>';
+  await writeFile(target,`<!doctype html><html lang="en"><head><title>Pricing fixture</title></head><body>${shell}<main><section data-bg-commercial-pricing-v1><h1>Kies software of expertise.</h1><p>Directie &amp; AI Workshop</p><p>STALE_COMMERCIAL_CONTENT</p></section></main></body></html>`);
+  const builder=fileURLToPath(new URL('../tools/site-shell/apply-commercial-pricing-v1.mjs',import.meta.url));
+  const run=()=>{
+    const result=spawnSync(process.execPath,[builder],{cwd:dir,encoding:'utf8',timeout:10000});
+    assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));
+  };
+  run();
+  const output=await readFile(target,'utf8');
+  assert.ok(output.includes(shell),'the existing page shell is preserved');
+  assert.match(output,/data-bg-commercial-pricing-v1/);
+  for(const token of ['Choose software or expertise.','Executive &amp; AI Workshop','Preparation &amp; analysis']) assert.ok(output.includes(token), token);
+  assert.doesNotMatch(output,/STALE_COMMERCIAL_CONTENT|Kies software of expertise\.|Directie &amp; AI Workshop/);
+  await writeFile(target,output.replace('Choose software or expertise.','STALE_COMMERCIAL_CONTENT'));
+  run();
+  assert.equal(await readFile(target,'utf8'),output,'a later pass also recomposes an already generated English page');
 });
 
 test('English pricing final residual pass handles escaped entities and generic-before-specific order', async()=>{
