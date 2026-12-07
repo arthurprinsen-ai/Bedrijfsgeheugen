@@ -271,6 +271,28 @@ jobs:
           }
           mkdir -p .artifacts/supabase-edge-production-readback/provider
           converged=false
+          # Bracket this existing function's download with the same read-only
+          # provider identity. Never bind shared bytes to another bundle version.
+          capture_company_provider_metadata() {
+            PROVIDER_METADATA_FILE="$1" node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          let result='PROVIDER_METADATA_UNPROVEN';
+          try {
+            const response=await fetch(`https://api.supabase.com/v1/projects/${process.env.PROJECT_REF}/functions/bg-social-metrics-sync`,{
+              headers:{authorization:`Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`},
+              signal:AbortSignal.timeout(10000)
+            });
+            if(!response.ok){result=`PROVIDER_METADATA_HTTP_${response.status}`;throw new Error(result);}
+            const row=await response.json();
+            fs.writeFileSync(process.env.PROVIDER_METADATA_FILE,JSON.stringify({
+              slug:row.slug,status:row.status,version:row.version,ezbr_sha256:row.ezbr_sha256
+            })+'\n');
+          }catch{
+            console.error(JSON.stringify({function:'bg-social-metrics-sync',result}));
+            process.exitCode=78;
+          }
+          NODE
+          }
           # An isolated provider 401 after successful prior downloads can be transient:
           # observed on 2026-11-14; identical protected rerun succeeded.
           # Recheck ONLY this function, bounded to three attempts. Three 401s
@@ -306,6 +328,9 @@ jobs:
               root="/tmp/supabase-readback/$fn"
               rm -rf "$root"
               mkdir -p "$root"
+              if [ "$fn" = bg-social-metrics-sync ]; then
+                capture_company_provider_metadata "$root/provider-before.json" || exit 78
+              fi
               if download_with_bounded_auth_recovery "$fn" "$root"; then
                 :
               else
@@ -337,6 +362,16 @@ jobs:
                 fi
               done < "/tmp/$fn-source-files.txt"
               [ "$attempt_ok" = true ] || break
+              if [ "$fn" = bg-social-metrics-sync ]; then
+                capture_company_provider_metadata "$root/provider-after.json" || exit 78
+                if ! node tools/supabase/verify-original-company-learning-provider-source.mjs \
+                  supabase/functions "$root/supabase/functions" \
+                  "$root/provider-before.json" "$root/provider-after.json" "$GITHUB_SHA" \
+                  > "$root/original-company-learning-source-parity.json"; then
+                  attempt_ok=false
+                  break
+                fi
+              fi
               cp "/tmp/$fn-source-files.txt" ".artifacts/supabase-edge-production-readback/provider/$fn-files.txt"
               while IFS= read -r rel; do
                 sha256sum "$source_root/$rel" | awk -v fn="$fn" -v rel="$rel" -v rev="$GITHUB_SHA" '{print fn" "rel" "$1" "rev}' \
@@ -344,6 +379,11 @@ jobs:
               done < "/tmp/$fn-source-files.txt"
             done < /tmp/functions.txt
             if [ "$attempt_ok" = true ]; then
+              if grep -Fqx bg-social-metrics-sync /tmp/functions.txt; then
+                cp /tmp/supabase-readback/bg-social-metrics-sync/original-company-learning-source-parity.json \
+                  .artifacts/supabase-edge-production-readback/provider/bg-social-metrics-sync-learning-source-parity.json
+                cat .artifacts/supabase-edge-production-readback/provider/bg-social-metrics-sync-learning-source-parity.json
+              fi
               converged=true
               echo "SUPABASE_EDGE_PROVIDER_SOURCE_PARITY_CONVERGED:attempt=$attempt"
               break

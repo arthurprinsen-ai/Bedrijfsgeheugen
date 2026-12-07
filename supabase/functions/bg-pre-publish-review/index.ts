@@ -1,3 +1,4 @@
+import {reviewLinkedInImageBytes} from '../_shared/linkedin-image-independent-review.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal,personalObservationalLifeContextSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {personalFirstPersonCopyViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective} from '../_shared/personal-first-person-story-gate.mjs';
 import {COMPANY_EDITORIAL_POLICY,companyEditorialViolations as companyEditorialViolations_raw} from '../_shared/company-linkedin-editorial-contract.mjs';
@@ -216,6 +217,10 @@ Deno.serve(async (req) => {
   if (!url || !key) return json({ ok: false, can_generate: false, can_publish: false, error: 'SERVER_CONFIG' }, 503);
   let body: any = {};
   try { body = await req.json(); } catch { return json({ ok: false, can_generate: false, can_publish: false, error: 'INVALID_JSON' }, 400); }
+  const wantsLinkedInImageReview = body.linkedin_image_review_requested === true;
+  if (wantsLinkedInImageReview && req.headers.get('authorization') !== 'Bearer ' + key) {
+    return json({ ok:false,can_publish:false,error:'IMAGE_REVIEW_SERVICE_AUTH_REQUIRED' },401);
+  }
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const raw = clean(body.channel || body.channel_id || body.buffer_channel_id).toLowerCase();
   const channel = aliases[raw];
@@ -304,6 +309,27 @@ Deno.serve(async (req) => {
       companyEditorialBlockers.unshift({code:'COMPANY_EDITORIAL_APPROVAL_MISSING',message:'Exacte bedrijfspagina-tekst is niet redactioneel goedgekeurd.'});
   }
   const blockers = [...identityBlockers, ...genericBlockers, ...companyEditorialBlockers];
+  let imageReview:any = null;
+  if (wantsLinkedInImageReview && blockers.length === 0) {
+    const runDate = clean(body.run_date);
+    if ((channel==='linkedin_personal'||channel==='linkedin_company') && /^\d{4}-\d{2}-\d{2}$/.test(runDate)) {
+      const [{data:artifact,error:artifactError},{data:decision,error:decisionError}]=await Promise.all([
+        db.from('powerhouse_content_artifacts').select('body,generation_evidence').eq('run_date',runDate).eq('channel',channel).maybeSingle(),
+        db.from('powerhouse_channel_decisions').select('state,delivery_evidence').eq('run_date',runDate).eq('channel',channel).maybeSingle()
+      ]);
+      if (artifactError || decisionError) return json({ok:false,can_publish:false,error:'LINKEDIN_IMAGE_REVIEW_INPUT_UNAVAILABLE'},503);
+      if (decision?.state==='content_ready' && artifact && await digest(clean(artifact.body))===finalHash) {
+        try {
+          imageReview=await reviewLinkedInImageBytes({channel,runDate,textHash:finalHash,
+            manifest:artifact.generation_evidence?.linkedin_image_manifest,
+            uploadReceipt:decision.delivery_evidence?.linkedin_image_upload_receipt,storageBase:url});
+        } catch {
+          return json({ok:false,can_publish:false,error:'LINKEDIN_IMAGE_BYTES_UNAVAILABLE'},503);
+        }
+      }
+    }
+    if (!imageReview) blockers.push({code:'LINKEDIN_EXACT_IMAGE_REVIEW_REQUIRED',message:'Het bestand, de upload en de goedgekeurde tekst zijn niet exact aan elkaar gekoppeld.'});
+  }
   const pass = blockers.length === 0;
   return json({
     ok: pass,
@@ -315,6 +341,7 @@ Deno.serve(async (req) => {
     channel,
     final_text_hash: finalHash,
     violations: blockers,
+    ...(imageReview?{linkedin_image_review:imageReview}:{}),
     personal_truth_verified: channel === 'linkedin_personal' ? body.personal_truth_verified === true : null,
     ai_native_builder_story_verified: channel === 'linkedin_personal' ? body.ai_native_builder_story_verified === true : null,
     ai_native_builder_policy: channel === 'linkedin_personal' && body.ai_native_builder_story_verified === true ? clean(body.ai_native_builder_policy) : null,

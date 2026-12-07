@@ -3612,8 +3612,32 @@
     {
       "version": "20261202184500",
       "name": "original_cro_consent_cta_gap_v1"
+    },
+    {
+      "version": "20261203185000",
+      "name": "original_handoff_cockpit_identity_v1"
+    },
+    {
+      "version": "20261203190947",
+      "name": "linkedin_single_image_publication_binding_v1"
+    },
+    {
+      "version": "20261204213500",
+      "name": "cro_planner_original_intake_v1"
+    },
+    {
+      "version": "20261205075100",
+      "name": "original_late_growth_source_receipt_v1"
+    },
+    {
+      "version": "20261207074500",
+      "name": "original_reconciliation_channel_isolation_v1"
+    },
+    {
+      "version": "20261207093000",
+      "name": "original_verified_learning_observation_replay_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-02T18:42:45.061464Z"
+  "captured_at": "2026-12-07T10:11:03.245778Z"
 }

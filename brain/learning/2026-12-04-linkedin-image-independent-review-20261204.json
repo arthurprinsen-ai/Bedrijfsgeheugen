@@ -1,0 +1,33 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|independent-image-review|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The existing independent final-copy reviewer had no media-bytes read path or persisted LinkedIn image receipt.",
+  "fix": "Verify stored file bytes and a canonical upload receipt before returning the original independent reviewer receipt. Hold image drafts before reserving a text-only capability.",
+  "prevention_rule": "Bind the stored plan and evidence to the exact copy, day, channel, author and image ID. Never consume a text claim for a planned image post.",
+  "compiler": {
+    "failure_class": "LINKEDIN_INDEPENDENT_IMAGE_REVIEW_MISSING",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-image-independent-review-20261204.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-image-independent-review-20261204.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-image-independent-review-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6331",
+    "live_effect": null
+  }
+}

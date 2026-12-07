@@ -35,3 +35,51 @@ export function verifiedCompanyPostBatch(rows=[],now=new Date(),max=30){
   }
   return [...unique.values()].sort((a,b)=>a.published_at.localeCompare(b.published_at)).slice(-cap);
 }
+
+const companyAuthor='urn:li:organization:18234216';
+
+export function companyCampaignCandidate(proof,now=new Date()){
+  const post=verifiedCompanyPost(proof,now);
+  const e=proof?.evidence;
+  const readback=e?.linkedin_readback;
+  if(!post||e?.provider_truth_verified!==true||e.provider_post_id!==post.external_post_id
+    ||e.measurable_link_verified!==true||e.author_urn!==companyAuthor
+    ||readback?.id!==post.external_post_id||readback.author!==companyAuthor
+    ||readback.lifecycleState?.toUpperCase?.()!=='PUBLISHED')return null;
+  const day=proof.publication_date;
+  const key='li-company-'+day.replaceAll('-','');
+  const campaign='powerhouse-'+day+'-linkedin-company';
+  const publicUrl='https://www.bedrijfsgeheugen.nl/g/'+key;
+  if(e.campaign_key!==campaign||e.measurable_link!==publicUrl||typeof readback.commentary!=='string')return null;
+  const links=[...readback.commentary.matchAll(/https?:\/\/[^\s<>()]+/gu)]
+    .map(match=>match[0].replace(/[.,!?;:]+$/,''));
+  if(links.length!==1)return null;
+  const link=links[0];
+  if(link!==publicUrl&&!/^https:\/\/lnkd\.in\/[A-Za-z0-9_-]+$/.test(link))return null;
+  return {externalId:post.external_post_id,campaign,key,publicUrl,link,placeholder:post.source_campaign_id};
+}
+
+export async function confirmedCompanyCampaign(candidate,registry,fetchRedirect=fetch){
+  if(!candidate||registry?.key!==candidate.key||registry.campaign_key!==candidate.campaign
+    ||registry.status!=='active'||(registry.expires_at&&!(Date.parse(registry.expires_at)>Date.now())))return false;
+  if(candidate.link===candidate.publicUrl)return true;
+  if(!/^https:\/\/lnkd\.in\/[A-Za-z0-9_-]+$/.test(candidate.link))return false;
+  try{
+    const r=await fetchRedirect(candidate.link,{redirect:'manual',signal:AbortSignal.timeout(6000)});
+    if(r.status===200&&r.headers.get('content-type')?.split(';')[0].trim().toLowerCase()==='text/html'){
+      const html=await r.text();
+      if(html.length>32_768||!/<title>\s*LinkedIn\s*<\/title>/i.test(html))return false;
+      // LinkedIn shows this destination on its external-link warning. Read
+      // the single intentional outbound anchor and never navigate through it.
+      const links=[...html.matchAll(/<a\b[^>]*>/gi)].map(match=>match[0]).filter(anchor=>
+        /\sdata-tracking-control-name="external_url_click"(?:\s|>)/i.test(anchor)
+        &&/\sdata-tracking-will-navigate(?:\s|>)/i.test(anchor));
+      const destinations=links.length===1?[...links[0].matchAll(/\shref="([^"]*)"/gi)]:[];
+      return destinations.length===1&&destinations[0][1]===candidate.publicUrl;
+    }
+    const target=URL.parse(r.headers.get('location')||'',candidate.link);
+    const expected=new URL(candidate.publicUrl);
+    return [301,302,303,307,308].includes(r.status)&&target?.origin===expected.origin
+      &&target.pathname===expected.pathname&&!target.username&&!target.password;
+  }catch{return false;}
+}
