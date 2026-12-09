@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|measured-post-format|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-social-metrics-sync",
+  "root_cause": "Company LinkedIn observations and their publication receipts omitted the actual verified post format.",
+  "fix": "Classify the format from the exact canonical post readback and carry it into the original provider observation and publication receipt.",
+  "prevention_rule": "A missing or mismatched attachment leaves the format unknown. LinkedIn clicks are not attributable website visits. An existing exact observation may gain proof metadata without altering the observed counts.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_ANALYTICS_POST_FORMAT_UNBOUND",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "shadow": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "canary": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6351",
+    "live_effect": null
+  }
+}

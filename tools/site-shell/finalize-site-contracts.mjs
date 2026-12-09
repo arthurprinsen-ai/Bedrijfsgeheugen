@@ -6,6 +6,11 @@ const ORIGIN = 'https://www.bedrijfsgeheugen.nl';
 const KENNIS_HREF = `${ORIGIN}/kennis/`;
 const BLOG_HREF = `${ORIGIN}/blog/`;
 const PRODUCT_HREF = `${ORIGIN}/product`;
+export const CONSULTATION_URL = 'https://calendly.com/arthur-prinsen/adviesgesprek-slimmer-geregeld';
+export const CONSULTATION_LABELS = Object.freeze({
+  nl: 'Plan gratis adviesgesprek (30 min)',
+  en: 'Book a free consultation (30 min)',
+});
 
 function platteTekst(html) {
   return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -24,8 +29,32 @@ function ensurePlatformNavigation(input) {
   });
 }
 
+export function normalizeConsultationLinks(input) {
+  const html = String(input);
+  const englishPage = /<html\b[^>]*\blang=(['"])en(?:-[^'"]*)?\1/i.test(html);
+  return html.replace(/<a\b([^>]*\bhref=(['"])([^'"]+)\2[^>]*)>([\s\S]*?)<\/a>/gi, (whole, attrs, quote, href, content) => {
+    const label = platteTekst(content)
+      .replace(/(?:→|&rarr;|&#8594;|&#x2192;)\s*$/i, '')
+      .trim();
+    const dutchLabel = /^plan een frisse blik$/i.test(label);
+    const englishLabel = /^(?:(?:schedule|book) a fresh perspective|book a fresh look|plan een fresh perspective)$/i.test(label);
+    if (!dutchLabel && !englishLabel) return whole;
+    let destination;
+    try { destination = new URL(href, ORIGIN); } catch { return whole; }
+    if (destination.origin !== ORIGIN || !/^\/(?:en\/)?frisse-blik\/?$/.test(destination.pathname)
+      || destination.search || destination.hash) return whole;
+    const locale = englishPage || englishLabel || destination.pathname.startsWith('/en/') ? 'en' : 'nl';
+    let next = attrs.replace(/\bhref=(['"])[^'"]+\1/i, `href="${CONSULTATION_URL}"`)
+      .replace(/\s+data-view\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    next = /\bdata-bg-conversion=(['"])[^'"]*\1/i.test(next)
+      ? next.replace(/\bdata-bg-conversion=(['"])[^'"]*\1/i, 'data-bg-conversion="adviesgesprek"')
+      : next + ' data-bg-conversion="adviesgesprek"';
+    return `<a${next}>${CONSULTATION_LABELS[locale]}</a>`;
+  });
+}
+
 export function finalizeNavigationHtml(input) {
-  return ensurePlatformNavigation(ensureKnowledgeNavigation(String(input)));
+  return normalizeConsultationLinks(ensurePlatformNavigation(ensureKnowledgeNavigation(String(input))));
 }
 
 export function verifyFinalNavigationHtml(input, bestand = 'pagina') {

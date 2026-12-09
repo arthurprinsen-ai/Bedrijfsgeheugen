@@ -42,8 +42,11 @@ concurrency:
 jobs:
   candidate-identity:
     runs-on: ubuntu-latest
+    outputs:
+      merged_read_only: ${{ steps.identity.outputs.merged_read_only }}
     steps:
       - name: Validate explicitly dispatched PR identity
+        id: identity
         if: github.event_name == 'workflow_dispatch' && inputs.pr_number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -88,6 +91,7 @@ jobs:
               }
             fi
             echo "MERGED_CANDIDATE_READ_ONLY_VERIFIED:$PR_NUMBER:$HEAD_SHA:$merge_sha"
+            echo "merged_read_only=true" >> "$GITHUB_OUTPUT"
           fi
 
   admission:
@@ -107,6 +111,7 @@ jobs:
       base_sha: ${{ steps.plan.outputs.base_sha }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       has_lanes: ${{ steps.plan.outputs.has_lanes }}
+      merged_read_only: ${{ needs.candidate-identity.outputs.merged_read_only }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -164,14 +169,31 @@ jobs:
           CANDIDATE_HEAD_SHA: ${{ inputs.pr_number && inputs.head_sha || github.event.pull_request.head.sha || '' }}
           CANDIDATE_PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
           CANDIDATE_EVENT_NAME: ${{ github.event_name }}
+          MERGED_READ_ONLY: ${{ needs.plan.outputs.merged_read_only }}
         run: |
           mkdir -p .artifacts
           expected="${{ matrix.candidate_identity || inputs.head_sha || github.event.pull_request.head.sha || github.sha }}"
           test "$(git rev-parse HEAD)" = "$expected"
+          backend_regressions() {
+            local driver=tools/ci/brain-backend-migration-aware-tests.mjs
+            if [ ! -e "$driver" ] && [ "$MERGED_READ_ONLY" = true ]; then
+              # Keep the candidate checkout and its test inventory. Only the
+              # missing dispatcher comes from the immutable workflow revision.
+              local trusted_driver
+              [[ "${GITHUB_WORKFLOW_SHA:-}" =~ ^[0-9a-f]{40}$ ]] &&
+                [ "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA" ] || return 78
+              trusted_driver="$(mktemp --suffix=.mjs "$RUNNER_TEMP/brain-backend-replay.XXXXXX")" || return 78
+              git show "$GITHUB_WORKFLOW_SHA:$driver" > "$trusted_driver" || return 78
+              test -s "$trusted_driver" || return 78
+              driver="$trusted_driver"
+              echo "HISTORICAL_BACKEND_DRIVER_SOURCE:$GITHUB_WORKFLOW_SHA"
+            fi
+            node "$driver" tests/canonical-*.test.mjs tests/agent-fabric*.test.mjs tests/brain-*.test.mjs tests/supabase-*.test.mjs tests/cost-*.test.mjs tests/powerhouse-runtime-action-learning-api.test.mjs
+          }
           set +e
           case "${{ matrix.id }}" in
             backend)
-              (npm install --ignore-scripts --no-audit --no-fund && node scripts/brain/test-all.mjs && node tools/ci/brain-backend-migration-aware-tests.mjs tests/canonical-*.test.mjs tests/agent-fabric*.test.mjs tests/brain-*.test.mjs tests/supabase-*.test.mjs tests/cost-*.test.mjs tests/powerhouse-runtime-action-learning-api.test.mjs) 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log
+              (npm install --ignore-scripts --no-audit --no-fund && node scripts/brain/test-all.mjs && backend_regressions) 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log
               ;;
             portal)
               node --test tests/portal-*.test.mjs tests/customer-portal-routing.test.mjs tests/portal-production-contract.test.mjs 2>&1 | tee .artifacts/lane-${{ matrix.id }}.log

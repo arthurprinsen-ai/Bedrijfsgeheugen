@@ -1,6 +1,10 @@
 /** Exact-source completion of the ORIGINAL 24/48/72h social measurement obligation.
  * This is an ACK of an observed metric, never a causal experiment winner, 
  * revenue receipt, new publisher, or permission to re-send a post. */
+export const OBSERVED_WINDOW_HANDOFF='OBSERVED_WINDOW_HANDOFF';
+export const SOCIAL_WINDOW_HANDOFF_TYPES=Object.freeze([
+  'MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW',OBSERVED_WINDOW_HANDOFF
+]);
 const fields=['impressions','reach','likes','reactions','comments','shares','saves','clicks','views'];
 const legacy={impressions:'Impressions',reach:'Reach',reactions:'Reactions',
   comments:'Comments',shares:'Shares',saves:'Saves',views:'Views'};
@@ -26,7 +30,7 @@ export function isSourceQualifiedSocialSnapshot(s,externalPostId){
     m.provider_post_urn===externalPostId&&
     m.provider_organization_urn==='urn:li:organization:18234216'&&
     m.independent_proof==='EXACT_CANONICAL_LIVE_PROVEN_AUTHOR_AND_PROVIDER_ACCOUNT'&&
-    m.source_quality_before_link==='PROVIDER_OBSERVED'&&
+    ['PROVIDER_OBSERVED','PROVIDER_OBSERVED_UNLINKED'].includes(m.source_quality_before_link)&&
     m.scope==='company_post_analytics'&&
     typeof m.impressions==='number'&&Number.isFinite(m.impressions)&&m.impressions>=0;
 }
@@ -35,7 +39,8 @@ export function verifiedSocialWindowAck({obligation,post,evaluation,snapshots=[]
   const tenant=String(obligation.tenant_id||''),postId=String(obligation.post_id||'');
   const window=Number(obligation.window_hours);
   if(!['canonical','bedrijfsgeheugen'].includes(tenant)||
-    !['MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW'].includes(obligation.type)||
+    !SOCIAL_WINDOW_HANDOFF_TYPES.includes(obligation.type)||
+    (obligation.type===OBSERVED_WINDOW_HANDOFF&&obligation.obligation_id!==`social-snapshot:${postId}:${window}`)||
     obligation.status!=='OPEN'||![24,48,72].includes(window)||
     post.tenant_id!==tenant||post.post_id!==postId||
     !String(post.external_post_id||'')||
@@ -72,6 +77,24 @@ export function verifiedSocialWindowAck({obligation,post,evaluation,snapshots=[]
     source:s.source,data_quality:s.data_quality,observed_at:s.observed_at,
     no_causal_uplift_claim:true,no_social_republish:true,no_unverified_metrics:true
   });
+}
+
+/** Register a measured window that never entered the original handoff queue. */
+export function pendingObservedWindowHandoff({post,evaluation,snapshots=[]}={}){
+  if(!post||!evaluation)return null;
+  const {tenant_id,post_id}=post;
+  const window_hours=Number(evaluation.window_hours);
+  const obligation={
+    tenant_id,post_id,window_hours,
+    obligation_id:`social-snapshot:${post_id}:${window_hours}`,
+    owner:'POWERHOUSE_SOCIAL_LEARNING',
+    type:OBSERVED_WINDOW_HANDOFF,status:'OPEN'
+  };
+  if(!verifiedSocialWindowAck({obligation,post,evaluation,snapshots}))return null;
+  return {...obligation,
+    due_at:new Date(Date.parse(post.published_at)+window_hours*36e5).toISOString(),
+    payload:{evaluation_id:evaluation.evaluation_id}
+  };
 }
 
 /** A comparison observation is evidence only if it is the same authorized

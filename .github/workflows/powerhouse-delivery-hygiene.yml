@@ -35,6 +35,17 @@ permissions:
 jobs:
   admission:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: technical_audit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     outputs:
       state: ${{ steps.admit.outputs.state }}
       admitted: ${{ steps.admit.outputs.admitted }}
@@ -412,6 +423,8 @@ jobs:
       # a required branch protection context and must not be its sole guard.
       - name: Require canonical learning evidence at protected admission
         if: steps.admit.outputs.admitted == 'true'
+        env:
+          ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/technical_audit_test
         run: |
           set -euo pipefail
           evidence=.artifacts/powerhouse-delivery-hygiene.json

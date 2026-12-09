@@ -92,6 +92,32 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
         run: node --test tests/brain-forecast-resolution-temporal-fence.test.mjs
+      - name: Replay original technical audit receipt in PostgreSQL 17
+        shell: bash
+        env:
+          ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+          ORIGINAL_TECHNICAL_SEO_AUDIT_REQUIRE_POSTGRES: '1'
+        run: node --test tests/brain-original-technical-seo-audit-receipt-20261207.test.mjs
+      - name: Replay LinkedIn document capability in PostgreSQL 17
+        shell: bash
+        env:
+          LINKEDIN_DOCUMENT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+          LINKEDIN_DOCUMENT_REQUIRE_POSTGRES: '1'
+        run: >-
+          node --test
+          tests/brain-linkedin-document-capability-20261207.test.mjs
+          tests/brain-linkedin-document-format-learning-20261207.test.mjs
+          tests/brain-linkedin-document-media-20261207.test.mjs
+          tests/brain-linkedin-document-runtime-20261207.test.mjs
+      - name: Replay original personal registry and provider timestamps in PostgreSQL 17
+        shell: bash
+        env:
+          PERSONAL_REGISTRY_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/lease_integration
+          PERSONAL_REGISTRY_REQUIRE_POSTGRES: '1'
+        run: >-
+          node --test
+          tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs
+          tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs
   hygiene:
     uses: ./.github/workflows/powerhouse-delivery-hygiene.yml
     with:
@@ -103,6 +129,17 @@ jobs:
     if: needs.hygiene.outputs.admitted == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: technical_audit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     outputs:
       backend: ${{ steps.scope.outputs.backend }}
       portal: ${{ steps.scope.outputs.portal }}
@@ -418,6 +455,7 @@ jobs:
           fi
       - name: Evaluate changed Brain learning before protected merge
         env:
+          ORIGINAL_TECHNICAL_AUDIT_TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/technical_audit_test
           POWERHOUSE_BASE_SHA: ${{ steps.scope.outputs.base_sha }}
           POWERHOUSE_HEAD_SHA: ${{ steps.scope.outputs.change_head_sha }}
         run: node scripts/brain/learning-canonicalization-gate.mjs

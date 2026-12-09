@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|owned-checklist-cards|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-company-editorial-and-publisher",
+  "root_cause": "The original LinkedIn image handoff had no eligible owned source image despite repeated verified company problem sources.",
+  "fix": "Use original reproducible, topic-bound checklist cards that the existing editor can select and the existing publisher can store and recheck before LinkedIn upload.",
+  "prevention_rule": "Use only fixed rights-cleared artwork on its matching source topic and require the exact digest, existing review, provider readback and separate experiment arbitration.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_APPROVED_VISUAL_SOURCE_MISSING",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"],
+    "shadow": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"],
+    "canary": ["tests/brain-linkedin-image-independent-review-20261204.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6349",
+    "live_effect": null
+  }
+}

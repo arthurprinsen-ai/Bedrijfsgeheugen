@@ -82,6 +82,8 @@ export function planOriginalInnovationEvidence({snapshot,report,qualityRows,obse
           'QUALITY_SOURCE_NOT_VERIFIABLE');
         qualityBlocked.push({candidate_id:id,original_operation_id:op.id,
           original_owner:owner,source_revision:b.evidence.source_revision,
+          quality_fingerprint:sourceFingerprint,component_id:c.component_id,
+          regression_guard_ref_present:positiveString(q.regression_guard_ref),
           reason:'ORIGINAL_QUALITY_GUARD_REQUIRED',next_action:'PROVE_ORIGINAL_REGRESSION_GUARD_AND_RECHECK_SOURCE',
           consumer_ack_verified:false,terminal_success:false});
         continue;

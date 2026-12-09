@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {HISTORICAL,partitionBackendTests,runBackendTests} from '../tools/ci/brain-backend-migration-aware-tests.mjs';
 
 const extra=['tests/brain-example-new-migration.test.mjs','tests/canonical-example.test.mjs'];
@@ -39,9 +42,34 @@ test('a dirty or unrestored migration workspace blocks full candidate tests',()=
 });
 test('BRAIN uses native source-admission driver without changing provider lock or hosted preview authority',()=>{
   const w=readFileSync(new URL('../.github/workflows/unified-brain-delivery.yml',import.meta.url),'utf8');
-  assert.match(w,/node tools\/ci\/brain-backend-migration-aware-tests\.mjs tests\/canonical-\*\.test\.mjs/);
+  assert.match(w,/local driver=tools\/ci\/brain-backend-migration-aware-tests\.mjs/);
+  assert.match(w,/node "\$driver" tests\/canonical-\*\.test\.mjs/);
   assert.match(w,/CANDIDATE_BASE_SHA:/);
   assert.match(w,/CANDIDATE_HEAD_SHA:/);
   assert.match(w,/CANDIDATE_PR_NUMBER:/);
   assert.match(w,/node scripts\/brain\/test-all\.mjs/);
+});
+
+test('only a verified merged replay can load the missing dispatcher from its workflow revision',()=>{
+  const workflow=readFileSync(new URL('../.github/workflows/unified-brain-delivery.yml',import.meta.url),'utf8');
+  assert.match(workflow,/MERGED_CANDIDATE_READ_ONLY_VERIFIED[^\n]*\n\s*echo "merged_read_only=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(workflow,/merged_read_only: \$\{\{ needs\.candidate-identity\.outputs\.merged_read_only \}\}/);
+  assert.match(workflow,/MERGED_READ_ONLY: \$\{\{ needs\.plan\.outputs\.merged_read_only \}\}/);
+  const script=workflow.match(/          backend_regressions\(\) \{\n[\s\S]*?\n          \}/)?.[0];
+  assert.ok(script);
+  const cwd=mkdtempSync(join(tmpdir(),'brain-replay-dispatcher-'));
+  try {
+    const run=(verified,workflowSha)=>spawnSync('bash',['-c',`
+      git() { [[ "$*" == "show ${env.CANDIDATE_BASE_SHA}:tools/ci/brain-backend-migration-aware-tests.mjs" ]] && echo pinned-driver; }
+      node() { [[ "$1" == "$RUNNER_TEMP/"* ]] && [[ "$(cat "$1")" == pinned-driver ]]; }
+      ${script}
+      backend_regressions
+    `],{cwd,encoding:'utf8',env:{...process.env,RUNNER_TEMP:cwd,MERGED_READ_ONLY:verified,
+      GITHUB_SHA:env.CANDIDATE_BASE_SHA,GITHUB_WORKFLOW_SHA:workflowSha}});
+    assert.equal(run('true',env.CANDIDATE_BASE_SHA).status,0);
+    assert.equal(run('false',env.CANDIDATE_BASE_SHA).status,1);
+    assert.equal(run('true',env.CANDIDATE_HEAD_SHA).status,78);
+  } finally {
+    rmSync(cwd,{recursive:true,force:true});
+  }
 });

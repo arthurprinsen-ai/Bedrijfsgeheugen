@@ -1,0 +1,24 @@
+{
+  "fingerprint": "growth:cro-measurement-reconciliation:20261029",
+  "status": "REVIEW_CANDIDATE",
+  "compiler": {
+    "failure_class": "DATA_INTEGRITY",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-innovation-growth-source-rebind.test.mjs"
+    ]
+  },
+  "root_cause": "The original daily recovery projected a stale source revision because the existing Growth/Market task is not rebound after an exact upstream source update.",
+  "prevention": "Verify the same-day source and Heartbeat, update only the original operation using compare-and-set, read the final version back, and leave the named agent acknowledgement open.",
+  "evidence": {
+    "issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "original_daily_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47494267824",
+    "local_tests_passed": 36,
+    "production_readback_verified": false,
+    "owner_application_verified": false
+  }
+}

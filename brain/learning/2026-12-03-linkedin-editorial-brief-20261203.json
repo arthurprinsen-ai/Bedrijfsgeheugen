@@ -1,0 +1,33 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|editorial-brief-handoff|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The original writer received a textual rotation hint without a structured content type, mobile layout and per-channel editorial brief.",
+  "fix": "Pass the existing selection's text brief to the original writer and retain it as draft evidence for both channels.",
+  "prevention_rule": "Do not count draft plans as provider-visible treatments, or label a text post as a document. Keep channel rules and active experiment authority.",
+  "compiler": {
+    "failure_class": "LINKEDIN_EDITORIAL_BRIEF_HANDOFF_GAP",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-editorial-brief-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-editorial-brief-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-editorial-brief-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6326",
+    "live_effect": null
+  }
+}

@@ -1,4 +1,8 @@
- // Original LinkedIn strategy, shared by BRAIN and the existing Edge editor; never publication authority.
+import {readLinkedInPostAttachments} from './linkedin-post-attachment-readback.mjs';
+import {LINKEDIN_IMAGE_TRANSPORT} from './linkedin-single-image-transport.mjs';
+import {LINKEDIN_DOCUMENT_TRANSPORT} from './linkedin-document-media.mjs';
+
+// Original LinkedIn strategy, shared by BRAIN and the existing Edge editor; never publication authority.
 export function stableIndex(value,length){
   const text=String(value||'');
   let hash=0;
@@ -20,7 +24,7 @@ export const LINKEDIN_EDITORIAL_PILLARS=Object.freeze({
  linkedin_personal:Object.freeze(['persoonlijk_ondernemerschap','thought_leadership','kennisdeling','storytelling','vernieuwing','opinie','persoonlijke_reflectie','onderzoek']),
  linkedin_company:Object.freeze(['herkenning','educatie','product','onderzoek','bewijs','innovatie','conversie','kennisproducten'])
 });
-export const LINKEDIN_EDITORIAL_FORMATS=Object.freeze(['tekstpost','carrousel','infographic','video','onderzoek','artikel','checklist','magazine_document']);
+export const LINKEDIN_EDITORIAL_FORMATS=Object.freeze(['tekstpost','afbeelding','carrousel','infographic','video','onderzoek','artikel','checklist','magazine_document']);
 export function selectLinkedInEditorialStrategy({channel,seed='',eligiblePillars=[],eligibleFormats=[],recentPillars=[],recentFormats=[],experimentModes=[]}={}){
  const catalog=LINKEDIN_EDITORIAL_PILLARS[channel];
  if(!catalog)return null;
@@ -45,15 +49,80 @@ export function selectLinkedInEditorialStrategy({channel,seed='',eligiblePillars
 const owners=Object.freeze({linkedin_personal:'canonical',linkedin_company:'bedrijfsgeheugen'});
 const urn=x=>typeof x==='string'&&/^urn:li:(share|ugcPost):[0-9]+$/.test(x);
 const instant=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))?Date.parse(x):null;
-const formatMap=Object.freeze({text_story:'tekstpost',text:'tekstpost',carousel:'carrousel',infographic:'infographic',video:'video',article:'artikel',document:'magazine_document',checklist:'checklist',research:'onderzoek'});
+function verifiedLinkedInTransportFormat(proof) {
+ const evidence=proof?.evidence;
+ const readback=evidence?.linkedin_readback;
+ const attachment=evidence?.linkedin_attachment_readback;
+ if(evidence?.provider_truth_verified!==true||evidence.provider_post_id!==proof.external_id
+   ||!readback||readback.id!==proof.external_id||typeof evidence.author_urn!=='string'
+   ||!evidence.author_urn||readback.author!==evidence.author_urn
+   ||readback.lifecycleState?.toUpperCase?.()!=='PUBLISHED'
+   ||typeof readback.commentary!=='string'||!readback.commentary.trim())return null;
+
+ if(evidence.transport_contract===LINKEDIN_IMAGE_TRANSPORT){
+   const expected=evidence.linkedin_expected_image_urn;
+   const correctAuthor=proof.channel==='linkedin_company'
+     ? evidence.author_urn==='urn:li:organization:18234216'
+     : /^urn:li:person:[A-Za-z0-9_-]+$/.test(evidence.author_urn);
+   if(!correctAuthor||typeof expected!=='string'||!/^urn:li:image:[A-Za-z0-9_-]+$/.test(expected)
+     ||attachment?.format!=='IMAGE'||!Array.isArray(attachment.asset_urns)
+     ||attachment.asset_urns.length!==1||attachment.asset_urns[0]!==expected)return null;
+   // The existing publisher stores a compact readback and separate attachment
+   // metadata. If the full provider content is also present, it must agree.
+   if(Object.hasOwn(readback,'content')){
+     const parsed=readLinkedInPostAttachments(readback);
+     if(parsed.format!=='IMAGE'||parsed.asset_urns[0]!==expected)return null;
+   }
+   return 'afbeelding';
+ }
+
+ if(evidence.transport_contract===LINKEDIN_DOCUMENT_TRANSPORT){
+   const expected=evidence.linkedin_expected_document_urn;
+   const correctAuthor=proof.channel==='linkedin_company'
+     ? evidence.author_urn==='urn:li:organization:18234216'
+     : /^urn:li:person:[A-Za-z0-9_-]+$/.test(evidence.author_urn);
+   if(!correctAuthor||evidence.linkedin_document_editorial_format!=='carrousel'
+     ||typeof expected!=='string'||!/^urn:li:document:[A-Za-z0-9_-]+$/.test(expected)
+     ||attachment?.format!=='DOCUMENT'||!Array.isArray(attachment.asset_urns)
+     ||attachment.asset_urns.length!==1||attachment.asset_urns[0]!==expected)return null;
+   if(Object.hasOwn(readback,'content')){
+     const parsed=readLinkedInPostAttachments(readback);
+     if(parsed.format!=='DOCUMENT'||parsed.asset_urns.length!==1||parsed.asset_urns[0]!==expected)return null;
+   }
+   return 'carrousel';
+ }
+
+ if(evidence.transport_contract!=='linkedin-composio-direct-v2'||readback.content!=null
+   ||(attachment!==undefined&&(attachment?.format!=='TEXT'||!Array.isArray(attachment.asset_urns)||attachment.asset_urns.length!==0)))return null;
+ return 'tekstpost';
+}
+
+export function linkedInCompanyMeasurementFormat(proof) {
+ if(proof?.tenant_id!=='canonical'||proof.channel!=='linkedin_company'||proof.status!=='LIVE_PROVEN'
+   ||!urn(proof.external_id)||instant(proof.live_proven_at)===null
+   ||proof.evidence?.author_urn!=='urn:li:organization:18234216')return {};
+ const format=verifiedLinkedInTransportFormat(proof);
+ return format?{
+   linkedin_publication_format:format,
+   linkedin_format_evidence:'CANONICAL_LINKEDIN_POST_READBACK',
+   ...(format==='afbeelding'?{linkedin_image_urn:proof.evidence.linkedin_expected_image_urn}:{}),
+   ...(format==='carrousel'?{linkedin_document_urn:proof.evidence.linkedin_expected_document_urn}:{})
+ }:{};
+}
 // Called only by the existing source owner. Exact publication proof is joined to
 // the canonical obligation independently; merely published status is insufficient.
 export function verifiedLinkedInEditorialHistory({channel,posts=[],obligations=[],at}={}){
  if(!Object.hasOwn(owners,channel)||instant(at)===null||!Array.isArray(posts)||!Array.isArray(obligations))return [];
- const now=instant(at), proofs=new Set(obligations.filter(o=>o?.tenant_id==='canonical'&&o.channel===channel&&urn(o.external_id)&&instant(o.live_proven_at)!==null&&instant(o.live_proven_at)<=now).map(o=>o.external_id));
+ const now=instant(at), proofs=new Map();
+ for(const proof of obligations){
+  if(proof?.tenant_id!=='canonical'||proof.channel!==channel||!urn(proof.external_id)
+    ||instant(proof.live_proven_at)===null||instant(proof.live_proven_at)>now)continue;
+  const id=proof.external_id;
+  proofs.set(id,proofs.has(id)?null:verifiedLinkedInTransportFormat(proof));
+ }
  const rows=posts.filter(p=>p?.tenant_id===owners[channel]&&p.platform==='linkedin'&&p.channel_kind===channel&&urn(p.external_post_id)&&proofs.has(p.external_post_id)&&instant(p.published_at)!==null&&instant(p.published_at)<=now);
  const counts=new Map(); for(const row of rows)counts.set(row.external_post_id,(counts.get(row.external_post_id)||0)+1);
- return rows.filter(row=>counts.get(row.external_post_id)===1).sort((a,b)=>instant(b.published_at)-instant(a.published_at)).slice(0,6).map(row=>({providerPostId:row.external_post_id,pillar:LINKEDIN_EDITORIAL_PILLARS[channel].includes(row.content_pillar)?row.content_pillar:null,format:formatMap[row.format]||null}));
+ return rows.filter(row=>counts.get(row.external_post_id)===1).sort((a,b)=>instant(b.published_at)-instant(a.published_at)).slice(0,6).map(row=>({providerPostId:row.external_post_id,pillar:LINKEDIN_EDITORIAL_PILLARS[channel].includes(row.content_pillar)?row.content_pillar:null,format:proofs.get(row.external_post_id)??null}));
 }
 // Source eligibility is provided by the original editor after its own gates;
 // this helper cannot validate a claim or create a send permission.

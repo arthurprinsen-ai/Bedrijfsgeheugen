@@ -86,6 +86,29 @@ test('changed PR HEAD and nonmerged terminal state stay nonterminal',()=>{
  assert.equal(examineOriginalDelivery({...f,githubPr:githubPr({state:'CLOSED'})}).stage,'PR_CLOSED_WITHOUT_PROTECTED_MERGE_REVIEW_DUE');
  assert.equal(examineOriginalDelivery({...f,githubPr:githubPr({state:'MERGED'})}).stage,'PROTECTED_MERGE_PROVIDER_PROOF_UNAVAILABLE');
 });
+test('verified final head on the same merged PR advances to provider proof only',()=>{
+ const finalHead='e'.repeat(40);
+ const finalHeadChecks=['test','hygiene / admission'].map(name=>({
+   name,head_sha:finalHead,app:{slug:'github-actions'},status:'completed',conclusion:'success'
+ }));
+ const f=fixture({pr:true});
+ const pr=githubPr({headRefOid:finalHead,state:'MERGED',mergeCommit:{oid:merge},finalHeadChecks});
+ const production={state:'ready',context:'production',id:'deploy01',commit_ref:deploy,current_contains_merge:true};
+ const result=examineOriginalDelivery({...f,githubPr:pr,production});
+ assert.equal(result.stage,'PRODUCTION_PROVIDER_READBACK_DUE');
+ assert.equal(result.protected_final_pr_head_sha,finalHead);
+ assert.equal(result.merge_sha,merge);
+ assert.equal(result.verified_code_in_production,false);
+ assert.equal(result.consumer_ack_verified,false);
+ assert.equal(result.terminal_success,false);
+ for(const checks of [finalHeadChecks.slice(0,1),[...finalHeadChecks,finalHeadChecks[0]],
+   [finalHeadChecks[0],{...finalHeadChecks[1],head_sha:head}],
+   [finalHeadChecks[0],{...finalHeadChecks[1],conclusion:'failure'}],
+   [finalHeadChecks[0],{...finalHeadChecks[1],app:{slug:'other'}}]]){
+   const held=examineOriginalDelivery({...f,githubPr:{...pr,finalHeadChecks:checks},production});
+   assert.equal(held.stage,'ORIGINAL_PR_HEAD_CHANGED_REVIEW_DUE');
+ }
+});
 test('spoofed PR identity or source-owner drift fails closed',()=>{
  const f=fixture({pr:true});
  for(const mutation of [{body:'no source'},{url:'https://github.com/attacker/other/pull/5908'},
@@ -214,5 +237,36 @@ test('verified quality analysis receipt does not erase a genuine no-change or pr
   const receipt={contract:'ORIGINAL_INNOVATION_ALL_FOURTEEN_EVIDENCE_RECONCILIATION_V1',candidate_id:id,original_operation_id:opId,original_owner:o.capability_id,source_revision:rev,source_sha256:sha,original_change_id:c.source_key,source_decision_fingerprint:'1'.repeat(64),source_pre_review_fingerprint:'2'.repeat(64),source_quality:{status:'verified',original_fingerprint:fp,source_evidence_sha256:'3'.repeat(64),historical_claim_not_current_production_proof:true},fingerprint:'4'.repeat(64),next_action:'ORIGINAL_MOBILE_VISUAL_DENSITY_EXACT_PRODUCTION_RECHECK',disposition:'HISTORICAL_VERIFIED_QUALITY_SOURCE_CURRENT_EFFECT_DUE',evidence_type:'HISTORICAL_FIRST_PARTY_QUALITY_EVENT_UNCONFIRMED_AS_CURRENT_PRODUCTION',independently_verified_current_effect:false,consumer_ack_verified:false,terminal_success:false,historical_baseline_not_current_effect:true,protected_review_required:true,automated_external_provider_dispatch:false};
   o.evidence.original_evidence_reconciliation=receipt;
   const a=examineOriginalDelivery(f);assert.equal(a.stage,options.noop?'NO_CHANGE_INDEPENDENT_OWNER_REVIEW_DUE':'PROVIDER_PR_READBACK_DUE');assert.equal(a.terminal_success,false);assert.equal(a.independent_impact_verified,false);
+ }
+});
+
+test('original CRO continuity exposes the durable measurement reference for the same owner without claiming execution',()=>{
+ const f=fixture({owner:'cro',decision:'CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'});
+ const operation=f.operation;
+ operation.evidence.original_owner_decision.fingerprint='f'.repeat(64);
+ const receipt={
+   status:'EVIDENCE_ATTACHED_AWAIT_ORIGINAL_OWNER',tenant_id:'bedrijfsgeheugen',
+   original_owner:operation.capability_id,original_cro_operation_id:operation.id,
+   original_decision_fingerprint:'f'.repeat(64),latest_daily_obligation_id:id,
+   latest_daily_source_revision:'e'.repeat(64),target_page:'https://www.bedrijfsgeheugen.nl/product',
+   consumer_ack_verified:false,assignment_verified:false,customer_outcome_verified:false
+ };
+ operation.evidence.cro_current_source_measurement_followup_v1=receipt;
+ const a=examineOriginalDelivery(f);
+ assert.equal(a.stage,'CRO_CONSENT_BASELINE_AND_HOLDOUT_DUE');
+ assert.equal(a.current_cro_measurement.daily_source_revision,'e'.repeat(64));
+ assert.equal(a.current_cro_measurement.status,'CURRENT_SOURCE_AND_OWNER_ACK_DUE');
+ assert.equal(a.current_cro_measurement.consumer_ack_verified,false);
+ assert.equal(a.actual_impact,null);
+ assert.notEqual(examineOriginalDelivery({
+   ...f,operation:{...operation,evidence:{...operation.evidence,
+      cro_current_source_measurement_followup_v1:{...receipt,latest_daily_source_revision:'b'.repeat(64)}}}
+ }).assessment_fingerprint,a.assessment_fingerprint);
+ for(const invalid of [{tenant_id:'different'},{original_owner:'agent:other'},
+   {original_cro_operation_id:id},{original_decision_fingerprint:'b'.repeat(64)},
+   {latest_daily_source_revision:'unverified'},{target_page:'https://other.invalid/product'},
+   {consumer_ack_verified:true},{assignment_verified:true},{customer_outcome_verified:true}]){
+   operation.evidence.cro_current_source_measurement_followup_v1={...receipt,...invalid};
+   assert.equal(examineOriginalDelivery(f).current_cro_measurement,undefined);
  }
 });

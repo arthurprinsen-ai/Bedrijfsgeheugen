@@ -49,12 +49,18 @@ jobs:
         run: node tools/site-shell/test-live-contract.mjs
       - name: Test live SEO order contract
         run: node --test tests/seo-order-live-readback.test.mjs
+      - name: Test production audit identity and failure evidence
+        run: node --test tests/brain-canonical-seo-proof-identity-20261207.test.mjs
+      - name: Test original technical audit receipt authority
+        run: node --test tests/brain-original-technical-seo-audit-receipt-v1.test.mjs
 
   production-readback:
     if: github.event_name != 'pull_request'
     timeout-minutes: 25
     needs: contract
     runs-on: ubuntu-latest
+    outputs:
+      technical_report_artifact_id: ${{ steps.technical-report.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,7 +86,7 @@ jobs:
               delta="$(git diff --name-only "$observed...$HEAD_COMMIT")"
               safe="$(printf '%s\n' "$delta" | node --input-type=module -e '
                 import fs from "node:fs";
-                const paths=fs.readFileSync(0,"utf8").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+                const paths=fs.readFileSync(0,"utf8").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
                 // Canonical Netlify source-of-truth: browser verifiers and skills
                 // are governance, not deployed website/runtime artifacts.
                 // Preserve the exact deployed commit when the delta is governance-only.
@@ -99,7 +105,8 @@ jobs:
           echo "accepted_runtime_commit=$accepted" >> "$GITHUB_OUTPUT"
           echo "runtime_mode=$mode" >> "$GITHUB_OUTPUT"
           echo "RUNTIME_APPLICABILITY mode=$mode head=$HEAD_COMMIT live=${observed:-none} accepted=$accepted"
-      - name: Wait for exact Netlify production commit and verify canonical shell + SEO order engine
+      - id: production
+        name: Wait for exact Netlify production commit and verify canonical shell + SEO order engine
         env:
           EXPECTED_COMMIT: ${{ steps.runtime.outputs.accepted_runtime_commit }}
         run: |
@@ -120,6 +127,7 @@ jobs:
               supersession_json="$(node tools/site-shell/production-supersession.mjs --expected "$EXPECTED_COMMIT" --observed "$observed_commit" 2>/dev/null || true)"
               supersession_ok="$(node -e 'try{const x=JSON.parse(process.argv[1]);process.stdout.write(String(x.ok===true))}catch{process.stdout.write("false")}' "$supersession_json")"
               if [ "$supersession_ok" = "true" ]                 && EXPECTED_COMMIT="$observed_commit" node tools/site-shell/check-live-production.mjs                 && node tools/seo-order-engine/live-readback.mjs                 && [ "$growth_status" = "405" ]; then
+                echo "observed_production_commit=$observed_commit" >> "$GITHUB_OUTPUT"
                 echo "Production shell + SEO order + growth endpoint readback green; expected=${EXPECTED_COMMIT} observed=${observed_commit} supersession=${supersession_json}"
                 exit 0
               fi
@@ -134,20 +142,85 @@ jobs:
           EXPECTED_COMMIT="$observed_commit" node tools/site-shell/check-live-production.mjs
           node tools/seo-order-engine/live-readback.mjs
           test "$(curl -sS -o /tmp/growth-health.txt -w '%{http_code}' https://www.bedrijfsgeheugen.nl/api/growth-event || true)" = "405"
+          echo "observed_production_commit=$observed_commit" >> "$GITHUB_OUTPUT"
       - name: Install production visual readback browser
         run: |
           PLAYWRIGHT_PACKAGE=playwright@1.61.0 bash tools/ci/install-chromium.sh
+      - name: Capture audited production release before browser
+        run: |
+          node --input-type=module <<'NODE'
+          import {mkdir,writeFile} from 'node:fs/promises';
+          await mkdir('.artifacts',{recursive:true});
+          const snapshot=value=>value&&typeof value==='object'&&!Array.isArray(value)
+            ?Object.fromEntries(['commit_ref','deploy_id','context','contract','production_authority'].map(key=>[key,value[key]??null])):null;
+          let before=null;
+          try{
+            const response=await fetch('https://www.bedrijfsgeheugen.nl/release.json',{
+              redirect:'error',signal:AbortSignal.timeout(6500),headers:{'cache-control':'no-cache'}
+            });
+            if(response.status===200){
+              const reader=response.body.getReader(),chunks=[];let size=0;
+              while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>65536){await reader.cancel();throw new Error('RELEASE_SIZE_LIMIT');}chunks.push(value);}
+              before=snapshot(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+            }
+          }catch{}
+          await writeFile('.artifacts/technical-seo-production-before.json',JSON.stringify(before));
+          NODE
       - name: Verify every public production page is visibly rendered
         env:
+          EXPECTED_COMMIT: ${{ steps.production.outputs.observed_production_commit }}
           UI_VR_BASE_URL: https://www.bedrijfsgeheugen.nl
           UI_VR_ROUTE_CONCURRENCY: '2'
           UI_VR_VIEWPORT_CONCURRENCY: '1'
         run: timeout --signal=TERM --kill-after=30s 10m node tools/site-shell/standalone-visibility-check.mjs
       - name: Production UI visual regression readback
         env:
-          EXPECTED_COMMIT: ${{ steps.runtime.outputs.accepted_runtime_commit }}
+          EXPECTED_COMMIT: ${{ steps.production.outputs.observed_production_commit }}
           UI_VR_BASE_URL: https://www.bedrijfsgeheugen.nl
         run: node tools/site-shell/ui-visual-regression/browser-check.mjs
+      - name: Capture original technical audit receipt context
+        if: always()
+        env:
+          AUDITED_PRODUCTION_SHA: ${{ steps.production.outputs.observed_production_commit }}
+          AUDITED_RUNTIME_MODE: ${{ steps.runtime.outputs.runtime_mode }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile} from 'node:fs/promises';
+          try{
+          const path='.artifacts/sitewide-seo-health-report.json';
+          let raw;try{raw=await readFile(path,'utf8');}catch(error){if(error.code==='ENOENT')process.exit(0);throw error;}
+          if(Buffer.byteLength(raw)>8*1024*1024)throw new Error('REPORT_SIZE_LIMIT');
+          const report=JSON.parse(raw);
+          const snapshot=value=>value&&typeof value==='object'&&!Array.isArray(value)
+            ?Object.fromEntries(['commit_ref','deploy_id','context','contract','production_authority'].map(key=>[key,value[key]??null])):null;
+          let before=null,after=null;
+          try{before=snapshot(JSON.parse(await readFile('.artifacts/technical-seo-production-before.json','utf8')));}catch{}
+          try{
+            const response=await fetch('https://www.bedrijfsgeheugen.nl/release.json',{
+              redirect:'error',signal:AbortSignal.timeout(6500),headers:{'cache-control':'no-cache'}
+            });
+            if(response.status===200){
+              const reader=response.body.getReader(),chunks=[];let size=0;
+              while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>65536){await reader.cancel();throw new Error('RELEASE_SIZE_LIMIT');}chunks.push(value);}
+              after=snapshot(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+            }
+          }catch{}
+          report.audit_receipt_context={contract:'original-technical-seo-audit-context-v1',
+            repository:process.env.GITHUB_REPOSITORY,repository_id:process.env.GITHUB_REPOSITORY_ID,
+            run_id:process.env.GITHUB_RUN_ID,run_attempt:Number(process.env.GITHUB_RUN_ATTEMPT),workflow_sha:process.env.GITHUB_SHA,
+            expected_production_sha:process.env.AUDITED_PRODUCTION_SHA||null,runtime_mode:process.env.AUDITED_RUNTIME_MODE||null,before,after};
+          await writeFile(path,JSON.stringify(report));
+          }catch{console.error('AUDIT_REPORT_CONTEXT_CAPTURE_FAILED');process.exitCode=1;}
+          NODE
+      - name: Retain original production technical SEO report
+        id: technical-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitewide-seo-health-production-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .artifacts/sitewide-seo-health-report.json
+          include-hidden-files: true
+          if-no-files-found: warn
       - name: Upload production visual regression diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -155,3 +228,95 @@ jobs:
           name: production-ui-visual-regression
           path: artifacts/ui-visual-regression/
           if-no-files-found: ignore
+
+  technical-audit-receipt:
+    # The audit job must have finished, but the parent run is still in progress.
+    # A failed/missing report is persisted as red after native verification.
+    if: always() && needs.production-readback.result != 'skipped'
+    needs: [contract, production-readback]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
+      - name: Record original technical audit source receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_ARTIFACT_ID: ${{ needs.production-readback.outputs.technical_report_artifact_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          try{
+          const action='technical_seo_audit_receipt_v1';
+          const repository='arthurprinsen-ai/Bedrijfsgeheugen';
+          const run=process.env.GITHUB_RUN_ID,attempt=Number(process.env.GITHUB_RUN_ATTEMPT);
+          if(process.env.GITHUB_REPOSITORY!==repository||process.env.GITHUB_REF!=='refs/heads/main'
+            ||!/^\d+$/.test(run||'')||!Number.isSafeInteger(attempt)||attempt<1)throw new Error('AUDIT_RUN_SCOPE_INVALID');
+          async function bounded(response,limit){
+            if(Number(response.headers.get('content-length')||0)>limit)throw new Error('RESPONSE_SIZE_LIMIT');
+            const reader=response.body.getReader(),parts=[];let size=0;
+            while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){void reader.cancel();throw new Error('RESPONSE_SIZE_LIMIT');}parts.push(value);}
+            return Buffer.concat(parts);
+          }
+          async function native(path){
+            const response=await fetch(`https://api.github.com/repos/${repository}${path}`,{
+              redirect:'error',signal:AbortSignal.timeout(10000),headers:{authorization:`Bearer ${process.env.GH_TOKEN}`,accept:'application/vnd.github+json'}
+            });
+            if(response.status!==200)throw new Error('NATIVE_METADATA_UNAVAILABLE');
+            return JSON.parse((await bounded(response,256*1024)).toString('utf8'));
+          }
+          const list=await native(`/actions/runs/${run}/attempts/${attempt}/jobs?per_page=100&page=1`);
+          if(!Array.isArray(list.jobs)||list.total_count!==list.jobs.length||list.jobs.length>100)throw new Error('JOB_LIST_INCOMPLETE');
+          const jobs=list.jobs.filter(job=>job.name==='production-readback'&&String(job.run_id)===run&&job.run_attempt===attempt);
+          if(jobs.length!==1||jobs[0].status!=='completed'||jobs[0].head_sha!==process.env.GITHUB_SHA)throw new Error('ORIGINAL_AUDIT_JOB_UNPROVEN');
+          const artifactId=process.env.REPORT_ARTIFACT_ID||null;
+          let archive=null;
+          if(artifactId!==null){
+            if(!/^[1-9][0-9]{0,15}$/.test(artifactId))throw new Error('ARTIFACT_ID_INVALID');
+            const download=await fetch(`https://api.github.com/repos/${repository}/actions/artifacts/${artifactId}/zip`,{
+              redirect:'manual',signal:AbortSignal.timeout(10000),headers:{authorization:`Bearer ${process.env.GH_TOKEN}`,accept:'application/vnd.github+json'}
+            });
+            if(download.status!==302)throw new Error('ARTIFACT_DOWNLOAD_UNAVAILABLE');
+            const location=new URL(download.headers.get('location')||'');
+            if(location.protocol!=='https:'||location.username||location.password)throw new Error('ARTIFACT_LOCATION_INVALID');
+            // The token stays on api.github.com, never on the native blob URL.
+            const response=await fetch(location,{redirect:'error',signal:AbortSignal.timeout(30000)});
+            if(response.status!==200)throw new Error('ARTIFACT_DOWNLOAD_UNAVAILABLE');
+            archive=(await bounded(response,4*1024*1024)).toString('base64');
+          }
+          const tokenUrl=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          tokenUrl.searchParams.set('audience','bedrijfsgeheugen-canonical-technical-seo-audit-v1');
+          const oidcResponse=await fetch(tokenUrl,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{authorization:`Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`}});
+          if(oidcResponse.status!==200)throw new Error('AUDIT_OIDC_UNAVAILABLE');
+          const oidc=JSON.parse((await bounded(oidcResponse,16384)).toString('utf8'));
+          if(typeof oidc.value!=='string'||oidc.value.length>12000)throw new Error('AUDIT_OIDC_INVALID');
+          const body=JSON.stringify({action,run_id:run,run_attempt:attempt,audit_job_id:String(jobs[0].id),artifact_id:artifactId,archive_base64:archive});
+          if(Buffer.byteLength(body)>6*1024*1024)throw new Error('AUDIT_BODY_LIMIT');
+          // Same original project as the protected Supabase authority workflow.
+          const response=await fetch(`https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/growth-datahub-ingest?action=${action}`,{
+            method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),headers:{authorization:`Bearer ${oidc.value}`,'content-type':'application/json'},body
+          });
+          const receipt=JSON.parse((await bounded(response,16384)).toString('utf8'));
+          if(response.status!==200||receipt.accepted!==true||receipt.durable_source_receipt!==true||receipt.source_key!=='technical_seo_audit'
+            ||receipt.dedupe_key!==`technical-seo-audit:1303700955:${run}:${attempt}`||typeof receipt.observed_at!=='string'||receipt.observed_at!==jobs[0].completed_at
+            ||typeof receipt.passed!=='boolean'||receipt.quality!==(receipt.passed?'INDEPENDENT_TECHNICAL_AUDIT_PROVEN':'MISSING_PASSING_TECHNICAL_AUDIT_PROOF')
+            ||(artifactId===null?receipt.report_sha256!==null:!(typeof receipt.report_sha256==='string'&&/^[0-9a-f]{64}$/.test(receipt.report_sha256))))throw new Error('DURABLE_AUDIT_SOURCE_RECEIPT_UNPROVEN');
+          console.log('ORIGINAL_TECHNICAL_AUDIT_SOURCE '+JSON.stringify({source_key:receipt.source_key,quality:receipt.quality,report_sha256:receipt.report_sha256,passed:receipt.passed}));
+          if(receipt.passed!==true||receipt.quality!=='INDEPENDENT_TECHNICAL_AUDIT_PROVEN')throw new Error('TECHNICAL_AUDIT_REMAINS_RED');
+          }catch(error){
+            const publicCodes=new Set(['AUDIT_RUN_SCOPE_INVALID','RESPONSE_SIZE_LIMIT','NATIVE_METADATA_UNAVAILABLE','JOB_LIST_INCOMPLETE',
+              'ORIGINAL_AUDIT_JOB_UNPROVEN','ARTIFACT_ID_INVALID','ARTIFACT_DOWNLOAD_UNAVAILABLE','ARTIFACT_LOCATION_INVALID',
+              'AUDIT_OIDC_UNAVAILABLE','AUDIT_OIDC_INVALID','AUDIT_BODY_LIMIT','DURABLE_AUDIT_SOURCE_RECEIPT_UNPROVEN','TECHNICAL_AUDIT_REMAINS_RED']);
+            console.error(publicCodes.has(error?.message)?error.message:'AUDIT_RECEIPT_TRANSPORT_FAILED');
+            process.exitCode=1;
+          }
+          NODE

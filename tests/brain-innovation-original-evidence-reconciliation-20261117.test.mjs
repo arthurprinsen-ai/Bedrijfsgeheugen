@@ -199,6 +199,9 @@ test('one original daily engineering job owns nine-quality reconciliation and ha
   const publish=codeJob.indexOf('Publish only the validated code candidate');
   assert.ok(verify>=0&&record>verify&&select>record&&validate>select);
   assert.ok(failVisible>publish,'reconciliation source problems must not starve safe original PR work');
+  const replay=codeJob.indexOf('Replay original commercial copy regression without contacting recipients');
+  assert.ok(replay>publish&&replay<failVisible,'offline guard replay follows independent candidate delivery');
+  assert.match(codeJob,/run: node --test tests\/brain-outreach-human-intent-quality-20261121\.test\.mjs/);
   assert.match(codeJob,/if node scripts\/brain\/innovation-original-evidence-reconciliation\.mjs --writeback/);
   assert.match(codeJob,/reconciled=false/);
   assert.match(codeJob,/steps\.original_quality_reconcile\.outputs\.reconciled == 'false'/);
@@ -223,6 +226,9 @@ test('one exact guard_required source stays OPEN while other original candidates
   f.report.counts={candidates:2,obligations:2,intakes:2};f.quality.push(g.quality[0]);
   const p=plan(f);assert.equal(p.work.length,1);assert.equal(p.work[0].receipt.candidate_id,candidateId);
   assert.equal(p.qualityBlocked.length,1);assert.equal(p.qualityBlocked[0].candidate_id,id);
+  assert.equal(p.qualityBlocked[0].quality_fingerprint,fingerprint);
+  assert.equal(p.qualityBlocked[0].component_id,g.c.component_id);
+  assert.equal(p.qualityBlocked[0].regression_guard_ref_present,true);
   assert.equal(p.qualityBlocked[0].terminal_success,false);assert.equal(p.qualityBlocked[0].consumer_ack_verified,false);
   assert.equal(g.op.status,'PLANNED');assert.equal(g.ob.state,'OPEN');
   g.quality[0].status='guarded';const next=plan(f);assert.equal(next.work.length,2);

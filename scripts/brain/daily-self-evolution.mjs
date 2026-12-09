@@ -47,6 +47,9 @@ export function buildDailySelfEvolutionSnapshot({now=new Date().toISOString()}={
   const agentInnovation=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM,innovationPortfolio:candidatePortfolio,at:now});
   const agentDutyReady=agentInnovation.status==='ROSTER_COVERED_APPLICATION_EVIDENCE_DUE'&&
     agentInnovation.assignedCount===DEFAULT_AGENT_TEAM.length&&
+    Boolean(agentInnovation.companyGrowth?.mission?.fingerprint)&&
+    agentInnovation.assignments.every(assignment=>
+      assignment.companyMission?.fingerprint===agentInnovation.companyGrowth.mission.fingerprint)&&
     contract.rules?.all_registered_agents_innovation_duty_required===true;
   return {
     fingerprint:contract.version,

@@ -1,0 +1,24 @@
+{
+  "fingerprint": "growth|cro|planner-original-intake-recognition|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original CRO and Growth/Market handoff",
+  "root_cause": "The next-action view only attaches operations whose correlation matches the obligation business entity. The original, source-bound Innovation Intake uses a prefixed correlation and is invisible to the planner.",
+  "prevention_rule": "Bind the exact reviewed intake to its original owner, source revision, change, payload and IDs, retain direct-correlation precedence and require review for the alias before dispatch.",
+  "compiler": {
+    "failure_class": "CRO_ORIGINAL_INTAKE_NOT_RECOGNIZED",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-planner-original-intake-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "operation_version": 18,
+    "obligation_version": 19,
+    "production_verified": false
+  }
+}

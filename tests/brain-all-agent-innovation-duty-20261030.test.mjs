@@ -41,6 +41,50 @@ test('security, social, data, customer, cost specialists retain precise bounds',
  assert.equal(r.assignments.every(x=>x.sourceProofRequired&&x.existingExclusiveWriterRequired&&x.nextNaturalRunProofRequired),true);
 });
 
+test('all original agents contribute to one measured company funnel with one coordinator',()=>{
+ const snapshot=buildDailySelfEvolutionSnapshot({now:at});
+ const {companyGrowth,assignments,kpiMeasuredCoverage}=snapshot.all_registered_agents_innovation_duty;
+ assert.equal(assignments.length,14);
+ assert.equal(new Set(assignments.map(x=>x.growthContribution)).size,14);
+ assert.equal(companyGrowth.coordinator,'agent-growth-market');
+ assert.deepEqual(companyGrowth.objectives.map(x=>x.id),[
+   'eligible_human_visits','verified_conversions','qualified_leads','new_paid_customers'
+ ]);
+ assert.match(companyGrowth.objectives.at(-1).definition,/first independently verified paid order/);
+ assert.match(companyGrowth.attributionRule,/Count outcomes once/);
+ assert.equal(companyGrowth.assignmentState,'DEFINED_NOT_MEASURED');
+ assert.equal(snapshot.all_agent_innovation_contract_enforced,true);
+ assert.equal(assignments.every(a=>a.companyMission?.fingerprint===companyGrowth.mission.fingerprint),true);
+ assert.equal(kpiMeasuredCoverage,0);
+});
+
+test('all specialists receive one priority with named and ordered company handoffs',()=>{
+ const missionPortfolio=buildAutonomousInnovationPortfolio({at,cro:{
+   humanFlaggedPageviews7d:100,observedCtaEvents7d:0,recordedLeads30d:0
+ }});
+ const first=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM,innovationPortfolio:missionPortfolio,at});
+ const reversed=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM,
+  innovationPortfolio:{innovationCandidates:[...missionPortfolio.innovationCandidates].reverse()},at});
+ const mission=first.companyGrowth.mission;
+ assert.deepEqual(mission,reversed.companyGrowth.mission);
+ assert.equal(mission.id,'consented-conversion-recovery');
+ assert.equal(mission.decisionMode,'PROPOSE_PROTECTED_CHANGE');
+ assert.equal(mission.executionState,'AWAITING_ORIGINAL_HANDOFF');
+ assert.deepEqual(mission.stages.map(s=>s.dependsOn),[null,'evidence','decide','deliver']);
+ assert.deepEqual(mission.stages.map(s=>s.nextOwner),[
+   'agent-growth-market','agent-integration-engineer','agent-performance','agent-data-quality'
+ ]);
+ assert.equal(new Set(first.assignments.map(a=>a.companyMission.fingerprint)).size,1);
+ assert.equal(first.assignments.every(a=>a.companyMission.fingerprint===mission.fingerprint),true);
+ assert.equal(mission.originalExecutionOwner,'original SEO Order Engine + CRO Experiment agent');
+ assert.equal(mission.consumerReceiptRequired,true);
+ const absent=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM,innovationPortfolio:portfolio,at});
+ assert.equal(absent.companyGrowth.mission.decisionMode,'MEASURE');
+ const partial=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM.filter(a=>a.id!=='agent-growth-market'),
+   innovationPortfolio:missionPortfolio,at});
+ assert.equal(partial.companyGrowth.mission,null);
+});
+
 test('unknown, duplicate or unprotected roster and candidate source fail closed',()=>{
  const duplicate=buildAllAgentInnovationDuties({agents:[...DEFAULT_AGENT_TEAM,DEFAULT_AGENT_TEAM[0]],innovationPortfolio:portfolio,at});
  assert.equal(duplicate.status,'UNVERIFIED');
@@ -106,6 +150,7 @@ test('existing original admin-only portal shows all agent assignments and never 
  assert.match(ui,/ASSIGNED_NOT_EXECUTED|executionState/);
  const r=projectCompoundImprovementProof({at,readStates:{}});
  assert.equal(r.innovationPortfolio.agentDutyCoverage.assignedCount,DEFAULT_AGENT_TEAM.length);
+ assert.equal(r.innovationPortfolio.agentDutyCoverage.companyGrowth.mission.decisionMode,'MEASURE');
  assert.equal(r.innovationPortfolio.agentDutyCoverage.appliedToNaturalRunVerified,false);
  assert.equal(r.innovationPortfolio.agentDutyCoverage.customerOrRevenueUpliftVerified,false);
  assert.equal(r.guarantees.newScheduledExecutors,0);

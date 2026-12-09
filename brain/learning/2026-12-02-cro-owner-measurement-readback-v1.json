@@ -1,0 +1,17 @@
+{
+  "fingerprint":"powerhouse|cro|durable-owner-measurement-readback|20261202-v1",
+  "root_cause":"The original innovation continuity assessment did not project the durable CRO measurement evidence stored on the registered receiving operation.",
+  "prevention_rule":"Expose a validated measurement reference in the original CRO assessment, retain the awaiting status, and fail closed on concurrent changes to the task during writeback.",
+  "compiler":{"failure_class":"RECOVERY","scope":"DATABASE","machine_enforceable":true,"security_sensitive":false},
+  "evaluation":{
+    "historical_replay":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"],
+    "shadow":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"]
+  },
+  "evidence":{
+    "original_incident":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "live_cro_correction":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6314",
+    "original_operation":"a0807c7b-b7d6-43e2-b934-7b18024a407a",
+    "accepted_daily_revision":"7581bf8543ee47c06f19220de06e8c57ce0a79d104d3f061a092c7ad4d36edd9"
+  },
+  "terminal_success":false
+}

@@ -6,6 +6,7 @@ import {trustedBrainReadConfig} from './planned-action-review-audit.mjs';
 import {readOriginalSalesExecutionAudit} from '../../platform/portal/powerhouse-existing-integration-read-model.mjs';
 import {CONTRACT as QUALITY_CONTRACT,QUALITY_NEXT} from './innovation-original-evidence-reconciliation.mjs';
 import {readCanonicalProductionReleaseIdentity} from '../../tools/ci/portal-canonical-browser-release-fence.mjs';
+import {rebindAcceptedGrowthSource} from './innovation-growth-source-rebind.mjs';
 
 // Same original daily agent, no separate scheduler or Brain.
 // All writes are nonterminal evidence updates on original versioned operations.
@@ -21,6 +22,20 @@ const statusKind=decision=>decision==='CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIR
   decision==='BASELINE_AND_EVALUATION_DESIGN_REQUIRED'?'BASELINE_AND_EVALUATION':
   decision==='CONCRETE_PROTECTED_CHANGE_PROPOSAL_DUE'?'PROTECTED_ENGINEERING':
   'SOURCE_REVIEW_REQUIRED';
+
+const FINAL_HEAD_GATES=['test','hygiene / admission'];
+
+function verifiedProtectedFinalHead(pr){
+  if(pr.state!=='MERGED'||!SHA.test(pr.headRefOid)||!SHA.test(pr.mergeCommit?.oid))return false;
+  if(!Array.isArray(pr.finalHeadChecks))return false;
+  const checks=pr.finalHeadChecks;
+  return FINAL_HEAD_GATES.every(name=>{
+    const matches=checks.filter(check=>check.name===name);
+    return matches.length===1&&matches[0].head_sha===pr.headRefOid&&
+      matches[0].app?.slug==='github-actions'&&matches[0].status==='completed'&&
+      matches[0].conclusion==='success';
+  });
+}
 
 // The original 14 source-quality receipts are immutable nonterminal evidence.
 // A historical quality signal can specify the original owner's NEXT proof duty,
@@ -69,6 +84,34 @@ export function sourceQualityNextAction({candidate,obligation,operation,decision
   });
 }
 
+function currentCroMeasurement(operation, decision){
+  const task=operation.evidence?.cro_current_source_measurement_followup_v1;
+  if(decision?.decision!=='CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'||
+    operation.capability_id!=='agent:agent-growth-market'||
+    task?.status!=='EVIDENCE_ATTACHED_AWAIT_ORIGINAL_OWNER'||
+    task.original_owner!==operation.capability_id||
+    task.original_cro_operation_id!==operation.id||
+    task.original_decision_fingerprint!==decision.fingerprint||
+    !/^[a-f0-9]{64}$/i.test(task.original_decision_fingerprint??'')||
+    task.tenant_id!=='bedrijfsgeheugen'||
+    !UUID.test(task.latest_daily_obligation_id??'')||
+    !/^[a-f0-9]{64}$/i.test(task.latest_daily_source_revision??'')||
+    !/^https:\/\/www\.bedrijfsgeheugen\.nl\/[a-z0-9][a-z0-9/_-]*$/.test(task.target_page??'')||
+    task.consumer_ack_verified!==false||task.assignment_verified!==false||
+    task.customer_outcome_verified!==false)return null;
+  return Object.freeze({
+    status:'CURRENT_SOURCE_AND_OWNER_ACK_DUE',
+    original_owner:operation.capability_id,
+    daily_obligation_id:task.latest_daily_obligation_id,
+    daily_source_revision:task.latest_daily_source_revision,
+    target_page:task.target_page,
+    next_action:'VERIFY_CURRENT_SOURCE_REVISION_AND_TRACE_CONSENTED_CTA_TO_ONE_BRAIN',
+    consumer_ack_verified:false,
+    assignment_verified:false,
+    customer_outcome_verified:false
+  });
+}
+
 export function examineOriginalDelivery({candidate,obligation,operation,githubPr=null,production=null,legacyPr=null,sourceAudit=null,checkedAt=new Date().toISOString()}={}){
   assert(Number.isFinite(Date.parse(checkedAt)),'CLOCK_INVALID');
   assert(UUID.test(candidate?.candidate_id)&&candidate.source_key===obligation?.change_id&&
@@ -99,6 +142,7 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
   let stage='BASELINE_OR_SAFE_SCOPE_DUE';
   let prNumber=null,mergeSha=null,deployedSha=null,deployId=null,codeInProduction=false;
   let previouslyVerifiedCodeRelease=false;
+  let protectedFinalHead=null;
   let preexistingProtectedSource=false;
   let internalSourceReadback=null;
   if(statusKind(decision.decision)==='CRO_HOLDOUT')stage='CRO_CONSENT_BASELINE_AND_HOLDOUT_DUE';
@@ -163,7 +207,9 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         pastProvider.independently_verified_provider_release===true&&
         pastProvider.original_innovation_fully_delivered===false&&
         pastProvider.independent_business_effect_verified===false;
-      if(githubPr.headRefOid!==prior.head_sha&&!historicalReleaseProven){
+      const headChanged=githubPr.headRefOid!==prior.head_sha;
+      if(headChanged&&verifiedProtectedFinalHead(githubPr))protectedFinalHead=githubPr.headRefOid;
+      if(headChanged&&!historicalReleaseProven&&!protectedFinalHead){
         stage='ORIGINAL_PR_HEAD_CHANGED_REVIEW_DUE';
       }else if(githubPr.state==='OPEN'){
         stage='PROTECTED_PR_CHECKS_OR_REVIEW_DUE';
@@ -178,7 +224,10 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         }
         // New provider truth upgrades historical release to current deployment
         // only if the SAME latest READY commit contains the protected merge.
-        if(production?.state==='ready'&&production.context==='production'&&
+        // A newly reconciled final head proves protected CI and merge only.
+        // Require independent release evidence before using a descendant deploy.
+        if((!headChanged||historicalReleaseProven)&&
+          production?.state==='ready'&&production.context==='production'&&
           SHA.test(production.commit_ref)&&string(production.id)&&
           production.current_contains_merge===true){
           deployedSha=production.commit_ref;
@@ -278,12 +327,15 @@ export function examineOriginalDelivery({candidate,obligation,operation,githubPr
         'ORIGINAL_QUALITY_CANNOT_REPLACE_CODE_OR_IMPACT');
     }
   }
+  const measurement=alreadyVerified?null:currentCroMeasurement(operation,decision);
   // Neither a PR nor a deploy can attest measured business impact.
   const assessment={contract:CONTRACT,candidate_id:candidate.candidate_id,
     source_revision:obligation.evidence.source_revision,
     source_sha256:operation.payload_sha256,original_owner:owner,
     original_operation_id:operation.id,delivery_lane:statusKind(decision.decision),
     stage,pr_number:prNumber,merge_sha:mergeSha,
+    ...(measurement?{current_cro_measurement:measurement}:{}),
+    ...(protectedFinalHead?{protected_final_pr_head_sha:protectedFinalHead}:{}),
     original_quality_next_action:originalQualityAction?.next_action??null,
     original_quality_receipt_fingerprint:originalQualityAction?.receipt_fingerprint??null,
     original_quality_evidence_sha256:originalQualityAction?.quality_evidence_digest??null,
@@ -363,6 +415,8 @@ async function persistOriginal(config,{operation,assessment}){
     fresh.idempotency_key===operation.idempotency_key&&
     fresh.evidence?.original_owner_decision?.source_revision===assessment.source_revision,
     'ORIGINAL_CAS_IDENTITY_DRIFT');
+  assert(fingerprint(currentCroMeasurement(fresh,fresh.evidence?.original_owner_decision))===
+    fingerprint(assessment.current_cro_measurement??null),'ORIGINAL_CRO_MEASUREMENT_SOURCE_CHANGED');
   if(fresh.evidence?.original_innovation_continuity?.assessment_fingerprint===assessment.assessment_fingerprint)return false;
   const response=await fetch(config.origin+'/rest/v1/rpc/brain_transition_operation',{
     method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+config.key,
@@ -387,6 +441,15 @@ async function main(){
   assert(process.argv[2]==='--reconcile','USAGE');
   const config=trustedBrainReadConfig(process.env);
   const snapshot=await readCanonicalRows({config});
+  const growthOperations=snapshot.intakes.filter(operation=>
+    operation.capability_id==='agent:agent-growth-market'&&
+    operation.change_id==='growth:cro-measurement-reconciliation:20261029');
+  assert(growthOperations.length<=1,'DUPLICATE_ORIGINAL_GROWTH_OPERATION');
+  const growthSource=await rebindAcceptedGrowthSource({config,operation:growthOperations[0]});
+  if(growthSource.status==='GROWTH_SOURCE_REBOUND_OWNER_ACK_DUE'){
+    snapshot.intakes=snapshot.intakes.map(operation=>
+      operation.id===growthSource.operation.id?growthSource.operation:operation);
+  }
   const report=evaluateOriginalOwnerHandoff(snapshot);
   const githubPrByCandidate={};
   const productionByCandidate={};
@@ -406,6 +469,19 @@ async function main(){
       const pr=gh(['pr','view',String(number),'--repo',REPO,'--json',
         'number,url,state,headRefName,headRefOid,baseRefName,body,mergeCommit']);
       githubPrByCandidate[candidate.candidate_id]=pr;
+      if(pr.state==='MERGED'&&SHA.test(pr.headRefOid)&&pr.headRefOid!==prior.head_sha){
+        try{
+          pr.finalHeadChecks=FINAL_HEAD_GATES.flatMap(name=>{
+            const endpoint='repos/'+REPO+'/commits/'+pr.headRefOid+'/check-runs?'+
+              new URLSearchParams({check_name:name,filter:'latest',per_page:'10'});
+            const result=gh(['api',endpoint]);
+            return result?.total_count===1&&Array.isArray(result.check_runs)&&
+              result.check_runs.length===1?result.check_runs:[];
+          });
+        }catch{
+          // A missing gate must leave the changed head pending.
+        }
+      }
       if(pr.state==='MERGED'&&SHA.test(pr.mergeCommit?.oid)&&currentProduction){
         let contained=false;
         try{
@@ -450,6 +526,7 @@ async function main(){
     original_legacy_protected_source_reconciled:plans.filter(x=>x.assessment.existing_protected_source_pr_verified).length,
     independently_audited_internal_sales_execution:plans.filter(x=>x.assessment.internal_source_readback?.scope==='FULL_LAST_7D').length,
     independently_measured_outcomes:0,original_terminalized:0,original_rows_updated:writes,
+    growth_source_handoff_status:growthSource.status,
     states:counts,missing_or_unproven:plans.length,no_new_agent:true,no_new_schedule:true,
     no_external_send:true,terminal_success:false})+'\n');
 }
