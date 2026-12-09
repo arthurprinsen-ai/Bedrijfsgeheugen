@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-09",
+  "fingerprint": "powerhouse|delivery|approved-blog-duplicate-obligation-idempotency|20261209-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY"
+  },
+  "root_cause": "The existing approved central blog workflow searched candidate PRs only by a new per-run head branch. Repeated runs generated multiple PRs for the same Obligation-ID and BRAIN delivery blocked duplicate obligations.",
+  "evidence": {
+    "original_pr": 6293,
+    "closed_duplicates": [
+      6307,
+      6323,
+      6345,
+      6366,
+      6371,
+      6393,
+      6396
+    ],
+    "incident": 4198
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-blog-obligation-dedupe-20261209.test.mjs"
+    ]
+  },
+  "remaining": "Original engineering owner authorization, Required, CodeQL, protected merge, exact production readback remain required; no lease granted."
+}
