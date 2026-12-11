@@ -91,3 +91,9 @@ PR #6405 was merged in https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/comm
 - `.github/workflows/powerhouse-ci-intelligence.yml`
 - `.github/workflows/powerhouse-foresight-autonomy.yml`
 - `.github/workflows/powerhouse-quality-surface-gate.yml`
+
+## Batch 4 terminal proof and Batch 5 — 2026-12-11
+
+- Batch 4 PR #6410: protected merge 64adae842becd358380805800929c4b3e751083e at 20:45:09 UTC; Required https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48871521597; CodeQL https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48871521593; terminal https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48872093635; skill projection https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48872092413. PR body confirms LIVE_BEWEZEN, exact main readback and released writer lease. Historical #6404 and #6405 terminal obligations remain OPEN.
+- Batch 5: 12 workflow files, 22 exact version-only replacements compared against original candidate 0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. Existing outcome-obligation workflow assertion updated to reviewed minimum v7, all other no-mutation safeguards preserved. Extend original inventory regression without removing earlier controls.
+- 26 observed open PR path sets checked, no overlap with candidate. The existing terminal closure and daily self-evolution workflow paths remain deferred because of original exclusive writer leases. 25 paths deferred after candidate. No local execution claim; native Required/CodeQL and terminal readback pending. No bypass or new writer.

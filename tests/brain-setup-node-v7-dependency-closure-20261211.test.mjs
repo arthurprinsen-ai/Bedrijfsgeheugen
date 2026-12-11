@@ -118,3 +118,27 @@ test('fourth batch upgrades the reviewed workflow inventory without overlapping 
     assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
   }
 });
+
+// Batch 5 continues the original #6306 nonoverlapping inventory.
+const batch5Expected = {
+  ".github/workflows/daily-blog-publisher.yml": 1,
+  ".github/workflows/powerhouse-assurance.yml": 1,
+  ".github/workflows/powerhouse-autonomous-engineering-optimizer.yml": 1,
+  ".github/workflows/powerhouse-closure-a-f.yml": 1,
+  ".github/workflows/powerhouse-public-rls-regression-guard.yml": 1,
+  ".github/workflows/powerhouse-quality-intelligence.yml": 9,
+  ".github/workflows/powerhouse-security-operations-closure.yml": 1,
+  ".github/workflows/security-operations-proof.yml": 2,
+  ".github/workflows/social-publication-recovery.yml": 1,
+  ".github/workflows/powerhouse-repository-janitor.yml": 2,
+  ".github/workflows/pr-janitor.yml": 1,
+  ".github/workflows/outcome-obligation-sweep.yml": 1
+};
+test('fifth batch upgrades the reviewed workflow inventory without overlapping previous batches',()=>{
+  assert.equal(Object.keys(batch5Expected).length,12);
+  assert.equal(Object.values(batch5Expected).reduce((a,b)=>a+b,0),22);
+  for(const [name,minimum] of Object.entries(batch5Expected)) {
+    assert.ok(!(name in expected) && !(name in batch2Expected) && !(name in batch3Expected) && !(name in batch4Expected), name + ': overlaps earlier batch');
+    assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
+  }
+});

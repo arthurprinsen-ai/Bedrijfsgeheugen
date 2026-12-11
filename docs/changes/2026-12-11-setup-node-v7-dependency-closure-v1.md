@@ -88,3 +88,9 @@ Batch 4 prepares 16 of the 53 remaining workflows (16 exact action references); 
 - `.github/workflows/powerhouse-ci-intelligence.yml`
 - `.github/workflows/powerhouse-foresight-autonomy.yml`
 - `.github/workflows/powerhouse-quality-surface-gate.yml`
+
+## Batch 4 terminal proof and Batch 5 — 2026-12-11
+
+Batch 4 PR #6410 merged at 20:45:09 UTC into https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/64adae842becd358380805800929c4b3e751083e. Required https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48871521597, CodeQL https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48871521593, terminal closure https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48872093635 and skill projection https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48872092413 succeeded. The original PR body explicitly records LIVE_BEWEZEN, exact main readback and RELEASED writer lease. This proves this batch, not historical terminal closure for #6404 or #6405, which remain OPEN.
+
+Batch 5 contains 12 workflows and 22 version-only replacements, compared byte-for-byte against the preserved full source candidate 0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. The existing outcome-obligation test is updated with the original reviewed minimum-version assertion while retaining all other source and no-mutation safeguards. The canonical migration inventory test retains every preceding batch and adds the 12-path, 22-reference nonoverlap assertion. The 25 previously inspected open PR path sets plus new #6409 do not overlap this planned scope. The existing exclusively leased terminal closure and daily self-evolution workflow paths remain deferred. No local test-execution claim: native Required, CodeQL, protected merge, terminal acceptance and applicable readback remain mandatory. 25 paths remain deferred after this candidate. No policy change, bypass or new writer.
