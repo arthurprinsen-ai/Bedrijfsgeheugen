@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-11",
+  "fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "Original Dependabot PR #6306 initially lacked machine-readable release metadata. After the metadata repair, native Required admission reached canonical integration closure and failed on missing activity_ledger, brain_learning and human_documentation. A separate existing outcome-obligation workflow assertion still pinned v5 although the candidate changes that exact action to v7.",
+  "prevention": "For the same dependency obligation, derive exact path scope and immutable merge base from GitHub, attach the three closure artifacts and focused version regression, reconcile exact version-specific assertions without reducing other assertions, and require fresh trusted Required/CodeQL and terminal readback before release. Never bypass or weaken protected checks.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-setup-node-v7-dependency-closure-20261211.test.mjs",
+      "tests/brain-outcome-obligation-workflow.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_pr": 6306,
+    "original_head": "607290d9a032c14c24ce055d6cdcdfbb70f68a3a",
+    "immutable_base": "c3151ce47e97be441d4cb5c55afe827c91fcb997",
+    "observed_main": "d1b450bc9ce7702c0770a8d2a1512797d88a1266",
+    "metadata_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48353603111/job/148480593380",
+    "closure_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48353603111/job/149862834648",
+    "observed_workflow_paths": 97,
+    "observed_removed_v4": 35,
+    "observed_removed_v5": 93,
+    "observed_added_v7": 128,
+    "exact_patch_only_setup_node_references": true,
+    "protected_candidate_tests": "PENDING",
+    "production_readback_verified": false
+  }
+}
