@@ -67,3 +67,27 @@ PR #6404 merged at 10:48 UTC into https://github.com/arthurprinsen-ai/Bedrijfsge
 ## Numeric-trigger recovery PR #6406 — 2026-12-11
 
 PR #6405 was merged in https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/5beb7f341e9de3d2a0a0a39b8ea7a889e2f4e180. Native backend and content-growth verification succeeded. BRAIN planning incorrectly matched the number 6405 to error code 405: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48769418146/job/149929864534. The two-file correction e538b05ba7b9170555774d3cd8dbc9cc7009cff2 preserves genuine error and conflict guards and distinguishes numeric tokens from PR identifiers. Focused replay: failing before, 11 passing after, zero failures. Admission rejected the invalid candidate type, then missing integration artifacts: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48773769975/job/149997382483. This continuation adds the original learning record, activity ledger and human documentation to the same recovery branch. Future candidates must supply the complete bundle and canonical metadata before admission. Required, CodeQL and terminal verification on the new head remain open; no production claim or bypass.
+
+## Proven corrective release and Batch 4 — 2026-12-11
+
+- Corrective PR #6406 protected merge 37ca819cf18a1515c62ddf8ee66137d3f426ec71 at 15:22:04 UTC; Required https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48811066833; CodeQL https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48811066925.
+- Original terminal closure recorded LIVE_BEWEZEN at 15:26:46 UTC: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812716572. Production readback: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812711170. Skill projection: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812711350. Historical terminal obligations #6404 and #6405 remain OPEN, separately tracked; no inherited terminal claim.
+- Batch 4: same original #6306 lineage, immutable base 37ca819cf18a1515c62ddf8ee66137d3f426ec71, preserved source 0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. 16 exact version-only workflow replacements, each compared with the preserved original candidate. No overlap with 25 inspected open PR path sets. 37 deferred after the candidate, parent upgrade remains incomplete.
+- Add batch 4 inventory regression to the existing test and preserve all previous positive/negative controls. Three canonical closure artifacts included. Candidate only, all protected admission, Required, CodeQL, terminal verification and applicable readback pending. No new writer or relaxed authorization.
+
+- `.github/workflows/revenue-content-intelligence.yml`
+- `.github/workflows/revenue-learning.yml`
+- `.github/workflows/seo-growth-intelligence.yml`
+- `.github/workflows/seo-order-engine.yml`
+- `.github/workflows/unified-content-operations.yml`
+- `.github/workflows/universal-closed-loop-learning.yml`
+- `.github/workflows/universal-event-retention-contract.yml`
+- `.github/workflows/regelgeving-actueel.yml`
+- `.github/workflows/regulatory-source-watch.yml`
+- `.github/workflows/v18-megamenu-production-readback.yml`
+- `.github/workflows/v18-production-promotion.yml`
+- `.github/workflows/website-cross-browser-screenshot-assurance.yml`
+- `.github/workflows/powerhouse-resource-intelligence.yml`
+- `.github/workflows/powerhouse-ci-intelligence.yml`
+- `.github/workflows/powerhouse-foresight-autonomy.yml`
+- `.github/workflows/powerhouse-quality-surface-gate.yml`
