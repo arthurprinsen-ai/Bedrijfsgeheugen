@@ -43,6 +43,17 @@ export async function loadGuardKnowledge() {
 // Matches a planned action (free text) against the existing PROVEN lessons and active rules.
 // Fail-closed: a matching rule blocks until the caller names it in `acknowledged`, which means
 // "I read the lesson and my plan follows its fix". Unknown acknowledgements are an error.
+// Error codes are numeric tokens, never substrings of longer identifiers.
+// Explicit GitHub PR/issue references are identifiers rather than provider codes.
+// Keep ambiguous bare codes and all nonnumeric action terms fail-closed.
+function matchesActionTerm(text, term) {
+  if (!/^\d+$/.test(term)) return text.includes(term);
+  const numericText = text
+    .replace(/\b(?:pull request|pr|issue)\s*#\s*\d+\b/g, ' ')
+    .replace(/\bdelivery admission for pull request\s+\d+\b/g, 'delivery admission');
+  return new RegExp('(?:^|[^0-9])' + term + '(?![0-9])').test(numericText);
+}
+
 export function matchPlannedAction({ action, lessons, rules, triggers, acknowledged = [] }) {
   const text = String(action ?? '').toLowerCase();
   if (!text.trim()) throw new TypeError('planned action text is required');
@@ -55,7 +66,7 @@ export function matchPlannedAction({ action, lessons, rules, triggers, acknowled
   for (const trigger of triggers) {
     const rule = active.get(trigger.ruleId);
     if (!rule) continue;
-    if (!trigger.systems.some(word => text.includes(word)) || !trigger.actions.some(word => text.includes(word))) continue;
+    if (!trigger.systems.some(word => text.includes(word)) || !trigger.actions.some(word => matchesActionTerm(text, word))) continue;
     const lesson = lessons.find(item => item.status === 'PROVEN' && item.preventionRule === trigger.ruleId);
     if (!lesson) continue;
     matches.push({
