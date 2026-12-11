@@ -20,12 +20,19 @@
       6393,
       6396
     ],
-    "incident": 4198
+    "incident": 4198,
+    "duplicate_recurrence_pr": 6401,
+    "required_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48404217850/job/148661908108",
+    "required_failure_class": "INTEGRATION_BUNDLE_CLOSURE_INCOMPLETE:semantic_learning",
+    "codeql_exact_head_success": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48404217626"
   },
   "evaluation": {
     "historical_replay": [
       "tests/brain-approved-blog-obligation-dedupe-20261209.test.mjs"
     ]
   },
-  "remaining": "Original engineering owner authorization, Required, CodeQL, protected merge, exact production readback remain required; no lease granted."
+  "remaining": "Original engineering owner authorization, Required, CodeQL, protected merge, exact production readback remain required; no lease granted.",
+  "prevention": [
+    "Before candidate branch publication and PR creation, the original approved-central-blog producer must scan all open PR pages for the exact Obligation-ID. Reject a different-branch or multiple-candidate match; fail closed on malformed provider evidence. Allow only an idempotent retry of the sole matching branch. Preserve any existing terminal writer lease and require independently reviewed same-owner reconciliation before supersession."
+  ]
 }
