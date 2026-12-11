@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Verify recovery controller
@@ -748,7 +748,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Install pinned PostgreSQL driver for lease control

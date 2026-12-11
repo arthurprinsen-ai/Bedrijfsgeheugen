@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Verify repository hygiene contract
@@ -50,7 +50,7 @@ jobs:
       HYGIENE_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'apply' }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Build and optionally apply deterministic cleanup plan

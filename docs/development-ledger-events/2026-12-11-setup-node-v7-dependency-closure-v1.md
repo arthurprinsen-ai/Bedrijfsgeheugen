@@ -7,3 +7,8 @@
 - Exact source delta inspected: 97 workflow paths; 35 v4 and 93 v5 references replaced by 128 v7 references; no other original diff lines.
 - Candidate repair: canonical integration closure, focused positive/negative version regression and one stale version assertion; no workflow, guard or authorization policy changed by this repair.
 - Required next evidence: actual historical replay, exact-head Required and CodeQL, protected synchronization/merge and applicable provider readback. Status CANDIDATE, not LIVE_BEWEZEN.
+
+
+## Sequential scope repair — 2026-12-11
+
+Required preflight rejected the full candidate (https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48752918741/job/149873383715): 96 material paths, hard maximum 40. Retain the immutable full inventory at https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. Batch 1 contains 16 workflow paths (16 upgraded references), three required closure artifacts and one verification test. The other 81 workflows remain OPEN in `brain/learning/2026-12-11-setup-node-v7-dependency-closure-v1.json`. The deferred outcome-obligation workflow and its v5 assertion are restored together to their exact baseline. Preserve any newer main changes through the original protected synchronization route. Every batch requires actual Required/CodeQL and applicable production proof. A successful first batch cannot close the entire upgrade. No scope exemption or guard change.
