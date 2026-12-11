@@ -170,3 +170,23 @@ test('Required and CodeQL stay mandatory and the checkpoint is published for the
   const cont=readFileSync('tools/delivery/backlog-promotion-continuation.mjs','utf8');
   assert.match(cont,/const GATES=\['test','hygiene \/ admission','CodeQL javascript-typescript'\]/);
 });
+
+// PR #6402: enforce the unchanged trusted learning gate's entry-point contract.
+// Execute the unchanged original delivery suites during the required canary mode.
+test('security-sensitive BG169 learning has valid historical, shadow and canary entry points',async()=>{
+  const {compileLearningEvaluationPlan,validateEvaluationContract}=await import('../scripts/brain/learning-canonicalization-gate.mjs');
+  const record=JSON.parse(readFileSync('brain/learning/2026-12-11-bg169-admission-race-resume-v1.json','utf8'));
+  const plan=compileLearningEvaluationPlan(record);
+  assert.equal(plan.security_sensitive,true);
+  assert.equal(plan.shadow_required,true);
+  assert.equal(plan.canary_required,true);
+  const contract=validateEvaluationContract(record,plan);
+  assert.deepEqual(contract.required_modes,['historical_replay','shadow','canary']);
+  assert.ok(contract.tests_by_mode.canary.includes('tests/brain-bg169-admission-race-resume-20261211.test.mjs'));
+  assert.ok(record.tests.includes('tests/github-delivery-state-machine.test.mjs'));
+  assert.ok(record.tests.includes('tests/github-delivery-state-machine-workflow.test.mjs'));
+});
+if(process.env.POWERHOUSE_LEARNING_EVAL_MODE==='CANARY'){
+  await import('./github-delivery-state-machine.test.mjs');
+  await import('./github-delivery-state-machine-workflow.test.mjs');
+}

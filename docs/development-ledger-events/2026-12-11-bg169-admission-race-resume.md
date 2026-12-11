@@ -19,3 +19,6 @@ Pending is now a distinct wait state (exit 75), separate from a hard block (exit
 
 ## Open evidence
 Protected CI on the candidate head, protected merge, and the next natural BG169 flight proving pending → resume → `bg169-production-evidence` and then terminalizer, ONE BRAIN and skill projection readback.
+
+## Candidate admission recovery — PR #6402
+Native Required run [48747602776](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776), admission job [149855078688](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776/job/149855078688), reported `LEARNING_EVALUATION_TEST_PATH_INVALID:canary:tests/github-delivery-state-machine.test.mjs` on head `d60b7652157d83c2ccb263566555d2e0ed5165d8` at 08:45:39 UTC. Canonical candidate admission passed; CodeQL passed on that head, but learning admission failed before integration closure ran. Correct the existing learning entry point and retain both original delivery suites through the canonical canary regression. The existing security-sensitive evaluation modes are unchanged. Add the separate human-readable change document required by the existing integration-bundle policy. The same obligation and PR remain open; the corrected head must pass fresh protected checks and terminal production proof.
