@@ -33,3 +33,27 @@ Batch 2 scope:
 - `.github/workflows/engineering-os-learning.yml`
 - `.github/workflows/engineering-supply-chain-trust.yml`
 - `.github/workflows/error-learning-contract.yml`
+
+
+## Batch 3 — bounded continuation, 2026-12-11
+
+Batch 2 PR #6403 merged via protected squash at 10:23:09 UTC: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/decb48411b2af0ab0ba4f7740a5d77cb9438e74b. Required, CodeQL, backend/automation, admission and close-obligation job independently observed successful. This is merge/closure-job evidence, not a claim that every production workflow has executed.
+
+Batch 3 changes 16 deferred workflow paths (19 action references) by exact version-only replacement, matching the preserved original full candidate byte-for-byte. The canonical inventory retains 69 not-yet-released paths, 16 of which are in this candidate; 53 remain deferred. No scope exemption, no guard change or direct main write. Required/CodeQL and applicable terminal/provider proof are pending.
+
+- `.github/workflows/autonomous-improvement-completion-gate.yml`
+- `.github/workflows/buffer-social-learning.yml`
+- `.github/workflows/business-os-migration.yml`
+- `.github/workflows/canonical-brand-shell-full-build.yml`
+- `.github/workflows/canonical-brand-shell-live-readback.yml`
+- `.github/workflows/completion-supervisor-backfill-shadow.yml`
+- `.github/workflows/component-preview.yml`
+- `.github/workflows/content-growth-learning.yml`
+- `.github/workflows/daily-blog-live-watchdog.yml`
+- `.github/workflows/fresh-device-autonomy-canary.yml`
+- `.github/workflows/historical-terminal-reconciliation.yml`
+- `.github/workflows/native-approved-blog-supply.yml`
+- `.github/workflows/paginacontrole-debug.yml`
+- `.github/workflows/paginacontrole.yml`
+- `.github/workflows/portal-parity.yml`
+- `.github/workflows/portal-v2-production-dom-readback.yml`
