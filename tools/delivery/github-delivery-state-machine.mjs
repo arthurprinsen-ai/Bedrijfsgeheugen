@@ -184,6 +184,13 @@ export function evaluateTestWorkflowCoverage({changedPaths=[],classifiedLanes=[]
 }
 
 function conclusionOk(v){return ['success','neutral','skipped'].includes(normalize(v).toLowerCase());}
+// BG169 admission race (#6394, run 48014485052): a fresh exact-head
+// `hygiene / admission` run was in_progress when BG169 read required checks.
+// Pending/missing is NOT failure and NOT green: it is a durable wait state.
+const PENDING_CHECK_STATES=new Set(['queued','in_progress','pending','waiting','requested','expected','missing','']);
+export function isPendingCheckConclusion(v){return PENDING_CHECK_STATES.has(normalize(v).toLowerCase());}
+export const BG169_ADMISSION_RESUME_CONTRACT='BG169-ADMISSION-RESUME-v1';
+export const BG169_ADMISSION_EXIT_PENDING=75;
 
 export function evaluateTerminalMergeGuard({
   body='',policy={},candidateNumber=0,candidateHeadSha='',validatedHeadSha='',currentMainSha='',behindBy=null,mergeable=null,
@@ -200,8 +207,11 @@ export function evaluateTerminalMergeGuard({
   else if(behindBy!==0) reasons.push('BEHIND_MAIN');
   if(mergeable!==true) reasons.push(mergeable===false?'MERGE_CONFLICT':'MERGEABILITY_UNRESOLVED');
   if(!requiredChecks.length) reasons.push('REQUIRED_CHECK_SET_EMPTY');
-  const failed=requiredChecks.filter(c=>!conclusionOk(c.conclusion)).map(c=>c.name||c.context||'unknown');
+  const checkName=c=>c.name||c.context||'unknown';
+  const pendingChecks=requiredChecks.filter(c=>!conclusionOk(c.conclusion)&&isPendingCheckConclusion(c.conclusion)).map(checkName);
+  const failed=requiredChecks.filter(c=>!conclusionOk(c.conclusion)&&!isPendingCheckConclusion(c.conclusion)).map(checkName);
   if(failed.length) reasons.push(`REQUIRED_CHECKS_NOT_GREEN:${failed.join(',')}`);
+  if(pendingChecks.length) reasons.push(`REQUIRED_CHECKS_PENDING:${pendingChecks.join(',')}`);
   const newer=openCandidates.filter(c=>{
     const m=parseDeliveryMetadata(c.body||'');
     return Number(c.number)!==Number(candidateNumber)
@@ -213,7 +223,42 @@ export function evaluateTerminalMergeGuard({
   const identity=contract.metadata.obligationId && SHA40.test(normalize(candidateHeadSha)) && SHA40.test(normalize(currentMainSha))
     ? createCandidateIdentity({obligationId:contract.metadata.obligationId,headSha:candidateHeadSha,mainEpochSha:currentMainSha})
     : null;
-  return Object.freeze({ok:reasons.length===0,state:reasons.length?'BLOCKED_TERMINAL_MERGE':'TERMINAL_MERGE_ADMITTED',reasons,identity,contract,failedChecks:failed});
+  // Only transient provider facts may wait: pending/missing required checks and
+  // GitHub's unresolved mergeability. Every other reason stays a hard block.
+  const waitable=reasons.length>0&&reasons.every(r=>r.startsWith('REQUIRED_CHECKS_PENDING:')||r==='MERGEABILITY_UNRESOLVED');
+  const state=!reasons.length?'TERMINAL_MERGE_ADMITTED':waitable?'TERMINAL_MERGE_ADMISSION_PENDING':'BLOCKED_TERMINAL_MERGE';
+  const action=!reasons.length?'ALLOW_EXACT_HEAD_PROTECTED_MERGE':waitable?'WAIT_DURABLY_AND_RESUME_EXACT_HEAD':'BLOCK_TERMINAL_MERGE';
+  return Object.freeze({ok:reasons.length===0,pending:waitable,state,action,reasons,identity,contract,failedChecks:failed,pendingChecks});
+}
+
+// Durable checkpoint for a BG169 flight whose admission is still pending after
+// the bounded in-run wait. It grants nothing: the EXISTING Repository Janitor
+// backlog-promotion-continuation re-dispatches the same BG169 for the same
+// obligation + exact head + main epoch, which re-runs every gate from scratch.
+export function createBg169AdmissionCheckpoint({guard,prNumber=0,attempts=0,runId='',observedAt=new Date().toISOString()}={}){
+  if(!guard||guard.pending!==true) throw new Error('BG169_CHECKPOINT_REQUIRES_PENDING_GUARD');
+  const identity=guard.identity;
+  if(!identity) throw new Error('BG169_CHECKPOINT_IDENTITY_MISSING');
+  return Object.freeze({
+    contract:BG169_ADMISSION_RESUME_CONTRACT,
+    checkpoint:'POWERHOUSE-ASYNC-CHECKPOINT-v1',
+    observed_at:observedAt,
+    obligation_id:identity.obligation_id,
+    candidate_head_sha:identity.candidate_head_sha,
+    main_epoch_sha:identity.main_epoch_sha,
+    idempotency_key:identity.key,
+    pr_number:Number(prNumber)||0,
+    workflow_run_id:String(runId||''),
+    wait_attempts:Number(attempts)||0,
+    state:'BG169_ADMISSION_PENDING_DURABLE_WAIT',
+    open_gates:[...guard.pendingChecks,...(guard.reasons.includes('MERGEABILITY_UNRESOLVED')?['mergeability']:[])],
+    side_effects_proven:{writer_lease_metadata:true,merge:false,production:false},
+    terminal_verified:false,
+    green:false,
+    recovery_owner:'powerhouse-repository-janitor/backlog-promotion-continuation',
+    next_safe_action:'REDISPATCH_SAME_BG169_EXACT_HEAD_AFTER_REQUIRED_AND_CODEQL_COMPLETE',
+    resume_condition:'same obligation_id + candidate_head_sha + main_epoch_sha; all required checks completed success on exact head; otherwise successor/sync per existing lease rules'
+  });
 }
 
 function arg(name){const i=process.argv.indexOf(name);return i>=0?process.argv[i+1]:'';}
@@ -230,14 +275,20 @@ if(isCli){
       const payload=JSON.parse(fs.readFileSync(arg('--input'),'utf8'));
       const result=evaluateTerminalMergeGuard(payload);
       console.log(JSON.stringify(result,null,2));
-      if(!result.ok) process.exitCode=78;
+      if(!result.ok) process.exitCode=result.pending?BG169_ADMISSION_EXIT_PENDING:78;
+    } else if(cmd==='admission-checkpoint'){
+      const payload=JSON.parse(fs.readFileSync(arg('--input'),'utf8'));
+      const guard=evaluateTerminalMergeGuard(payload);
+      const checkpoint=createBg169AdmissionCheckpoint({guard,prNumber:payload.candidateNumber,attempts:arg('--attempts'),runId:arg('--run-id')});
+      fs.writeFileSync(arg('--output'),JSON.stringify(checkpoint,null,2)+'\n');
+      console.log(JSON.stringify(checkpoint,null,2));
     } else if(cmd==='terminal-write-guard'){
       const payload=JSON.parse(fs.readFileSync(arg('--input'),'utf8'));
       const result=evaluateTerminalBranchWriteGuard(payload);
       console.log(JSON.stringify(result,null,2));
       if(!result.ok) process.exitCode=78;
     } else {
-      throw new Error('USAGE: github-delivery-state-machine.mjs security-static --diff <file> | terminal-guard --input <file> | terminal-write-guard --input <file>');
+      throw new Error('USAGE: github-delivery-state-machine.mjs security-static --diff <file> | terminal-guard --input <file> | admission-checkpoint --input <file> --output <file> [--attempts n --run-id id] | terminal-write-guard --input <file>');
     }
   }catch(error){console.error(`GITHUB_DELIVERY_STATE_MACHINE_FAILED: ${error.message}`);process.exitCode=1;}
 }

@@ -437,8 +437,23 @@ jobs:
           writeFileSync('/tmp/bg169-terminal-pr-body.md', `${stripped}\n\n${lease}\n`);
           NODE
           terminal_body="$(cat /tmp/bg169-terminal-pr-body.md)"
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" -f body="$terminal_body" >/tmp/bg169-lease-patch.json
+          # Idempotent lease write: an unchanged body is never re-PATCHed, so a resumed
+          # BG169 flight does not itself retrigger exact-head admission (#6394 race).
+          if [ "$(jq -r '.body // ""' <<<"$pr")" != "$terminal_body" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" -f body="$terminal_body" >/tmp/bg169-lease-patch.json
+          else
+            echo "BG169_WRITER_LEASE_ALREADY_CURRENT:$HEAD_SHA:$landing_main_sha"
+          fi
           pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+
+          # BG169-ADMISSION-RESUME-v1: pending/missing exact-head Required, admission or
+          # CodeQL is a durable WAIT, never failure and never green. Bounded in-run wait,
+          # then a POWERHOUSE-ASYNC-CHECKPOINT-v1 for the EXISTING Janitor continuation.
+          bg169_admission_max_attempts="${BG169_ADMISSION_MAX_ATTEMPTS:-24}"
+          bg169_admission_interval="${BG169_ADMISSION_INTERVAL_SECONDS:-30}"
+          bg169_admission_attempt=0
+          while :; do
+          bg169_admission_attempt=$((bg169_admission_attempt+1))
 
           # Final optimistic-CAS landing guard. Development may run in parallel,
           # but the short landing boundary is serialized on obligation + exact head + main epoch.
@@ -478,13 +493,34 @@ jobs:
             validatedHeadSha:process.env.HEAD_SHA,
             currentMainSha:process.env.LANDING_MAIN_SHA,
             behindBy:compare.behind_by,
-            mergeable:pr.mergeable===true,
+            // GitHub returns null while recomputing mergeability: unresolved (wait), never a conflict.
+            mergeable:pr.mergeable===true?true:(pr.mergeable===false?false:null),
             requiredChecks,
             openCandidates:open.map(x=>({number:x.number,body:x.body||''})),
           };
           writeFileSync('/tmp/bg169-terminal-guard.json',JSON.stringify(payload,null,2));
           NODE
-          node tools/delivery/github-delivery-state-machine.mjs terminal-guard --input /tmp/bg169-terminal-guard.json
+          bg169_guard_rc=0
+          node tools/delivery/github-delivery-state-machine.mjs terminal-guard --input /tmp/bg169-terminal-guard.json || bg169_guard_rc=$?
+          [ "$bg169_guard_rc" -eq 0 ] && break
+          [ "$bg169_guard_rc" -eq 75 ] || exit "$bg169_guard_rc"
+          if [ "$bg169_admission_attempt" -ge "$bg169_admission_max_attempts" ]; then
+            node tools/delivery/github-delivery-state-machine.mjs admission-checkpoint \
+              --input /tmp/bg169-terminal-guard.json \
+              --output .artifacts/bg169-admission-checkpoint.json \
+              --attempts "$bg169_admission_attempt" --run-id "$GITHUB_RUN_ID"
+            echo "::error::BG169_ADMISSION_PENDING_DURABLE_CHECKPOINT:$HEAD_SHA:$landing_main_sha:recovery=powerhouse-repository-janitor/backlog-promotion-continuation"
+            exit 75
+          fi
+          echo "BG169_ADMISSION_PENDING_WAIT:attempt=$bg169_admission_attempt/$bg169_admission_max_attempts:$HEAD_SHA"
+          sleep "$bg169_admission_interval"
+          # Resume only the SAME exact-head obligation on the SAME main epoch.
+          pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          [ "$(jq -r '.state // ""' <<<"$pr")" = "open" ] || { echo "::error::BG169_PR_NOT_OPEN_DURING_ADMISSION_WAIT:$(jq -r '.state // ""' <<<"$pr"):merged=$(jq -r '.merged // false' <<<"$pr")"; exit 78; }
+          [ "$(jq -r '.head.sha // ""' <<<"$pr")" = "$HEAD_SHA" ] || { echo "::error::BG169_HEAD_SHA_DRIFT_DURING_ADMISSION_WAIT"; exit 78; }
+          git fetch origin main --no-tags
+          [ "$(git rev-parse origin/main)" = "$landing_main_sha" ] || { echo "::error::BG169_MAIN_EPOCH_DRIFT_DURING_ADMISSION_WAIT:$landing_main_sha:$(git rev-parse origin/main)"; exit 78; }
+          done
 
           # Re-read the volatile landing facts immediately before merge.
           git fetch origin main --no-tags
@@ -561,3 +597,11 @@ jobs:
           name: bg169-production-evidence
           path: .artifacts/bg169-production-evidence.json
           if-no-files-found: ignore
+      - name: Publish BG169 admission resume checkpoint
+        if: always() && needs.plan.outputs.has_lanes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bg169-admission-checkpoint-${{ github.run_id }}
+          path: .artifacts/bg169-admission-checkpoint.json
+          if-no-files-found: ignore
+          retention-days: 30
