@@ -15,7 +15,8 @@
       "tests/brain-setup-node-v7-dependency-closure-20261211.test.mjs",
       "tests/brain-outcome-obligation-workflow.test.mjs",
       "tests/brain-fresh-device-canary.test.mjs",
-      "tests/brain-content-growth-install-contract.test.mjs"
+      "tests/brain-content-growth-install-contract.test.mjs",
+      "tests/brain-planned-action-real-pr-hard-negatives-20261106.test.mjs"
     ]
   },
   "evidence": {
@@ -456,7 +457,7 @@
       "backend_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48767145347/job/149922291241",
       "content_growth_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48767089732/job/149921460076",
       "recovery": {
-        "state": "CANDIDATE_NOT_RELEASED",
+        "state": "MERGED_TERMINAL_FAILED",
         "base_sha": "22dd60f858ee65001fd5c5802219788c7bd4029a",
         "cause": [
           "stale setup-node v5 assertion after exact v7 workflow upgrade",
@@ -469,9 +470,30 @@
         ],
         "focused_negative_replay_failures": 2,
         "focused_positive_replay_passes": 2,
-        "native_backend_replay": "PENDING",
-        "native_content_growth_replay": "PENDING",
-        "original_terminal_closure": "OPEN"
+        "native_backend_replay": "REQUIRED_BACKEND_JOB_SUCCESS",
+        "native_content_growth_replay": "SUCCESS",
+        "original_terminal_closure": "OPEN",
+        "numeric_trigger_recovery": {
+          "state": "CANDIDATE_NOT_RELEASED",
+          "pr": 6406,
+          "implementation_commit": "e538b05ba7b9170555774d3cd8dbc9cc7009cff2",
+          "root_cause": "The numeric action trigger 405 matched PR identifier 6405 using substring matching during BRAIN admission.",
+          "prevention": "Match numeric error tokens instead of substrings, retain genuine error and merge-conflict guards, submit canonical candidate metadata and all required evidence paths together.",
+          "failure_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48769418146/job/149929864534",
+          "regression": "tests/brain-planned-action-real-pr-hard-negatives-20261106.test.mjs",
+          "local_fail_before": true,
+          "local_pass_after": 11,
+          "local_fail_after": 0,
+          "admission_attempt_1": "CANDIDATE_TYPE_INVALID",
+          "admission_attempt_2": "INTEGRATION_BUNDLE_CLOSURE_INCOMPLETE",
+          "admission_evidence": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48773769975/job/149997382483",
+          "native_required": "PENDING_NEW_HEAD",
+          "native_codeql": "PENDING_NEW_HEAD",
+          "terminal": "OPEN"
+        },
+        "merge_commit": "5beb7f341e9de3d2a0a0a39b8ea7a889e2f4e180",
+        "native_backend_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48768837484/job/149928330851",
+        "native_content_growth_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48769373634"
       }
     }
   }
