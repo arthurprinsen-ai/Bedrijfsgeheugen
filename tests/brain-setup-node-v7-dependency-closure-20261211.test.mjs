@@ -166,3 +166,32 @@ test('sixth batch upgrades the reviewed workflow inventory without overlapping p
     assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
   }
 });
+
+// Batch 7 preserves the current delivery state machine rather than copying the old full candidate.
+const batch7Expected = {
+  ".github/workflows/lane-automation.yml": 1,
+  ".github/workflows/lane-backend.yml": 1,
+  ".github/workflows/lane-portal.yml": 1,
+  ".github/workflows/lane-website.yml": 5,
+  ".github/workflows/repo-writer-parity-rollback.yml": 1,
+  ".github/workflows/repository-hygiene.yml": 2,
+  ".github/workflows/required-gate-watchdog.yml": 1,
+  ".github/workflows/required-test.yml": 4,
+  ".github/workflows/unified-brain-delivery.yml": 3,
+  ".github/workflows/whole-brain-canonical-loop-v2.yml": 1,
+  ".github/workflows/writer-certification-reconcile.yml": 1
+};
+test('seventh batch upgrades the reviewed workflow inventory without overlapping previous batches',()=>{
+  assert.equal(Object.keys(batch7Expected).length,11);
+  assert.equal(Object.values(batch7Expected).reduce((a,b)=>a+b,0),21);
+  for(const [name,minimum] of Object.entries(batch7Expected)) {
+    assert.ok(!(name in expected) && !(name in batch2Expected) && !(name in batch3Expected) && !(name in batch4Expected) && !(name in batch5Expected) && !(name in batch6Expected), name + ': overlaps earlier batch');
+    assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
+  }
+});
+test('dependency migration retains the current BG169 idempotent lease and admission resume mechanisms',()=>{
+  const source=readFileSync(new URL('../.github/workflows/unified-brain-delivery.yml',import.meta.url),'utf8');
+  for(const marker of ['BG169_WRITER_LEASE_ALREADY_CURRENT','BG169-ADMISSION-RESUME-v1','bg169_admission_attempt','admission-checkpoint','bg169_guard_rc','mergeable:pr.mergeable===true?true:(pr.mergeable===false?false:null)']) {
+    assert.ok(source.includes(marker),'current BG169 recovery mechanism missing: '+marker);
+  }
+});
