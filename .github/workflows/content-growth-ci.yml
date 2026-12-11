@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Install parser dependency
+        run: npm install --ignore-scripts --prefer-offline --no-audit --no-fund --loglevel=error
       - name: Native content growth tests
         run: node --test tests/content-growth-*.test.mjs
       - name: Trusted Lean Startup + advisor regression

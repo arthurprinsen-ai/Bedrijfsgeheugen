@@ -13,7 +13,9 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-setup-node-v7-dependency-closure-20261211.test.mjs",
-      "tests/brain-outcome-obligation-workflow.test.mjs"
+      "tests/brain-outcome-obligation-workflow.test.mjs",
+      "tests/brain-fresh-device-canary.test.mjs",
+      "tests/brain-content-growth-install-contract.test.mjs"
     ]
   },
   "evidence": {
@@ -418,7 +420,7 @@
       "terminal_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48763132468/job/149907914517"
     },
     "batch_3": {
-      "state": "CANDIDATE_NOT_RELEASED",
+      "state": "MERGED_TERMINAL_FAILED",
       "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
       "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
       "base_sha": "decb48411b2af0ab0ba4f7740a5d77cb9438e74b",
@@ -445,7 +447,32 @@
       "hard_limit": 40,
       "exact_original_source_match": true,
       "protected_candidate_tests": "PENDING",
-      "production_readback_verified": false
+      "production_readback_verified": false,
+      "merge_commit": "22dd60f858ee65001fd5c5802219788c7bd4029a",
+      "merged_at": "2026-12-11T10:48:00Z",
+      "required_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48766581319",
+      "codeql_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48766581126",
+      "terminal_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48767089026/job/149921460219",
+      "backend_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48767145347/job/149922291241",
+      "content_growth_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48767089732/job/149921460076",
+      "recovery": {
+        "state": "CANDIDATE_NOT_RELEASED",
+        "base_sha": "22dd60f858ee65001fd5c5802219788c7bd4029a",
+        "cause": [
+          "stale setup-node v5 assertion after exact v7 workflow upgrade",
+          "native content growth clean runner executes SEO tests without installing declared parse5"
+        ],
+        "changed_paths": [
+          "tests/brain-fresh-device-canary.test.mjs",
+          ".github/workflows/content-growth-ci.yml",
+          "tests/brain-content-growth-install-contract.test.mjs"
+        ],
+        "focused_negative_replay_failures": 2,
+        "focused_positive_replay_passes": 2,
+        "native_backend_replay": "PENDING",
+        "native_content_growth_replay": "PENDING",
+        "original_terminal_closure": "OPEN"
+      }
     }
   }
 }

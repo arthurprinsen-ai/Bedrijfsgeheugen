@@ -10,7 +10,7 @@ test('fresh device canary runs on a clean hosted runner and certifies a non-prot
   const workflow = await readFile(workflowPath, 'utf8');
   assert.match(workflow, /runs-on:\s*ubuntu-24\.04/);
   assert.match(workflow, /actions\/checkout@v5/);
-  assert.match(workflow, /actions\/setup-node@v5/);
+  assert.match(workflow, /actions\/setup-node@v7/);
   assert.match(workflow, /node-version:\s*22/);
   assert.match(workflow, /git switch -c "canary\/device-\$\{\{ github\.run_id \}\}"/);
   assert.match(workflow, /node scripts\/brain\/device-certify\.mjs/);
