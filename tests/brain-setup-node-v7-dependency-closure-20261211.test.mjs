@@ -40,3 +40,26 @@ test('version guard accepts v7 or later and rejects old, missing and mixed refer
     assert.throws(()=>assertUpgraded(source,1,'negative'));
   }
 });
+
+// Batch 2 is a separate bounded delivery of the original #6306 inventory.
+const batch2Expected = {
+  ".github/workflows/ai-model-intelligence.yml": 1,
+  ".github/workflows/business-os-experience.yml": 1,
+  ".github/workflows/business-os-foundation.yml": 1,
+  ".github/workflows/business-os-intelligence.yml": 1,
+  ".github/workflows/business-os-trust.yml": 1,
+  ".github/workflows/canonical-brand-shell-test.yml": 1,
+  ".github/workflows/chat-learning-preflight-pr.yml": 1,
+  ".github/workflows/content-growth-ci.yml": 1,
+  ".github/workflows/engineering-intelligence-trust.yml": 1,
+  ".github/workflows/engineering-os-learning.yml": 1,
+  ".github/workflows/engineering-supply-chain-trust.yml": 1,
+  ".github/workflows/error-learning-contract.yml": 1
+};
+test('second batch upgrades exactly the reviewed workflow inventory',()=>{
+  assert.equal(Object.keys(batch2Expected).length,12);
+  for(const [name,minimum] of Object.entries(batch2Expected)) {
+    assert.ok(!(name in expected), name + ': overlaps batch 1');
+    assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
+  }
+});
