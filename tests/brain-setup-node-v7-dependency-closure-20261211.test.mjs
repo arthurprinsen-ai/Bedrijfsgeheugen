@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Original PR #6306: exact batch-1 inventory; remaining paths are tracked in the canonical learning record.
+const expected = {
+  ".github/workflows/bg168-materiality-promotion-tests.yml": 1,
+  ".github/workflows/bg184-stateful-blocker-dedupe-tests.yml": 1,
+  ".github/workflows/brain-foundation-diagnostic.yml": 1,
+  ".github/workflows/brain-foundation-verify.yml": 1,
+  ".github/workflows/component-foundation-tdd.yml": 1,
+  ".github/workflows/component-integration-tdd.yml": 1,
+  ".github/workflows/homepage-hero-video-verify.yml": 1,
+  ".github/workflows/homepage-pricing-boundary-regression.yml": 1,
+  ".github/workflows/learning-contract-delivery-classifier-tests.yml": 1,
+  ".github/workflows/linkedin-revenue-cockpit-tests.yml": 1,
+  ".github/workflows/portal-native-regression-tests.yml": 1,
+  ".github/workflows/portal-v2-tests.yml": 1,
+  ".github/workflows/portal-visual-density.yml": 1,
+  ".github/workflows/prijzen-hero-seo-regression.yml": 1,
+  ".github/workflows/runtime-authority-governance-tests.yml": 1,
+  ".github/workflows/shared-agent-memory-tests.yml": 1
+};
+function assertUpgraded(source, minimum, name) {
+  const refs = [...source.matchAll(/^\s*(?:-\s*)?uses:\s*actions\/setup-node@v(\d+)\s*(?:#.*)?$/gm)].map(match=>Number(match[1]));
+  assert.ok(refs.length >= minimum, name + ': expected setup-node references missing');
+  assert.ok(refs.every(v=>v>=7), name + ': legacy setup-node version present');
+}
+
+test('first batch retains the reviewed setup-node minimum', () => {
+  assert.equal(Object.keys(expected).length,16);
+  assert.equal(Object.values(expected).reduce((a,b)=>a+b,0),16);
+  for(const [name,minimum] of Object.entries(expected)) {
+    assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
+  }
+});
+test('version guard accepts v7 or later and rejects old, missing and mixed references',()=>{
+  assert.doesNotThrow(()=>assertUpgraded('      - uses: actions/setup-node@v7\n        uses: actions/setup-node@v8',2,'positive'));
+  for(const source of ['- uses: actions/setup-node@v4','- uses: actions/setup-node@v5','- uses: actions/setup-node@v6','', '- uses: actions/setup-node@v7\n- uses: actions/setup-node@v5']) {
+    assert.throws(()=>assertUpgraded(source,1,'negative'));
+  }
+});
