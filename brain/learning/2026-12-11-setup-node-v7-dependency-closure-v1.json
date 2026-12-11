@@ -454,6 +454,22 @@
         ".github/workflows/unified-brain-delivery.yml",
         ".github/workflows/whole-brain-canonical-loop-v2.yml",
         ".github/workflows/writer-certification-reconcile.yml"
+      ],
+      "deferred_after_batch_6_candidate_count": 13,
+      "deferred_after_batch_6_candidate_paths": [
+        ".github/workflows/lane-automation.yml",
+        ".github/workflows/lane-backend.yml",
+        ".github/workflows/lane-portal.yml",
+        ".github/workflows/lane-website.yml",
+        ".github/workflows/obligation-terminal-closure.yml",
+        ".github/workflows/powerhouse-daily-self-evolution.yml",
+        ".github/workflows/repo-writer-parity-rollback.yml",
+        ".github/workflows/repository-hygiene.yml",
+        ".github/workflows/required-gate-watchdog.yml",
+        ".github/workflows/required-test.yml",
+        ".github/workflows/unified-brain-delivery.yml",
+        ".github/workflows/whole-brain-canonical-loop-v2.yml",
+        ".github/workflows/writer-certification-reconcile.yml"
       ]
     },
     "parent_upgrade_complete": false,
@@ -618,7 +634,7 @@
       "writer_lease": "RELEASED"
     },
     "batch_5": {
-      "state": "CANDIDATE_NOT_RELEASED",
+      "state": "LIVE_BEWEZEN",
       "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
       "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
       "base_sha": "64adae842becd358380805800929c4b3e751083e",
@@ -643,6 +659,69 @@
       "version_assertion_path": "tests/brain-outcome-obligation-workflow.test.mjs",
       "version_assertion_blob": "70c38aba77a13a0371391cc5c7d7e13e3e447e4b",
       "version_assertion_other_guards_preserved": true,
+      "open_pr_path_overlap_count": 0,
+      "open_pr_paths_checked": 26,
+      "protected_candidate_tests": "SUCCESS",
+      "production_readback_verified": true,
+      "historical_terminal_reconciliation": "OPEN_SEPARATE_FROM_PROVEN_CORRECTIVE_RELEASE",
+      "pr": 6411,
+      "candidate_head": "01291c213b392ce00f665dc859bf66523b7f7dd7",
+      "merge_commit": "f20fb60fa1c932121b42db3fef8c908b01a8517a",
+      "merged_at": "2026-12-11T21:36:21Z",
+      "native_required": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880420195",
+      "native_codeql": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880420170",
+      "terminal": "LIVE_BEWEZEN",
+      "terminal_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880897348",
+      "terminal_production_readback": "main:f20fb60fa1c932121b42db3fef8c908b01a8517a",
+      "production_source_snapshot": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880897066",
+      "skill_projection": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880897230",
+      "writer_lease": "RELEASED",
+      "security_guardian": {
+        "state": "OPEN_EXISTING_INCIDENTS",
+        "baseline_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48842147450",
+        "baseline_counts": {
+          "verified": 10,
+          "warning": 10,
+          "failed": 1
+        },
+        "observed_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48880897394",
+        "observed_counts": {
+          "verified": 11,
+          "warning": 10,
+          "failed": 0
+        },
+        "existing_incidents": 10,
+        "created_incidents": 0,
+        "issue_codes": [
+          "STANDARD_SECURITY_HEADERS_INCOMPLETE",
+          "WEBSITE_NOT_AVAILABLE"
+        ],
+        "note": "Existing warning categories and counts persist; not evidence of full security closure or causal regression. Preserve fail-closed guard."
+      }
+    },
+    "batch_6": {
+      "state": "CANDIDATE_NOT_RELEASED",
+      "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
+      "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
+      "base_sha": "f20fb60fa1c932121b42db3fef8c908b01a8517a",
+      "workflow_paths": [
+        ".github/workflows/main-protection-observation.yml",
+        ".github/workflows/main-write-integrity-regression.yml",
+        ".github/workflows/main-write-integrity.yml",
+        ".github/workflows/powerhouse-delivery-hygiene.yml",
+        ".github/workflows/powerhouse-delivery-recovery-supervisor.yml",
+        ".github/workflows/powerhouse-obligation-terminalizer.yml",
+        ".github/workflows/powerhouse-skill-projection.yml",
+        ".github/workflows/production-release-readback.yml",
+        ".github/workflows/production-source-snapshot.yml",
+        ".github/workflows/repo-writer-candidate-shadow.yml",
+        ".github/workflows/repo-writer-cheap-canary.yml",
+        ".github/workflows/repo-writer-gate-dispatch.yml"
+      ],
+      "reference_count": 15,
+      "material_paths": 13,
+      "hard_limit": 40,
+      "exact_original_source_match": true,
       "open_pr_path_overlap_count": 0,
       "open_pr_paths_checked": 26,
       "protected_candidate_tests": "PENDING",
