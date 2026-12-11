@@ -65,3 +65,26 @@ PR #6404 merged at 10:48 UTC into https://github.com/arthurprinsen-ai/Bedrijfsge
 ## Numeric-trigger recovery PR #6406 — 2026-12-11
 
 PR #6405 was merged in https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/5beb7f341e9de3d2a0a0a39b8ea7a889e2f4e180. Native backend and content-growth verification succeeded. BRAIN planning incorrectly matched the number 6405 to error code 405: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48769418146/job/149929864534. The two-file correction e538b05ba7b9170555774d3cd8dbc9cc7009cff2 preserves genuine error and conflict guards and distinguishes numeric tokens from PR identifiers. Focused replay: failing before, 11 passing after, zero failures. Admission rejected the invalid candidate type, then missing integration artifacts: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48773769975/job/149997382483. This continuation adds the original learning record, activity ledger and human documentation to the same recovery branch. Future candidates must supply the complete bundle and canonical metadata before admission. Required, CodeQL and terminal verification on the new head remain open; no production claim or bypass.
+
+## Proven corrective release and Batch 4 — 2026-12-11
+
+PR #6406 merged via protected main at 15:22:04 UTC: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/37ca819cf18a1515c62ddf8ee66137d3f426ec71. Required https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48811066833 and CodeQL https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48811066925 succeeded. The original Obligation Terminal Closure https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812716572 recorded LIVE_BEWEZEN at 15:26:46 UTC, production readback https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812711170 and skill projection https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48812711350 succeeded. These facts close the corrective release, not the two historical terminal obligations for #6404 and #6405. Keep their original evidence and terminal reconciliation OPEN.
+
+Batch 4 prepares 16 of the 53 remaining workflows (16 exact action references); 37 remain deferred after this candidate. All 16 current-main transformations were checked byte-for-byte against the preserved full candidate 0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f; no other workflow content changed. Changed paths of 25 existing open PRs were inspected; no overlap with this candidate. In particular the original obligation-terminal-closure workflow is excluded because PR #6313 already owns a change to that path. The earlier corrective release is proven; separate historical acceptance is still required. This is a bounded candidate, not an authorization grant or a terminal status change. All prior checks remain mandatory, and protected admission, Required, CodeQL, production readback and original terminal acceptance for batch 4 are pending.
+
+- `.github/workflows/revenue-content-intelligence.yml`
+- `.github/workflows/revenue-learning.yml`
+- `.github/workflows/seo-growth-intelligence.yml`
+- `.github/workflows/seo-order-engine.yml`
+- `.github/workflows/unified-content-operations.yml`
+- `.github/workflows/universal-closed-loop-learning.yml`
+- `.github/workflows/universal-event-retention-contract.yml`
+- `.github/workflows/regelgeving-actueel.yml`
+- `.github/workflows/regulatory-source-watch.yml`
+- `.github/workflows/v18-megamenu-production-readback.yml`
+- `.github/workflows/v18-production-promotion.yml`
+- `.github/workflows/website-cross-browser-screenshot-assurance.yml`
+- `.github/workflows/powerhouse-resource-intelligence.yml`
+- `.github/workflows/powerhouse-ci-intelligence.yml`
+- `.github/workflows/powerhouse-foresight-autonomy.yml`
+- `.github/workflows/powerhouse-quality-surface-gate.yml`
