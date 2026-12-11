@@ -705,7 +705,7 @@
       }
     },
     "batch_6": {
-      "state": "MERGED_TERMINAL_PENDING",
+      "state": "LIVE_BEWEZEN",
       "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
       "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
       "base_sha": "f20fb60fa1c932121b42db3fef8c908b01a8517a",
@@ -730,7 +730,7 @@
       "open_pr_path_overlap_count": 0,
       "open_pr_paths_checked": 26,
       "protected_candidate_tests": "SUCCESS",
-      "production_readback_verified": false,
+      "production_readback_verified": true,
       "historical_terminal_reconciliation": "OPEN_SEPARATE_FROM_PROVEN_CORRECTIVE_RELEASE",
       "pr": 6413,
       "candidate_head": "f3167011c7b02adedfb1a660b4823a6e053b2c37",
@@ -738,13 +738,16 @@
       "merged_at": "2026-12-11T21:50:10Z",
       "native_required": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48882647316",
       "native_codeql": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48882648824",
-      "terminal": "PENDING",
+      "terminal": "LIVE_BEWEZEN",
       "terminal_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883163642",
       "production_source_snapshot": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883163735",
-      "skill_projection": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883164089"
+      "skill_projection": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883164089",
+      "terminal_production_readback": "main:e9bc7a4c77e200e81e56adb1ef5564dc74aee0ea",
+      "writer_lease": "RELEASED",
+      "original_brain_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883257596"
     },
     "batch_7": {
-      "state": "CANDIDATE_PREPARATION_ONLY",
+      "state": "CANDIDATE_NOT_RELEASED",
       "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
       "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
       "base_sha": "e9bc7a4c77e200e81e56adb1ef5564dc74aee0ea",
@@ -782,7 +785,6 @@
       "open_pr_paths_checked": 27,
       "protected_candidate_tests": "PENDING",
       "production_readback_verified": false,
-      "release_prerequisite": "Batch 6 original terminal closure must be independently verified before opening release PR; preserve existing owner and authorization.",
       "historical_terminal_reconciliation": "OPEN_SEPARATE_FROM_PROVEN_CORRECTIVE_RELEASE"
     }
   }
