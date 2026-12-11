@@ -63,3 +63,30 @@ test('second batch upgrades exactly the reviewed workflow inventory',()=>{
     assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
   }
 });
+
+// Batch 3 continues the original #6306 nonoverlapping inventory.
+const batch3Expected = {
+  ".github/workflows/autonomous-improvement-completion-gate.yml": 1,
+  ".github/workflows/buffer-social-learning.yml": 1,
+  ".github/workflows/business-os-migration.yml": 1,
+  ".github/workflows/canonical-brand-shell-full-build.yml": 1,
+  ".github/workflows/canonical-brand-shell-live-readback.yml": 3,
+  ".github/workflows/completion-supervisor-backfill-shadow.yml": 1,
+  ".github/workflows/component-preview.yml": 2,
+  ".github/workflows/content-growth-learning.yml": 1,
+  ".github/workflows/daily-blog-live-watchdog.yml": 1,
+  ".github/workflows/fresh-device-autonomy-canary.yml": 1,
+  ".github/workflows/historical-terminal-reconciliation.yml": 1,
+  ".github/workflows/native-approved-blog-supply.yml": 1,
+  ".github/workflows/paginacontrole-debug.yml": 1,
+  ".github/workflows/paginacontrole.yml": 1,
+  ".github/workflows/portal-parity.yml": 1,
+  ".github/workflows/portal-v2-production-dom-readback.yml": 1
+};
+test('third batch upgrades the reviewed workflow inventory',()=>{
+  assert.equal(Object.keys(batch3Expected).length,16);
+  for(const [name,minimum] of Object.entries(batch3Expected)) {
+    assert.ok(!(name in expected) && !(name in batch2Expected), name + ': overlaps earlier batch');
+    assertUpgraded(readFileSync(new URL('../'+name,import.meta.url),'utf8'), minimum, name);
+  }
+});
