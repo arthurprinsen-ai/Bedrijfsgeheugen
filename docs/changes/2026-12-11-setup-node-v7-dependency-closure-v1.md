@@ -10,3 +10,24 @@ The new test and every applicable Required/CodeQL lane must run on the exact new
 ## Sequential scope repair — 2026-12-11
 
 Required preflight rejected the full candidate (https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48752918741/job/149873383715): 96 material paths, hard maximum 40. Retain the immutable full inventory at https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. Batch 1 contains 16 workflow paths (16 upgraded references), three required closure artifacts and one verification test. The other 81 workflows remain OPEN in `brain/learning/2026-12-11-setup-node-v7-dependency-closure-v1.json`. The deferred outcome-obligation workflow and its v5 assertion are restored together to their exact baseline. Preserve any newer main changes through the original protected synchronization route. Every batch requires actual Required/CodeQL and applicable production proof. A successful first batch cannot close the entire upgrade. No scope exemption or guard change.
+
+
+## Batch 2 — bounded continuation, 2026-12-11
+
+Batch 1 was merged at 09:56:36 UTC in https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/748a256efa7dad44423468f97003a2941544d05a. Exact-head Required and CodeQL were successful; native BRAIN delivery https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48758939817, terminal workflow https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48758883899 and skill projection https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48758883042 also concluded success. This records those specific observed conclusions, not an assertion of all-workflow runtime compatibility.
+
+This second batch upgrades 12 previously deferred workflow paths (12 action references). For every path the current-main text was transformed solely from setup-node v4/v5 to v7 and compared byte-for-byte to preserved original candidate 0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f. All 12 matched. The same canonical learning record and focused regression retain the original inventory and batch-1 checks; the remaining 81 paths stay unreleased until independently proven, including 12 in this candidate and 69 deferred. The full parent obligation is OPEN. Protected Required/CodeQL and applicable terminal/provider readback for batch 2 remain mandatory; no bypass, scope exemption, or direct main write.
+
+Batch 2 scope:
+- `.github/workflows/ai-model-intelligence.yml`
+- `.github/workflows/business-os-experience.yml`
+- `.github/workflows/business-os-foundation.yml`
+- `.github/workflows/business-os-intelligence.yml`
+- `.github/workflows/business-os-trust.yml`
+- `.github/workflows/canonical-brand-shell-test.yml`
+- `.github/workflows/chat-learning-preflight-pr.yml`
+- `.github/workflows/content-growth-ci.yml`
+- `.github/workflows/engineering-intelligence-trust.yml`
+- `.github/workflows/engineering-os-learning.yml`
+- `.github/workflows/engineering-supply-chain-trust.yml`
+- `.github/workflows/error-learning-contract.yml`
