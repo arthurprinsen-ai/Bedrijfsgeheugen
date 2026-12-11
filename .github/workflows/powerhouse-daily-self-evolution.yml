@@ -85,6 +85,9 @@ jobs:
       - name: Capture trusted GitHub-run skill byte audit (NOT application proof)
         run: node scripts/brain/skill-byte-audit.mjs
       - name: Build universal chat-agent-skill snapshot
+        env:
+          SUPABASE_URL: ${{ secrets.BG_PORTAL_EU_SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BG_PORTAL_EU_SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/brain/daily-self-evolution.mjs
       - name: Run canonical autonomous improvement probe
         run: node scripts/brain/continuous-improvement/run-autonomous-improvement.mjs
