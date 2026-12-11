@@ -470,6 +470,11 @@
         ".github/workflows/unified-brain-delivery.yml",
         ".github/workflows/whole-brain-canonical-loop-v2.yml",
         ".github/workflows/writer-certification-reconcile.yml"
+      ],
+      "deferred_after_batch_7_candidate_count": 2,
+      "deferred_after_batch_7_candidate_paths": [
+        ".github/workflows/obligation-terminal-closure.yml",
+        ".github/workflows/powerhouse-daily-self-evolution.yml"
       ]
     },
     "parent_upgrade_complete": false,
@@ -700,7 +705,7 @@
       }
     },
     "batch_6": {
-      "state": "CANDIDATE_NOT_RELEASED",
+      "state": "LIVE_BEWEZEN",
       "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
       "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
       "base_sha": "f20fb60fa1c932121b42db3fef8c908b01a8517a",
@@ -724,6 +729,60 @@
       "exact_original_source_match": true,
       "open_pr_path_overlap_count": 0,
       "open_pr_paths_checked": 26,
+      "protected_candidate_tests": "SUCCESS",
+      "production_readback_verified": true,
+      "historical_terminal_reconciliation": "OPEN_SEPARATE_FROM_PROVEN_CORRECTIVE_RELEASE",
+      "pr": 6413,
+      "candidate_head": "f3167011c7b02adedfb1a660b4823a6e053b2c37",
+      "merge_commit": "e9bc7a4c77e200e81e56adb1ef5564dc74aee0ea",
+      "merged_at": "2026-12-11T21:50:10Z",
+      "native_required": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48882647316",
+      "native_codeql": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48882648824",
+      "terminal": "LIVE_BEWEZEN",
+      "terminal_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883163642",
+      "production_source_snapshot": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883163735",
+      "skill_projection": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883164089",
+      "terminal_production_readback": "main:e9bc7a4c77e200e81e56adb1ef5564dc74aee0ea",
+      "writer_lease": "RELEASED",
+      "original_brain_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48883257596"
+    },
+    "batch_7": {
+      "state": "CANDIDATE_NOT_RELEASED",
+      "parent_fingerprint": "dependency|github-actions|setup-node|7|pr-6306",
+      "source_commit": "0b0e6a50c63c95ad6f71d2838ac5ffad2dcf3d4f",
+      "base_sha": "e9bc7a4c77e200e81e56adb1ef5564dc74aee0ea",
+      "workflow_paths": [
+        ".github/workflows/lane-automation.yml",
+        ".github/workflows/lane-backend.yml",
+        ".github/workflows/lane-portal.yml",
+        ".github/workflows/lane-website.yml",
+        ".github/workflows/repo-writer-parity-rollback.yml",
+        ".github/workflows/repository-hygiene.yml",
+        ".github/workflows/required-gate-watchdog.yml",
+        ".github/workflows/required-test.yml",
+        ".github/workflows/unified-brain-delivery.yml",
+        ".github/workflows/whole-brain-canonical-loop-v2.yml",
+        ".github/workflows/writer-certification-reconcile.yml"
+      ],
+      "reference_count": 21,
+      "material_paths": 12,
+      "hard_limit": 40,
+      "exact_original_source_match_count": 10,
+      "exact_original_source_match": false,
+      "exact_current_source_version_only": true,
+      "unified_brain_delivery": {
+        "base_blob": "ff49a1fa31597a16bd274e6de86a3acbbe89be14",
+        "upgraded_blob": "68a50ca6d7e8ba6e9ddd77bf96516c7a86785fa3",
+        "changed_lines": [
+          120,
+          162,
+          286
+        ],
+        "bg169_recovery_preserved": true,
+        "reason": "Original full candidate predates idempotent writer lease and resumable admission; version-only transform current merged source."
+      },
+      "open_pr_path_overlap_count": 0,
+      "open_pr_paths_checked": 27,
       "protected_candidate_tests": "PENDING",
       "production_readback_verified": false,
       "historical_terminal_reconciliation": "OPEN_SEPARATE_FROM_PROVEN_CORRECTIVE_RELEASE"
