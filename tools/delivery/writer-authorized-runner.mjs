@@ -1,5 +1,5 @@
 import { createGitHubWriterAdapter, createSupabaseLeaseVerifier } from './writer-real-adapters.mjs';
-import { resolveReviewedEpoch } from './reviewed-epoch.mjs';
+import { resolveReviewedEpoch, verifyPreparedRecoveryCandidate } from './reviewed-epoch.mjs';
 import { integrateHandoffAfterLease } from './writer-handoff-integration.mjs';
 export async function runAuthorizedWriterHandoff({
  owner,repo,githubToken,authorizedPgQuery,manifest,approvedPaths,
@@ -42,4 +42,17 @@ export async function preflightReviewedWriterHandoff({
  return resolveReviewedEpoch({manifest,manifestBytes,policy,invocationSha,checkoutSha,
    readMain:()=>github.readHead('main'),readPR:n=>github.readReviewedPR(n),
    readFile:(p,ref)=>github.readFile(p,ref),verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)});
+}
+
+// Existing writer's read-only recovery review. Deliberately excludes all
+// lease acquisition, ref mutation, promotion, and approval operations.
+// The result is evidence about source integrity, never execution authority.
+export async function reviewPreparedRecovery({owner,repo,githubToken,expected,fetchImpl}={}){
+ const github=createGitHubWriterAdapter({owner,repo,token:githubToken,fetchImpl});
+ return verifyPreparedRecoveryCandidate({
+   expected,readMain:()=>github.readHead('main'),
+   readPR:n=>github.readReviewedPR(n),readCommit:s=>github.readCommit(s),
+   readTree:s=>github.readTree(s),readFile:(p,s)=>github.readFile(p,s),
+   verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)
+ });
 }
