@@ -13,6 +13,12 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-writer-reviewed-epoch.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-writer-reviewed-epoch.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-writer-reviewed-epoch.test.mjs"
     ]
   },
   "evidence": {
@@ -46,13 +52,26 @@
     ],
     "implementation": {
       "review_only": true,
-      "new_regression_tests": 14,
+      "new_regression_tests": 16,
       "mutation_authority": false,
       "approval_policy_changed": false,
       "writer_lease_changed": false,
       "protected_candidate_tests": "PENDING",
       "native_provider_tree_verification": "PENDING",
-      "production_readback_verified": false
+      "production_readback_verified": false,
+      "learning_admission_recovery": {
+        "failed_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48945693384",
+        "failed_job": 150540863142,
+        "failure": "LEARNING_EVALUATION_TESTS_REQUIRED:shadow",
+        "security_classification_preserved": true,
+        "required_modes": [
+          "HISTORICAL_REPLAY",
+          "SHADOW",
+          "CANARY"
+        ],
+        "evaluation_kind": "isolated deterministic tests including synthetic native GET provider shadow and fail-closed security canary; no live provider or production verification claim",
+        "state": "PENDING_NATIVE_EXECUTION"
+      }
     },
     "outstanding": {
       "historical_terminal_prs": [

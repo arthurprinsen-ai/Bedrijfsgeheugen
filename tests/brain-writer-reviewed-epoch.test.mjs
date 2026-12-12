@@ -178,3 +178,22 @@ test('native adapter rejects truncated provider trees before reviewer can accept
  const f=nativeRecoveryFixture({truncate:true});
  await assert.rejects(reviewPreparedRecovery(f.options),/NATIVE_TREE_INCOMPLETE/);
 });
+
+
+// The security learning compiler runs the focused suite in all three modes.
+// These deterministic fixtures deliberately never contact a live provider.
+test('security shadow: two independent native read-only reviews yield identical evidence',async()=>{
+ const first=nativeRecoveryFixture(),second=nativeRecoveryFixture();
+ const a=await reviewPreparedRecovery(first.options),b=await reviewPreparedRecovery(second.options);
+ assert.deepEqual(a,b);assert.equal(a.writeAuthorized,false);assert.equal(a.mutationAuthority,false);
+ assert.deepEqual(first.requests,second.requests);
+});
+test('security canary: tampered candidate and incomplete provider proof never yield authority',async()=>{
+ const f=recoveryFixture({candidateFiles:{'.github/workflows/terminal.yml':{text:'name: tampered\njobs:\n  x:\n    steps:\n      - uses: actions/setup-node@v7\n'}}});
+ await assert.rejects(verifyPreparedRecoveryCandidate(f),/RECOVERY_REVIEW_VERSION_ONLY_MISMATCH/);
+ const n=nativeRecoveryFixture({truncate:true});
+ await assert.rejects(reviewPreparedRecovery(n.options),/NATIVE_TREE_INCOMPLETE/);
+ const denied=changed(fixture(),m=>m.files[0].path='.github/workflows/terminal.yml');
+ denied.policy.paths.push('.github/workflows/terminal.yml');
+ await assert.rejects(resolveReviewedEpoch(denied),/PATH_NOT_APPROVED/);
+});
