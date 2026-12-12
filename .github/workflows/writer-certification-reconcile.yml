@@ -40,15 +40,29 @@ jobs:
             echo 'NO_WRITER_CERTIFICATION_STATE_DRIFT'
             exit 0
           fi
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$work/open-prs.json"
+          node --test tests/brain-writer-certification-candidate-preflight.test.mjs
+          node scripts/brain/preflight-writer-certification-candidate.mjs "$work/open-prs.json" "$work/plan.json"
+          jq -er '.body' "$work/plan.json" > "$work/body.md"
+          base="$(jq -er '.baseSha' "$work/plan.json")"
           branch="brain/writer-certification-reconcile/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -b "$branch"
-          git add config/repository-writer-migration.json
           git commit -m 'BRAIN: reconcile writer certification state'
+          # Do not publish if main advanced after staging, or a peer candidate appeared.
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$base"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$work/recheck.json"
+          node --input-type=module - "$work/recheck.json" "$work/plan.json" <<'NODE'
+          import fs from 'node:fs';
+          import {verifyNoExistingCandidate} from './scripts/brain/preflight-writer-certification-candidate.mjs';
+          verifyNoExistingCandidate(JSON.parse(fs.readFileSync(process.argv[2],'utf8')),JSON.parse(fs.readFileSync(process.argv[3],'utf8')).obligationId);
+          NODE
           git push origin "$branch"
           gh pr create \
             --base main \
             --head "$branch" \
             --title 'BRAIN: reconcile writer certification state' \
-            --body 'Generated from canonical VERIFIED/COMPLETED evidence in brain/evidence/writer-canary. Candidate-only; no direct main write.'
+            --body-file "$work/body.md"

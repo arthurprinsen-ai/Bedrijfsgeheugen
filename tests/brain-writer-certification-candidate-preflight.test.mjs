@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { prepareCertificationBundle, verifyNoExistingCandidate } from '../scripts/brain/preflight-writer-certification-candidate.mjs';
+import { evaluateMaterialWritebackClosure } from '../scripts/brain/material-writeback-closure-guard.mjs';
+
+const policy=JSON.parse(fs.readFileSync(new URL('../config/powerhouse-integration-bundle-v1.json',import.meta.url)));
+const baseSha='a'.repeat(40);
+function fixture(t) {
+  const rootDir=fs.mkdtempSync(path.join(os.tmpdir(),'writer-preflight-'));
+  t.after(()=>fs.rmSync(rootDir,{recursive:true,force:true}));
+  const before=JSON.stringify({writers:[{name:'seo-controle',operationalEvidence:{historical:true}}],mainProtectionReady:false});
+  const after=JSON.stringify({writers:[{name:'seo-controle',operationalEvidence:{historical:true,projectionVerification:{verified:true}}}],mainProtectionReady:false});
+  return {openPulls:[[]],before,after,policy,baseSha,rootDir,date:'2026-12-12',runId:'48970256657',runAttempt:'1'};
+}
+test('generates exactly three closure records and metadata for the four-path candidate',t=>{
+  const f=fixture(t), result=prepareCertificationBundle(f);
+  assert.equal(result.changedPaths.length,4);
+  assert.match(result.body,/Scope-Budget: 4/);
+  assert.match(result.body,/Obligation-ID: writer-certification-reconcile\|[a-f0-9]{64}/);
+  const proof=evaluateMaterialWritebackClosure({changedPaths:result.changedPaths,rootDir:f.rootDir});
+  assert.equal(proof.ok,true);
+  const record=JSON.parse(fs.readFileSync(path.join(f.rootDir,proof.evidence.brain_learning[0]),'utf8'));
+  assert.equal(record.evidence.production_readback_verified,false);
+  assert.equal(record.evidence.writer_authority_changed,false);
+  assert.deepEqual(record.evidence.changed_writers,['seo-controle']);
+});
+test('existing candidate on a later page prevents duplicate publication and creates no files',t=>{
+  const f=fixture(t);
+  assert.throws(()=>prepareCertificationBundle({...f,openPulls:[[],[{number:6416,head:{ref:'brain/writer-certification-reconcile/48970256657-1'}}]]}),/EXISTING_WRITER_CERTIFICATION_CANDIDATE:6416/);
+  assert.deepEqual(fs.readdirSync(f.rootDir),[]);
+});
+test('competing declared scope also blocks publication',()=>{
+  assert.throws(()=>verifyNoExistingCandidate([[{number:42,head:{ref:'other'},body:'Change-Scope: config/repository-writer-migration.json'}]],'another'),/EXISTING_WRITER_CERTIFICATION_CANDIDATE:42/);
+});
+test('malformed, empty or duplicated page inventories fail closed',()=>{
+  for (const inventory of [[],[null],[[{number:1,head:{ref:'x'}}],[{number:1,head:{ref:'x'}}]]]) {
+    assert.throws(()=>verifyNoExistingCandidate(inventory,'o'),/INVENTORY_UNVERIFIED/);
+  }
+});
+test('no change or writer identity drift cannot create a candidate',t=>{
+  const f=fixture(t);
+  assert.throws(()=>prepareCertificationBundle({...f,after:f.before}),/DELTA_REQUIRED/);
+  assert.throws(()=>prepareCertificationBundle({...f,after:JSON.stringify({writers:[{name:'unknown'}],mainProtectionReady:false})}),/IDENTITY_DRIFT/);
+  assert.throws(()=>prepareCertificationBundle({...f,after:JSON.stringify({...JSON.parse(f.after),authority:'changed'})}),/POLICY_DRIFT/);
+  assert.deepEqual(fs.readdirSync(f.rootDir),[]);
+});
+test('removing any closure artifact or its semantic learning fails validation',t=>{
+  const f=fixture(t), result=prepareCertificationBundle(f);
+  for(const file of result.changedPaths.filter(p=>!p.startsWith('config/'))) assert.equal(evaluateMaterialWritebackClosure({changedPaths:result.changedPaths.filter(p=>p!==file),rootDir:f.rootDir}).ok,false);
+  fs.writeFileSync(path.join(f.rootDir,result.changedPaths.find(p=>p.startsWith('brain/learning/'))),'{}');
+  assert.equal(evaluateMaterialWritebackClosure({changedPaths:result.changedPaths,rootDir:f.rootDir}).ok,false);
+});
+test('an existing evidence filename is never overwritten',t=>{
+  const f=fixture(t);prepareCertificationBundle(f);
+  assert.throws(()=>prepareCertificationBundle(f),/CLOSURE_PATH_ALREADY_EXISTS/);
+});

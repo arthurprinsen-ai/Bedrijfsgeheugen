@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-12",
+  "fingerprint": "delivery|writer-certification-generator|integration-closure|20261212-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The original writer certification generator published a material configuration candidate without the three mandatory integration closure artifacts, causing Required admission to reject PR #6416.",
+  "prevention": "Compile and validate all closure artifacts and exact metadata before candidate creation; reject duplicates, unrelated policy drift and base drift. Preserve existing producer and terminal owner, permissions, independent review, lease, Required, CodeQL and protected merge. Existing #6416 retains its original separate recovery obligation.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-writer-certification-candidate-preflight.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-writer-certification-candidate-preflight.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-writer-certification-candidate-preflight.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "PREPARED_SOURCE_ONLY",
+    "base_sha": "f4897a31e92d1ae1b292be11d8e1e4a3bb1af619",
+    "original_pr": 6416,
+    "failure_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48984924277/job/150666079333",
+    "local_focused_regressions_passed": 7,
+    "evaluation_kind": "Isolated deterministic fixture tests, not native CI or live canary",
+    "native_ci_pending": true,
+    "production_readback_verified": false,
+    "writer_authority_changed": false
+  }
+}
