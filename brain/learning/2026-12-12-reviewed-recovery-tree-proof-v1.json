@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-12",
+  "fingerprint": "delivery|reviewed-recovery|complete-git-tree-proof|20261212-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The existing recovery supervisor rejects incomplete GitHub compare inventories and enforces a two-refresh budget. PRs #6313 and #6335 remain on their original terminal leases; their original six-file scopes have no observed path drift against protected main, but full tree parity and independent authorization must be proved separately. The approved writer path list is empty, the handoff manifest is absent, and the reviewed v2 preflight explicitly forbids workflow writes. Prepared Git commit objects alone do not constitute release authority.",
+  "prevention": "Verify exact original and prepared commit identities, both ordered parents, complete recursive Git tree object hashes, path and mode parity, exact original scope, version-only workflow transformation and unchanged main/head before and after read. Use only GET through the existing canonical GitHub adapter. Retain all writer path denials, approval and lease fences. A successful review is source evidence only, never permission to write or merge.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-writer-reviewed-epoch.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "CANDIDATE_NOT_RELEASED",
+    "base_sha": "aea1d5fffddef28e89b02c4e427034813269dc95",
+    "batch_7": {
+      "pr": 6414,
+      "state": "LIVE_BEWEZEN",
+      "merge_commit": "aea1d5fffddef28e89b02c4e427034813269dc95",
+      "terminal_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48885040465",
+      "skill_projection_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48885039588",
+      "writer_lease": "RELEASED"
+    },
+    "prepared_original_owner_candidates": [
+      {
+        "pr": 6313,
+        "head": "21d4ce8201df7eff7d2507925307256ce567b91a",
+        "candidate": "9445ba3c5e49ba3d1d73d8d7f8480b4c0e9e5cd7",
+        "handoff": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6313#issuecomment-7357125695",
+        "paths": 6,
+        "references": 1
+      },
+      {
+        "pr": 6335,
+        "head": "9cb547a474c3a4556df5157075256e72defee6aa",
+        "candidate": "8cd1a7501c8820dd99f6ddb385a047681d8a5af8",
+        "handoff": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6335#issuecomment-7424998410",
+        "paths": 6,
+        "references": 6
+      }
+    ],
+    "implementation": {
+      "review_only": true,
+      "new_regression_tests": 14,
+      "mutation_authority": false,
+      "approval_policy_changed": false,
+      "writer_lease_changed": false,
+      "protected_candidate_tests": "PENDING",
+      "native_provider_tree_verification": "PENDING",
+      "production_readback_verified": false
+    },
+    "outstanding": {
+      "historical_terminal_prs": [
+        6404,
+        6405
+      ],
+      "existing_security_warnings": 10,
+      "last_dependency_workflows": 2
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Reviewed recovery tree proof — 2026-12-12
+
+- Observed #6414 LIVE_BEWEZEN: aea1d5fffddef28e89b02c4e427034813269dc95; terminal https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48885040465. The original remaining recovery handoffs are recorded in https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6313#issuecomment-7357125695 and https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6335#issuecomment-7424998410.
+- Extend existing reviewed epoch and native GitHub GET adapter to reconstruct complete Git tree hashes and validate exact commit ancestry, path/mode scope, preserved original changes and version-only workflow updates. Expose read-only review through the existing runner.
+- Add fourteen focused regression tests; preserve previous write denial and authorization tests. Native CI and terminal readback pending. No lease, approved paths, workflow write, status or main branch mutation authority granted. Remaining original-owner release obligations and historical terminal/security incidents stay open.
