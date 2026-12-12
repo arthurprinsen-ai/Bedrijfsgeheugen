@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-02",
+  "fingerprint": "dependency|npm|netlify-blobs|11.1.12",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "Dependabot candidate 6305 lacked machine metadata and then canonical integration closure evidence.",
+  "prevention": "Retain the original dependency candidate and attach exact scope, dependency regression, learning, human documentation and activity ledger before protected admission. Never bypass required checks.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-netlify-blobs-dependency-closure-20261202.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_pr": 6305,
+    "original_head": "ae6f83a40f73a64fea0cf7fb2eda204a28e72c8b",
+    "failed_admission_run": 46809655191,
+    "failed_integration_run": 46837022464,
+    "local_dependency_regression_passed": true,
+    "negative_control_rejected_old_version": true,
+    "package_source_delta_verified": true,
+    "production_readback_verified": false
+  }
+}
