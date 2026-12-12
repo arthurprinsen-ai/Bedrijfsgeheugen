@@ -1,47 +1,61 @@
 {
-  "peildatum": "30 november 2026",
-  "peildatumISO": "2026-11-30",
-  "omnibusStatus": "De Digital Omnibus op AI (Verordening (EU) 2026/1744) is op 8 juli 2026 vastgesteld, op 24 juli 2026 gepubliceerd in het Publicatieblad van de EU en sinds 27 juli 2026 in werking.",
+  "peildatum": "7 december 2026",
+  "peildatumISO": "2026-12-07",
+  "omnibusStatus": "De Digital Omnibus (Regulation (EU) 2026/1744) is definitief aangenomen en in werking getreden (in werking 27 juli 2026) en heeft meerdere AI Act-deadlines verschoven en nieuwe verboden toegevoegd.",
   "deadlines": [
     {
-      "date": "2025-02-02",
-      "label": "Verboden AI-praktijken (art. 5) en AI-geletterdheidsplicht (art. 4) van kracht; reeds verstreken",
-      "kort": "Verboden & AI-literacy"
+      "date": "2026-07-07",
+      "label": "Cyberbeveiligingswet: parlementair aangenomen door Eerste Kamer (verwerkingsstand bij TK/EK-afhandeling).",
+      "kort": "NL aangenomen",
+      "_cite": ""
     },
     {
-      "date": "2025-08-02",
-      "label": "GPAI-verplichtingen (art. 53-55) van kracht voor nieuw op de markt gebrachte modellen; reeds verstreken",
-      "kort": "GPAI-verplichtingen nieuw"
+      "date": "2026-07-27",
+      "label": "Digital Omnibus in werking getreden (Regulation (EU) 2026/1744) — amendeert de AI Act; wijzigingen zijn definitief aangenomen en gepubliceerd.",
+      "kort": "Omnibus in werking",
+      "_cite": ""
     },
     {
       "date": "2026-08-02",
-      "label": "Transparantieverplichtingen van art. 50 en GPAI-handhavingsbevoegdheden zijn van toepassing; reeds verstreken",
-      "kort": "Art. 50 & GPAI-handhaving"
+      "label": "Transparantie-obligaties onder Art.50 (melding AI-interactie, deepfakes, machine-readable marking verplichtingen starten voor nieuwe systemen).",
+      "kort": "Art.50 van kracht",
+      "_cite": ""
     },
     {
       "date": "2026-08-15",
-      "label": "Nederlandse Cyberbeveiligingswet (implementatie NIS2) in werking getreden",
-      "kort": "NIS2/Cbw NL van kracht"
+      "label": "Cyberbeveiligingswet (implementatie NIS2) treedt in werking in Nederland (vastgesteld in AMvB: inwerkingtreding 15 augustus 2026).",
+      "kort": "Cbw in werking",
+      "_cite": ""
     },
     {
       "date": "2026-12-02",
-      "label": "Overgangsperiode art. 50 lid 2 voor vóór 2 augustus 2026 op de markt gebrachte systemen eindigt; aanvullende art. 5-bepalingen gaan gelden",
-      "kort": "Art. 50 overgang & nieuwe verboden"
+      "label": "Tegelijk toepasbaar: twee nieuwe verboden in Art.5 (non‑consensual intimate imagery en AI‑gegenereerd kinderpornografisch materiaal) en deadline voor machine‑readable marking voor systemen op de markt vóór 2‑8‑2026.",
+      "kort": "Nieuwe verboden/markering",
+      "_cite": ""
+    },
+    {
+      "date": "2027-02-02",
+      "label": "Deadline Code of Practice: implementatie van een interoperabiliteitsoplossing voor detectie/watermark‑detectie (interoperabiliteit verplichting voor signatories).",
+      "kort": "Watermark interoperabiliteit",
+      "_cite": ""
     },
     {
       "date": "2027-08-02",
-      "label": "Ten minste één nationale AI-regulatory sandbox moet operationeel zijn; tevens deadline voor bestaande GPAI-modellen om aan hoofdstuk V te voldoen",
-      "kort": "Sandboxen & GPAI bestaand"
+      "label": "Providers van general‑purpose AI (GPAI) die modellen vóór 2‑8‑2025 op de markt plaatsten moeten uiterlijk voldoen aan hun AI Act‑verplichtingen (deadline voor bestaande modellen).",
+      "kort": "GPAI: bestaande modellen",
+      "_cite": ""
     },
     {
       "date": "2027-12-02",
-      "label": "Hoog-risico AI-systemen op grond van art. 6 lid 2 en Annex III: hoofdstuk III afdelingen 1-3 van toepassing",
-      "kort": "Hoog-risico Annex III"
+      "label": "Hoog‑risico Annex III (stand‑alone high‑risk use cases) — verplichtingen van Chapter III, Sections 1–3 treden in werking (uitstel door Omnibus).",
+      "kort": "Annex III hoog‑risico",
+      "_cite": ""
     },
     {
       "date": "2028-08-02",
-      "label": "Hoog-risico AI-systemen op grond van art. 6 lid 1 en Annex I: hoofdstuk III afdelingen 1-3 van toepassing",
-      "kort": "Hoog-risico Annex I"
+      "label": "Hoog‑risico Annex I (AI ingebed in producten onder harmonisatiewetgeving) — verplichtingen van Chapter III, Sections 1–3 treden in werking (uitstel door Omnibus).",
+      "kort": "Annex I hoog‑risico",
+      "_cite": ""
     }
   ],
   "fines": {
@@ -76,8 +90,8 @@
       "framework": "NIS2_CBW",
       "authority": "NCSC",
       "url": "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
-      "contentSha256": "df14d1852c52418eb69cc5360b3d56f9687eef52759849c74e84fda5bd3dd311",
-      "checkedAt": "2026-11-27T12:07:56.753929Z"
+      "contentSha256": "0ffbfd7d61f0a5a66c97703da25b46fa44f2828c1ed4d8d13e2e8b312bf7f245",
+      "checkedAt": "2026-11-30T13:27:32.554263Z"
     },
     "eu-gdpr": {
       "framework": "GDPR_DATA",
@@ -87,5 +101,5 @@
       "checkedAt": "2026-09-24T08:23:53.925624Z"
     }
   },
-  "interpretationStatus": "official_source_verified_2026-11-30"
+  "interpretationStatus": "candidate_evidence_review"
 }
