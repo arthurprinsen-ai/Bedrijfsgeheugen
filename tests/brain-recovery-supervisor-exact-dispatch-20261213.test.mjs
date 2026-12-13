@@ -58,3 +58,14 @@ test('existing supervisor connects both guards without altering dispatch or prot
   assert.ok(workflow.includes('RECOVERY_PR_BUDGET'));
   assert.doesNotMatch(workflow,/gh pr merge|merge_pull_request|--admin/);
 });
+
+test('original timestamp predicate remains a real first gate before the stricter epoch guard',()=>{
+  const workflow=fs.readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+  const section=workflow.slice(workflow.indexOf('FAILED_GATE_RECOVERY)'),workflow.indexOf('LONG_RUNNING_OBSERVE)'));
+  const early=section.indexOf('[ "$pr_updated_epoch" -le "$required_updated_epoch" ]');
+  const strict=section.indexOf('retry_guard="$(node');
+  const dispatch=section.indexOf('if dispatch_required; then');
+  assert.ok(early>=0&&strict>early&&dispatch>strict);
+  assert.match(section,/required_updated_epoch" -le 0/);
+  assert.match(section,/failed gate has no newer metadata-only correction; no automatic retry\./);
+});

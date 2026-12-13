@@ -418,6 +418,14 @@ jobs:
                 if [ -n "$latest_required_id" ]; then
                   admission_failed="$(gh api "repos/$repo/actions/runs/$latest_required_id/jobs?filter=latest&per_page=100" --jq '[.jobs[] | select(.name=="hygiene / admission" and .conclusion=="failure")] | length' 2>/dev/null || echo 0)"
                 fi
+                pr_updated_epoch="$(date -u -d "$updated" +%s 2>/dev/null || echo 0)"
+                required_updated_epoch="$(date -u -d "$latest_required_updated" +%s 2>/dev/null || echo 0)"
+                if ! [[ "$pr_updated_epoch" =~ ^[0-9]+$ && "$required_updated_epoch" =~ ^[0-9]+$ ]] ||
+                   [ "$admission_failed" -le 0 ] || [ "$required_updated_epoch" -le 0 ] ||
+                   [ "$pr_updated_epoch" -le "$required_updated_epoch" ]; then
+                  echo "::notice::PR#$number failed gate has no newer metadata-only correction; no automatic retry."
+                  continue
+                fi
                 # A changed updated_at alone does not repair a stale terminal lease.
                 # Preserve the existing same-lineage refresh path and mandatory gates.
                 lease_epoch="$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)"

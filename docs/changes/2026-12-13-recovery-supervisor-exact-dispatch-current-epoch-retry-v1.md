@@ -11,3 +11,7 @@ A changed PR timestamp is not sufficient to retry a stale terminal lease. Native
 Native admission failure: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49091833534/job/151009879511
 
 Correction: move the six new regression cases into the canonical brain test namespace; preserve the original ranking suite and execute both in the existing supervisor. Validate the original unmodified learning gate for all three required modes. No writer authority or gate changed.
+
+Native automation regression: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49092415983/job/151012368110
+
+Retain the original real timestamp predicate before the stronger epoch guard. The original metadata-regex regression is unchanged. Actual historical provider run 49045706123 was replayed on the prior corrected head and correctly denied stale retry; this is isolated replay, not scheduled production proof.

@@ -37,6 +37,19 @@
     "writer_authority_changed": false,
     "admission_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49091833534/job/151009879511",
     "admission_error": "LEARNING_EVALUATION_TEST_PATH_INVALID:historical_replay:tests/delivery-recovery-pr-prioritizer.test.mjs",
-    "admission_repair": "Moved the six focused tests into the required canonical brain test namespace; original ranking tests restored exactly and both suites run in the existing supervisor."
+    "admission_repair": "Moved the six focused tests into the required canonical brain test namespace; original ranking tests restored exactly and both suites run in the existing supervisor.",
+    "automation_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49092415983/job/151012368110",
+    "automation_failure_test": "tests/delivery-recovery-supervisor-metadata-regex-v1.test.mjs",
+    "automation_repair": "Preserved the real original timestamp predicate before the stricter current-epoch guard; original regression remains unchanged.",
+    "historical_provider_replay": {
+      "providerRunId": 49045706123,
+      "recoveredHistoryRun": 49045706123,
+      "classification": "FAILED_GATE_RECOVERY",
+      "staleLeaseGuard": {
+        "allowed": false,
+        "reason": "CURRENT_MAIN_EPOCH_UNPROVEN"
+      },
+      "mutation": false
+    }
   }
 }
