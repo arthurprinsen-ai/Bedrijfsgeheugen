@@ -13,11 +13,15 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-abre-batch-orchestration-20261214.test.mjs",
-      "tests/delivery-powerhouse-supervisor.test.mjs",
-      "tests/delivery-recovery-pr-prioritizer.test.mjs",
       "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs",
       "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
       "tests/brain-recovery-complete-compare-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
     ]
   },
   "evidence": {
@@ -25,7 +29,7 @@
     "historical_supervisor_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49174243179",
     "tested_base": "4cf53e4062207faf7c5298be75c5520665a20b63",
     "node_version": "v24.22.1",
-    "focused_tests_passed": 87,
+    "focused_tests_passed": 89,
     "native_ci_verified": false,
     "production_readback_verified": false,
     "root_equivalence_proven": false,
@@ -33,6 +37,17 @@
     "receipt_adapters_wired": false,
     "writer_authority_changed": false,
     "prior_export_archives_unavailable": true,
-    "checkout_fixture_restored_from_exact_tracked_blob": true
+    "checkout_fixture_restored_from_exact_tracked_blob": true,
+    "native_admission_failure": "LEARNING_EVALUATION_TEST_PATH_INVALID",
+    "native_failed_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49178365950/job/151285080239",
+    "additional_regression_suite": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs",
+      "tests/delivery-powerhouse-supervisor.test.mjs",
+      "tests/delivery-recovery-pr-prioritizer.test.mjs",
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs",
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
+      "tests/brain-recovery-complete-compare-20261213.test.mjs"
+    ],
+    "shadow_canary_scope": "LOCAL_SYNTHETIC_FIXTURES_ONLY_NOT_PRODUCTION"
   }
 }

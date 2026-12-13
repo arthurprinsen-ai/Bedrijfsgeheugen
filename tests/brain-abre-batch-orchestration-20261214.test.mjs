@@ -26,3 +26,16 @@ test('missing verifier, own approval, replay, scope drift, expired lease, wrong 
 test('workflow invokes one batch observer; original mutation budget and protected jobs unchanged',()=>{const w=readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');assert.equal((w.match(/node tools\/delivery\/abre-supervisor-plan\.mjs/g)||[]).length,1);assert.match(w,/RECOVERY_PR_BUDGET: '1'/);assert.match(w,/authorized-patch-handoff:/);assert.match(w,/tests\/brain-abre-batch-orchestration-20261214\.test\.mjs/);});
 
 test('deny-all and invalid native path policies cannot confer writer authority',()=>{for(const policy of [null,{contract:'wrong',paths:['tools/a']},{contract:'brain-writer-approved-paths-v1',paths:[]},{contract:'brain-writer-approved-paths-v1',paths:['tools/a']}]){const r=observeApprovedWriterPaths(policy);assert.equal(r.mutationAuthority,false);assert.equal(r.receiptAdaptersWired,false);}assert.equal(observeApprovedWriterPaths({contract:'brain-writer-approved-paths-v1',paths:[]}).status,'NO_APPROVED_WRITER_PATHS');});
+
+// The security-sensitive learning gate executes all three evaluation modes.
+// These are local fixtures only, never native runtime or production receipts.
+const learningMode=process.env.POWERHOUSE_LEARNING_EVAL_MODE;
+if(!learningMode||learningMode==='SHADOW')test('synthetic shadow mode: overlapping owner scopes and high queue pressure cannot acquire mutation authority',()=>{
+ const a=p(1,B),b=p(2,C),c=p(3,D);const r=plan([a,b,c],[o(a,'blog/index.html'),o(b,'blog/index.html'),o(c,'supabase/functions/a/index.ts')],{queue:{...queue,queued:8}});
+ assert.equal(r.status,'BATCH_PLANNED');assert.equal(r.openCount,3);assert.equal(r.advisoryBudget,0);assert.equal(r.actualMutationBudget,0);assert.equal(r.mutationAuthority,false);assert.equal(r.mergeAuthority,false);assert.ok(r.conflictEdges.some(e=>e[0]===1&&e[1]===2));assert.ok(r.preparationWaves.every(w=>!(w.includes(1)&&w.includes(2))));assert.equal(r.rootCauseEquivalenceProven,false);
+});
+if(!learningMode||learningMode==='CANARY')test('synthetic canary mode: even a plausible fixture cannot pass without independent verification of production and learning receipts',async()=>{
+ const fixture=rec();const held=await reduceRecoveryReceipts({scope,receipts:fixture,verifyReceipt:async r=>r.stage!=='LIVE_VERIFIED'});
+ assert.equal(held.status,'HOLD');assert.equal(held.next,'LIVE_VERIFIED');assert.equal(held.mutationAuthority,false);assert.equal(held.mergeAuthority,false);
+ const incomplete=await reduceRecoveryReceipts({scope,receipts:fixture.slice(0,8),verifyReceipt:async()=>true});assert.equal(incomplete.status,'AWAITING_EVIDENCE');assert.equal(incomplete.next,'CLOSED_LOOP');assert.equal(incomplete.mutationAuthority,false);
+});
