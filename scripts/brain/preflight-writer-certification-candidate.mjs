@@ -7,13 +7,14 @@ import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { compileClosurePlan, compilePrContract } from '../../tools/delivery/integration-bundle-compiler.mjs';
 import { evaluateMaterialWritebackClosure } from './material-writeback-closure-guard.mjs';
+import { planCertificationRecovery } from './plan-writer-certification-recovery.mjs';
 
 const configPath='config/repository-writer-migration.json';
 const prefix='brain/writer-certification-reconcile/';
 const testPath='tests/brain-writer-certification-candidate-preflight.test.mjs';
 const sha256=value=>createHash('sha256').update(value).digest('hex');
 
-export function verifyNoExistingCandidate(openPulls, obligationId) {
+export function verifyNoExistingCandidate(openPulls, obligationId, currentMainSha) {
   if (!Array.isArray(openPulls) || !openPulls.length || openPulls.some(page=>!Array.isArray(page))) {
     throw new Error('WRITER_CANDIDATE_INVENTORY_UNVERIFIED');
   }
@@ -24,7 +25,30 @@ export function verifyNoExistingCandidate(openPulls, obligationId) {
     (typeof p.body==='string'?p.body:'').split(/\r?\n/).some(line=>
       line.trim()===('Obligation-ID: '+obligationId)||
       (line.startsWith('Change-Scope:')&&line.slice(13).split(',').some(v=>v.trim()===configPath))));
-  if (existing.length) throw new Error('EXISTING_WRITER_CERTIFICATION_CANDIDATE:'+existing.map(p=>p.number).join(','));
+  if (existing.length) {
+    // Preserve the original duplicate-publication denial. The diagnostic is
+    // never an authorization, a dispatch, a lease, or a branch mutation.
+    const error=new Error('EXISTING_WRITER_CERTIFICATION_CANDIDATE:'+existing.map(p=>p.number).join(','));
+    let state='BLOCKED', reason='RECOVERY_OBSERVATION_UNAVAILABLE';
+    try {
+      const plan=planCertificationRecovery({openPulls,inventoryComplete:true,currentMainSha,proposedObligation:obligationId});
+      // The inventory is not native writer evidence. Even an unexpected plan
+      // result cannot relax this original rejection.
+      if (['BLOCKED','DEFER_ORIGINAL_OWNER'].includes(plan.state)) {
+        state=plan.state;
+        reason=plan.reason;
+      }
+    } catch { /* diagnostic only: preserve the original denial */ }
+    const handoff={state,reason,pullNumbers:existing.map(p=>p.number).sort((a,b)=>a-b),
+      currentMainSha:typeof currentMainSha==='string'&&/^[a-f0-9]{40}$/.test(currentMainSha)?currentMainSha:null,
+      authorityGranted:false,mutationExecuted:false,nativeVerificationRequired:true,
+      requiredNext:'ORIGINAL_OWNER_EXACT_CANDIDATE_READBACK_AND_PROTECTED_REVIEW'};
+    error.recoveryHandoff=Object.freeze(handoff);
+    // No raw PR body, branch, credential, or provider-supplied free text.
+    try { process.stderr.write('WRITER_CERTIFICATION_RECOVERY_HANDOFF:'+JSON.stringify(handoff)+'\n'); }
+    catch { /* logging failure cannot authorize a duplicate */ }
+    throw error;
+  }
 }
 
 // Replay only the original reconciler and canary files from the exact trusted
@@ -90,7 +114,7 @@ export function prepareCertificationBundle({before,after,expectedAfter,baseSha,o
   const changed=next.writers.filter(w=>!isDeepStrictEqual(prior.get(w.name),w)).map(w=>w.name).sort();
   if (!changed.length) throw new Error('WRITER_CERTIFICATION_DELTA_REQUIRED');
   const obligationId='writer-certification-reconcile|'+digest;
-  verifyNoExistingCandidate(openPulls,obligationId);
+  verifyNoExistingCandidate(openPulls,obligationId,baseSha);
   const stem=date+'-writer-certification-reconcile-'+digest.slice(0,16);
   const learning='brain/learning/'+stem+'.json';
   const doc='docs/changes/'+stem+'.md';

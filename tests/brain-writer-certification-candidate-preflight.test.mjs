@@ -33,6 +33,33 @@ test('existing candidate on a later page prevents duplicate publication and crea
   assert.throws(()=>prepareCertificationBundle({...f,openPulls:[[],[{number:6416,head:{ref:'brain/writer-certification-reconcile/48970256657-1'}}]]}),/EXISTING_WRITER_CERTIFICATION_CANDIDATE:6416/);
   assert.deepEqual(fs.readdirSync(f.rootDir),[]);
 });
+test('existing candidate returns a non-authorizing original-owner diagnostic',()=>{
+  const headSha='b'.repeat(40), obligationId='writer-certifications|fixture|final-four';
+  const pr={number:6416,state:'open',head:{ref:'brain/writer-certification-reconcile/fixture-1',sha:headSha},base:{ref:'main',sha:baseSha},body:'Obligation-ID: '+obligationId+'\nChange-Scope: config/repository-writer-migration.json'};
+  assert.throws(()=>verifyNoExistingCandidate([[pr]],obligationId,baseSha),error=>{
+    assert.equal(error.message,'EXISTING_WRITER_CERTIFICATION_CANDIDATE:6416');
+    assert.equal(error.recoveryHandoff.state,'DEFER_ORIGINAL_OWNER');
+    assert.equal(error.recoveryHandoff.reason,'EXACT_CANDIDATE_READBACK_REQUIRED');
+    assert.deepEqual(error.recoveryHandoff.pullNumbers,[6416]);
+    assert.equal(error.recoveryHandoff.currentMainSha,baseSha);
+    assert.equal(error.recoveryHandoff.authorityGranted,false);
+    assert.equal(error.recoveryHandoff.mutationExecuted,false);
+    assert.equal(error.recoveryHandoff.nativeVerificationRequired,true);
+    return true;
+  });
+});
+test('duplicate guard never turns ambiguous or missing observations into an approval',()=>{
+  const peer=n=>({number:n,head:{ref:'brain/writer-certification-reconcile/fixture-'+n},body:''});
+  for(const [inventory,main] of [[[[peer(2),peer(1)]],baseSha],[[[peer(1)]],undefined]]){
+    assert.throws(()=>verifyNoExistingCandidate(inventory,'fixture',main),error=>{
+      assert.equal(error.recoveryHandoff.state,'BLOCKED');
+      assert.equal(error.recoveryHandoff.authorityGranted,false);
+      assert.equal(error.recoveryHandoff.mutationExecuted,false);
+      return true;
+    });
+  }
+  assert.doesNotThrow(()=>verifyNoExistingCandidate([[]],'fixture',baseSha));
+});
 test('competing declared scope also blocks publication',()=>{
   assert.throws(()=>verifyNoExistingCandidate([[{number:42,head:{ref:'other'},body:'Change-Scope: config/repository-writer-migration.json'}]],'another'),/EXISTING_WRITER_CERTIFICATION_CANDIDATE:42/);
 });
