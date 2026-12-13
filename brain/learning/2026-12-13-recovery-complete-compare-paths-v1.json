@@ -22,13 +22,22 @@
     "protected_base": "e8fd37ba85001c5f65b3124b1257ea59fd03fd29",
     "local_fixture_tests": "5/5 focused Node tests passed on local module and fixture; verify candidate blobs and run native integration checks.",
     "provider_tree_fetch_in_live_runner_verified": false,
-    "production_verified": false
+    "production_verified": false,
+    "native_admission_failure": {
+      "run": 49156203900,
+      "job": 151214233726,
+      "code": "LEARNING_EVALUATION_TESTS_REQUIRED:canary"
+    },
+    "native_evaluation_verified": false
   },
   "evaluation": {
     "historical_replay": [
       "tests/brain-recovery-complete-compare-20261213.test.mjs"
     ],
     "shadow": [
+      "tests/brain-recovery-complete-compare-20261213.test.mjs"
+    ],
+    "canary": [
       "tests/brain-recovery-complete-compare-20261213.test.mjs"
     ]
   },
@@ -38,5 +47,5 @@
     "tools/delivery/complete-compare-paths.mjs",
     "tests/brain-recovery-complete-compare-20261213.test.mjs"
   ],
-  "remaining": "Native review, full Required, CodeQL, protected promotion and original supervisor readback. A complete comparison alone is not writer authority or evidence that any stale PR can be merged."
+  "remaining": "Native review, full Required, CodeQL, protected promotion and original supervisor readback. A complete comparison alone is not writer authority or evidence that any stale PR can be merged. This comparison repair does not reset exhausted drift budgets or authorize any final-catchup exception; the already exhausted candidates still require original-owner reconciliation."
 }
