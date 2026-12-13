@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-13",
+  "fingerprint": "delivery|weekblog|single-publication-obligation-and-closure|20261213-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The original Weekblog workflow checks published slugs only and uses run-specific branch identities. Four distinct open Nmbrs candidates (#6319, #6342, #6390, #6412) accumulate for the same article; historical #6267 also lacked integration closure artifacts.",
+  "prevention": "Check all open main PRs by stable publication slug and declared scope before AI and before both publication writes. Generate the canonical three closure records and validate exact staged scope before the existing writer publishes a candidate. Do not select or close existing conflicting candidates, change Notion, grant leases or bypass protected delivery.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "LOCAL_TESTED_NOT_RELEASED",
+    "base_sha": "34cbffbe9af24dea9140151a77156333073ae187",
+    "historical_candidates": [
+      6319,
+      6342,
+      6390,
+      6412
+    ],
+    "historical_missing_bundle_pr": 6267,
+    "native_recovery_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49109126687/job/151064584267",
+    "tests_passed": 12,
+    "shell_blocks_validated": 11,
+    "production_readback_verified": false,
+    "writer_authority_changed": false
+  }
+}

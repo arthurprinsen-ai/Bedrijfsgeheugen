@@ -158,14 +158,33 @@ jobs:
                       schrijf(f, k, v)
           PY
 
+      - name: Check single open Weekblog obligation before AI generation
+        id: candidate_admission
+        if: steps.kalender.outputs.gevonden == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ steps.kalender.outputs.slug }}
+        run: |
+          set -euo pipefail
+          node --test tests/brain-weekblog-single-obligation-20261213.test.mjs
+          inventory="$(mktemp)"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$inventory"
+          guard="$(node scripts/brain/preflight-weekblog-candidate.mjs guard "$inventory")"
+          rm -f "$inventory"
+          echo "ready=$(jq -er '.ready|tostring' <<<"$guard")" >> "$GITHUB_OUTPUT"
+          echo "WEEKBLOG_OPEN_OBLIGATION_EVIDENCE:$guard"
+          if ! jq -e '.ready == true' <<<"$guard" >/dev/null; then
+            echo "::notice::Existing open Weekblog obligation retained; no AI generation, new candidate, or Notion mutation."
+          fi
+
       - name: Bestaande slugs verzamelen
         id: slugs
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         run: |
           echo "lijst=$(ls -d blog/*/ 2>/dev/null | sed 's|blog/||;s|/||' | paste -sd', ')" >> "$GITHUB_OUTPUT"
 
       - name: Controleer OpenAI API-key
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
@@ -176,7 +195,7 @@ jobs:
           fi
 
       - name: Artikel schrijven
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1 (v1.13)
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -281,7 +300,7 @@ jobs:
             één bestaande cluster-pijlerpagina.
 
       - name: Deterministic publication contract checks
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           SLUG: ${{ steps.kalender.outputs.slug }}
           ZOEKWOORD: ${{ steps.kalender.outputs.zoekwoord }}
@@ -323,19 +342,33 @@ jobs:
 
       - name: Commit validated changes
         id: commit
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           SLUG: ${{ steps.kalender.outputs.slug }}
           BASE_SHA: ${{ steps.base.outputs.sha }}
+          PAGE_ID: ${{ steps.kalender.outputs.page_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DELIVERY_MODE: candidate-pr
         run: |
           set -euo pipefail
-          mapfile -t changed < /tmp/validated-weekblog-files
+          work="$(mktemp -d)"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$work/open-prs.json"
+          node scripts/brain/preflight-weekblog-candidate.mjs prepare "$work/open-prs.json" "$work/plan.json"
+          jq -er '.body' "$work/plan.json" > "$work/body.md"
+          mapfile -t changed < <(jq -r '.changedPaths[]' "$work/plan.json")
+          echo "candidate_body=$work/body.md" >> "$GITHUB_OUTPUT"
           git config user.name "Bedrijfsgeheugen Publisher"
           git config user.email "actions@users.noreply.github.com"
           for path in "${changed[@]}"; do
             [ -n "$path" ] && git add -- "$path"
           done
+          git diff --cached --name-only -z > "$work/staged.z"
+          node --input-type=module - "$work/plan.json" "$work/staged.z" <<'NODE'
+          import fs from 'node:fs';
+          const plan=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          const staged=fs.readFileSync(process.argv[3],'utf8').split('\0').filter(Boolean).sort();
+          if(JSON.stringify(staged)!==JSON.stringify(plan.changedPaths))throw Error('WEEKBLOG_STAGE_SCOPE_DRIFT');
+          NODE
           git commit -m "blog: $SLUG"
 
           if [ "$DELIVERY_MODE" = "candidate-pr" ]; then
@@ -363,36 +396,46 @@ jobs:
 
 
       - name: Candidate branch publiceren
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           CANDIDATE_BRANCH: ${{ steps.commit.outputs.candidate_branch }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          SLUG: ${{ steps.kalender.outputs.slug }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+          inventory="$(mktemp)"
+          trap 'rm -f "$inventory"' EXIT
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$inventory"
+          node scripts/brain/preflight-weekblog-candidate.mjs guard "$inventory" | jq -e '.ready == true' >/dev/null
           git push origin "HEAD:$CANDIDATE_BRANCH"
 
       - name: Candidate PR openen
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CANDIDATE_BRANCH: ${{ steps.commit.outputs.candidate_branch }}
           BASE_SHA: ${{ steps.base.outputs.sha }}
           SLUG: ${{ steps.kalender.outputs.slug }}
+          CANDIDATE_BODY: ${{ steps.commit.outputs.candidate_body }}
         run: |
           set -euo pipefail
-          existing=$(gh pr list --head "$CANDIDATE_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            echo "Candidate PR bestaat al: #$existing"
-            exit 0
-          fi
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+          test "$(git ls-remote --exit-code origin "refs/heads/$CANDIDATE_BRANCH" | cut -f1)" = "$(git rev-parse HEAD)"
+          inventory="$(mktemp)"
+          trap 'rm -f "$inventory"' EXIT
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$inventory"
+          node scripts/brain/preflight-weekblog-candidate.mjs guard "$inventory" | jq -e '.ready == true' >/dev/null
           gh pr create \
             --base main \
             --head "$CANDIDATE_BRANCH" \
             --title "Weekblog candidate: $SLUG" \
-            --body "Gecontroleerde candidate uit weekblog. Base SHA: $BASE_SHA. Notion blijft Gepland totdat de wijziging werkelijk is gepromoveerd. Deze workflow merge't zichzelf niet."
+            --body-file "$CANDIDATE_BODY"
 
 
       - name: Dispatch immutable read-only writer shadow
-        if: steps.kalender.outputs.gevonden == 'true'
+        if: steps.kalender.outputs.gevonden == 'true' && steps.candidate_admission.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CANDIDATE_BRANCH: ${{ steps.commit.outputs.candidate_branch }}
