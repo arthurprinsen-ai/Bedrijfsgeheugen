@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-13",
+  "fingerprint": "delivery|recovery-supervisor|exact-dispatch-current-epoch-retry|20261213-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The recovery supervisor omitted dispatched exact-head Required history when the workflow ran on main. A later PR updated_at timestamp could authorize a metadata-only retry while its terminal lease remained stale. PR #6370 was redispatched and failed BLOCKED_SHARED_TERMINAL_WRITER before expensive CI.",
+  "prevention": "Reuse trusted Required workflow history by exact PR and candidate SHA; require current main/base/lease/ancestry identity before metadata-only retry. Preserve original owner, bounded dispatch, actual Required, CodeQL, independent review, and terminal production proof. Shared blocker remains open.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+    ],
+    "shadow": [
+      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+    ],
+    "canary": [
+      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "TESTED_LOCAL_NOT_RELEASED",
+    "base_sha": "c39fda0f11140f9b170dfda2f162daaa29e83247",
+    "historical_supervisor_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49045650888/job/150862291946",
+    "historical_admission_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49045706123/job/150862484480",
+    "candidate_pr": 6370,
+    "candidate_head": "51c2a216f3e644bccc2fa6f4af20a771c5dc1ae2",
+    "failure": "BLOCKED_SHARED_TERMINAL_WRITER",
+    "blocking_prs": [
+      6293,
+      6299
+    ],
+    "production_readback_verified": false,
+    "writer_authority_changed": false
+  }
+}
