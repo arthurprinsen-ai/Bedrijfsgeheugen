@@ -141,7 +141,16 @@
         "pathPolicyVerified": true,
         "exactHeadVerified": true,
         "certificationEvidence": "brain/evidence/writer-canary/paginacontrole-operational-certification.json",
-        "idempotencyKey": "writer-certification|paginacontrole|8439f40c1a3a9f25701ed1f61fb9d02b399720b4|33316041100"
+        "idempotencyKey": "writer-certification|paginacontrole|8439f40c1a3a9f25701ed1f61fb9d02b399720b4|33316041100",
+        "projectionVerification": {
+          "bg168_routed": true,
+          "bg167_visible": true,
+          "verified": true,
+          "fingerprint": "writer-certifications|2026-08-30|final-four",
+          "bg168_execution_id": "1e42fe2f09414105ae91901353d63706",
+          "bg167_execution_id": "3aaf37250fa14df384bb77997df1b01c",
+          "reason": "BG168 independently returned LEARNING_DISPATCHED for the exact final-four certification fingerprint and BG167 subsequently projected that same OUTCOME in latest_learning."
+        }
       },
       "parityRollbackEvidence": {
         "evidenceRef": "github-run:33331182252:writer:paginacontrole",
@@ -174,7 +183,16 @@
         "pathPolicyVerified": true,
         "exactHeadVerified": true,
         "certificationEvidence": "brain/evidence/writer-canary/regelgeving-bijwerken-operational-certification.json",
-        "idempotencyKey": "writer-certification:regelgeving-bijwerken:ecb9a5e9e973c366e852a7fd8d5dcb0819d74ce6"
+        "idempotencyKey": "writer-certification:regelgeving-bijwerken:ecb9a5e9e973c366e852a7fd8d5dcb0819d74ce6",
+        "projectionVerification": {
+          "bg168_routed": true,
+          "bg167_visible": true,
+          "verified": true,
+          "fingerprint": "writer-certifications|2026-08-30|final-four",
+          "bg168_execution_id": "1e42fe2f09414105ae91901353d63706",
+          "bg167_execution_id": "3aaf37250fa14df384bb77997df1b01c",
+          "reason": "BG168 independently returned LEARNING_DISPATCHED for the exact final-four certification fingerprint and BG167 subsequently projected that same OUTCOME in latest_learning."
+        }
       },
       "parityRollbackEvidence": {
         "evidenceRef": "github-run:33331182252:writer:regelgeving-bijwerken",
@@ -207,7 +225,16 @@
         "pathPolicyVerified": true,
         "exactHeadVerified": true,
         "certificationEvidence": "brain/evidence/writer-canary/seo-controle-operational-certification.json",
-        "idempotencyKey": "writer-certification:seo-controle:3cc5c257dc455d32f359a95b2d2decfb3a1c0463"
+        "idempotencyKey": "writer-certification:seo-controle:3cc5c257dc455d32f359a95b2d2decfb3a1c0463",
+        "projectionVerification": {
+          "bg168_routed": true,
+          "bg167_visible": true,
+          "verified": true,
+          "fingerprint": "writer-certifications|2026-08-30|final-four",
+          "bg168_execution_id": "1e42fe2f09414105ae91901353d63706",
+          "bg167_execution_id": "3aaf37250fa14df384bb77997df1b01c",
+          "reason": "BG168 independently returned LEARNING_DISPATCHED for the exact final-four certification fingerprint and BG167 subsequently projected that same OUTCOME in latest_learning."
+        }
       },
       "parityRollbackEvidence": {
         "evidenceRef": "github-run:33331182252:writer:seo-controle",
@@ -239,7 +266,16 @@
         "pathPolicyVerified": true,
         "exactHeadVerified": true,
         "certificationEvidence": "brain/evidence/writer-canary/weekblog-operational-certification.json",
-        "idempotencyKey": "writer-certification:weekblog:3472ef06b9bdeac695d2d988986803a96a1e1851"
+        "idempotencyKey": "writer-certification:weekblog:3472ef06b9bdeac695d2d988986803a96a1e1851",
+        "projectionVerification": {
+          "bg168_routed": true,
+          "bg167_visible": true,
+          "verified": true,
+          "fingerprint": "writer-certifications|2026-08-30|final-four",
+          "bg168_execution_id": "1e42fe2f09414105ae91901353d63706",
+          "bg167_execution_id": "3aaf37250fa14df384bb77997df1b01c",
+          "reason": "BG168 independently returned LEARNING_DISPATCHED for the exact final-four certification fingerprint and BG167 subsequently projected that same OUTCOME in latest_learning."
+        }
       },
       "parityRollbackEvidence": {
         "evidenceRef": "github-run:33331182252:writer:weekblog",
