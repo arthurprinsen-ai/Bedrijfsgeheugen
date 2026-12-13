@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-13",
+  "fingerprint": "delivery|recovery-supervisor|exact-native-candidate-dispatch|20261213-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The original #6419 history classifier rejects independently corroborated native Required workflow_dispatch runs executed on the actual candidate branch, including #6416 and #6407, because it requires head_branch=main.",
+  "prevention": "For candidate branches require exact PR title, candidate SHA and branch, repository and head repository, trusted Required workflow path and the same provider run ID and immutable identity in both native candidate-head and Required history observations. Main-dispatch behavior, active-run precedence, admission, writer lease, CodeQL, protected merge and release proof remain unchanged. Reject duplicate/ambiguous history.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "TESTED_LOCAL_NOT_RELEASED",
+    "base_sha": "74e120c2bf2497f90da315498aa5ddada42323d7",
+    "provider_runs": [
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48984924277",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48808407106"
+    ],
+    "candidate_prs": [
+      6416,
+      6407
+    ],
+    "focused_function_replay_passed": 17,
+    "focused_function_replay_total": 17,
+    "full_ci_verified": false,
+    "production_readback_verified": false,
+    "writer_authority_changed": false
+  }
+}

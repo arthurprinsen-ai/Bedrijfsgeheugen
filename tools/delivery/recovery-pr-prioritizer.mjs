@@ -56,28 +56,38 @@ function median(values){
 // A Required workflow_dispatch executes on protected main, so querying only
 // head_sha=candidate misses its native recovery run. Use the existing bounded
 // required-test.yml history, but only the exact immutable PR/head title.
-export function mergeExactRecoveryHistory({nativeRuns,requiredHistory,prNumber,headSha}={}){
+export function mergeExactRecoveryHistory({nativeRuns,requiredHistory,prNumber,headSha,candidateBranch,repo}={}){
   if(!Array.isArray(nativeRuns)||!Number.isSafeInteger(prNumber)||prNumber<1||!SHA.test(headSha??'')||
     !Array.isArray(requiredHistory?.workflow_runs)||!Number.isSafeInteger(requiredHistory?.total_count)||
     requiredHistory.total_count<requiredHistory.workflow_runs.length)
     throw new TypeError('RECOVERY_REQUIRED_HISTORY_UNPROVEN');
   const title='Required test PR #'+prNumber+' '+headSha;
-  const merged=new Map();
+  const paths=['.github/workflows/required-test.yml','.github/workflows/required-test.yml@refs/heads/main'];
+  const merged=new Map(),nativeById=new Map(),dispatchIds=new Set();
   for(const r of nativeRuns){
     if(!Number.isSafeInteger(r?.id)||r.id<1||typeof r.name!=='string'||merged.has(r.id))
       throw new TypeError('RECOVERY_NATIVE_RUN_IDENTITY_UNPROVEN');
-    merged.set(r.id,r);
+    merged.set(r.id,r);nativeById.set(r.id,r);
   }
   for(const r of requiredHistory.workflow_runs){
     if(r?.event!=='workflow_dispatch'||r.display_title!==title)continue;
-    if(!Number.isSafeInteger(r.id)||r.id<1||r.head_branch!=='main'||!SHA.test(r.head_sha??'')||
-      !['Required test',title].includes(r.name)||
-      !['.github/workflows/required-test.yml','.github/workflows/required-test.yml@refs/heads/main'].includes(r.path)||
+    const native=nativeById.get(r.id);
+    // Candidate-branch dispatches must be independently present in the exact-head
+    // endpoint with the same provider identity and immutable candidate identity.
+    // Main dispatches preserve the original trusted workflow-history contract.
+    const exactNativeDispatch=typeof candidateBranch==='string'&&candidateBranch.length>0&&candidateBranch!=='main'&&
+      typeof repo==='string'&&repo.length>0&&r.head_branch===candidateBranch&&r.head_sha===headSha&&
+      r.repository?.full_name===repo&&r.head_repository?.full_name===repo&&
+      native?.event==='workflow_dispatch'&&native.head_branch===candidateBranch&&native.head_sha===headSha&&
+      native.display_title===title&&['Required test',title].includes(native.name)&&paths.includes(native.path)&&
+      native.repository?.full_name===repo&&native.head_repository?.full_name===repo;
+    if(!Number.isSafeInteger(r.id)||r.id<1||dispatchIds.has(r.id)||
+      (r.head_branch!=='main'&&!exactNativeDispatch)||!SHA.test(r.head_sha??'')||
+      !['Required test',title].includes(r.name)||!paths.includes(r.path)||
       ![...ACTIVE,'completed'].includes(r.status)||!Number.isFinite(Date.parse(r.created_at??''))||
       !Number.isFinite(Date.parse(r.updated_at??'')))
       throw new TypeError('RECOVERY_DISPATCH_IDENTITY_UNPROVEN');
-    // Keep an active run authoritative even if the bounded and head endpoints
-    // observed different states for the same provider identity.
+    dispatchIds.add(r.id);
     const existing=merged.get(r.id);
     if(existing&&ACTIVE.has(existing.status)&&!ACTIVE.has(r.status))continue;
     merged.set(r.id,{id:r.id,name:'Required test',status:r.status,conclusion:r.conclusion,
