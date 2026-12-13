@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

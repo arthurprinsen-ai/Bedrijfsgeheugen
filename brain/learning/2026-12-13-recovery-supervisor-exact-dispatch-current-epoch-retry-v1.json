@@ -12,13 +12,13 @@
   "prevention": "Reuse trusted Required workflow history by exact PR and candidate SHA; require current main/base/lease/ancestry identity before metadata-only retry. Preserve original owner, bounded dispatch, actual Required, CodeQL, independent review, and terminal production proof. Shared blocker remains open.",
   "evaluation": {
     "historical_replay": [
-      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
     ],
     "shadow": [
-      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
     ],
     "canary": [
-      "tests/delivery-recovery-pr-prioritizer.test.mjs"
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
     ]
   },
   "evidence": {
@@ -34,6 +34,9 @@
       6299
     ],
     "production_readback_verified": false,
-    "writer_authority_changed": false
+    "writer_authority_changed": false,
+    "admission_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49091833534/job/151009879511",
+    "admission_error": "LEARNING_EVALUATION_TEST_PATH_INVALID:historical_replay:tests/delivery-recovery-pr-prioritizer.test.mjs",
+    "admission_repair": "Moved the six focused tests into the required canonical brain test namespace; original ranking tests restored exactly and both suites run in the existing supervisor."
   }
 }
