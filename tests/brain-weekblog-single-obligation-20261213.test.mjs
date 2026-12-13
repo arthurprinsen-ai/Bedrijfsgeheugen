@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import {inspectWeekblogInventory,prepareWeekblogBundle,weekblogObligation} from '../scripts/brain/preflight-weekblog-candidate.mjs';
@@ -68,4 +69,22 @@ test('workflow checks existing obligation before AI and both branch/PR writes, p
   assert.match(w,/--title "Weekblog candidate: \$SLUG"/);
   assert.match(w,/createWriterCandidate/);assert.match(w,/group: repo-schrijven/);
   assert.doesNotMatch(w,/gh pr merge|git push origin HEAD:main|git push --force/);
+});
+
+test('material hashing rejects missing files, directories and final-component symlinks without emitting records',t=>{
+  for(const kind of ['missing','directory','symlink']){
+    const f=fixture(t),article=path.join(f.rootDir,f.materialPaths[0]);
+    fs.unlinkSync(article);
+    if(kind==='directory')fs.mkdirSync(article);
+    if(kind==='symlink')fs.symlinkSync(path.join(f.rootDir,'blog/index.html'),article);
+    assert.throws(()=>prepareWeekblogBundle(f),/MATERIAL_FILE_INVALID/);
+    assert.equal(fs.existsSync(path.join(f.rootDir,'brain')),false);
+  }
+});
+test('material digest matches bytes from the checked file descriptor',t=>{
+  const f=fixture(t),plan=prepareWeekblogBundle(f);
+  const proof=evaluateMaterialWritebackClosure({changedPaths:plan.changedPaths,rootDir:f.rootDir});
+  const record=JSON.parse(fs.readFileSync(path.join(f.rootDir,proof.evidence.brain_learning[0]),'utf8'));
+  const original=fs.readFileSync(path.join(f.rootDir,f.materialPaths[0]));
+  assert.equal(record.evidence.material_sha256[f.materialPaths[0]],createHash('sha256').update(original).digest('hex'));
 });

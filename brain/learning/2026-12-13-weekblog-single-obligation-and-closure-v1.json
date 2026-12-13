@@ -32,9 +32,11 @@
     ],
     "historical_missing_bundle_pr": 6267,
     "native_recovery_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49109126687/job/151064584267",
-    "tests_passed": 12,
+    "tests_passed": 14,
     "shell_blocks_validated": 11,
     "production_readback_verified": false,
-    "writer_authority_changed": false
+    "writer_authority_changed": false,
+    "security_review": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6420#discussion_r4904012767",
+    "security_correction": "Open once with no-follow and nonblocking flags, inspect and hash the same descriptor, always close it. Missing files, directories and final-component symlinks fail closed. Native CodeQL re-evaluation pending."
   }
 }

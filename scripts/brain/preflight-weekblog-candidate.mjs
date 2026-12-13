@@ -61,8 +61,18 @@ export function prepareWeekblogBundle({slug,baseSha,runId,runAttempt,date,pageId
   const material=[...materialPaths].sort();
   const digests=Object.fromEntries(material.map(p=>{
     const f=path.join(rootDir,p);
-    if(!fs.lstatSync(f).isFile())throw Error('WEEKBLOG_MATERIAL_FILE_INVALID:'+p);
-    return [p,hash(fs.readFileSync(f))];
+    // Inspect and read the same opened descriptor, not two path lookups.
+    // Reject final-component symlinks and avoid blocking on a FIFO.
+    let fd;
+    try {
+      fd=fs.openSync(f,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+      if(!fs.fstatSync(fd).isFile())throw Error('not a regular file');
+      return [p,hash(fs.readFileSync(fd))];
+    } catch (error) {
+      throw Error('WEEKBLOG_MATERIAL_FILE_INVALID:'+p,{cause:error});
+    } finally {
+      if(fd!==undefined)fs.closeSync(fd);
+    }
   }));
   const stem=date+'-weekblog-'+slug+'-'+runId+'-'+runAttempt;
   const learning='brain/learning/'+stem+'.json',doc='docs/changes/'+stem+'.md',ledger='docs/development-ledger-events/'+stem+'.md';
