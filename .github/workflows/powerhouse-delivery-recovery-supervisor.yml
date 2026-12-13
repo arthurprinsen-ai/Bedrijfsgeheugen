@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs tests/brain-recovery-complete-compare-20261213.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -485,16 +485,27 @@ jobs:
                    ! candidate_diff="$(gh api "repos/$repo/compare/$merge_base...$head")"; then
                   echo "::warning::MAIN_SYNC_COMPARE_UNAVAILABLE:PR#$number"; continue
                 fi
+                # Independently validate the provider's path-record shape before
+                # reconstructing the complete inventory. Retain rename origins.
                 for diff in "$main_diff" "$candidate_diff"; do
-                  if ! jq -e --arg base "$merge_base" '.status=="ahead" and .behind_by==0 and .merge_base_commit.sha==$base and (.files | type=="array" and length<300 and all(.[]; (.filename|type=="string" and length>0)))' <<<"$diff" >/dev/null; then
+                  if ! jq -e --arg base "$merge_base" '.status=="ahead" and .behind_by==0 and .base_commit.sha==$base and .merge_base_commit.sha==$base and (.files | type=="array" and length<=300 and all(.[]; (.filename|type=="string" and length>0) and (.previous_filename==null or (.previous_filename|type=="string" and length>0))))' <<<"$diff" >/dev/null; then
                     echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue 2
                   fi
                 done
-                if ! jq -e '.files | length>0' <<<"$candidate_diff" >/dev/null; then
+                if ! main_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$refresh_main_sha" <<<"$main_diff")" ||
+                   ! candidate_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$head" <<<"$candidate_diff")"; then
+                  echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue
+                fi
+                if [ -z "$candidate_paths" ] || [ -z "$main_paths" ]; then
                   echo "::warning::MAIN_SYNC_CANDIDATE_EMPTY:PR#$number"; continue
                 fi
-                main_paths="$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$main_diff")"
-                candidate_paths="$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$candidate_diff")"
+                # Preserve the narrower existing final-catchup exception: capped
+                # provider data is still ineligible for that special policy.
+                if [ "$drift_count" -ge "$MAX_MAIN_DRIFT_REFRESHES" ] &&
+                   { ! jq -e '.files | length<300' <<<"$main_diff" >/dev/null ||
+                     ! jq -e '.files | length<300' <<<"$candidate_diff" >/dev/null; }; then
+                  echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue
+                fi
                 path_overlap="$(comm -12 <(printf '%s\n' "$main_paths" | sed '/^$/d' | sort -u) <(printf '%s\n' "$candidate_paths" | sed '/^$/d' | sort -u) || true)"
                 if [ -n "$path_overlap" ]; then
                   echo "::warning::PR#$number main refresh has path overlap and requires reconciliation; automatic refresh forbidden."
