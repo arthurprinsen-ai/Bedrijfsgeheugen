@@ -48,11 +48,11 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -300,9 +300,26 @@ jobs:
             mergeable="$(gh api "repos/$repo/pulls/$number" --jq '.mergeable')"
             refresh_main_sha="$(gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha')"
             compare_json="$(gh api "repos/$repo/compare/$refresh_main_sha...$head" 2>/dev/null || echo '{}')"
-            behind_by="$(jq -r '.behind_by // 0' <<<"$compare_json")"
+            behind_by="$(jq -r '.behind_by // -1' <<<"$compare_json")"
             merge_base="$(jq -r '.merge_base_commit.sha // empty' <<<"$compare_json")"
             runs="$(gh api "repos/$repo/actions/runs?head_sha=$head&per_page=100" --jq '.workflow_runs | map({id,name,status,conclusion,created_at,updated_at,run_started_at})')"
+            # Reuse the bounded trusted Required history already fetched for ordering.
+            # Recovery dispatches run on main and are absent from candidate-head queries.
+            printf '%s' "$runs" > /tmp/recovery-native-head-runs.json
+            if ! runs="$(node --input-type=module - "$number" "$head" <<'NODE'
+          import fs from 'node:fs';
+          import {mergeExactRecoveryHistory} from './tools/delivery/recovery-pr-prioritizer.mjs';
+          const [number,head]=process.argv.slice(2);
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          process.stdout.write(JSON.stringify(mergeExactRecoveryHistory({
+            nativeRuns:read('/tmp/recovery-native-head-runs.json'),
+            requiredHistory:read('/tmp/recovery-required-runs.json'),
+            prNumber:Number(number),headSha:head})));
+          NODE
+            )"; then
+              echo "::warning::PR#$number EXACT_REQUIRED_RECOVERY_HISTORY_UNPROVEN: no automatic recovery on an incomplete observation."
+              continue
+            fi
             exact_terminal_owner_refresh=false
             # Only the existing terminal delivery owner may refresh a failed stale candidate.
             if [ "$(sed -n 's/^Writer-Lease-State: //p' <<<"$body" | tail -n1)" = TERMINAL_DELIVERY ] &&
@@ -403,7 +420,22 @@ jobs:
                 fi
                 pr_updated_epoch="$(date -u -d "$updated" +%s 2>/dev/null || echo 0)"
                 required_updated_epoch="$(date -u -d "$latest_required_updated" +%s 2>/dev/null || echo 0)"
-                if [ "$admission_failed" -gt 0 ] && [ "$pr_updated_epoch" -gt "$required_updated_epoch" ]; then
+                if ! [[ "$pr_updated_epoch" =~ ^[0-9]+$ && "$required_updated_epoch" =~ ^[0-9]+$ ]] ||
+                   [ "$admission_failed" -le 0 ] || [ "$required_updated_epoch" -le 0 ] ||
+                   [ "$pr_updated_epoch" -le "$required_updated_epoch" ]; then
+                  echo "::notice::PR#$number failed gate has no newer metadata-only correction; no automatic retry."
+                  continue
+                fi
+                # A changed updated_at alone does not repair a stale terminal lease.
+                # Preserve the existing same-lineage refresh path and mandatory gates.
+                lease_epoch="$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)"
+                retry_guard="$(node --input-type=module - "$head" "$base" "$refresh_main_sha" "$merge_base" "$behind_by" "$lease_state" "$lease_head" "$lease_epoch" "$admission_failed" "$updated" "$latest_required_updated" <<'NODE'
+          import {evaluateMetadataAdmissionRetry} from './tools/delivery/recovery-pr-prioritizer.mjs';
+          const [headSha,baseSha,currentMainSha,mergeBaseSha,behind,leaseState,leaseHead,leaseEpoch,failed,prUpdatedAt,requiredUpdatedAt]=process.argv.slice(2);
+          process.stdout.write(JSON.stringify(evaluateMetadataAdmissionRetry({headSha,baseSha,currentMainSha,mergeBaseSha,behindBy:Number(behind),leaseState,leaseHead,leaseEpoch,admissionFailed:Number(failed)>0,prUpdatedAt,requiredUpdatedAt})));
+          NODE
+                )"
+                if jq -e '.allowed == true' <<<"$retry_guard" >/dev/null; then
                   active="$(active_for_pr required-test.yml)"
                   if [ "$active" -eq 0 ]; then
                     echo "::notice::PR#$number metadata changed after failed admission; redispatching exact-head Required once."
@@ -415,7 +447,7 @@ jobs:
                     echo "::notice::PR#$number corrected metadata already has an active Required; duplicate redispatch suppressed."
                   fi
                 else
-                  echo "::notice::PR#$number failed gate has no newer metadata-only correction; no automatic retry."
+                  echo "::notice::PR#$number failed gate retry deferred: $(jq -r .reason <<<"$retry_guard"); no automatic retry."
                 fi
                 ;;
               LONG_RUNNING_OBSERVE)
@@ -748,7 +780,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install pinned PostgreSQL driver for lease control
