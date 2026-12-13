@@ -485,6 +485,13 @@ jobs:
                    ! candidate_diff="$(gh api "repos/$repo/compare/$merge_base...$head")"; then
                   echo "::warning::MAIN_SYNC_COMPARE_UNAVAILABLE:PR#$number"; continue
                 fi
+                # Independently validate the provider's path-record shape before
+                # reconstructing the complete inventory. Retain rename origins.
+                for diff in "$main_diff" "$candidate_diff"; do
+                  if ! jq -e --arg base "$merge_base" '.status=="ahead" and .behind_by==0 and .base_commit.sha==$base and .merge_base_commit.sha==$base and (.files | type=="array" and length<=300 and all(.[]; (.filename|type=="string" and length>0) and (.previous_filename==null or (.previous_filename|type=="string" and length>0))))' <<<"$diff" >/dev/null; then
+                    echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue 2
+                  fi
+                done
                 if ! main_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$refresh_main_sha" <<<"$main_diff")" ||
                    ! candidate_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$head" <<<"$candidate_diff")"; then
                   echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue
