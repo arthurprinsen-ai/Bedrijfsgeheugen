@@ -69,3 +69,42 @@ test('original timestamp predicate remains a real first gate before the stricter
   assert.match(section,/required_updated_epoch" -le 0/);
   assert.match(section,/failed gate has no newer metadata-only correction; no automatic retry\./);
 });
+
+const nativeRepo='arthurprinsen-ai/Bedrijfsgeheugen';
+const nativeFixtures=[
+  {number:6416,id:48984924277,sha:'f6ff71dbe31eac909693900d636ae81d9b2393ee',branch:'brain/writer-certification-reconcile/48970256657-1',conclusion:'failure'},
+  {number:6407,id:48808407106,sha:'33d52a56f0d94e8e202315201b035ceda942fa8b',branch:'automation/powerhouse-blog-2026-12-11',conclusion:'success'}
+];
+for(const f of nativeFixtures){
+  const row=dispatch(f.number,f.sha,{id:f.id,head_branch:f.branch,head_sha:f.sha,
+    name:'Required test PR #'+f.number+' '+f.sha,conclusion:f.conclusion,
+    repository:{full_name:nativeRepo},head_repository:{full_name:nativeRepo}});
+  const args={nativeRuns:[row],requiredHistory:history([row]),prNumber:f.number,
+    headSha:f.sha,candidateBranch:f.branch,repo:nativeRepo};
+  test('native candidate-branch dispatch exact identity '+f.number,()=>{
+    const result=mergeExactRecoveryHistory(args);
+    assert.equal(result.length,1);assert.equal(result[0].id,f.id);
+    assert.equal(result[0].conclusion,f.conclusion);
+  });
+  test('candidate-branch dispatch rejects missing or mismatched native identity '+f.number,()=>{
+    for(const override of [
+      {nativeRuns:[]},{candidateBranch:'other'},
+      {nativeRuns:[{...row,id:f.id+1}]},
+      {nativeRuns:[{...row,head_sha:B}]},
+      {nativeRuns:[{...row,head_branch:'other'}]},
+      {nativeRuns:[{...row,display_title:'Required test PR #1 '+f.sha}]},
+      {nativeRuns:[{...row,path:'.github/workflows/other.yml'}]},
+      {nativeRuns:[{...row,head_repository:{full_name:'other/repo'}}]},
+      {requiredHistory:history([{...row,head_repository:{full_name:'other/repo'}}])},
+      {requiredHistory:history([row,row])}
+    ])assert.throws(()=>mergeExactRecoveryHistory({...args,...override}),/DISPATCH_IDENTITY_UNPROVEN/);
+  });
+  test('candidate-branch active native observation wins over completed history '+f.number,()=>{
+    assert.equal(mergeExactRecoveryHistory({...args,nativeRuns:[{...row,status:'in_progress',conclusion:null}]})[0].status,'in_progress');
+  });
+}
+test('supervisor passes candidate branch, repo and native identity fields to recovery history',()=>{
+  const workflow=fs.readFileSync('.github/workflows/powerhouse-delivery-recovery-supervisor.yml','utf8');
+  assert.ok(workflow.includes('prNumber:Number(number),headSha:head,candidateBranch,repo'));
+  assert.ok(workflow.includes('event,display_title,head_branch,head_sha,path,repository:'));
+});
