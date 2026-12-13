@@ -1,4 +1,5 @@
 import process from 'node:process';
+import { closeLegacyDebris } from '../../tools/delivery/legacy-pr-janitor-owner-guard.mjs';
 
 const repo=process.env.GITHUB_REPOSITORY;
 const token=process.env.GITHUB_TOKEN;
@@ -12,6 +13,19 @@ async function api(path,init={}){
 }
 const obligationId=body=>String(body||'').match(/^Obligation-ID:\s*(\S+)\s*$/mi)?.[1]||null;
 const supersedes=body=>[...String(body||'').matchAll(/^Supersedes:\s*(\d+)\s*$/gmi)].map(m=>Number(m[1]));
+
+async function guardedClose(pr,kind){
+  const result=await closeLegacyDebris(pr,{
+    readPR:n=>api('/pulls/'+n),
+    closePR:n=>api('/pulls/'+n,{method:'PATCH',body:JSON.stringify({state:'closed'}),headers:{'content-type':'application/json'}})
+  });
+  if(result!=='CLOSED'){
+    console.log(`PR_JANITOR_DEFER:#${pr.number}:${result}`);
+    return false;
+  }
+  console.log(`PR_JANITOR_CLOSED_${kind}:#${pr.number}`);
+  return true;
+}
 
 const pulls=[];
 for(let page=1;;page++){
@@ -36,9 +50,7 @@ for(const successor of pulls){
 }
 let closed=0;
 for(const n of safeSuperseded){
-  await api(`/pulls/${n}`,{method:'PATCH',body:JSON.stringify({state:'closed'}),headers:{'content-type':'application/json'}});
-  console.log(`PR_JANITOR_CLOSED_SUPERSEDED:#${n}`);
-  closed++;
+  if(await guardedClose(byNumber.get(n),'SUPERSEDED')) closed++;
 }
 const staleCutoff=Date.now()-30*24*60*60*1000;
 const generated=/^(SEO candidate|Regulatory source candidate|Approved blog candidate|Paginacontrole candidate)\b/i;
@@ -46,8 +58,6 @@ for(const pr of pulls){
   if(safeSuperseded.has(pr.number)) continue;
   if(!generated.test(pr.title||'')) continue;
   if(Date.parse(pr.updated_at||pr.created_at)>=staleCutoff) continue;
-  await api(`/pulls/${pr.number}`,{method:'PATCH',body:JSON.stringify({state:'closed'}),headers:{'content-type':'application/json'}});
-  console.log(`PR_JANITOR_CLOSED_STALE_GENERATED:#${pr.number}`);
-  closed++;
+  if(await guardedClose(pr,'STALE_GENERATED')) closed++;
 }
 console.log(`PR_JANITOR_DONE:open=${pulls.length}:closed=${closed}`);
