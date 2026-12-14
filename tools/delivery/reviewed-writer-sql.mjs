@@ -19,6 +19,9 @@ const readback = `select i.repository,i.generation,i.revision,i.holder,i.pr_numb
 const normalize = sql => sql.trim().replace(/\s+/g,' ');
 const base = new Map(legacy.map(sql=>[normalize(sql),sql]));
 const reviewed = new Map([prewrite,readback,readback+' and r.valid_until>clock_timestamp()'].map(sql=>[normalize(sql),sql]));
+// Accept the existing recovery caller's exact comma spelling, mapped to the
+// same static statement. No general punctuation normalization or SQL widening.
+reviewed.set(normalize(readback.replace('i.obligation,\n i.commit_sha','i.obligation,i.commit_sha')),readback);
 export function bindWriterSql(sql,params,{reviewedConsumer=false}={}) {
  if(typeof sql!=='string'||!Array.isArray(params))throw Error('UNAUTHORIZED_SQL');
  const key=normalize(sql), canonical=base.get(key)??(reviewedConsumer===true?reviewed.get(key):undefined);

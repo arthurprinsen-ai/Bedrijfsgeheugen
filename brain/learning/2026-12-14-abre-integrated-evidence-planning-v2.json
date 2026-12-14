@@ -102,7 +102,15 @@
       "writer_authority_changed": false,
       "production_entrypoint_changed": false,
       "approved_paths_changed": false,
-      "original_cas_reused": true
+      "original_cas_reused": true,
+      "review_correction": {
+        "reviewed_head": "f01b23fe410c51b157411da0245ddef5af2afd38",
+        "finding": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6434#discussion_r4919678425",
+        "exact_recovery_query_mismatch_reproduced": true,
+        "fix": "Explicit exact recovery spelling alias to unchanged canonical SQL; integrated actual recovery caller regression",
+        "new_head_native_ci_verified": false,
+        "production_verified": false
+      }
     }
   }
 }

@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {bindWriterSql} from '../tools/delivery/reviewed-writer-sql.mjs';
+import {createHash} from 'node:crypto';
+import {recoverReviewedPrewrite} from '../tools/delivery/reviewed-cas.mjs';
 const acquire='select token, valid_until from writer_control.acquire($1,$2,$3,$4,$5,$6)';
 const prepare='select generation,revision,state from delivery_control.prepare_prewrite($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)';
 const params=Array.from({length:13},(_,i)=>'parameter-'+(i+1));
@@ -44,4 +46,43 @@ test('only the exact live and recovery readback queries are accepted',()=>{
   assert.throws(()=>bindWriterSql(sql,['arthurprinsen-ai/Bedrijfsgeheugen',3]),/UNAUTHORIZED_SQL/);
  }
  assert.throws(()=>bindWriterSql(readback.replace("r.state='prewrite_pending'","r.state='reserved'"),['repo',3],{reviewedConsumer:true}),/UNAUTHORIZED_SQL/);
+});
+
+test('actual pending-intent recovery reaches independent readback through the reviewed SQL binder',async()=>{
+ const fields={
+  repository:'arthurprinsen-ai/Bedrijfsgeheugen',state:'prewrite_pending',prNumber:123,
+  head:'a'.repeat(40),main:'b'.repeat(40),branch:'fix/original',obligation:'original',
+  holder:'github-actions:12:1',manifestSha256:'c'.repeat(64),generation:3,revision:2,
+  commit:'d'.repeat(40),tree:'e'.repeat(40)
+ };
+ const intent={...fields,intentDigest:createHash('sha256').update(JSON.stringify(fields)).digest('hex')};
+ const row={repository:intent.repository,generation:intent.generation,revision:intent.revision,
+  holder:intent.holder,pr_number:intent.prNumber,head_sha:intent.head,main_sha:intent.main,
+  branch:intent.branch,obligation:intent.obligation,commit_sha:intent.commit,tree_sha:intent.tree,
+  manifest_digest:intent.manifestSha256,intent_digest:intent.intentDigest,evidence_digest:intent.intentDigest,
+  state:intent.state};
+ let queries=0,providerReads=0;
+ const github={
+  readReviewedPR:async()=>{providerReads++;return {open:true,number:intent.prNumber,branch:intent.branch,obligation:intent.obligation,headSha:intent.head,baseSha:intent.main}},
+  readHead:async branch=>{providerReads++;return branch==='main'?intent.main:intent.head},
+  readCommit:async()=>assert.fail('unchanged ref must not request commit')
+ };
+ const authorizedPgQuery=async(sql,params)=>{
+  queries++;
+  assert.throws(()=>bindWriterSql(sql,params),/UNAUTHORIZED_SQL/);
+  const bound=bindWriterSql(sql,params,{reviewedConsumer:true});
+  assert.equal((bound.sql.match(/%s/g)||[]).length,2);
+  assert.deepEqual(bound.params,[intent.repository,intent.generation]);
+  assert.match(bound.sql,/r\.state='prewrite_pending'/);
+  return [row];
+ };
+ const result=await recoverReviewedPrewrite({intent,authorizedPgQuery,github});
+ assert.equal(result.state,'RECOVERY_READBACK_OWNER_REVIEW');
+ assert.equal(result.providerState,'UNCHANGED_HEAD_UNRESOLVED');
+ assert.equal(queries,2);
+ assert.ok(providerReads>0);
+ assert.equal(result.mutationAuthority,false);
+ assert.equal(result.releaseAuthorized,false);
+ assert.equal(result.retryAuthorized,false);
+ assert.equal(result.mergeAuthorized,false);
 });
