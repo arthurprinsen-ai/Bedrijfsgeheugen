@@ -1,3 +1,4 @@
+import { readDeclaredCandidatePaths } from './reviewed-writer-consumer.mjs';
 const SHA=/^[a-f0-9]{40}$/;
 function assertSha(value){if(!SHA.test(value||''))throw Error('INVALID_SHA');return value;}
 // The writer only operates on the canonical repository, never on manifest-defined origins.
@@ -54,7 +55,7 @@ export function createGitHubWriterAdapter({owner,repo,token,fetchImpl=globalThis
      if(p.number!==number||p.head?.repo?.full_name!=='arthurprinsen-ai/Bedrijfsgeheugen'||p.base?.repo?.full_name!=='arthurprinsen-ai/Bedrijfsgeheugen'||p.base?.ref!=='main'||p.state!=='open')throw Error('REVIEWED_PR_NATIVE_IDENTITY_MISMATCH');
      const lines=String(p.body??'').split(/\r?\n/).filter(x=>x.startsWith('Obligation-ID:'));
      if(lines.length!==1||!lines[0].slice(14).trim())throw Error('REVIEWED_PR_OBLIGATION_UNPROVEN');
-     return {number:p.number,branch:p.head.ref,headSha:assertSha(p.head.sha),baseSha:assertSha(p.base.sha),open:true,obligation:lines[0].slice(14).trim()};
+     return {number:p.number,branch:p.head.ref,headSha:assertSha(p.head.sha),baseSha:assertSha(p.base.sha),open:true,obligation:lines[0].slice(14).trim(),declaredPaths:readDeclaredCandidatePaths(p.body)};
    },
    async verifyReviewedAncestor(ancestor,descendant){
      assertSha(ancestor);assertSha(descendant);
