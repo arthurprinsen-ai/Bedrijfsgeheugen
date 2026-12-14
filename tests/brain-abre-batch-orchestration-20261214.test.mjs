@@ -53,3 +53,77 @@ for(const [label,count,pageSizes,duplicate,valid] of [
  const read=async path=>{if(path==='git/ref/heads/main')return {object:{sha:A}};if(path==='pulls?state=open&base=main&per_page=100')return [[a]];if(path==='pulls/1')return a;if(path.includes('/files?'))return pages;if(path.includes('/check-runs?'))return [{total_count:0,check_runs:[]}];if(path.startsWith('compare/'))return {base_commit:{sha:A},behind_by:1};if(path.startsWith('actions/runs?'))return [{total_count:0,workflow_runs:[]}];throw Error(path);};
  const r=await collectRecoveryBatch({repo,main:A,prs:[a],brainPolicy,hygienePolicy,adaptivePolicy,read});assert.equal(r.status,'BATCH_PLANNED');assert.equal(r.openCount,1);assert.equal(r.observedCount,valid?1:0);assert.equal(r.prepared.length,valid?1:0);assert.equal(r.actualMutationBudget,0);assert.equal(r.mutationAuthority,false);if(valid)assert.equal(r.candidates[0].paths.length,count);
 });
+
+// Production run 49351772911: preserve safe, per-candidate evidence gaps without
+// exposing native error strings or increasing the original recovery budget.
+const snapshotRead=(a,b,override)=>async(path,paged,timeout)=>{
+ const supplied=await override(path,paged,timeout);
+ if(supplied!==undefined)return supplied;
+ if(path==='git/ref/heads/main')return {object:{sha:A}};
+ if(path==='pulls?state=open&base=main&per_page=100')return [[a,b]];
+ if(path==='pulls/1'||path==='pulls/2')return path.endsWith('1')?a:b;
+ if(path.includes('/files?'))return [[{filename:path.includes('/1/')?'blog/a/index.html':'supabase/functions/a/index.ts'}]];
+ if(path.includes('/check-runs?'))return [{total_count:0,check_runs:[]}];
+ if(path.startsWith('compare/'))return {base_commit:{sha:A},behind_by:1};
+ if(path.startsWith('actions/runs?'))return [{total_count:0,workflow_runs:[]}];
+ throw Error('unexpected path');
+};
+for(const [label,stage,reason,kind] of [
+ ['before provider failure','PR_BEFORE','PROVIDER_READ_FAILED','before'],
+ ['before head mismatch','PR_BEFORE','PR_IDENTITY_UNPROVEN','identity'],
+ ['scope above limit','PR_BEFORE','PR_SCOPE_UNPROVEN','scope'],
+ ['files pagination invalid','FILES','FILE_PAGES_UNPROVEN','pages'],
+ ['files count mismatch','FILES','FILE_COUNT_UNPROVEN','count'],
+ ['check envelope invalid','CHECKS','ENVELOPE_UNPROVEN','checks'],
+ ['check total mismatch','CHECKS','COUNT_UNPROVEN','checkcount'],
+ ['compare base mismatch','COMPARE','COMPARE_UNPROVEN','compare'],
+ ['after provider failure','PR_AFTER','PROVIDER_READ_FAILED','after'],
+ ['after mergeability drift','PR_AFTER','CANDIDATE_DRIFT','drift'],
+])test('snapshot diagnostic isolation: '+label,async()=>{
+ const a=p(1,B),b=p(2,C);let detailReads=0;const secret='PRIVATE_TOKEN_MUST_NOT_LEAK';
+ const read=snapshotRead(a,b,async path=>{
+  if(path==='pulls/1'){detailReads++;
+   if(kind==='before'||(kind==='after'&&detailReads===2))throw Error(secret+' FILE_COUNT_UNPROVEN');
+   if(kind==='identity')return {...a,head:{...a.head,sha:D}};
+   if(kind==='scope')return {...a,changed_files:101};
+   if(kind==='drift'&&detailReads===2)return {...a,mergeable:false};
+  }
+  if(path.includes('/pulls/1/files?')||path.startsWith('pulls/1/files?')){
+   if(kind==='pages')return [null];
+   if(kind==='count')return [[]];
+  }
+  if(path.startsWith('commits/'+B+'/check-runs?')){
+   if(kind==='checks')return [{total_count:0,check_runs:null}];
+   if(kind==='checkcount')return [{total_count:1,check_runs:[]}];
+  }
+  if(path==='compare/'+A+'...'+B&&kind==='compare')return {base_commit:{sha:D},behind_by:1};
+ });
+ const r=await collectRecoveryBatch({repo,main:A,prs:[a,b],brainPolicy,hygienePolicy,adaptivePolicy,read});
+ assert.equal(r.status,'BATCH_PLANNED');assert.equal(r.observedCount,1);
+ assert.deepEqual(r.snapshotDiagnostics.failedCandidates,[{number:1,stage,reason}]);
+ assert.equal(r.snapshotDiagnostics.observedCount,1);assert.equal(r.snapshotDiagnostics.incompleteCount,1);
+ assert.deepEqual(r.prepared.map(x=>x.number),[2]);assert.equal(r.actualMutationBudget,0);assert.equal(r.mutationAuthority,false);
+ assert.equal(JSON.stringify(r).includes(secret),false);
+});
+test('snapshot diagnostic records queue and final inventory failure without granting authority',async()=>{
+ const a=p(1,B),b=p(2,C);const read=snapshotRead(a,b,async path=>{
+  if(path.startsWith('actions/runs?'))throw Error('SECRET_QUEUE');
+  if(path==='pulls?state=open&base=main&per_page=100')return [[a]];
+ });
+ const r=await collectRecoveryBatch({repo,main:A,prs:[a,b],brainPolicy,hygienePolicy,adaptivePolicy,read});
+ assert.equal(r.status,'INVENTORY_UNPROVEN');assert.equal(r.actualMutationBudget,0);
+ assert.deepEqual(r.snapshotDiagnostics.globalFailures,[{stage:'QUEUE',reason:'PROVIDER_READ_FAILED'},{stage:'INVENTORY_FINAL',reason:'INVENTORY_DRIFT'}]);
+ assert.equal(r.snapshotDiagnostics.observedCount,2);assert.equal(JSON.stringify(r).includes('SECRET_QUEUE'),false);
+});
+test('snapshot diagnostic initial main read fails closed and exposes no provider error text',async()=>{
+ const a=p(1,B);const read=async()=>{throw Error('SECRET_MAIN');};
+ const r=await collectRecoveryBatch({repo,main:A,prs:[a],brainPolicy,hygienePolicy,adaptivePolicy,read});
+ assert.equal(r.status,'INVENTORY_UNPROVEN');assert.equal(r.reason,'MAIN_UNPROVEN');assert.equal(r.actualMutationBudget,0);
+ assert.deepEqual(r.snapshotDiagnostics.globalFailures,[{stage:'MAIN_INITIAL',reason:'PROVIDER_READ_FAILED'}]);assert.equal(JSON.stringify(r).includes('SECRET_MAIN'),false);
+});
+test('snapshot diagnostic fully observed batch has empty failure inventory and unchanged authority',async()=>{
+ const a=p(1,B),b=p(2,C);const read=snapshotRead(a,b,async()=>undefined);
+ const r=await collectRecoveryBatch({repo,main:A,prs:[a,b],brainPolicy,hygienePolicy,adaptivePolicy,read});
+ assert.equal(r.status,'BATCH_PLANNED');assert.deepEqual(r.snapshotDiagnostics.failedCandidates,[]);assert.deepEqual(r.snapshotDiagnostics.globalFailures,[]);
+ assert.equal(r.snapshotDiagnostics.incompleteCount,0);assert.equal(r.observedCount,2);assert.equal(r.actualMutationBudget,0);assert.equal(r.mergeAuthority,false);
+});

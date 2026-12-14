@@ -58,6 +58,32 @@
       "joint_regressions_passed": 106,
       "native_ci_verified_for_new_head": false,
       "production_verified": false
+    },
+    "runtime_snapshot_diagnostics": {
+      "status": "LOCAL_REVIEW_CANDIDATE",
+      "prior_production_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49351772911",
+      "prior_batch_artifact": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49351772911/artifacts/16790917641",
+      "prior_main": "213c1ea1c89c41a49b2e2ad05b1dab100eeff088",
+      "prior_open_count": 25,
+      "prior_observed_count": 3,
+      "prior_incomplete_count": 22,
+      "prior_terminal_closure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49352181500",
+      "fresh_successful_probes": [
+        6299,
+        6370,
+        6421,
+        6418,
+        6412,
+        6335
+      ],
+      "historical_exact_failure_reason": "UNOBSERVED",
+      "proven_observability_gap": "Existing observer discarded candidate and global read failures",
+      "red_reproduced": true,
+      "diagnostic_tests": 13,
+      "joint_regressions_passed": 119,
+      "native_ci_verified_for_new_head": false,
+      "production_verified_for_new_head": false,
+      "mutation_authority_changed": false
     }
   }
 }
