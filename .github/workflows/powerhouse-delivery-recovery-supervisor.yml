@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs tests/brain-recovery-complete-compare-20261213.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs tests/brain-recovery-complete-compare-20261213.test.mjs tests/brain-abre-batch-orchestration-20261214.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -228,6 +228,11 @@ jobs:
             fi
           else
             echo "::warning::RECOVERY_PRIORITY_PROVIDER_READ_FAILED:original-provider-order-preserved"
+          fi
+          # One bounded, read-only ABRE evidence plan. Existing writer/CAS and
+          # single-recovery budget remain authoritative; incomplete proof cannot fan out.
+          if ! node tools/delivery/abre-supervisor-plan.mjs /tmp/open-prs.json .artifacts/powerhouse-abre-batch-plan.json "$repo" "$current_main_sha"; then
+            echo "::warning::ABRE_BATCH_EVIDENCE_UNAVAILABLE"
           fi
           recovered_prs=0
           while read -r pr; do
@@ -716,6 +721,15 @@ jobs:
           name: powerhouse-recovery-drift-evidence
           path: .artifacts/powerhouse-recovery-drift-evidence.json
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Preserve ABRE evidence from the original supervisor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powerhouse-abre-batch-plan
+          path: .artifacts/powerhouse-abre-batch-plan.json
+          if-no-files-found: ignore
           retention-days: 7
 
       - name: Recover merged obligations missing terminal closure
