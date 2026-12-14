@@ -83,22 +83,45 @@
     "source_records_verified_http_200": 4,
     "unchanged_sources": 0,
     "local_regression_replay": "Four deterministic lineage regression cases supplied; native execution pending. No new test success asserted.",
-    "production_verified": false
+    "production_verified": false,
+    "closed_predecessor_reconciliation": {
+      "state": "SOURCE_CANDIDATE_NOT_RELEASED",
+      "observed_predecessor_state": "closed",
+      "observed_predecessor_merged": false,
+      "observed_lease_state": "TERMINAL_DELIVERY",
+      "review": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6431#discussion_r4911458826",
+      "patch_evidence": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6431#issuecomment-7713488316",
+      "tested_main": "b76b368621d52164c238109cf07cd4114ea24460",
+      "red_passed": 21,
+      "red_failed": 1,
+      "green_passed": 22,
+      "green_skipped": 0,
+      "fixture_scope": "SYNTHETIC_OWNER_RETIREMENT_AND_EXACT_IDENTITY",
+      "original_lease_mutated": false,
+      "owner_retirement_proven": false,
+      "production_verified": false
+    }
   },
   "evaluation": {
     "historical_replay": [
-      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs"
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
     ],
     "shadow": [
-      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs"
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
     ],
     "canary": [
-      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs"
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
     ]
   },
   "affected_paths": [
     "data/regulatory-source-state.json",
-    "tests/brain-regulatory-source-successor-6365-20261214.test.mjs"
+    "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+    "tools/delivery/regulatory-owner-terminal-retirement.mjs",
+    "tools/delivery/terminal-migration-identity.mjs",
+    "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
   ],
   "prevention": {
     "exact_source_blob_preserved": true,
@@ -107,5 +130,5 @@
     "original_owner_retirement_required": true,
     "no_source_freshness_regression": true
   },
-  "remaining": "Native CI, independent review, protected promotion and original-owner retirement before a later source update. No live freshness or legal interpretation claim. Later snapshots containing historical EUR-Lex HTTP 202 records cannot overwrite these verified records; use separate original-owner reconciliation."
+  "remaining": "Native CI and independent review, protected promotion and successor terminal evidence, then original-owner retirement of exact closed-unmerged #6365 with actual receipt and independent PR readback. Closed alone is not fulfilled; do not claim original owner retirement from successor closure."
 }
