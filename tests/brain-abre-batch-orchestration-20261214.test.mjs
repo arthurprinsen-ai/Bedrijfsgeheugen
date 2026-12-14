@@ -39,3 +39,17 @@ if(!learningMode||learningMode==='CANARY')test('synthetic canary mode: even a pl
  assert.equal(held.status,'HOLD');assert.equal(held.next,'LIVE_VERIFIED');assert.equal(held.mutationAuthority,false);assert.equal(held.mergeAuthority,false);
  const incomplete=await reduceRecoveryReceipts({scope,receipts:fixture.slice(0,8),verifyReceipt:async()=>true});assert.equal(incomplete.status,'AWAITING_EVIDENCE');assert.equal(incomplete.next,'CLOSED_LOOP');assert.equal(incomplete.mutationAuthority,false);
 });
+
+// Independent Codex review #6430: native pagination may end on a full page.
+for(const [label,count,pageSizes,duplicate,valid] of [
+ ['99 complete',99,[99],false,true],['100 complete without sentinel',100,[100],false,true],
+ ['100 complete with empty sentinel',100,[100,0],false,true],['100 truncated to 99',100,[99],false,false],
+ ['99 over-reported as 100',99,[100],false,false],['100 duplicate filenames',100,[100],true,false],
+ ['100 split into impossible short pages',100,[50,50],false,false],['100 oversized page',100,[101],false,false],
+ ['101 beyond bounded scope',101,[100,1],false,false],['missing file page',100,[],false,false],
+])test('exact file inventory page boundary: '+label,async()=>{
+ const a={...p(1,B),changed_files:count};let index=0;
+ const pages=pageSizes.map(size=>Array.from({length:size},()=>({filename:'blog/fixture-'+(duplicate?0:index++)+'/index.html'})));
+ const read=async path=>{if(path==='git/ref/heads/main')return {object:{sha:A}};if(path==='pulls?state=open&base=main&per_page=100')return [[a]];if(path==='pulls/1')return a;if(path.includes('/files?'))return pages;if(path.includes('/check-runs?'))return [{total_count:0,check_runs:[]}];if(path.startsWith('compare/'))return {base_commit:{sha:A},behind_by:1};if(path.startsWith('actions/runs?'))return [{total_count:0,workflow_runs:[]}];throw Error(path);};
+ const r=await collectRecoveryBatch({repo,main:A,prs:[a],brainPolicy,hygienePolicy,adaptivePolicy,read});assert.equal(r.status,'BATCH_PLANNED');assert.equal(r.openCount,1);assert.equal(r.observedCount,valid?1:0);assert.equal(r.prepared.length,valid?1:0);assert.equal(r.actualMutationBudget,0);assert.equal(r.mutationAuthority,false);if(valid)assert.equal(r.candidates[0].paths.length,count);
+});

@@ -13,6 +13,13 @@ const identity=p=>JSON.stringify([p.number,p.state,p.draft,p.head?.sha,p.head?.r
 const same=(a,b)=>identity(a)===identity(b);
 const ordered=ps=>ps.map(identity).sort();
 function arrays(pages){if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p))||pages.slice(0,-1).some(p=>p.length!==100)||pages.at(-1).length>=100)throw Error('PAGES_UNPROVEN');return pages.flat();}
+// File listings have an independently observed changed_files count; a full final page is valid.
+function countedFileArrays(pages,expectedCount){
+ if(!Number.isSafeInteger(expectedCount)||expectedCount<1||expectedCount>100||!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p)||p.length>100)||pages.slice(0,-1).some(p=>p.length!==100))throw Error('FILE_PAGES_UNPROVEN');
+ const rows=pages.flat();
+ if(rows.length!==expectedCount||rows.some(f=>!f||typeof f.filename!=='string'||!f.filename)||new Set(rows.map(f=>f.filename)).size!==rows.length)throw Error('FILE_COUNT_UNPROVEN');
+ return rows;
+}
 function envelope(pages,key){if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p[key])||!Number.isSafeInteger(p.total_count)||p.total_count!==pages[0].total_count))throw Error('ENVELOPE_UNPROVEN');const a=pages.flatMap(p=>p[key]);if(a.length!==pages[0].total_count||new Set(a.map(x=>x.id)).size!==a.length||a.some(x=>!Number.isSafeInteger(x.id)))throw Error('COUNT_UNPROVEN');return a;}
 export async function collectRecoveryBatch({repo,main,prs,brainPolicy,hygienePolicy,adaptivePolicy,read,deadlineMs=45000,concurrency=4}={}){
  const started=Date.now();const fallback=reason=>({schema:'abre-batch-plan-v2',status:'INVENTORY_UNPROVEN',reason,mode:'EVIDENCE_ONLY',mutationAuthority:false,mergeAuthority:false,actualMutationBudget:0,openCount:Array.isArray(prs)?prs.length:null});
@@ -23,7 +30,7 @@ export async function collectRecoveryBatch({repo,main,prs,brainPolicy,hygienePol
  let next=0;const observations=new Array(prs.length);
  async function worker(){for(;;){const index=next++;if(index>=prs.length)return;const p=prs[index];try{
   const before=await call('pulls/'+p.number);if(!same(p,before)||!Number.isSafeInteger(before.changed_files)||before.changed_files<1||before.changed_files>100)throw Error('PR_IDENTITY_OR_SCOPE_UNPROVEN');
-  const files=arrays(await call('pulls/'+p.number+'/files?per_page=100',true));
+  const files=countedFileArrays(await call('pulls/'+p.number+'/files?per_page=100',true),before.changed_files);
   const checks=envelope(await call('commits/'+p.head.sha+'/check-runs?filter=latest&per_page=100',true),'check_runs');
   const cmp=await call('compare/'+main+'...'+p.head.sha);
   if(cmp.base_commit?.sha!==main||!Number.isSafeInteger(cmp.behind_by)||cmp.behind_by<0)throw Error('COMPARE_UNPROVEN');

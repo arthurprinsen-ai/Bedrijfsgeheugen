@@ -29,7 +29,7 @@
     "historical_supervisor_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49174243179",
     "tested_base": "4cf53e4062207faf7c5298be75c5520665a20b63",
     "node_version": "v24.22.1",
-    "focused_tests_passed": 89,
+    "focused_tests_passed": 106,
     "native_ci_verified": false,
     "production_readback_verified": false,
     "root_equivalence_proven": false,
@@ -48,6 +48,16 @@
       "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
       "tests/brain-recovery-complete-compare-20261213.test.mjs"
     ],
-    "shadow_canary_scope": "LOCAL_SYNTHETIC_FIXTURES_ONLY_NOT_PRODUCTION"
+    "shadow_canary_scope": "LOCAL_SYNTHETIC_FIXTURES_ONLY_NOT_PRODUCTION",
+    "review_boundary_fix": {
+      "reviewed_head": "3b9e6fbd46466c265fc69a91cbcc7858a733cd0d",
+      "finding": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6430#discussion_r4906907831",
+      "root_cause": "Full final file page rejected despite independently observed exact changed_files count",
+      "reproduction_failed_before_fix": true,
+      "boundary_cases": 10,
+      "joint_regressions_passed": 106,
+      "native_ci_verified_for_new_head": false,
+      "production_verified": false
+    }
   }
 }
