@@ -542,3 +542,9 @@
   to = "/zorg-software-koppelen"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/ai-modelwijzer.html"
+  to = "/ai-modelwijzer"
+  status = 301
+  force = true
