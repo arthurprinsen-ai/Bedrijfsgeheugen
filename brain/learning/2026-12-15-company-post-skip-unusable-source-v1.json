@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-post-unusable-source-repicked|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "REJECTED_SOURCE_REPICKED_EVERY_RUN",
+    "scope": "COMPANY_LINKEDIN_SOURCE_SELECTION",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "The diagnostic from PR 6445 showed the model returned a 38 word note instead of a post: the supplied Euronews article about EU-China trade does not substantiate an entrepreneur problem. Two source-backed recommendations on that article (topic Geopolitiek, priority 99) win every company pick because source-backed rows get +500. When the editorial gate rejected the result the recommendation stayed suggested, so every run picked it again and failed identically since 10:24 UTC. The earlier reasoning effort hypothesis (PR 6441) was wrong.",
+  "prevention": "After the first draft and the revision both fail the editorial gate, the recommendation is set to skipped (fail-open) so the next run picks another source. The gate is unchanged and a failing draft is never accepted. Upstream, the source-backed generator should not offer news without a small-business angle; that stays open.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-post-skip-unusable-source-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "rejected_text_words": 38,
+    "repeated_failures_before_fix": 4,
+    "next_natural_run_verified": false
+  }
+}
