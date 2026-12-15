@@ -3660,6 +3660,10 @@
     {
       "name": "powerhouse_agent_team_registry_v1",
       "version": "20261215120000"
+    },
+    {
+      "name": "powerhouse_external_signal_feeds_v1",
+      "version": "20261215140000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
