@@ -5,6 +5,9 @@
    van links alleen het pad, van formulieren nooit de ingevulde waarden.
    Met toestemming gaan dezelfde gebeurtenissen ook naar GA4. */
 (function(){
+  /* Automation (15 dec 2026): browsers driven by WebDriver (monitors, crawlers with a real Chrome UA) are not visitors; measuring them
+     polluted the baseline (4.7k single-page sessions, ~47 with 2+ pages). Measure nothing for them. */
+  try{if(navigator.webdriver===true)return;}catch(e){}
   if(window.__bgMeting)return;window.__bgMeting=true;
   /* Bezwaar zonder cookie: stuurt de browser Do Not Track of Global Privacy Control, dan meten we niets (privacyverklaring). */
   try{if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.msDoNotTrack==='1')return;}catch(e){}
