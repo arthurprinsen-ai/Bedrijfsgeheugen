@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-live-audit-fixes|20261215-v1",
+  "root_cause":"A live crawl of all 312 sitemap URLs found nine sector landing pages sharing one H1 and eight Dutch AI-model pages whose language switch pointed to /en/<slug> URLs that return 404. Titles (64) and descriptions (37) also exceed typical search-result display lengths.",
+  "prevention_rule":"Run tools/content-growth/live-seo-audit.mjs daily against production. Every landing page needs a unique H1 naming its topic. A language switch must never point to a URL without a page: add the English peer or a non-forced redirect. Fix in source, not generated output.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-audit-fixes-20261215.test.mjs"],"shadow":["tests/brain-seo-audit-fixes-20261215.test.mjs"],"canary":["tests/brain-seo-audit-fixes-20261215.test.mjs"]},
+  "evidence":{"crawl":"312 sitemap URLs, all HTTP 200 on 2026-12-15","broken_internal_links":8,"duplicate_h1_pages":9,"title_over_60":64,"description_over_160":37,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}
