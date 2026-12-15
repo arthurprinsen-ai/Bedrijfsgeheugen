@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|delivery|open-pr-backlog-cleanup|20261215-v1",
+  "root_cause":"Bot candidates (regulatory snapshots, weekblogs, daily blogs) and leased fix PRs piled up to 26 open PRs because candidates conflicted with moving main and leased PRs ran out of drift refreshes. A plain update-branch on a leased PR changed its head and failed admission with TERMINAL_CANDIDATE_MUTATED_WITHOUT_LEASE_TRANSITION.",
+  "prevention_rule":"Close stale unleased candidates with a reason; for leased PRs behind main use a main-sync merge and rebind Writer-Lease-Head from a file, then rerun Required and merge on exact-head green. Reset the Supabase preview branch for duplicate migration errors. Never claim live from a merge alone; read release.json.",
+  "compiler":{"failure_class":"RECOVERY","scope":"GITHUB","machine_enforceable":false,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-open-pr-backlog-cleanup-20261215.test.mjs"],"shadow":["tests/brain-open-pr-backlog-cleanup-20261215.test.mjs"],"canary":["tests/brain-open-pr-backlog-cleanup-20261215.test.mjs"]},
+  "evidence":{"open_prs_before":26,"open_prs_after":0,"production_readback":"release.json commit_ref a861732ae3739351c11d612a2c64eaf359a6c8fb at 2026-12-15T08:58:11Z","merged":[6434,6313,6335,6279,6288,6435,6436]},
+  "terminal_success":false
+}
