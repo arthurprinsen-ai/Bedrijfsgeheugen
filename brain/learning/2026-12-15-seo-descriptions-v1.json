@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-descriptions|20261215-v1",
+  "root_cause":"Eleven landing pages carried meta descriptions of 161 to 166 characters, so search results cut the end of the promise and the call to action.",
+  "prevention_rule":"A meta description is between 70 and 160 characters. Rewrite it in the source file and add the English cache entry in config/bg-static-i18n-en.d.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":4,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-descriptions-20261215.test.mjs"],"shadow":["tests/brain-seo-descriptions-20261215.test.mjs"],"canary":["tests/brain-seo-descriptions-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","description_over_160_before":38,"source_pages_fixed":11,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}
