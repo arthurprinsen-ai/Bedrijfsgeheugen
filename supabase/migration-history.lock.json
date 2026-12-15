@@ -3656,6 +3656,10 @@
     {
       "name": "openai_gpt5_mini_shutdown_successor_v1",
       "version": "20261215100000"
+    },
+    {
+      "name": "powerhouse_agent_team_registry_v1",
+      "version": "20261215120000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
