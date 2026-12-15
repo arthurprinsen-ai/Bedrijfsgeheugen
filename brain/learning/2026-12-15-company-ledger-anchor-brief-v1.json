@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-news-vs-ledger-brief-conflict|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_BRIEF_CONFLICT_NEWS_SOURCE_VS_LEDGER_TOPIC",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "Five prompt fixes did not stop the 20 word 'no source' note. The day's linkedin_company recommendation carries a geopolitical news source (EU trade measures, source_backed_market_problem, skipped as unusable) or a growth play, while the editorial text demands a ledger topic. The model receives two conflicting source orders and refuses.",
+  "prevention": "For linkedin_company the orchestrator now picks the first entrepreneur_problem_sources signal whose topic is not in recent_company_posts and puts it in the recommendation view sent to the model as the source anchor. Stored recommendation and delivery evidence are unchanged; the editorial gate is unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-ledger-anchor-brief-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "gsc_28d_clicks": 0,
+    "next_natural_run_verified": false
+  }
+}

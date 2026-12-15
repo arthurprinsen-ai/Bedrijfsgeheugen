@@ -984,6 +984,27 @@ Deno.serve(async (req) => {
         // No context is better than fictional context; never bypass original personal source gate.
       }
     }
+    // 15 dec 2026: the day's source-backed recommendation can be plain news (e.g. EU trade measures)
+    // with no SME problem, while the brief asks for a ledger topic. Two conflicting orders made the model
+    // answer with a 'no source' note on every run. For the company page the model now gets ONE coherent
+    // brief: the first ledger signal whose topic is not in recent_company_posts becomes the source anchor.
+    // Model view only: the stored recommendation and its delivery evidence are not changed.
+    let companyLedgerAnchor:any=null;
+    if(pending.channel==='linkedin_company'&&personalEntrepreneurProblemSources.length){
+      const recentJoined=(recentCompanyPosts||[]).join(' ').toLowerCase();
+      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!recentJoined.includes(clean(x.topic_key).toLowerCase()))||null;
+    }
+    const companyRecommendationView=companyLedgerAnchor&&recommendation?{
+      ...recommendation,
+      evidence:{
+        ...(recommendation?.evidence||{}),
+        source_backed:true,source_kind:'entrepreneur_problem_ledger',
+        source_url:companyLedgerAnchor.source_url,source_title:companyLedgerAnchor.topic_key,
+        source_excerpt:companyLedgerAnchor.problem_summary,source_published_at:companyLedgerAnchor.source_published_at,
+        target_audience:'CEO_MT_MKB',
+        replaced_news_source_url:clean((recommendation?.evidence as any)?.source_url)||null
+      }
+    }:recommendation;
     const personalObservational = pending.channel==='linkedin_personal' && personalSource?.evidence?.observational_personal_theme_verified === true;
     const system = pending.channel==='linkedin_personal'
       ? (personalBuilder
@@ -1159,7 +1180,7 @@ Deno.serve(async (req) => {
     stage = 'artifact-ai';
     if(resolvedMira?.kind==='approved_frozen_library_mapping')resolvedMira=bindMiraGrowthExperiment(resolvedMira,{runDate,measured:measuredNextPostTest,creative:creativeExploration});
     const miraContext=resolvedMira?miraResolvedEvidence(resolvedMira):null;
-    const artifactInput={channel:pending.channel,linkedin_document_copy_repair:linkedinDocumentRepair?{failure_code:linkedinDocumentRepair.claim.failure_code,rejected_body:linkedinDocumentRepair.rejected_body,source_id:linkedinDocumentRepair.claim.source_id,source_revision:linkedinDocumentRepair.claim.source_revision}:null,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
+    const artifactInput={channel:pending.channel,linkedin_document_copy_repair:linkedinDocumentRepair?{failure_code:linkedinDocumentRepair.claim.failure_code,rejected_body:linkedinDocumentRepair.rejected_body,source_id:linkedinDocumentRepair.claim.source_id,source_revision:linkedinDocumentRepair.claim.source_revision}:null,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation:companyRecommendationView,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
       editorial_council:editorialCouncil,commercial_feedback:commercialFeedback,verified_brand_content_learnings:verifiedBrandLearnings,measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,tracking_url:companyTrackingUrl,recent_company_posts:pending.channel==='linkedin_company'?recentCompanyPosts.map(x=>x.slice(0,850)).slice(0,15):null,recent_personal_post_patterns:pending.channel==='linkedin_personal'?recentPersonalPosts.map(x=>({opening:x.slice(0,180),ending:x.slice(-180)})).slice(0,12):null,verified_personal_source:pending.channel==='linkedin_personal'?personalSource:null,entrepreneur_problem_sources:problemContextChannel?personalEntrepreneurProblemSources:null,entrepreneur_problem_context_status:problemContextChannel?(personalEntrepreneurProblemSources.length?'SOURCE_CONTEXT_ONLY':'NO_VALID_EXTERNAL_CONTEXT'):null,instagram_media_proof:pending.channel==='instagram_company'?instagramProof:null,active_rules:rules};
     if(pending.channel==='linkedin_personal'){
       // Prevent commercial and brand intelligence from contaminating a verified life story.
