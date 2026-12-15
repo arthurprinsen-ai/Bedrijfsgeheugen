@@ -38,7 +38,8 @@ test('migration re-points only the two raw cron jobs to bg_roep_functie and keep
   assert.ok(!/migration-history/.test(m));
 });
 
-test('migration lock row is not in this PR (reconciliation PR after provider readback)', () => {
+test('migration lock row is recorded after provider readback', () => {
   const lock = readFileSync('supabase/migration-history.lock.json', 'utf8');
-  assert.equal(lock.includes('20261215150000'), false);
+  assert.equal(lock.includes('"version": "20261215150000"'), true);
+  assert.equal(lock.includes('bg_token_gated_generator_crons_v1'), true);
 });
