@@ -41,3 +41,8 @@ test('Mira vision does not use the reasoning effort the successor does not list'
   const source = read('supabase/functions/_shared/mira-openai-vision.mjs');
   assert.doesNotMatch(source, /effort:\s*'minimal'/);
 });
+
+test('predictive forecast requests do not use the reasoning effort the successor does not list', () => {
+  const source = read('supabase/functions/powerhouse-predictive-engine/openai-forecast.mjs');
+  assert.doesNotMatch(source, /effort:\s*'minimal'/);
+});

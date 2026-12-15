@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|ai-provider|openai-gpt-6-1-terra-reasoning-effort-400|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "EXTERNAL_PROVIDER_CONTRACT_CHANGE",
+    "scope": "AI_MODEL_GOVERNANCE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "Original ONE BRAIN provider governance owner (existing brain_ai_governance_registry)",
+  "root_cause": "After the registry moved from gpt-5-mini to gpt-6.1-terra, powerhouse-forecast-calibrator changed from HTTP 404 to HTTP 400 (AI_PROVIDER_REQUEST_FAILED:400). powerhouse-predictive-engine/openai-forecast.mjs still sent reasoning.effort 'minimal' on the Responses API, an effort gpt-6.1-terra does not list. The first fix only grepped the old model id and one known 'minimal' call site (Mira vision), so a second call site stayed.",
+  "prevention": "When a provider replaces a model, grep every request parameter against the successor's documented support (reasoning effort, token parameters), not only the model id. The regression test now fails on any effort:'minimal' in the Mira vision and predictive forecast request builders. Verify with the first natural run per component (bg_gezondheid) before calling the incident closed.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-openai-gpt5-mini-shutdown-successor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "heartbeat_detail": "powerhouse-forecast-calibrator 2026-12-15 09:22:34 UTC AI_PROVIDER_REQUEST_FAILED:400 after registry moved to gpt-6.1-terra",
+    "call_site": "supabase/functions/powerhouse-predictive-engine/openai-forecast.mjs line 34",
+    "next_natural_run_verified": false
+  }
+}
