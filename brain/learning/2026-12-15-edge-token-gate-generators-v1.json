@@ -25,6 +25,9 @@
   "evidence": {
     "functions_gated": 2,
     "cron_jobs_repointed": 2,
-    "next_natural_run_verified": false
+    "next_natural_run_verified": false,
+    "production_readback_verified": true,
+    "unauthenticated_calls_after": "401 on both functions",
+    "cron_commands_after": "bg_roep_functie on both jobs"
   }
 }
