@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|delivery|seo-writer-release-bundle|46514454164|15fcdfec734d5f2d",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "Original SEO writer run 46514454164 created #6288 with an exact one-file material change but without machine metadata and repository closure records. The now-landed canonical compiler was replayed against the original candidate identity to repair the existing non-leased PR.",
+  "evidence": {
+    "writer": "seo-controle",
+    "run_id": "46514454164",
+    "obligation_id": "writer-candidate:2bec25a515690310e9a38fcbd9ebfbb649b5e17a5d8183f915fcdfec734d5f2d",
+    "base_sha": "80d9a5e2f74ba4c1084ab4920db2849d9973b1c8",
+    "rollback_sha": "80d9a5e2f74ba4c1084ab4920db2849d9973b1c8",
+    "candidate_branch": "writer/seo-controle/2bec25a515690310",
+    "material_paths": [
+      "netlify.toml"
+    ],
+    "material_patch_sha256": "3f52fc2e8b44c16a1ce9b61db1cef5e4bc2d09a3035279c570de738b7f4c7e0c",
+    "production_verified": false,
+    "predecessor_head": "018fd3f1c819d2b4881c15b06372d8a56df545b4",
+    "refreshed_head": "16bf32a2f8f8598cd0b9f657e0cfb5f20dd36be5",
+    "refreshed_base_sha": "7dc8399a09a5e434886a9f8190fc7a5f34f4d236",
+    "verified_material_blob_sha": "b1fa8bf89f8d8b90114e09c64a8d6f8188305ea6",
+    "patch_digest_method": "Reconstructed git diff --binary from exact GitHub base and candidate blobs",
+    "repair_authority": "user-authorized Composio candidate repair using canonical compiler; not a new original writer run",
+    "admission_failure_job": 142190634629
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-writer-release-bundle-20261201.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/seo-controle.yml",
+    "netlify.toml"
+  ],
+  "prevention": {
+    "canonical_pr_contract": true,
+    "closure_compiler_required": true,
+    "original_candidate_identity_preserved": true
+  },
+  "remaining": "Fresh exact-head shadow, Required checks, terminal writer lease, protected merge and independent provider readback pending."
+}
