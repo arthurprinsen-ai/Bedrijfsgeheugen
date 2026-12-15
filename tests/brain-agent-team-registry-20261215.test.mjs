@@ -34,8 +34,8 @@ test('views stay service_role only and invoker-secured', () => {
   }
 });
 
-test('migration lock row is reconciled separately after provider readback', () => {
+test('migration lock row is recorded after provider readback', () => {
   const lock = JSON.parse(read('supabase/migration-history.lock.json'));
   const applied = (lock.applied || []).some((entry) => entry.version === '20261215120000');
-  assert.equal(applied, false);
+  assert.equal(applied, true);
 });
