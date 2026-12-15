@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-council-hold-without-anchor|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_COUNCIL_HOLD_IGNORES_PROBLEM_LEDGER",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6453 deployed, runs at 16:50 and 17:14 UTC still ended in a 23-29 word note that no dated, checkable source was supplied, although the ledger holds 94 usable signals and the deployed function carries the new input. The editorial council text for the company channel orders a HOLD without a new factual source anchor from an own new dated source and never names entrepreneur_problem_sources as such an anchor, so the model obeys the HOLD.",
+  "prevention": "The council text names a topic from entrepreneur_problem_sources that is not in recent_company_posts as a valid source anchor. The HOLD without any anchor, the ban on invented customer cases and the editorial gate stay unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-council-problem-anchor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "runs_after_6453_still_meta_note": 2,
+    "usable_signals_in_ledger": 94,
+    "next_natural_run_verified": false
+  }
+}
