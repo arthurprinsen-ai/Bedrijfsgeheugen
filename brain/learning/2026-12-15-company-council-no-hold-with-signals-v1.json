@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-council-hold-with-signals|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_COUNCIL_HOLD_OVERRIDES_FILLED_SIGNALS",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6453 and 6455 the 17:59 UTC run no longer failed on the problem and consequence checks, but still returned a 31 word note that no dated, checkable source was supplied. The council text still orders a HOLD without a new anchor from an own source, and the supporting clause alone does not outweigh it.",
+  "prevention": "The council text states that a filled entrepreneur_problem_sources means no HOLD: pick one topic outside recent_company_posts and write the full post, never a no-source note. The HOLD stays for an empty source list. The editorial gate is unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-council-problem-anchor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_1759_utc_failed_only_on_length": true,
+    "next_natural_run_verified": false
+  }
+}
