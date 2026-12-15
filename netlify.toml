@@ -548,3 +548,53 @@
   to = "/ai-modelwijzer"
   status = 301
   force = true
+
+# SEO audit 2026-12-15: language switch on these Dutch pages links to /en/<slug> which has no English peer yet. Non-forced, so a real English page wins once it is built.
+
+[[redirects]]
+  from = "/en/amazon-ai-modellen"
+  to = "/amazon-ai-modellen/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/chatgpt-vs-claude"
+  to = "/chatgpt-vs-claude/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/chatgpt-vs-gemini"
+  to = "/chatgpt-vs-gemini/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/claude-ai-modellen"
+  to = "/claude-ai-modellen/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/claude-vs-gemini"
+  to = "/claude-vs-gemini/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/gemini-ai-modellen"
+  to = "/gemini-ai-modellen/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/mistral-ai-modellen"
+  to = "/mistral-ai-modellen/"
+  status = 302
+  force = false
+
+[[redirects]]
+  from = "/en/openai-ai-modellen"
+  to = "/openai-ai-modellen/"
+  status = 302
+  force = false
