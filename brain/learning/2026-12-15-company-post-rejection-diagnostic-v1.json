@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-post-contract-failure-unobserved|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "REJECTED_OUTPUT_NOT_OBSERVABLE",
+    "scope": "COMPANY_LINKEDIN_EDITORIAL_GATE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "COMPANY_EDITORIAL_CONTRACT_FAILED (length invalid, no entrepreneur problem, no business consequence) persisted after the reasoning effort change in PR 6441 was deployed at 10:49:30 UTC and failed again at 10:50:08. The rejected text is stored nowhere, so the effort hypothesis could be neither proven nor ruled out. All three codes together fit a body that is almost empty.",
+  "prevention": "A failed editorial gate must say what it rejected. The thrown error now carries word count, character count and the first 120 characters. The gate itself is unchanged and not bypassed. Next failing run shows whether the draft is empty, too short or off-topic before any further change.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-post-rejection-diagnostic-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "failed_after_deploy": true,
+    "next_natural_run_verified": false
+  }
+}
