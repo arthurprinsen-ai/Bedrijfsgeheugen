@@ -15,13 +15,19 @@
       "tests/brain-abre-batch-orchestration-20261214.test.mjs",
       "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs",
       "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
-      "tests/brain-recovery-complete-compare-20261213.test.mjs"
+      "tests/brain-recovery-complete-compare-20261213.test.mjs",
+      "tests/brain-writer-reviewed-consumer.test.mjs",
+      "tests/brain-writer-reviewed-sql.test.mjs"
     ],
     "shadow": [
-      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs",
+      "tests/brain-writer-reviewed-consumer.test.mjs",
+      "tests/brain-writer-reviewed-sql.test.mjs"
     ],
     "canary": [
-      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs",
+      "tests/brain-writer-reviewed-consumer.test.mjs",
+      "tests/brain-writer-reviewed-sql.test.mjs"
     ]
   },
   "evidence": {
@@ -84,6 +90,27 @@
       "native_ci_verified_for_new_head": false,
       "production_verified_for_new_head": false,
       "mutation_authority_changed": false
+    },
+    "reviewed_consumer_integration": {
+      "status": "LOCAL_REVIEW_CANDIDATE",
+      "tested_base": "b76b368621d52164c238109cf07cd4114ea24460",
+      "local_focused_tests_passed": 12,
+      "local_scope": "SYNTHETIC_ISOLATED_CONSUMER_AND_SQL_BINDING",
+      "native_ci_verified": false,
+      "production_verified": false,
+      "provider_slot_adapter_available": false,
+      "writer_authority_changed": false,
+      "production_entrypoint_changed": false,
+      "approved_paths_changed": false,
+      "original_cas_reused": true,
+      "review_correction": {
+        "reviewed_head": "f01b23fe410c51b157411da0245ddef5af2afd38",
+        "finding": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6434#discussion_r4919678425",
+        "exact_recovery_query_mismatch_reproduced": true,
+        "fix": "Explicit exact recovery spelling alias to unchanged canonical SQL; integrated actual recovery caller regression",
+        "new_head_native_ci_verified": false,
+        "production_verified": false
+      }
     }
   }
 }
