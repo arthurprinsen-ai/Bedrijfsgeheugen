@@ -19,7 +19,7 @@ test('no runtime source still requests the shut-down gpt-5-mini model', () => {
   for (const file of RUNTIME_FILES) {
     const source = read(file);
     assert.doesNotMatch(source, /gpt-5-mini/, file + ' still pins the shut-down model');
-    assert.match(source, new RegExp(SUCCESSOR.replace(/\./g, '\\.')), file + ' must name the successor');
+    assert.ok(source.includes(SUCCESSOR), file + ' must name the successor');
   }
 });
 
