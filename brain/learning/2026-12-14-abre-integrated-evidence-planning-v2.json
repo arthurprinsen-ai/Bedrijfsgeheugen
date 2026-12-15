@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-14",
+  "fingerprint": "delivery|predictive-lane-capacity|ghost-aware-fast-ci|20261022-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "Supervisor evaluates an ordered PR backlog serially and has no shared blocker inventory or explicit conflict waves. Historical provider run 49174243179 reports seven lease denials, five repeated drift events and zero CAS requests. These are observations, not proof of equal root causes.",
+  "prevention": "Reuse original Recovery Supervisor, impact policy, conflict contracts and capacity guard for a bounded read-only batch snapshot. Distinguish shared blocker classes from root equivalence. Recheck exact heads and main; unknown scope defers. Keep original writer lease, mandatory checks and serialized mutation budget. Independently validate the nine receipt stages; no synthetic permission or release proof.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs",
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs",
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
+      "tests/brain-recovery-complete-compare-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs"
+    ]
+  },
+  "evidence": {
+    "status": "LOCAL_REVIEW_CANDIDATE",
+    "historical_supervisor_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49174243179",
+    "tested_base": "4cf53e4062207faf7c5298be75c5520665a20b63",
+    "node_version": "v24.22.1",
+    "focused_tests_passed": 106,
+    "native_ci_verified": false,
+    "production_readback_verified": false,
+    "root_equivalence_proven": false,
+    "parallel_writer_execution_proven": false,
+    "receipt_adapters_wired": false,
+    "writer_authority_changed": false,
+    "prior_export_archives_unavailable": true,
+    "checkout_fixture_restored_from_exact_tracked_blob": true,
+    "native_admission_failure": "LEARNING_EVALUATION_TEST_PATH_INVALID",
+    "native_failed_job": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49178365950/job/151285080239",
+    "additional_regression_suite": [
+      "tests/brain-abre-batch-orchestration-20261214.test.mjs",
+      "tests/delivery-powerhouse-supervisor.test.mjs",
+      "tests/delivery-recovery-pr-prioritizer.test.mjs",
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs",
+      "tests/brain-terminal-final-catchup-guard-20261201.test.mjs",
+      "tests/brain-recovery-complete-compare-20261213.test.mjs"
+    ],
+    "shadow_canary_scope": "LOCAL_SYNTHETIC_FIXTURES_ONLY_NOT_PRODUCTION",
+    "review_boundary_fix": {
+      "reviewed_head": "3b9e6fbd46466c265fc69a91cbcc7858a733cd0d",
+      "finding": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6430#discussion_r4906907831",
+      "root_cause": "Full final file page rejected despite independently observed exact changed_files count",
+      "reproduction_failed_before_fix": true,
+      "boundary_cases": 10,
+      "joint_regressions_passed": 106,
+      "native_ci_verified_for_new_head": false,
+      "production_verified": false
+    },
+    "runtime_snapshot_diagnostics": {
+      "status": "LOCAL_REVIEW_CANDIDATE",
+      "prior_production_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49351772911",
+      "prior_batch_artifact": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49351772911/artifacts/16790917641",
+      "prior_main": "213c1ea1c89c41a49b2e2ad05b1dab100eeff088",
+      "prior_open_count": 25,
+      "prior_observed_count": 3,
+      "prior_incomplete_count": 22,
+      "prior_terminal_closure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49352181500",
+      "fresh_successful_probes": [
+        6299,
+        6370,
+        6421,
+        6418,
+        6412,
+        6335
+      ],
+      "historical_exact_failure_reason": "UNOBSERVED",
+      "proven_observability_gap": "Existing observer discarded candidate and global read failures",
+      "red_reproduced": true,
+      "diagnostic_tests": 13,
+      "joint_regressions_passed": 119,
+      "native_ci_verified_for_new_head": false,
+      "production_verified_for_new_head": false,
+      "mutation_authority_changed": false
+    }
+  }
+}

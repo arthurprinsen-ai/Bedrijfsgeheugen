@@ -1,0 +1,42 @@
+{
+  "version": "BOUNDED-AGENT-CONTINUATION-v1",
+  "date": "2026-12-07",
+  "fingerprint": "github|workflow-observation|bounded-single-snapshot|v1",
+  "owner": "existing original Reliability/Continuity owner and protected integration writer",
+  "compiler": {
+    "failure_class": "UNBOUNDED_WORKFLOW_OBSERVATION_WAIT",
+    "machine_enforceable": false,
+    "security_sensitive": false
+  },
+  "root_cause": "The canonical bounded observation policy and planner already existed, but the shared specialist task and continuity skill did not explicitly project the next-action, completed-phase and unchanged-blocker rules. Instructions can be present without evidence that an agent consumed them.",
+  "correction": "Refine the existing fourth inherited task without changing the four-task or fourteen-agent structure. Project the same policy into the existing continuity skill section. Preserve the original obligation, completed phase evidence, matching active run and original owner handoff while advancing one verifiable delta.",
+  "prevention": {
+    "canonical_policy": "brain/policies/powerhouse-agent-continuity-v1.json#fast_continuation_rule",
+    "observation_policy": "brain/policies/powerhouse-agent-continuity-v1.json#workflow_observation_rule",
+    "agent_inheritance": "platform/agents/agent-team.mjs#ORIGINAL_ONE_LOOP_ALL_AGENT_TASKS",
+    "skill_projection": ".agents/skills/powerhouse-continuity/SKILL.md#17-november-2026--p0_original_one_loop_all14_agents_20261117",
+    "authority_change": false,
+    "new_agent_scheduler_queue_or_writer": false,
+    "runtime_enforcement_claim": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-bounded-workflow-observation-v1.test.mjs",
+      "tests/brain-instagram-universal-agent-original-owner-closed-loop-20261117.test.mjs"
+    ],
+    "expected": "Existing observation budgets and failure drilldown remain strict; all fourteen existing specialists retain the same four original obligations and original authority. A completed phase stays completed while an unfinished parent remains open. Active exact-head work is reused and unchanged blockers keep one original handoff.",
+    "instruction_traces": [
+      "completed phase with an unproven downstream consumer outcome",
+      "unchanged active exact-head workflows with independent work available",
+      "unchanged provider hard boundary with an existing original owner handoff"
+    ]
+  },
+  "evidence": {
+    "source_main_sha": "53f486ed5921ba4e7fd899f8e5e069ac5f1ca450",
+    "existing_learning": "brain/learning/2026-10-06-bounded-workflow-observation-v1.json",
+    "existing_planner": "tools/delivery/predictive-controller.mjs#planWorkflowObservation",
+    "limitation": "The planner's repository references are its definition, regression and documentation. This change does not add a runtime caller. Registry inheritance, saved skills, CI and merge are not proof of an executed agent run or production outcome."
+  },
+  "status": "CANDIDATE_UNTIL_PROTECTED_MERGE_AND_APPLICABLE_NATIVE_READBACK",
+  "next_action": "Pass unchanged required gates on the exact candidate head, use the protected original release route, independently verify applicable production agent-registry identity, and let the existing ONE BRAIN/Heartbeat owner record actual instruction use and outcome without closing unrelated obligations."
+}

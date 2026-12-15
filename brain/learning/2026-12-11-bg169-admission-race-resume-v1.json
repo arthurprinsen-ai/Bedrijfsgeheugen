@@ -1,0 +1,74 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-11",
+  "fingerprint": "delivery|bg169|admission-race-pending-read-as-failure|20261211-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "BG169_ADMISSION_PENDING_TREATED_AS_TERMINAL_FAILURE",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "For PR #6394 (head 1145df8a8366bd2521036256f73c0b102b9bbfef, main epoch 4533361e707e98dfddf876e1cfbe3084b997009a) the BG169 handoff in Unified Brain Delivery run 48014485052 (job 147301736788) read required checks at ~07:56:45Z while a fresh exact-head 'hygiene / admission' check run (147301658219, 07:56:26-07:57:01Z) was still in_progress; the 'test' and CodeQL re-runs followed until 08:03:58Z. The terminal guard mapped in_progress to 'not green' and exited 78 with no durable checkpoint, so the BG169 lineage ended without bg169-production-evidence, and native auto-merge then landed the PR at 08:04:05Z outside BG169. Secondary contributor: the payload converted GitHub's transient mergeable=null into false (MERGE_CONFLICT) and the lease body was PATCHed even when it was unchanged.",
+  "evidence": {
+    "issue": 4198,
+    "pr": 6394,
+    "unified_run": 48014485052,
+    "failed_job": 147301736788,
+    "failed_step": "BG169 GitHub-native production transport (exit 78)",
+    "pending_check_run": 147301658219,
+    "native_merge_at": "2026-12-08T08:04:05Z",
+    "bg169_production_evidence_artifact": "absent",
+    "source": "public GitHub REST provider readback (jobs, check-runs, artifacts, timeline); job logs not readable without auth",
+    "candidate_admission_failure": {
+      "pr": 6402,
+      "head": "d60b7652157d83c2ccb263566555d2e0ed5165d8",
+      "run": 48747602776,
+      "job": 149855078688,
+      "observed_at": "2026-12-11T08:45:39.9072255Z",
+      "error": "LEARNING_EVALUATION_TEST_PATH_INVALID:canary:tests/github-delivery-state-machine.test.mjs",
+      "run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776",
+      "job_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776/job/149855078688",
+      "resolution": "Use the existing canonical BG169 regression entry point to execute both original noncanonical delivery-state-machine suites in CANARY. Keep security-sensitive historical replay, shadow and canary requirements. Include separate human-readable documentation under docs/changes/ alongside the development ledger; this additional closure requirement was verified from the repository policy, not from an executed closure failure."
+    }
+  },
+  "fix": "Terminal guard separates pending/missing required checks and unresolved mergeability (TERMINAL_MERGE_ADMISSION_PENDING, exit 75) from failures (BLOCKED_TERMINAL_MERGE, exit 78). The original BG169 step waits a bounded number of attempts on the same obligation + exact head + main epoch, re-checking PR open state, head and main epoch each round, then resumes the existing exact-sha squash merge. If still pending it writes a POWERHOUSE-ASYNC-CHECKPOINT-v1 (bg169-admission-checkpoint artifact) owned by the existing Repository Janitor backlog-promotion-continuation and exits 75 (never green). Lease PATCH is skipped when the body is already current; null mergeability is forwarded as unresolved.",
+  "prevention": [
+    "Pending or missing exact-head Required/admission/CodeQL is a durable wait, never failure and never green.",
+    "A failed check, conflict, behind-main, head drift, epoch drift or canonical successor is never converted into a wait.",
+    "Resume only the same obligation_id + candidate_head_sha + main_epoch_sha via the existing BG169 and Janitor continuation; no second writer, scheduler or merge route.",
+    "Do not re-PATCH an unchanged writer lease; the write itself can retrigger exact-head admission.",
+    "Validate all required learning evaluation paths against the protected canonicalization contract before dispatch. Preserve noncanonical regression suites by executing their unchanged tests through the canonical regression entry point; never relax the validator or skip a required mode. Material delivery changes must include distinct learning, activity ledger and docs/changes or docs/learning evidence."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-bg169-admission-race-resume-20261211.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-bg169-admission-race-resume-20261211.test.mjs",
+      "tests/brain-bg169-squash-transport-20261123.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-bg169-admission-race-resume-20261211.test.mjs",
+      "tests/brain-bg169-terminal-provider-ancestry-20261124.test.mjs"
+    ]
+  },
+  "tests": [
+    "tests/brain-bg169-admission-race-resume-20261211.test.mjs",
+    "tests/brain-bg169-terminal-provider-ancestry-20261124.test.mjs",
+    "tests/brain-bg169-squash-transport-20261123.test.mjs",
+    "tests/github-delivery-state-machine.test.mjs",
+    "tests/github-delivery-state-machine-workflow.test.mjs"
+  ],
+  "skill_targets": [
+    ".agents/skills/powerhouse-delivery-concurrency/SKILL.md"
+  ],
+  "open_evidence": [
+    "protected Required/hygiene/CodeQL on exact candidate head",
+    "protected merge and BG169 production evidence",
+    "next natural BG169 flight with a pending admission resuming to bg169-production-evidence",
+    "terminalizer, ONE BRAIN and skill projection readback"
+  ],
+  "status": "CANDIDATE_PENDING_PROTECTED_CI"
+}
