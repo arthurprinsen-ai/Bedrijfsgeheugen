@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-meta-audit|20261215-v1",
+  "root_cause":"The live SEO audit cut a meta description at the first apostrophe and counted HTML entities as characters, so it reported six descriptions as too short and could mis-size others.",
+  "prevention_rule":"Read meta content with the quote that opens the value and decode entities once, using tools/content-growth/seo-meta-parse.mjs. Keep descriptions between 70 and 160 characters.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":7,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-meta-parse-20261215.test.mjs"],"shadow":["tests/brain-seo-meta-parse-20261215.test.mjs"],"canary":["tests/brain-seo-meta-parse-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","desc_too_short_before":6,"desc_too_short_after":0,"desc_too_long_fixed":4,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}

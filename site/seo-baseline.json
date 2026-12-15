@@ -10,7 +10,7 @@
   "home": {
     "route": "/",
     "title": "Digitalisering mkb | Kennis borgen en automatiseren",
-    "description": "Bedrijfsgeheugen helpt mkb-bedrijven kennis borgen, bedrijfsprocessen automatiseren en AFAS, Exact Online en Microsoft 365 koppelen zonder systemen te vervangen.",
+    "description": "Bedrijfsgeheugen helpt mkb-bedrijven kennis borgen, bedrijfsprocessen automatiseren en AFAS, Exact en Microsoft 365 koppelen zonder systemen te vervangen.",
     "primaryKeyword": "digitalisering mkb",
     "canonical": "https://www.bedrijfsgeheugen.nl/",
     "robots": "index, follow, max-image-preview:large, max-snippet:-1",
