@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-14",
+  "fingerprint": "powerhouse|delivery|regulatory-source-47516432500-successor|20261214-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The original single-path regulatory observation conflicts with later protected delivery and lacks mandatory closure records. The existing original-owner successor route supports exact immutable observations without erasing source provenance.",
+  "evidence": {
+    "state": "CANDIDATE_NOT_RELEASED",
+    "predecessor": 6365,
+    "source_run": 47516432500,
+    "source_job": 145662906669,
+    "source_job_conclusion": "success",
+    "raw_artifact": 15931310969,
+    "artifact_digest": "sha256:2e293e646b8ce264d2975b77cfe187e42c5b8f3a6bce4e89b57c8f56245a02d0",
+    "artifact_expired": false,
+    "artifact_bytes_independently_read": false,
+    "original_head": "795b5bf2a85511cf7e08723ec4951c5b410e61e7",
+    "original_source_blob": "f2b1a7a9e43bccd42b535215d155ce1872284ebd",
+    "original_observation_base": "8cd301e5c4ca5ff3e37ea155b9d06a1bf0ca33a4",
+    "original_observation_base_blob": "7d8b9d671f4eaa86b28128617bc87cfc880e396a",
+    "previous_main_source_blob": "a6d56479158b4497c8e21d318379f10c081cbfd2",
+    "base_sha": "45f52aaffa9dba8fbec3bf5f529fe1accfa34624",
+    "observation_checked_at": "2026-12-05T11:49:49.285576Z",
+    "source_observations": [
+      {
+        "source_id": "eu-ai-act",
+        "checked_at": "2026-12-05T11:49:49.285576Z",
+        "previous_main_checked_at": "2026-09-24T08:23:53.925624Z",
+        "original_previous_sha256": "17725e14a10617f42b358d782edf99feba9672a3018a8c64e974a78b5f0c52f5",
+        "original_base_sha256": "17725e14a10617f42b358d782edf99feba9672a3018a8c64e974a78b5f0c52f5",
+        "current_main_sha256": "17725e14a10617f42b358d782edf99feba9672a3018a8c64e974a78b5f0c52f5",
+        "content_sha256": "ecb7e9fc78bfc6bf5dd13a18951b5f67b4c47a3b3ddbb79d13dccf14ba30723a",
+        "source_record_http_status": 200,
+        "source_record_verified": true,
+        "previous_hash_matches_main": true
+      },
+      {
+        "source_id": "eu-gdpr",
+        "checked_at": "2026-12-05T11:49:49.285576Z",
+        "previous_main_checked_at": "2026-09-24T08:23:53.925624Z",
+        "original_previous_sha256": "e2fdbeba5863df70ff98e8f4042eb41b8277c15751625f64a6a660068433ef57",
+        "original_base_sha256": "e2fdbeba5863df70ff98e8f4042eb41b8277c15751625f64a6a660068433ef57",
+        "current_main_sha256": "e2fdbeba5863df70ff98e8f4042eb41b8277c15751625f64a6a660068433ef57",
+        "content_sha256": "f39166d899377c850657a96ce8398c3a90e0683f2cbaa9b2ca7610d82c50f4c9",
+        "source_record_http_status": 200,
+        "source_record_verified": true,
+        "previous_hash_matches_main": true
+      },
+      {
+        "source_id": "eu-nis2-directive",
+        "checked_at": "2026-12-05T11:49:49.285576Z",
+        "previous_main_checked_at": "2026-09-24T08:23:53.925624Z",
+        "original_previous_sha256": "9e63f50652a9cfc977f575e6f15ffd92a5bfa5f973af9b04a19c24b7faf26f65",
+        "original_base_sha256": "9e63f50652a9cfc977f575e6f15ffd92a5bfa5f973af9b04a19c24b7faf26f65",
+        "current_main_sha256": "9e63f50652a9cfc977f575e6f15ffd92a5bfa5f973af9b04a19c24b7faf26f65",
+        "content_sha256": "418fbe6b8b59abdb1418e50d76e0f3a6a9ce13178e9690af5547351f2085d1e4",
+        "source_record_http_status": 200,
+        "source_record_verified": true,
+        "previous_hash_matches_main": true
+      },
+      {
+        "source_id": "nl-cyberbeveiligingswet",
+        "checked_at": "2026-12-05T11:49:49.285576Z",
+        "previous_main_checked_at": "2026-12-04T04:09:17.268108Z",
+        "original_previous_sha256": "0ffbfd7d61f0a5a66c97703da25b46fa44f2828c1ed4d8d13e2e8b312bf7f245",
+        "original_base_sha256": "0ffbfd7d61f0a5a66c97703da25b46fa44f2828c1ed4d8d13e2e8b312bf7f245",
+        "current_main_sha256": "d44635b3c3c936f079fa852ca5057b76b1c8353699a9f55af6c9572d9d864590",
+        "content_sha256": "ee08292600e872f492abb87134f4afc1918d2eae965b085a69ab1488c6af058e",
+        "source_record_http_status": 200,
+        "source_record_verified": true,
+        "previous_hash_matches_main": false
+      }
+    ],
+    "original_observation_base_hash_verified": true,
+    "monotonic_source_check": true,
+    "source_records_verified_http_200": 4,
+    "unchanged_sources": 0,
+    "local_regression_replay": "Four deterministic lineage regression cases supplied; native execution pending. No new test success asserted.",
+    "production_verified": false,
+    "closed_predecessor_reconciliation": {
+      "state": "SOURCE_CANDIDATE_NOT_RELEASED",
+      "observed_predecessor_state": "closed",
+      "observed_predecessor_merged": false,
+      "observed_lease_state": "TERMINAL_DELIVERY",
+      "review": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6431#discussion_r4911458826",
+      "patch_evidence": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6431#issuecomment-7713488316",
+      "tested_main": "b76b368621d52164c238109cf07cd4114ea24460",
+      "red_passed": 21,
+      "red_failed": 1,
+      "green_passed": 22,
+      "green_skipped": 0,
+      "fixture_scope": "SYNTHETIC_OWNER_RETIREMENT_AND_EXACT_IDENTITY",
+      "original_lease_mutated": false,
+      "owner_retirement_proven": false,
+      "production_verified": false
+    }
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+      "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    "data/regulatory-source-state.json",
+    "tests/brain-regulatory-source-successor-6365-20261214.test.mjs",
+    "tools/delivery/regulatory-owner-terminal-retirement.mjs",
+    "tools/delivery/terminal-migration-identity.mjs",
+    "tests/brain-regulatory-closed-predecessor-recovery.test.mjs"
+  ],
+  "prevention": {
+    "exact_source_blob_preserved": true,
+    "original_lease_untouched": true,
+    "canonical_terminal_closure_required": true,
+    "original_owner_retirement_required": true,
+    "no_source_freshness_regression": true
+  },
+  "remaining": "Native CI and independent review, protected promotion and successor terminal evidence, then original-owner retirement of exact closed-unmerged #6365 with actual receipt and independent PR readback. Closed alone is not fulfilled; do not claim original owner retirement from successor closure."
+}
