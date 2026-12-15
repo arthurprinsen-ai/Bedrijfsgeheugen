@@ -209,3 +209,101 @@ test('genuinely unconsumed newer provider source matures into original BRAIN ref
  assert.equal(report.stages[0].state,'BRAIN_REFRESH_HANDOFF_OVERDUE');
  assert.equal(report.state,'HANDOFF_OVERDUE');
 });
+
+const verifiedObservationFixture=()=>{
+ const ownedPost={tenant_id:'bedrijfsgeheugen',post_id:'synthetic-company-post',
+  external_post_id:'urn:li:share:1000000000000000001',platform:'linkedin',
+  channel_kind:'linkedin_company',published_at:'2000-01-01T08:00:00Z'};
+ const application={tenant_id:'bedrijfsgeheugen',post_id:ownedPost.post_id,
+  application_id:'synthetic-verified-application',learning_id:'synthetic-learning',
+  application_role:'ORIGINAL_EXPERIMENT_VARIANT_PROVIDER_PROVEN',
+  verification_status:'VERIFIED',actual_effect:0};
+ const snapshot={tenant_id:'bedrijfsgeheugen',post_id:ownedPost.post_id,
+  source:'windsor-linkedin-company',data_quality:'PROVIDER_OBSERVED_LINKED',
+  source_event_id:'synthetic-company-observation:2000-01-04',observed_at:'2000-01-04T08:00:00Z',
+  metrics:{impressions:12,provider_organization_urn:'urn:li:organization:'+org,
+   provider_post_urn:ownedPost.external_post_id,
+   independent_proof:'EXACT_CANONICAL_LIVE_PROVEN_AUTHOR_AND_PROVIDER_ACCOUNT'}};
+ const evaluation={tenant_id:'bedrijfsgeheugen',post_id:ownedPost.post_id,
+  evidence:{application_id:application.application_id,source_event_id:snapshot.source_event_id,
+   causal_improvement_verified:false},
+  metric_vector:{metric_scope:'DESCRIPTIVE_EXPOSURE_NOT_CAUSAL_LIFT'}};
+ return {applications:[application],ownedPosts:[ownedPost],snapshots:[snapshot],
+  evaluations:[evaluation],now:new Date('2000-01-06T08:00:00Z')};
+};
+
+test('VERIFIED applications retain their effect while acknowledging the newest exact descriptive receipt',()=>{
+ for(const effect of [0,0.25]){
+  const input=verifiedObservationFixture();
+  input.applications[0].actual_effect=effect;
+  const before=structuredClone(input);
+  const report=evaluateCompanyExperimentHandoffs(input);
+  assert.equal(report.stages[0].state,'EVALUATED_DESCRIPTIVE_NO_CAUSAL_LIFT');
+  assert.equal(report.stages[0].newest_provider_event_evaluated,true);
+  assert.equal(report.evaluated_count,1);
+  assert.equal(report.overdue_count,0);
+  assert.equal(report.causal_improvement_proven,false);
+  assert.deepEqual(input,before);
+ }
+});
+
+test('VERIFIED status cannot replace an exact application, post, tenant and descriptive source receipt',()=>{
+ const original=verifiedObservationFixture().evaluations[0];
+ const invalid=[null,{...original,tenant_id:'another-tenant'},
+  {...original,post_id:'another-post'},
+  {...original,evidence:{...original.evidence,application_id:'another-application'}},
+  {...original,evidence:{...original.evidence,source_event_id:'another-event'}},
+  {...original,evidence:{...original.evidence,causal_improvement_verified:true}},
+  {...original,metric_vector:{metric_scope:'CAUSAL_LIFT'}}];
+ for(const receipt of invalid){
+  const input=verifiedObservationFixture();
+  input.evaluations=receipt?[receipt]:[];
+  const report=evaluateCompanyExperimentHandoffs(input);
+  assert.equal(report.stages[0].state,'BRAIN_EVALUATION_HANDOFF_OVERDUE');
+  assert.equal(report.evaluated_count,0);
+  assert.equal(report.causal_improvement_proven,false);
+ }
+});
+
+test('VERIFIED receipt still requires authentic company provider metrics inside the original observation window',()=>{
+ const original=verifiedObservationFixture().snapshots[0];
+ const invalid=[{...original,tenant_id:'another-tenant'},
+  {...original,source:'another-provider'}, {...original,data_quality:'UNVERIFIED'},
+  {...original,metrics:{...original.metrics,provider_organization_urn:'urn:li:organization:1000000000000000000'}},
+  {...original,metrics:{...original.metrics,provider_post_urn:'urn:li:share:1000000000000000002'}},
+  {...original,metrics:{...original.metrics,independent_proof:'UNPROVEN'}},
+  {...original,metrics:{...original.metrics,impressions:null}},
+  {...original,observed_at:'2000-01-01T09:00:00Z'},
+  {...original,observed_at:'2000-01-10T08:00:00Z'}];
+ for(const snapshot of invalid){
+  const input=verifiedObservationFixture();
+  input.snapshots=[snapshot];
+  const report=evaluateCompanyExperimentHandoffs(input);
+  assert.equal(report.stages[0].state,'PROVIDER_METRIC_HANDOFF_OVERDUE');
+  assert.equal(report.evaluated_count,0);
+ }
+});
+
+test('VERIFIED with only an older exact receipt still awaits the newest source and becomes overdue',()=>{
+ const input=verifiedObservationFixture();
+ const newer={...input.snapshots[0],source_event_id:'synthetic-company-observation:2000-01-06',
+  observed_at:'2000-01-06T08:00:00Z'};
+ input.snapshots.push(newer);
+ for(const [clock,state] of [['2000-01-06T12:00:00Z','WAITING_BRAIN_REFRESH'],
+  ['2000-01-10T12:00:00Z','BRAIN_REFRESH_HANDOFF_OVERDUE']]){
+  const report=evaluateCompanyExperimentHandoffs({...input,now:new Date(clock)});
+  assert.equal(report.stages[0].state,state);
+  assert.equal(report.stages[0].newest_provider_event_evaluated,false);
+  assert.equal(report.evaluated_count,0);
+ }
+});
+
+test('an exact descriptive receipt cannot acknowledge insufficient or unknown application verification',()=>{
+ for(const status of ['INSUFFICIENT_EVIDENCE','UNKNOWN','']){
+  const input=verifiedObservationFixture();
+  input.applications[0].verification_status=status;
+  const report=evaluateCompanyExperimentHandoffs(input);
+  assert.equal(report.stages[0].state,'ORIGINAL_APPLICATION_ACK_OVERDUE');
+  assert.equal(report.evaluated_count,0);
+ }
+});

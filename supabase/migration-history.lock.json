@@ -3620,8 +3620,40 @@
     {
       "version": "20261203190947",
       "name": "linkedin_single_image_publication_binding_v1"
+    },
+    {
+      "version": "20261204213500",
+      "name": "cro_planner_original_intake_v1"
+    },
+    {
+      "version": "20261205075100",
+      "name": "original_late_growth_source_receipt_v1"
+    },
+    {
+      "version": "20261207074500",
+      "name": "original_reconciliation_channel_isolation_v1"
+    },
+    {
+      "version": "20261207093000",
+      "name": "original_verified_learning_observation_replay_v1"
+    },
+    {
+      "version": "20261207110000",
+      "name": "linkedin_personal_brief_policy_alignment"
+    },
+    {
+      "version": "20261207120000",
+      "name": "original_technical_seo_audit_receipt_v1"
+    },
+    {
+      "name": "linkedin_document_capability_binding",
+      "version": "20261207131500"
+    },
+    {
+      "name": "linkedin_personal_registry_source_and_time_alignment",
+      "version": "20261207134500"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-04T07:30:12.151Z"
+  "captured_at": "2026-12-07T16:51:22.516521Z"
 }

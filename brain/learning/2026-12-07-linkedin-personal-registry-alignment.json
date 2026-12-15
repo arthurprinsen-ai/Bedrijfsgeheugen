@@ -1,0 +1,418 @@
+{
+  "fingerprint": "powerhouse|linkedin_personal|founder-obligation-gate-rejects-existing-receipt|20261125-v1",
+  "root_cause": "The existing personal obligation trigger rejects the verified trusted-advisor business-perspective branch already accepted by the current original personal-first-person source policy. This is the existing #6165 cause, not a new observation. Six current source/artifact pairs pass the unchanged source predicates, but their known provider create receipts cannot enter the original obligation registry. The original personal publisher and state writer can substitute a check/create clock for absent provider publication time; the social-post callback can import an unbound time, and unconditional retention can transfer the time of post A to post B, including through FAILED/BLOCKED. Those clocks cannot establish publication age or a measurement cohort.",
+  "prevention_rule": "Align the existing obligation gate with the original trusted-advisor source branch only when the current same-day personal recommendation and artifact have matching verified user-owned source, identity, privacy and research evidence. Preserve other source and final-review controls. New personal publication time must come only from the actual native publishedAt of the same original decision, post, canonical author and copy, or from the complete existing exact-request public-page receipt with an explicit valid timezone datetime. Unknown time stays NULL. In the original state writer, reconciler and social-post callback, retain an existing time only for the same nonempty external post ID in every state, including FAILED/BLOCKED. Preserve provider receipts and no-republish behavior; do not approve historical copy, manufacture metrics or infer applied learning or engagement improvement from deployment.",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs",
+      "tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6165#issuecomment-7157469081",
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "related": [
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6165",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6324",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6385",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6386"
+    ],
+    "obligation_id": "powerhouse|linkedin-personal|founder-gate-alignment|20261124-v1",
+    "source_sha": "8f7ebf3e766e1ce8498b10393930e5b25ce870b5",
+    "source_sha_role": "Read-only source observation; distinct from the verified protected author base.",
+    "author_base_status": "VERIFIED_PROTECTED_MAIN",
+    "author_base_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+    "original_owners": {
+      "migration_integration": "original migration and integration owner",
+      "recovery": "agent-social-delivery-recovery",
+      "publisher": "powerhouse-social-publisher",
+      "metrics": "bg-social-metrics-sync"
+    },
+    "original_pr_6165": {
+      "state": "CLOSED_UNMERGED",
+      "merged": false,
+      "head_sha": "2f0f10f3e4d20f3f3fe71a582c83c25083bca628",
+      "writer_lease_state": "RELEASED",
+      "writer_lease_release": "OWNER_REQUEST_CLOSED_UNMERGED_20261130",
+      "historical_drift_refreshes": 2,
+      "old_branch_and_lease_unchanged": true
+    },
+    "canonical_observation": {
+      "maturity": "OBSERVED",
+      "version_at_read": 1,
+      "occurrence_count_at_read": 1,
+      "proven_fix": null,
+      "new_observation_written": false,
+      "existing_evidence_history_preserved": true
+    },
+    "actual_source_validation": {
+      "current_source_artifact_pairs": 6,
+      "accepted_by_unchanged_source_policy": 6,
+      "source_field_mismatches": 0,
+      "scope": "Source predicates only; not historical copy approval, provider visibility or measurement."
+    },
+    "source_regression": {
+      "test": "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs",
+      "baseline": {
+        "passed": 3,
+        "failed": 7,
+        "skipped": 0,
+        "base": "Exact deployed document publisher, unchanged at verified author base 721cd91404bbb838faec22382c5daa84a87190e6",
+        "base_publisher_sha256": "d235eee122ee695f87d5da2c79c0f2dcab1b8f971ba01b7a6a98b005f31c98ae"
+      },
+      "candidate": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "baseline_failure_kind": "Substantive timestamp-contract failures with real original transitive dependencies; not missing-import failures."
+    },
+    "evaluation_scope": "Deterministic historical replay includes the ten personal publication-time cases and the three unchanged original public-proof harness cases. The component canary remains the ten publication-time cases. They execute original publisher, reconciliation and public-page functions with explicit provider/account/source-gate test doubles and real existing attachment helpers. No provider request, post, live upload or engagement experiment is performed.",
+    "database_regression": {
+      "test": "tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs",
+      "runtime": "PGlite 0.6.2 / PostgreSQL 19.0 WASM with actual pgcrypto extension",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "independent_replay": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "status": "GO_SQL_AND_REGRESSION_ONLY"
+      },
+      "actual_original_failures_reproduced": [
+        "Verified founder source rejected by the original obligation gate",
+        "Unknown personal time replaced with now()",
+        "Unbound imported time accepted by the original social callback",
+        "Post A time retained for different post B, including via FAILED/BLOCKED"
+      ]
+    },
+    "existing_required_ci_registration": {
+      "job": "lease-postgres-pr-replay",
+      "tests": [
+        "tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs",
+        "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs"
+      ],
+      "new_job_or_trigger": false,
+      "dependent_document_tests_preserved": true
+    },
+    "local_verification": {
+      "publisher_timestamp_tests": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "publisher_typescript_syntax": {
+        "passed": 1,
+        "failed": 0
+      },
+      "independent_publisher_review": {
+        "status": "GO_PUBLISHER_TIMESTAMP_DELTA",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "basis": "Document native-reader correction; all other source bytes identical to that document publisher."
+      },
+      "metadata_scope": "The corrected learning bytes and root-applied helper relocation are evaluated by the unchanged canonicalization gate; its separate receipt binds the historical and canary executions to the corrected eight-file manifest. No local SQL replay is repeated by this metadata update."
+    },
+    "native_postgres17_replay_required": true,
+    "native_postgres17_status": "FIRST_HEAD_PASSED_CORRECTED_HEAD_PENDING_NATIVE_CI",
+    "original_function_scope": [
+      "public.enforce_linkedin_personal_obligation_identity_gate_v3()",
+      "public.record_content_publication_state(text,date,text,text,text,text,text,text,jsonb,jsonb,text,text)",
+      "public.powerhouse_reconcile_content_outcomes_v1(date)",
+      "public.reconcile_social_post_publication_obligation()"
+    ],
+    "original_callback_baselines": {
+      "live_catalog_md5": "8e06650c1dd1e70c8ff4e9f1d76bce19",
+      "repository_definition_md5": "24bcfeb745fd1585ee2d9536bfb22dea",
+      "difference": "Whitespace only; every SQL token and quoted literal matches.",
+      "both_exact_baselines_replayed": true,
+      "unreviewed_changed_body_rejected": true
+    },
+    "publication_time_contract": {
+      "new_time_source": "Exact native publishedAt plus matching derived published_at, or complete original public-page receipt plus independent_public_published_at.",
+      "date_only_naive_invalid_or_check_time": "NULL",
+      "existing_time_retention": "Same previous nonempty external_id only, including nonpublished RPC states.",
+      "historical_rows_rewritten": false,
+      "public_page_attachment_proof": false,
+      "unknown_metrics_replaced_with_zero": false
+    },
+    "existing_permissions_preserved": {
+      "owner": "postgres",
+      "privileged_function_scope": [
+        "public.record_content_publication_state",
+        "public.powerhouse_reconcile_content_outcomes_v1",
+        "public.reconcile_social_post_publication_obligation",
+        "public.powerhouse_personal_founder_source_v1",
+        "public.powerhouse_linkedin_personal_published_at_v1"
+      ],
+      "privileged_execute_roles": [
+        "postgres",
+        "service_role"
+      ],
+      "privileged_functions_anon_authenticated_public_execute": false,
+      "original_invoker_trigger_acl": "Preserve original effective ACL unchanged; the original trigger is not a new caller authority.",
+      "new_writer_authority": false
+    },
+    "same_daily_owners_and_cadence": true,
+    "release_state": "OPEN_PR_LOCAL_CORRECTION_NATIVE_GATES_PENDING",
+    "production_sql_acl_readback": "PENDING_PROTECTED_RELEASE",
+    "source_lock_parity_status": "PENDING_NATIVE_APPLICATION_AND_ORIGINAL_OWNER_RECONCILIATION",
+    "natural_registry_receipt": "OPEN",
+    "personal_measurement_coverage": "OPEN_UNTIL_ACTUAL_PUBLICATION_TIME_AND_METRICS",
+    "provider_create_or_republish": false,
+    "historical_copy_reapproved": false,
+    "original_owner_consumer_ack": false,
+    "learning_applied": false,
+    "engagement_uplift_proven": false,
+    "evidence_logs": {
+      "source_policy": "log_qjA4l_m7vEEq",
+      "sql_final": "log_umZnbXbcYGSL",
+      "sql_independent": "log_C96BBBcJPMmY",
+      "publisher_replay": "log_Nnd4lKPhoJaI",
+      "publisher_independent": "log_PUXGCCbDZjnj",
+      "author_base_contents": "log_48SD9EGNHSBe",
+      "dependent_source_lock_parity": "log_GQCEm2N5NIJM",
+      "post_lock_original_document_edge_metadata": "log_YNCxoIiWNDxN",
+      "first_head_native_ci": [
+        "log_xON0sA5xMN0b",
+        "log_86rhKAtdVnnj",
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_K_BOENCYoPlR",
+        "log_sOZKittS44i0",
+        "log_eJn8WLUUfcuX"
+      ],
+      "first_head_native_pg17": [
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_YBeW4I_4NWQq"
+      ],
+      "public_helper_relocation_diagnosis": "log_Nn4rPgEhiv3y",
+      "document_terminal": "log_ReYYMOWWTQMw",
+      "source_lock_terminal": "log_WW-W8fDHspJp"
+    },
+    "dependent_document_candidate": {
+      "pr_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6385",
+      "head_sha": "16c3f905d41ae2c7c99977467dce454aafe56b89",
+      "publisher_git_blob": "1e1ffd6e8365c235cb0d36b72d96fcd055a770d8",
+      "actual_merge_required": true,
+      "merged": true,
+      "merge_sha": "99024b6e4711669b1d91d87b063735ed8655150c",
+      "native_required_run": 47843800103,
+      "production_attestation_run": 47847553040,
+      "publisher_source_exactly_verified": true,
+      "dependency_merge_requirement_satisfied": true,
+      "native_required_conclusion": "success",
+      "native_document_pg17_tests": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native_required_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47843800103",
+      "production_attestation_conclusion": "success",
+      "production_attestation_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47847553040",
+      "production_attested_function_count": 48,
+      "relevant_edge_import_closure_count": 4,
+      "source_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/99024b6e4711669b1d91d87b063735ed8655150c",
+      "terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "natural_pdf_and_learning_outcomes": "PENDING",
+      "terminal_run_id": 47860223432,
+      "terminal_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47860223432",
+      "terminal_main_sha": "99024b6e4711669b1d91d87b063735ed8655150c",
+      "terminal_controller_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "writer_lease_state": "RELEASED",
+      "brain_state": "FULFILLED",
+      "natural_business_outcome_proven": false,
+      "delivery_skill_projection": {
+        "run_id": 47860350193,
+        "status": "APPLIED",
+        "scope": "Technical delivery lesson only; not a measured LinkedIn content lesson."
+      }
+    },
+    "preauthor_original_sql_baseline": {
+      "observed_at": "2026-12-07T15:07:06.229342+00:00",
+      "four_original_function_md5_preconditions_match": true,
+      "migration_not_applied": true,
+      "readback_log": "log_JgtHaQvB0iUj"
+    },
+    "author_base_tree_sha": "570dbb0c81af58c0bdc62bc5995b45228a033572",
+    "author_base_readback": {
+      "source_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/commit/721cd91404bbb838faec22382c5daa84a87190e6",
+      "base_tree_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/tree/721cd91404bbb838faec22382c5daa84a87190e6",
+      "existing_files": [
+        {
+          "path": ".github/workflows/required-test.yml",
+          "git_blob": "da7d918bd10dc5d1ca07fdc56061cebbb39d97d6",
+          "sha256": "b36eedc5add6e201bbc70bebc82dd856650132aae9d9927735421a3655e47769",
+          "source_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/blob/721cd91404bbb838faec22382c5daa84a87190e6/.github/workflows/required-test.yml"
+        },
+        {
+          "path": "supabase/functions/powerhouse-social-publisher/index.ts",
+          "git_blob": "1e1ffd6e8365c235cb0d36b72d96fcd055a770d8",
+          "sha256": "d235eee122ee695f87d5da2c79c0f2dcab1b8f971ba01b7a6a98b005f31c98ae",
+          "source_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/blob/721cd91404bbb838faec22382c5daa84a87190e6/supabase/functions/powerhouse-social-publisher/index.ts"
+        }
+      ],
+      "new_paths_confirmed_absent": [
+        "brain/learning/2026-12-07-linkedin-personal-registry-alignment.json",
+        "docs/changes/2026-12-07-linkedin-personal-registry-alignment.md",
+        "docs/development-ledger-events/2026-12-07-linkedin-personal-registry-alignment.md",
+        "supabase/migrations/20261207134500_linkedin_personal_registry_source_and_time_alignment.sql",
+        "tests/brain-linkedin-personal-provider-publication-time-20261207.test.mjs",
+        "tests/brain-linkedin-personal-registry-alignment-20261207.test.mjs"
+      ],
+      "readback_log": "log_48SD9EGNHSBe",
+      "local_exact_readback_review_log": "log_auv0mN2xXGlP",
+      "preflight_dependencies_unchanged": 32,
+      "preflight_dependency_proof_log": "log_GQCEm2N5NIJM"
+    },
+    "dependent_source_lock_6386": {
+      "pr_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6386",
+      "tested_head_sha": "5683cf80242dcb99098a181b40cd92a10c6641b5",
+      "merged": true,
+      "merge_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "merge_tree_sha": "570dbb0c81af58c0bdc62bc5995b45228a033572",
+      "exact_tested_tree_preserved": true,
+      "bg169_run": 47856031732,
+      "bg169_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47856031732",
+      "bg169_conclusion": "success",
+      "bg169_verification_source": "Root-confirmed actual protected merge and successful original BG169 run",
+      "provider_migration_count": 912,
+      "canonical_source_lock_count": 912,
+      "complete_provider_source_identities_match": true,
+      "provider_and_source_parity_log": "log_GQCEm2N5NIJM",
+      "scope": "Four source-lock/documentation paths only; no runtime or migration body change",
+      "terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "terminal_run_id": 47858864434,
+      "terminal_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47858864434",
+      "terminal_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "terminal_controller_main_sha": "721cd91404bbb838faec22382c5daa84a87190e6",
+      "writer_lease_state": "RELEASED",
+      "brain_state": "FULFILLED",
+      "natural_business_outcome_proven": false
+    },
+    "pending_release_gates": {
+      "document_6385_terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "source_lock_6386_terminal_closure": "LIVE_BEWEZEN_RELEASED_BRAIN_FULFILLED",
+      "personal_merge": "PENDING",
+      "personal_native_postgres17": "PENDING_NATIVE_CI",
+      "personal_exact_head_required_codeql_preview": "PENDING",
+      "personal_production_source_sql_acl": "PENDING_PROTECTED_RELEASE",
+      "personal_native_migration_and_source_lock_reconciliation": "PENDING_NATIVE_APPLICATION_AND_ORIGINAL_OWNER_RECONCILIATION",
+      "personal_natural_registry_and_metrics": "PENDING",
+      "personal_original_consumer_ack_and_learning_outcome": "PENDING"
+    },
+    "personal_pull_request": {
+      "number": 6389,
+      "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6389",
+      "first_head_sha": "9c52339a4c20005ce6067f2bc00da2c4f6d64f37",
+      "corrected_head_sha": null,
+      "corrected_head_native_gates": "PENDING",
+      "correction_source_state": "LOCAL_CANDIDATE_NOT_PUSHED",
+      "corrected_publisher_sha256": "1709ef64b0b7729f97a85b0a5447fd002b54ca7afdd4fe325cda3232970d02cb",
+      "corrected_publisher_git_blob": "a6c2aa100181766c5ee0c4d841cc8caaece37a3f",
+      "scope_budget": 8
+    },
+    "native_first_head_history": {
+      "head_sha": "9c52339a4c20005ce6067f2bc00da2c4f6d64f37",
+      "required": {
+        "run_id": 47862813955,
+        "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47862813955",
+        "conclusion": "failure",
+        "failure_scope": "Existing public-proof harness omitted the newly referenced time helper from its extracted original-function source segment."
+      },
+      "codeql": {
+        "run_id": 47862813817,
+        "url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47862813817",
+        "conclusion": "success"
+      },
+      "supabase_preview": {
+        "check_id": 146784444358,
+        "conclusion": "success"
+      },
+      "postgres": {
+        "server_version": "PostgreSQL 17.12",
+        "job_id": 146781757620,
+        "job_conclusion": "success",
+        "personal": {
+          "tests": 29,
+          "suites": 0,
+          "pass": 29,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 20505.233587
+        },
+        "personal_composition": {
+          "sql_cases": 19,
+          "publisher_runtime_cases": 10
+        },
+        "document": {
+          "tests": 67,
+          "suites": 0,
+          "pass": 67,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 22045.737357
+        },
+        "original_document_files_retained": 4
+      },
+      "scope_limit": "These native results belong only to the initial PR head. Required remained red; they do not prove corrected-head checks, merge, production or outcomes.",
+      "read_logs": [
+        "log_xON0sA5xMN0b",
+        "log_86rhKAtdVnnj",
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_K_BOENCYoPlR",
+        "log_sOZKittS44i0",
+        "log_eJn8WLUUfcuX"
+      ],
+      "postgres_read_logs": [
+        "log_PEsIezE2zwK7",
+        "log_NylQV1IXdkWM",
+        "log_YBeW4I_4NWQq"
+      ]
+    },
+    "public_proof_harness_compatibility": {
+      "test": "tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs",
+      "test_git_blob": "f8f25b813da3da33e05daeb204e4c4584d3ee4e8",
+      "test_sha256": "5f63bbf8d4c52ebec29ed920d08909ee750b04cfeeb15968648028c1371db1ce",
+      "test_modified": false,
+      "baseline_original_test": {
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "corrected_original_test": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "change": "Relocate the identical public publication-time helper as a module-scope declaration directly after originalLinkedInPersonalPublicReadback and before reconcileExistingProviderTruth, within the source block read by the unchanged original harness, and remove only its TypeScript parameter type annotation.",
+      "helper_body_unchanged": true,
+      "source_checks_and_return_fields_unchanged": true,
+      "date_only_and_naive_datetime": {
+        "existing_public_proof_can_remain_ok": true,
+        "publication_time": null
+      },
+      "actual_production_failure_claimed": false,
+      "diagnosis_log": "log_Nn4rPgEhiv3y",
+      "corrected_head_native_checks": "PENDING"
+    }
+  },
+  "terminal_success": false
+}

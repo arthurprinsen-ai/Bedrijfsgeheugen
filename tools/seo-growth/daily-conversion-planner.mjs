@@ -87,6 +87,7 @@ export function planDailyConversion({ searchRows = [], events = [], humanViewPro
     daily.set(page, d);
   }
   const observedEvents = new Set();
+  const latestPrimaryCtaByPage = new Map();
   for (const event of events) {
     const page = canonical(event.canonical), timestamp = Date.parse(String(event.occurred_at || ''));
     if (!page || !Number.isFinite(timestamp) || timestamp < startEvents || timestamp > at.getTime()) continue;
@@ -96,7 +97,16 @@ export function planDailyConversion({ searchRows = [], events = [], humanViewPro
     const item = behavior.get(page) || { views: 0, engaged: 0, cta: 0 };
     if (event.event_type === 'page_view' && event.is_robot === false) item.views++;
     if (event.event_type === 'engaged_view') item.engaged++;
-    if (event.event_type === 'primary_cta_click') item.cta++;
+    if (event.event_type === 'primary_cta_click') {
+      item.cta++;
+      if (event.is_robot === false && typeof event.event_id === 'string' && event.event_id.trim()) {
+        const previous = latestPrimaryCtaByPage.get(page);
+        if (!previous || timestamp > previous.timestamp ||
+            (timestamp === previous.timestamp && event.event_id < previous.eventId)) {
+          latestPrimaryCtaByPage.set(page, { timestamp, eventId: event.event_id });
+        }
+      }
+    }
     behavior.set(page, item);
   }
   for (const outcome of outcomes) {
@@ -130,9 +140,14 @@ export function planDailyConversion({ searchRows = [], events = [], humanViewPro
     const ctr = gsc.impressions ? gsc.clicks / gsc.impressions : null;
     const ctaRate = null; // Fail closed: page daily rollup has no proven human/bot parity.
     const position = gsc.weight ? gsc.weightedPosition / gsc.weight : null;
+    const latestPrimaryCta = latestPrimaryCtaByPage.get(page.canonical);
     pageSummaries.push({ canonical: page.canonical, impressions: pageGscFresh ? gsc.impressions : null,
       clicks: pageGscFresh ? gsc.clicks : null, ctr: pageGscFresh ? ctr : null,
       views: null, ctaClicks: pageEventFresh ? ev.cta : null,
+      latestObservedPrimaryCta: latestPrimaryCta ? {
+        sourceRef: `growth_events:${latestPrimaryCta.eventId}`,
+        occurredAt: new Date(latestPrimaryCta.timestamp).toISOString()
+      } : null,
       unverifiedRollupViews:rollupFresh?rollup.views:null,
       ctaRate,
       ctaRateEvidenceStatus:'HUMAN_DENOMINATOR_NOT_VERIFIED',

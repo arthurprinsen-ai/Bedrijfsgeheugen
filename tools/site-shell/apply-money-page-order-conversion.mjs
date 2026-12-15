@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { CONSULTATION_URL } from './finalize-site-contracts.mjs';
 
 export const MONEY_PAGE_ORDER_CONVERSION_VERSION = 'money-page-order-conversion-v2';
 
@@ -134,6 +135,15 @@ export function transformProduct(input) {
 
 function hasPrimary(html, path) {
   if (path === 'index.html') return /data-money-primary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/zelfscan["']/i.test(html);
+  // Shared navigation may already normalize a free consultation primary before
+  // this build gate. Accept only that exact marked booking event, not arbitrary
+  // external links, paid scans or the separate report form.
+  const consultationPrimary = (html.match(/<a\b[^>]*>/gi) || []).some(tag =>
+    /\sdata-money-primary(?:\s|=|>)/i.test(tag)
+    && /\sdata-bg-conversion=(["'])adviesgesprek\1/i.test(tag)
+    && tag.match(/\shref=(["'])([^"']+)\1/i)?.[2] === CONSULTATION_URL
+  );
+  if (consultationPrimary) return true;
   return /data-money-primary[^>]+href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/frisse-blik["']/i.test(html);
 }
 

@@ -1,0 +1,29 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|supabase|cro-planner-intake-provider-migration-lock|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-supabase-migration-history",
+  "root_cause": "The original CRO planner migration entered the executable source tree and provider ledger before its version and name were recorded in the existing production migration lock.",
+  "fix": "Record the existing migration identity after comparing every version and name to the native provider inventory and matching the recorded SQL statements with protected Git source.",
+  "prevention_rule": "A production lock entry requires native provider evidence. The lock-only repair never applies SQL or upgrades an operational CRO outcome.",
+  "compiler": {
+    "failure_class": "SUPABASE_PROVEN_CRO_INTAKE_MIGRATION_LOCK_BEHIND",
+    "scope": "SUPABASE",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-cro-production-migration-lock-20261029.test.mjs"],
+    "shadow": ["tests/brain-cro-production-migration-lock-20261029.test.mjs"],
+    "canary": ["tests/brain-cro-production-migration-lock-20261029.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "production_provider_history_verified": true,
+    "provider_count": 906,
+    "provider_versions_names_md5": "b7a5688a70bf77f5a855c2d331e42012",
+    "live_effect": null
+  }
+}

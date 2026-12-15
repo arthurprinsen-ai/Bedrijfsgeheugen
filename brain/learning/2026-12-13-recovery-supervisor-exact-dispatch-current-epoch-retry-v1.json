@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-13",
+  "fingerprint": "delivery|recovery-supervisor|exact-dispatch-current-epoch-retry|20261213-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The recovery supervisor omitted dispatched exact-head Required history when the workflow ran on main. A later PR updated_at timestamp could authorize a metadata-only retry while its terminal lease remained stale. PR #6370 was redispatched and failed BLOCKED_SHARED_TERMINAL_WRITER before expensive CI.",
+  "prevention": "Reuse trusted Required workflow history by exact PR and candidate SHA; require current main/base/lease/ancestry identity before metadata-only retry. Preserve original owner, bounded dispatch, actual Required, CodeQL, independent review, and terminal production proof. Shared blocker remains open.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "TESTED_LOCAL_NOT_RELEASED",
+    "base_sha": "c39fda0f11140f9b170dfda2f162daaa29e83247",
+    "historical_supervisor_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49045650888/job/150862291946",
+    "historical_admission_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49045706123/job/150862484480",
+    "candidate_pr": 6370,
+    "candidate_head": "51c2a216f3e644bccc2fa6f4af20a771c5dc1ae2",
+    "failure": "BLOCKED_SHARED_TERMINAL_WRITER",
+    "blocking_prs": [
+      6293,
+      6299
+    ],
+    "production_readback_verified": false,
+    "writer_authority_changed": false,
+    "admission_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49091833534/job/151009879511",
+    "admission_error": "LEARNING_EVALUATION_TEST_PATH_INVALID:historical_replay:tests/delivery-recovery-pr-prioritizer.test.mjs",
+    "admission_repair": "Moved the six focused tests into the required canonical brain test namespace; original ranking tests restored exactly and both suites run in the existing supervisor.",
+    "automation_failure": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49092415983/job/151012368110",
+    "automation_failure_test": "tests/delivery-recovery-supervisor-metadata-regex-v1.test.mjs",
+    "automation_repair": "Preserved the real original timestamp predicate before the stricter current-epoch guard; original regression remains unchanged.",
+    "historical_provider_replay": {
+      "providerRunId": 49045706123,
+      "recoveredHistoryRun": 49045706123,
+      "classification": "FAILED_GATE_RECOVERY",
+      "staleLeaseGuard": {
+        "allowed": false,
+        "reason": "CURRENT_MAIN_EPOCH_UNPROVEN"
+      },
+      "mutation": false
+    }
+  }
+}

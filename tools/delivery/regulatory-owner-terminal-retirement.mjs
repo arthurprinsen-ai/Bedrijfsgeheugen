@@ -3,14 +3,17 @@ import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {verifyOpenRegulatoryPredecessor} from './terminal-migration-identity.mjs';
+import {verifyOpenRegulatoryPredecessor,verifyClosedUnreleasedRegulatoryPredecessor} from './terminal-migration-identity.mjs';
 const sha=/^[0-9a-f]{40}$/;
 const num=n=>Number.isSafeInteger(n)&&n>0;
 const line=(body,key)=>{const lines=String(body||'').split(/\r?\n/).filter(l=>l.startsWith(key+':'));return lines.length===1?lines[0].slice(key.length+1).trim():null;};
 export function planRegulatoryOwnerRetirement({predecessor,successor,files,originalBlob,successorBlob,currentBlob,expectedHead,headRecheck,repo,run,job,evidence,mainSha,protectedRunAncestry,protectedMergeAncestry}={}){
  const fail=()=>{throw Error('REGULATORY_OWNER_RETIREMENT_UNPROVEN');};
  const obligation=line(predecessor?.body,'Obligation-ID');
- const proof=verifyOpenRegulatoryPredecessor({predecessor,successor,files,originalBlob,successorBlob,currentBlob,obligation,headRecheck});
+ // A closed GitHub PR is not evidence that the original writer lease was released.
+ // Both branches must pass the same exact identity and independent terminal gates.
+ const verifyPredecessor=predecessor?.state==='closed'?verifyClosedUnreleasedRegulatoryPredecessor:verifyOpenRegulatoryPredecessor;
+ const proof=verifyPredecessor({predecessor,successor,files,originalBlob,successorBlob,currentBlob,obligation,headRecheck});
  const n=successor.number, merged=successor.merge_commit_sha, candidate=successor.head?.sha;
  const projection=Number(line(successor.body,'Terminal-Skill-Projection-Run'));
  const production=line(successor.body,'Terminal-Production-Readback');

@@ -18,7 +18,7 @@ test('all public routes and three viewports keep their existing fail-closed CLS 
 test('source attribution is bounded, read-only and attached to actual CLS failures',()=>{
   assert.match(check,/new PerformanceObserver\(list =>/);
   assert.match(check,/!entry\.hadRecentInput/);
-  assert.match(check,/Array\.from\(entry\.sources \|\| \[\]\)\.slice\(0, 3\)/);
+  assert.match(check,/Array\.from\(entry\.sources \|\| \[\]\)\.slice\(0, 10\)/);
   assert.match(check,/source\.previousRect/);
   assert.match(check,/source\.currentRect/);
   assert.match(check,/window\.__bgClsSources\.length > 12/);

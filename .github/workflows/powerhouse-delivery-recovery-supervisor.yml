@@ -48,11 +48,11 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Verify recovery controller
-        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs
+        run: node --test tests/delivery-powerhouse-supervisor.test.mjs tests/delivery-recovery-pr-prioritizer.test.mjs tests/brain-recovery-supervisor-exact-dispatch-20261213.test.mjs tests/brain-terminal-final-catchup-guard-20261201.test.mjs tests/brain-recovery-complete-compare-20261213.test.mjs tests/brain-abre-batch-orchestration-20261214.test.mjs
       - name: Recover exact-head canonical Required gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -229,6 +229,11 @@ jobs:
           else
             echo "::warning::RECOVERY_PRIORITY_PROVIDER_READ_FAILED:original-provider-order-preserved"
           fi
+          # One bounded, read-only ABRE evidence plan. Existing writer/CAS and
+          # single-recovery budget remain authoritative; incomplete proof cannot fan out.
+          if ! node tools/delivery/abre-supervisor-plan.mjs /tmp/open-prs.json .artifacts/powerhouse-abre-batch-plan.json "$repo" "$current_main_sha"; then
+            echo "::warning::ABRE_BATCH_EVIDENCE_UNAVAILABLE"
+          fi
           recovered_prs=0
           while read -r pr; do
             if [ "$recovered_prs" -ge "$RECOVERY_PR_BUDGET" ]; then
@@ -300,9 +305,26 @@ jobs:
             mergeable="$(gh api "repos/$repo/pulls/$number" --jq '.mergeable')"
             refresh_main_sha="$(gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha')"
             compare_json="$(gh api "repos/$repo/compare/$refresh_main_sha...$head" 2>/dev/null || echo '{}')"
-            behind_by="$(jq -r '.behind_by // 0' <<<"$compare_json")"
+            behind_by="$(jq -r '.behind_by // -1' <<<"$compare_json")"
             merge_base="$(jq -r '.merge_base_commit.sha // empty' <<<"$compare_json")"
-            runs="$(gh api "repos/$repo/actions/runs?head_sha=$head&per_page=100" --jq '.workflow_runs | map({id,name,status,conclusion,created_at,updated_at,run_started_at})')"
+            runs="$(gh api "repos/$repo/actions/runs?head_sha=$head&per_page=100" --jq '.workflow_runs | map({id,name,status,conclusion,created_at,updated_at,run_started_at,event,display_title,head_branch,head_sha,path,repository:{full_name:.repository.full_name},head_repository:{full_name:.head_repository.full_name}})')"
+            # Reuse the bounded trusted Required history already fetched for ordering.
+            # Main dispatches require history; candidate-branch dispatches require an exact native run match.
+            printf '%s' "$runs" > /tmp/recovery-native-head-runs.json
+            if ! runs="$(node --input-type=module - "$number" "$head" "$branch" "$repo" <<'NODE'
+          import fs from 'node:fs';
+          import {mergeExactRecoveryHistory} from './tools/delivery/recovery-pr-prioritizer.mjs';
+          const [number,head,candidateBranch,repo]=process.argv.slice(2);
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          process.stdout.write(JSON.stringify(mergeExactRecoveryHistory({
+            nativeRuns:read('/tmp/recovery-native-head-runs.json'),
+            requiredHistory:read('/tmp/recovery-required-runs.json'),
+            prNumber:Number(number),headSha:head,candidateBranch,repo})));
+          NODE
+            )"; then
+              echo "::warning::PR#$number EXACT_REQUIRED_RECOVERY_HISTORY_UNPROVEN: no automatic recovery on an incomplete observation."
+              continue
+            fi
             exact_terminal_owner_refresh=false
             # Only the existing terminal delivery owner may refresh a failed stale candidate.
             if [ "$(sed -n 's/^Writer-Lease-State: //p' <<<"$body" | tail -n1)" = TERMINAL_DELIVERY ] &&
@@ -403,7 +425,22 @@ jobs:
                 fi
                 pr_updated_epoch="$(date -u -d "$updated" +%s 2>/dev/null || echo 0)"
                 required_updated_epoch="$(date -u -d "$latest_required_updated" +%s 2>/dev/null || echo 0)"
-                if [ "$admission_failed" -gt 0 ] && [ "$pr_updated_epoch" -gt "$required_updated_epoch" ]; then
+                if ! [[ "$pr_updated_epoch" =~ ^[0-9]+$ && "$required_updated_epoch" =~ ^[0-9]+$ ]] ||
+                   [ "$admission_failed" -le 0 ] || [ "$required_updated_epoch" -le 0 ] ||
+                   [ "$pr_updated_epoch" -le "$required_updated_epoch" ]; then
+                  echo "::notice::PR#$number failed gate has no newer metadata-only correction; no automatic retry."
+                  continue
+                fi
+                # A changed updated_at alone does not repair a stale terminal lease.
+                # Preserve the existing same-lineage refresh path and mandatory gates.
+                lease_epoch="$(sed -n 's/^Writer-Lease-Main-Epoch: //p' <<<"$body" | tail -n1)"
+                retry_guard="$(node --input-type=module - "$head" "$base" "$refresh_main_sha" "$merge_base" "$behind_by" "$lease_state" "$lease_head" "$lease_epoch" "$admission_failed" "$updated" "$latest_required_updated" <<'NODE'
+          import {evaluateMetadataAdmissionRetry} from './tools/delivery/recovery-pr-prioritizer.mjs';
+          const [headSha,baseSha,currentMainSha,mergeBaseSha,behind,leaseState,leaseHead,leaseEpoch,failed,prUpdatedAt,requiredUpdatedAt]=process.argv.slice(2);
+          process.stdout.write(JSON.stringify(evaluateMetadataAdmissionRetry({headSha,baseSha,currentMainSha,mergeBaseSha,behindBy:Number(behind),leaseState,leaseHead,leaseEpoch,admissionFailed:Number(failed)>0,prUpdatedAt,requiredUpdatedAt})));
+          NODE
+                )"
+                if jq -e '.allowed == true' <<<"$retry_guard" >/dev/null; then
                   active="$(active_for_pr required-test.yml)"
                   if [ "$active" -eq 0 ]; then
                     echo "::notice::PR#$number metadata changed after failed admission; redispatching exact-head Required once."
@@ -415,7 +452,7 @@ jobs:
                     echo "::notice::PR#$number corrected metadata already has an active Required; duplicate redispatch suppressed."
                   fi
                 else
-                  echo "::notice::PR#$number failed gate has no newer metadata-only correction; no automatic retry."
+                  echo "::notice::PR#$number failed gate retry deferred: $(jq -r .reason <<<"$retry_guard"); no automatic retry."
                 fi
                 ;;
               LONG_RUNNING_OBSERVE)
@@ -453,16 +490,27 @@ jobs:
                    ! candidate_diff="$(gh api "repos/$repo/compare/$merge_base...$head")"; then
                   echo "::warning::MAIN_SYNC_COMPARE_UNAVAILABLE:PR#$number"; continue
                 fi
+                # Independently validate the provider's path-record shape before
+                # reconstructing the complete inventory. Retain rename origins.
                 for diff in "$main_diff" "$candidate_diff"; do
-                  if ! jq -e --arg base "$merge_base" '.status=="ahead" and .behind_by==0 and .merge_base_commit.sha==$base and (.files | type=="array" and length<300 and all(.[]; (.filename|type=="string" and length>0)))' <<<"$diff" >/dev/null; then
+                  if ! jq -e --arg base "$merge_base" '.status=="ahead" and .behind_by==0 and .base_commit.sha==$base and .merge_base_commit.sha==$base and (.files | type=="array" and length<=300 and all(.[]; (.filename|type=="string" and length>0) and (.previous_filename==null or (.previous_filename|type=="string" and length>0))))' <<<"$diff" >/dev/null; then
                     echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue 2
                   fi
                 done
-                if ! jq -e '.files | length>0' <<<"$candidate_diff" >/dev/null; then
+                if ! main_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$refresh_main_sha" <<<"$main_diff")" ||
+                   ! candidate_paths="$(node tools/delivery/complete-compare-paths.mjs "$merge_base" "$head" <<<"$candidate_diff")"; then
+                  echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue
+                fi
+                if [ -z "$candidate_paths" ] || [ -z "$main_paths" ]; then
                   echo "::warning::MAIN_SYNC_CANDIDATE_EMPTY:PR#$number"; continue
                 fi
-                main_paths="$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$main_diff")"
-                candidate_paths="$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$candidate_diff")"
+                # Preserve the narrower existing final-catchup exception: capped
+                # provider data is still ineligible for that special policy.
+                if [ "$drift_count" -ge "$MAX_MAIN_DRIFT_REFRESHES" ] &&
+                   { ! jq -e '.files | length<300' <<<"$main_diff" >/dev/null ||
+                     ! jq -e '.files | length<300' <<<"$candidate_diff" >/dev/null; }; then
+                  echo "::warning::MAIN_SYNC_COMPARE_INCOMPLETE:PR#$number"; continue
+                fi
                 path_overlap="$(comm -12 <(printf '%s\n' "$main_paths" | sed '/^$/d' | sort -u) <(printf '%s\n' "$candidate_paths" | sed '/^$/d' | sort -u) || true)"
                 if [ -n "$path_overlap" ]; then
                   echo "::warning::PR#$number main refresh has path overlap and requires reconciliation; automatic refresh forbidden."
@@ -675,6 +723,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Preserve ABRE evidence from the original supervisor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powerhouse-abre-batch-plan
+          path: .artifacts/powerhouse-abre-batch-plan.json
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Recover merged obligations missing terminal closure
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -748,7 +805,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install pinned PostgreSQL driver for lease control

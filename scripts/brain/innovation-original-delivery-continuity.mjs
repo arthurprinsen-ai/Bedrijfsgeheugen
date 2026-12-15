@@ -6,6 +6,7 @@ import {trustedBrainReadConfig} from './planned-action-review-audit.mjs';
 import {readOriginalSalesExecutionAudit} from '../../platform/portal/powerhouse-existing-integration-read-model.mjs';
 import {CONTRACT as QUALITY_CONTRACT,QUALITY_NEXT} from './innovation-original-evidence-reconciliation.mjs';
 import {readCanonicalProductionReleaseIdentity} from '../../tools/ci/portal-canonical-browser-release-fence.mjs';
+import {rebindAcceptedGrowthSource} from './innovation-growth-source-rebind.mjs';
 
 // Same original daily agent, no separate scheduler or Brain.
 // All writes are nonterminal evidence updates on original versioned operations.
@@ -440,6 +441,15 @@ async function main(){
   assert(process.argv[2]==='--reconcile','USAGE');
   const config=trustedBrainReadConfig(process.env);
   const snapshot=await readCanonicalRows({config});
+  const growthOperations=snapshot.intakes.filter(operation=>
+    operation.capability_id==='agent:agent-growth-market'&&
+    operation.change_id==='growth:cro-measurement-reconciliation:20261029');
+  assert(growthOperations.length<=1,'DUPLICATE_ORIGINAL_GROWTH_OPERATION');
+  const growthSource=await rebindAcceptedGrowthSource({config,operation:growthOperations[0]});
+  if(growthSource.status==='GROWTH_SOURCE_REBOUND_OWNER_ACK_DUE'){
+    snapshot.intakes=snapshot.intakes.map(operation=>
+      operation.id===growthSource.operation.id?growthSource.operation:operation);
+  }
   const report=evaluateOriginalOwnerHandoff(snapshot);
   const githubPrByCandidate={};
   const productionByCandidate={};
@@ -516,6 +526,7 @@ async function main(){
     original_legacy_protected_source_reconciled:plans.filter(x=>x.assessment.existing_protected_source_pr_verified).length,
     independently_audited_internal_sales_execution:plans.filter(x=>x.assessment.internal_source_readback?.scope==='FULL_LAST_7D').length,
     independently_measured_outcomes:0,original_terminalized:0,original_rows_updated:writes,
+    growth_source_handoff_status:growthSource.status,
     states:counts,missing_or_unproven:plans.length,no_new_agent:true,no_new_schedule:true,
     no_external_send:true,terminal_success:false})+'\n');
 }

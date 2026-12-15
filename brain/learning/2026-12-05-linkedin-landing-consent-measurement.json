@@ -1,0 +1,29 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-05",
+  "fingerprint": "powerhouse|website|linkedin-landing-consent-measurement|20261205-v1",
+  "status": "CANDIDATE",
+  "owner": "agent-website-ux",
+  "root_cause": "The tracked landing sources carry legacy eager Google tags and duplicated consent handlers. Production self-scan still delivers the eager tag, while the generated Frisse Blik page uses the shared consent source. Missing consent independently limits GA4 coverage.",
+  "fix": "Use the existing shared consent source for both landing routes, including the generated shell. Apply the grant before initializing the original GA4 page view on the current campaign URL.",
+  "prevention_rule": "A denied, unknown or withdrawn analytics choice cannot enable GA4 collection. A LinkedIn CTA, redirect probe or missing GA4 row cannot be counted as a provider session.",
+  "compiler": {
+    "failure_class": "LINKEDIN_LANDING_FIRST_CONSENT_AFTER_GA4_START",
+    "scope": "WEBSITE",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-landing-consent-measurement.test.mjs"],
+    "shadow": ["tests/brain-linkedin-landing-consent-measurement.test.mjs"],
+    "canary": ["tests/brain-linkedin-landing-consent-measurement.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "campaign_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6356",
+    "property": "properties/546874601",
+    "baseline": { "from": "2026-11-28", "through": "2026-12-04", "direct_sessions": 1, "linkedin_campaign_rows": 0 },
+    "live_effect": null
+  }
+}

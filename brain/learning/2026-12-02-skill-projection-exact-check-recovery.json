@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|terminal|skill-projection-exact-check-index|20261202-v1",
+  "root_cause":"The workflow history endpoint omitted a completed skill projection run for #6311 even though GitHub exposed its successful check on the exact protected merge. The terminal owner timed out while looking for it.",
+  "prevention_rule":"Discover the exact successful GitHub Actions skill check on the merged commit when history cannot locate the run. Verify its native workflow identity, protected source, unchanged learning files and exact regression artifact before closure.",
+  "compiler":{"failure_class":"RECOVERY","scope":"GITHUB","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-skill-projection-exact-replay-20261127.test.mjs"],"shadow":["tests/brain-skill-projection-exact-replay-20261127.test.mjs"],"canary":["tests/brain-skill-projection-exact-replay-20261127.test.mjs"]},
+  "evidence":{"blocked_terminal":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46925396964","exact_successful_check":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46929178477/job/143632646903"},
+  "terminal_success":false
+}

@@ -1,3 +1,4 @@
+import { readDeclaredCandidatePaths } from './reviewed-writer-consumer.mjs';
 const SHA=/^[a-f0-9]{40}$/;
 function assertSha(value){if(!SHA.test(value||''))throw Error('INVALID_SHA');return value;}
 // The writer only operates on the canonical repository, never on manifest-defined origins.
@@ -7,6 +8,7 @@ const GITHUB_ROUTES=Object.freeze({
   /^\/pulls\/[1-9]\d*$/,
   /^\/git\/ref\/heads\/[A-Za-z0-9._~%\/-]+$/,
   /^\/git\/commits\/[a-f0-9]{40}$/,
+  /^\/git\/trees\/[a-f0-9]{40}\?recursive=1$/,
   /^\/compare\/[a-f0-9]{40}\.\.\.[a-f0-9]{40}$/,
   /^\/contents\/[A-Za-z0-9._~%\/-]+\?ref=[a-f0-9]{40}$/,
  ],
@@ -40,13 +42,20 @@ export function createGitHubWriterAdapter({owner,repo,token,fetchImpl=globalThis
      if(c.sha!==sha||!Array.isArray(c.parents))throw Error('NATIVE_COMMIT_IDENTITY_UNPROVEN');
      return {sha,tree:assertSha(c.tree?.sha),parents:c.parents.map(p=>assertSha(p.sha))};
    },
+   // Read only: the caller reconstructs the complete tree and verifies its object ID.
+   async readTree(sha){
+     assertSha(sha);
+     const tree=await api('GET',`/git/trees/${sha}?recursive=1`);
+     if(tree?.sha!==sha||tree.truncated!==false||!Array.isArray(tree.tree))throw Error('NATIVE_TREE_INCOMPLETE');
+     return tree;
+   },
    async readReviewedPR(number){
      if(!Number.isSafeInteger(number)||number<1)throw Error('INVALID_REVIEWED_PR');
      const p=await api('GET',`/pulls/${number}`);
      if(p.number!==number||p.head?.repo?.full_name!=='arthurprinsen-ai/Bedrijfsgeheugen'||p.base?.repo?.full_name!=='arthurprinsen-ai/Bedrijfsgeheugen'||p.base?.ref!=='main'||p.state!=='open')throw Error('REVIEWED_PR_NATIVE_IDENTITY_MISMATCH');
      const lines=String(p.body??'').split(/\r?\n/).filter(x=>x.startsWith('Obligation-ID:'));
      if(lines.length!==1||!lines[0].slice(14).trim())throw Error('REVIEWED_PR_OBLIGATION_UNPROVEN');
-     return {number:p.number,branch:p.head.ref,headSha:assertSha(p.head.sha),baseSha:assertSha(p.base.sha),open:true,obligation:lines[0].slice(14).trim()};
+     return {number:p.number,branch:p.head.ref,headSha:assertSha(p.head.sha),baseSha:assertSha(p.base.sha),open:true,obligation:lines[0].slice(14).trim(),declaredPaths:readDeclaredCandidatePaths(p.body)};
    },
    async verifyReviewedAncestor(ancestor,descendant){
      assertSha(ancestor);assertSha(descendant);

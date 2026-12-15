@@ -1,0 +1,7 @@
+# Een goedgekeurd beeld van redactie naar LinkedIn
+
+De bestaande redactie kan voor de bedrijfspagina een afbeelding kiezen als de dagbron een goedgekeurd PNG- of JPEG-bestand met gecontroleerde gebruiksrechten bevat. De keuze telt mee in de bestaande formatafwisseling en wordt uitgesteld tijdens een lopende tekstproef. Het beeldbestand staat op het bestaande vaste mediapad, op naam van de SHA-256-hash.
+
+De bestaande uitgever controleert de dagbron en definitieve tekst, bewaart de registratie op de bestaande dagbeslissing, uploadt het exacte bestand en leest het LinkedIn-beeld-ID en de eigenaar terug. Pas bij `AVAILABLE` gaat het uploadbewijs met de afbeeldingsmanifest naar de onafhankelijke eindreview. Bij een onderbreking is het bekende beeld-ID de basis voor herstel. Een gepland beeldconcept wordt niet als tekstpost verstuurd.
+
+De broneigenaar levert `evidence.linkedin_company_image` met contract `LINKEDIN-APPROVED-SOURCE-IMAGE-v1`, `editorial_approved`, `content_rights_verified`, `mime_type` en `sha256` op de oorspronkelijke aanbeveling. Deze wijziging genereert zelf geen nieuw beeldbestand. Het persoonlijke profiel heeft afzonderlijke LinkedIn-leesrechten nodig. [LinkedIn Images API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api?view=li-lms-2026-11) · [Composio Proxy Execute](https://docs.composio.dev/reference/api-reference/tools/postToolsExecuteProxy)

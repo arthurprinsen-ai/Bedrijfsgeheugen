@@ -1,0 +1,26 @@
+{
+  "fingerprint": "growth|source|late-correction-receipt|20261205-v1",
+  "status": "REVIEW_CANDIDATE",
+  "compiler": {
+    "failure_class": "DATA_INTEGRITY",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "repeat_count": 2
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-late-growth-source-receipt-20261205.test.mjs"
+    ]
+  },
+  "root_cause": "The original consumer rejected corrected snapshots after the normal two-day window, leaving previously acknowledged source days without a receipt for the newer version. Current CRO advice also combined general views with consented clicks.",
+  "prevention": "Let the original tick verify at most two eligible historical revisions against the archived source per run. Leave historical effects and incomparable current CRO sample advice unclaimed.",
+  "evidence": {
+    "issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "verified_missing_days": [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    "production_release_verified": false,
+    "owner_application_verified": false
+  }
+}

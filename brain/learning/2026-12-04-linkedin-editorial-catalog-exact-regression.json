@@ -1,0 +1,25 @@
+{
+  "fingerprint": "powerhouse|linkedin-editorial|confirmed-image-catalog-stale-cardinality|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original LinkedIn editorial strategy",
+  "root_cause": "The backend contract used an old format count after the protected image-rotation release added the explicit afbeelding format. The full BRAIN run for the next Windsor delivery failed the outdated assertion.",
+  "prevention_rule": "Assert the exact existing editorial catalogs and verify that an image suggestion grants no publication authority.",
+  "compiler": {
+    "failure_class": "STALE_EDITORIAL_CATALOG_ASSERTION",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-growth-methods-20261124.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6343",
+    "blocked_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6344",
+    "failed_backend": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47356300713",
+    "production_verified": false
+  }
+}
