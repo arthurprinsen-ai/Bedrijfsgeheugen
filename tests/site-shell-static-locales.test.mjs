@@ -21,7 +21,7 @@ test('static locale routes are built and language switching navigates between th
   const transport = fs.readFileSync('tools/site-shell/static-i18n-openai-fallback.mjs','utf8');
   assert.match(build,/OPENAI_API_KEY/);
   assert.match(build,/translateBatchWithOpenAI\(part,key\)/);
-  assert.match(transport,/model = 'gpt-5-mini'/);
+  assert.match(transport,/model = 'gpt-6.1-terra'/);
   assert.match(transport,/store: false/);
   assert.match(transport,/strict: true/);
   assert.match(transport,/OPENAI_I18N_IMMUTABLE_TOKEN_MISMATCH/);

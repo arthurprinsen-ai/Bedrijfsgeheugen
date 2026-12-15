@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const module = await import('../supabase/functions/_shared/mira-openai-vision.mjs').catch(()=>({}));
 const schema={type:'object',additionalProperties:false,properties:{pass:{type:'boolean'}},required:['pass']};
-const options={apiKey:'test-key',model:'gpt-5-mini',name:'visual_verdict',schema,content:[{type:'text',text:'Compare these exact fictional-character images.'},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:'ZmFrZQ=='}}]};
+const options={apiKey:'test-key',model:'gpt-6.1-terra',name:'visual_verdict',schema,content:[{type:'text',text:'Compare these exact fictional-character images.'},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:'ZmFrZQ=='}}]};
 test('Mira vision uses exact image bytes and strict OpenAI schema without persisting images',async()=>{
   assert.equal(typeof module.requestMiraVision,'function');
   let sent;

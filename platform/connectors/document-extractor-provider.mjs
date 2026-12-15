@@ -1,5 +1,5 @@
 const json=(body,status=200,headers={})=>Response.json(body,{status,headers:{'cache-control':'private, no-store',...headers}});
-const MODEL='gpt-5-mini';
+const MODEL='gpt-6.1-terra';
 const MAX_BYTES=200_000;
 const MAX_CONTENT=120_000;
 

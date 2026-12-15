@@ -16,7 +16,7 @@ import json, os, sys, urllib.error, urllib.request, datetime, re
 BESTAND = 'data/regelgeving.json'
 BRONSTATE = 'data/regulatory-source-state.json'
 # Owner directive 2026-11-03: all AI inference runs through OpenAI.
-MODEL = 'gpt-5-mini'
+MODEL = 'gpt-6.1-terra'
 
 VRAAG = (
     "Je bent een compliance-onderzoeker. Zoek op internet de ACTUELE status (vandaag: {vandaag}) van: "

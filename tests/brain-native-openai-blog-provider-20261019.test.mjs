@@ -26,7 +26,7 @@ test('OpenAI native blog candidate uses only Responses structured output',async(
       assert.equal(req.headers.authorization,'Bearer test-only');
       const body=JSON.parse(req.body);
       assert.equal(body.store,false);
-      assert.equal(body.model,'gpt-5-mini');
+      assert.equal(body.model,'gpt-6.1-terra');
       assert.equal(body.text.format.type,'json_schema');
       assert.ok(body.instructions.includes('Verzin geen omzet'));
       assert.deepEqual(JSON.parse(body.input),{learning:{contract:'public-approved-aggregate-blog-intelligence-v1',commercial_totals:{orders:0}}});

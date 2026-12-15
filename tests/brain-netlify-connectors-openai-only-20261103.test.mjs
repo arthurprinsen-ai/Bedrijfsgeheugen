@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const source=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('connector guidance uses original governed OpenAI provider and server secret only',()=>{
   const s=source('netlify/functions/_connector-ai.mjs');
-  assert.match(s,/const MODEL='gpt-5-mini'/);
+  assert.match(s,/const MODEL='gpt-6.1-terra'/);
   assert.match(s,/provider:'OpenAI'/);
   assert.match(s,/process\.env\.OPENAI_API_KEY/);
   assert.ok(s.includes("fetchImpl('https://api.openai.com/v1/chat/completions'"));

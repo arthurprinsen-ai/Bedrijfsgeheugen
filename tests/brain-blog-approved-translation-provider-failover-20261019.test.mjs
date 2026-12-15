@@ -22,7 +22,7 @@ test('bounded OpenAI primary returns exact validated translation array', async()
     }}
   );
   assert.equal(result.length,2);
-  assert.equal(requested.model,'gpt-5-mini');
+  assert.equal(requested.model,'gpt-6.1-terra');
   assert.equal(requested.store,false);
   assert.equal(requested.text.format.strict,true);
   assert.deepEqual(result,['Book now at https://www.bedrijfsgeheugen.nl and keep {id}','No-obligation overview']);

@@ -21,7 +21,7 @@ export function assertFaithfulTranslationBatch(sources, translated) {
 
 export async function translateBatchWithOpenAI(strings, key, {
   fetchImpl = fetch,
-  model = 'gpt-5-mini',
+  model = 'gpt-6.1-terra',
   timeoutMs = 60_000
 } = {}) {
   if (!Array.isArray(strings) || !strings.length || strings.length > 18) {
