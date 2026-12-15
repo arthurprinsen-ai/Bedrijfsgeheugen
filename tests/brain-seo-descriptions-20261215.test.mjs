@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const pages = ['afsluiten', 'ai-adoptie', 'ai-ecosysteem', 'bedrijfsprocessen-automatiseren', 'brochure', 'cijfers-bedrijfsoverdracht', 'gebruiksvoorwaarden', 'index', 'klantportaal-demo', 'systeemstatus', 'systemen-koppelen'];
-const unescape = s => s.replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+const unescape = s => s.split('&amp;').join('&');
 
 test('landing pages keep a meta description between 70 and 160 characters', () => {
   for (const p of pages) {
