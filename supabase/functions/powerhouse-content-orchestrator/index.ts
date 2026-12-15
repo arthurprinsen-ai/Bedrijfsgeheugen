@@ -1299,7 +1299,7 @@ Deno.serve(async (req) => {
           bodyText=revised;artifact={...artifact,...revision,body:revised};editorialViolations=[];
         }
       }
-      if(editorialViolations.length)throw new Error('COMPANY_EDITORIAL_CONTRACT_FAILED:'+editorialViolations.map((v:any)=>v.code).join(','));
+      if(editorialViolations.length){const diag=`|words=${bodyText.split(/\s+/u).filter(Boolean).length}|chars=${[...bodyText].length}|head=${bodyText.replace(/\s+/gu,' ').slice(0,120)}`;throw new Error('COMPANY_EDITORIAL_CONTRACT_FAILED:'+editorialViolations.map((v:any)=>v.code).join(',')+diag);}
     }
     const finalTextHash = await digest(bodyText);
     const personalEvidence = pending.channel==='linkedin_personal' ? {...(personalSource.evidence||{}),content_id:clean(personalSource.evidence?.content_id)||`${runDate}:linkedin_personal`,calendar_date:runDate,
