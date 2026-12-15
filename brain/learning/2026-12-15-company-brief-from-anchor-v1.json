@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-growth-play-brief-refused|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_BRIEF_IS_GROWTH_PLAY_NOT_TOPIC",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6461 and 6464 the 20:14, 20:35 and 20:59 UTC runs each consumed a growth-play recommendation (value_asset_distribution, company_page_distribution_loop, company_page_conversion_optimization). Their reason is a marketing goal such as optimise the company-page content mix, sent as brief. The ledger anchor was in the input but the brief did not ask for a topic, so the model answered that no source was supplied.",
+  "prevention": "With a ledger anchor the brief is now one concrete post about that problem with its dated source; the growth goal is passed only as style direction. Gate unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-brief-from-anchor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "runs_2014_2035_2059_utc_growth_plays": true,
+    "next_natural_run_verified": false
+  }
+}
