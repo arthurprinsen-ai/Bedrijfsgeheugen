@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-titles2|20261215-v1",
+  "root_cause":"Eight model comparison, compliance and knowledge pages carried titles of 61 to 80 characters, so search results cut the end of the title.",
+  "prevention_rule":"A page title is at most 60 characters. Shorten it in the source file and add the English cache entry in config/bg-static-i18n-en.d.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":5,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-titles2-20261215.test.mjs"],"shadow":["tests/brain-seo-titles2-20261215.test.mjs"],"canary":["tests/brain-seo-titles2-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","title_over_60_before":45,"source_pages_fixed":8,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}
