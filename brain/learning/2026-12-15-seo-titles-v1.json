@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-titles|20261215-v1",
+  "root_cause":"Thirteen commercial landing pages carried titles of 61 to 86 characters, mostly because a ' | Bedrijfsgeheugen' suffix was appended to an already long headline. Search engines cut these titles off, which hides the end of the message and lowers click-through.",
+  "prevention_rule":"A page title is at most 60 characters. Drop the brand suffix when the headline already needs the space; the domain carries the brand. Change titles in the source file and add the English cache entry in config/bg-static-i18n-en.d.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":3,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-titles-20261215.test.mjs"],"shadow":["tests/brain-seo-titles-20261215.test.mjs"],"canary":["tests/brain-seo-titles-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","title_over_60_before":64,"source_pages_fixed":13,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}
