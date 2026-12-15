@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|human-traffic-webdriver|20261215-v1",
+  "root_cause":"The first-party measurement only excluded robots by user agent, so WebDriver-driven browsers with a normal Chrome user agent counted as visitors: of about 4,700 sessions in 30 days, 4,666 viewed one page and tens of paths had near-identical session counts.",
+  "prevention_rule":"The measurement script measures nothing when navigator.webdriver is true. Baselines are reported on non-robot sessions with at least two pages or a scroll or form signal, never on raw session counts.",
+  "compiler":{"failure_class":"MEASUREMENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-human-traffic-webdriver-20261215.test.mjs"],"shadow":["tests/brain-human-traffic-webdriver-20261215.test.mjs"],"canary":["tests/brain-human-traffic-webdriver-20261215.test.mjs"]},
+  "evidence":{"window":"30 days to 2026-12-15","sessions_non_robot_flag":4713,"single_page_sessions":4666,"sessions_2plus_pages":47,"sessions_scroll_50_plus":21,"sessions_from_linkedin":20,"cta_click_sessions":12,"form_start":1,"form_submit":0},
+  "terminal_success":false
+}
