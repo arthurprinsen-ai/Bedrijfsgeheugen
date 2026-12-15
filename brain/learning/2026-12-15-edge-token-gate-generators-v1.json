@@ -14,6 +14,9 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-edge-token-gate-generators-20261215.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-edge-token-gate-generators-20261215.test.mjs"
     ]
   },
   "evidence": {
