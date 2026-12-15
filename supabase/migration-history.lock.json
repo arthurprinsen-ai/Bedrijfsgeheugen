@@ -3664,6 +3664,10 @@
     {
       "name": "powerhouse_external_signal_feeds_v1",
       "version": "20261215140000"
+    },
+    {
+      "name": "bg_token_gated_generator_crons_v1",
+      "version": "20261215150000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
