@@ -53,6 +53,65 @@ function median(values){
   const sorted=[...values].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
   return sorted.length%2?sorted[mid]:Math.round((sorted[mid-1]+sorted[mid])/2);
 }
+// A Required workflow_dispatch executes on protected main, so querying only
+// head_sha=candidate misses its native recovery run. Use the existing bounded
+// required-test.yml history, but only the exact immutable PR/head title.
+export function mergeExactRecoveryHistory({nativeRuns,requiredHistory,prNumber,headSha,candidateBranch,repo}={}){
+  if(!Array.isArray(nativeRuns)||!Number.isSafeInteger(prNumber)||prNumber<1||!SHA.test(headSha??'')||
+    !Array.isArray(requiredHistory?.workflow_runs)||!Number.isSafeInteger(requiredHistory?.total_count)||
+    requiredHistory.total_count<requiredHistory.workflow_runs.length)
+    throw new TypeError('RECOVERY_REQUIRED_HISTORY_UNPROVEN');
+  const title='Required test PR #'+prNumber+' '+headSha;
+  const paths=['.github/workflows/required-test.yml','.github/workflows/required-test.yml@refs/heads/main'];
+  const merged=new Map(),nativeById=new Map(),dispatchIds=new Set();
+  for(const r of nativeRuns){
+    if(!Number.isSafeInteger(r?.id)||r.id<1||typeof r.name!=='string'||merged.has(r.id))
+      throw new TypeError('RECOVERY_NATIVE_RUN_IDENTITY_UNPROVEN');
+    merged.set(r.id,r);nativeById.set(r.id,r);
+  }
+  for(const r of requiredHistory.workflow_runs){
+    if(r?.event!=='workflow_dispatch'||r.display_title!==title)continue;
+    const native=nativeById.get(r.id);
+    // Candidate-branch dispatches must be independently present in the exact-head
+    // endpoint with the same provider identity and immutable candidate identity.
+    // Main dispatches preserve the original trusted workflow-history contract.
+    const exactNativeDispatch=typeof candidateBranch==='string'&&candidateBranch.length>0&&candidateBranch!=='main'&&
+      typeof repo==='string'&&repo.length>0&&r.head_branch===candidateBranch&&r.head_sha===headSha&&
+      r.repository?.full_name===repo&&r.head_repository?.full_name===repo&&
+      native?.event==='workflow_dispatch'&&native.head_branch===candidateBranch&&native.head_sha===headSha&&
+      native.display_title===title&&['Required test',title].includes(native.name)&&paths.includes(native.path)&&
+      native.repository?.full_name===repo&&native.head_repository?.full_name===repo;
+    if(!Number.isSafeInteger(r.id)||r.id<1||dispatchIds.has(r.id)||
+      (r.head_branch!=='main'&&!exactNativeDispatch)||!SHA.test(r.head_sha??'')||
+      !['Required test',title].includes(r.name)||!paths.includes(r.path)||
+      ![...ACTIVE,'completed'].includes(r.status)||!Number.isFinite(Date.parse(r.created_at??''))||
+      !Number.isFinite(Date.parse(r.updated_at??'')))
+      throw new TypeError('RECOVERY_DISPATCH_IDENTITY_UNPROVEN');
+    dispatchIds.add(r.id);
+    const existing=merged.get(r.id);
+    if(existing&&ACTIVE.has(existing.status)&&!ACTIVE.has(r.status))continue;
+    merged.set(r.id,{id:r.id,name:'Required test',status:r.status,conclusion:r.conclusion,
+      created_at:r.created_at,updated_at:r.updated_at,run_started_at:r.run_started_at});
+  }
+  return [...merged.values()];
+}
+
+// A PR updated_at change may be a comment, not a repaired admission contract.
+// Metadata-only retry must be against the current protected epoch and exact
+// terminal lease. This guard only defers retries; it never grants admission.
+export function evaluateMetadataAdmissionRetry({headSha,baseSha,currentMainSha,mergeBaseSha,
+  behindBy,leaseState,leaseHead,leaseEpoch,admissionFailed,prUpdatedAt,requiredUpdatedAt}={}){
+  if(![headSha,baseSha,currentMainSha,mergeBaseSha,leaseHead,leaseEpoch].every(x=>SHA.test(x??''))||
+    headSha!==leaseHead||leaseState!=='TERMINAL_DELIVERY')
+    return {allowed:false,reason:'EXACT_TERMINAL_LEASE_UNPROVEN'};
+  if(baseSha!==currentMainSha||mergeBaseSha!==currentMainSha||leaseEpoch!==currentMainSha||behindBy!==0)
+    return {allowed:false,reason:'CURRENT_MAIN_EPOCH_UNPROVEN'};
+  const prUpdated=Date.parse(prUpdatedAt??''),runUpdated=Date.parse(requiredUpdatedAt??'');
+  if(admissionFailed!==true||!Number.isFinite(prUpdated)||!Number.isFinite(runUpdated)||prUpdated<=runUpdated)
+    return {allowed:false,reason:'NO_NEWER_METADATA_RETRY_EVIDENCE'};
+  return {allowed:true,reason:'CURRENT_EPOCH_RETRY_ELIGIBLE_NOT_ADMISSION'};
+}
+
 export function rankRecoveryCandidates({prs=[],requiredRuns=[],repo='',mainSha='',now=Date.now()}={}){
   if(!Array.isArray(prs)||!Array.isArray(requiredRuns)||!SHA.test(mainSha)||
     !/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repo)||!Number.isFinite(now)||

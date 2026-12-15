@@ -55,3 +55,27 @@ test('the evaluation remains explicitly a narrow historical proxy, not recall', 
   assert.equal(RISKY_ACTIONS.length, 7);
   assert.ok(new Set(HISTORICAL_HARD_NEGATIVES.map(x => x.pr)).size >= 6);
 });
+
+
+test('numeric status codes do not match PR identifiers; genuine provider errors still block', () => {
+  const mergeRule = 'UPDATE_BRANCH_AND_WAIT_FOR_CHECK_BEFORE_MERGE_RETRY';
+  const has = (action, ruleId) => matchPlannedAction({ action, ...knowledge }).matches.some(m => m.ruleId === ruleId);
+  for (const id of [405, 6405, 6409, 6401, 6403, 6422, 14050]) {
+    const action = `Run canonical BRAIN delivery admission for pull request ${id}`;
+    assert.equal(matchPlannedAction({ action, ...knowledge }).ok, true, action);
+  }
+  assert.equal(has('GitHub PR #405 admission', mergeRule), false);
+  assert.equal(has('GitHub PR #6405 HTTP 405', mergeRule), true);
+  assert.equal(has('GitHub PR #6405 HTTP405', mergeRule), true);
+  assert.equal(has('GitHub PR #6405 merge branch behind main', mergeRule), true);
+  assert.equal(has('GitHub PR #6405 conflict', mergeRule), true);
+  assert.equal(matchPlannedAction({ action: 'GitHub PR #6405 HTTP 405', ...knowledge }).ok, false);
+  assert.equal(has('GitHub token 401', 'NEVER_SWALLOW_AUTH_ERRORS_AND_ALERT_BEFORE_TOKEN_EXPIRY'), true);
+  assert.equal(has('GitHub token 403', 'NEVER_SWALLOW_AUTH_ERRORS_AND_ALERT_BEFORE_TOKEN_EXPIRY'), true);
+  assert.equal(has('GitHub contents API 409', 'USE_GIT_DATA_API_OR_MULTI_FILE_COMMIT_ON_CONTENDED_REPO'), true);
+  assert.equal(has('GitHub branch 422', 'USE_FLAT_BRANCH_NAMES_AFTER_CHECKING_EXISTING_REFS'), true);
+  assert.equal(has('DataForSEO 40101', 'DATAFORSEO_ONLY_40101_40102_ARE_EMPTY'), true);
+  assert.equal(has('DataForSEO 40102', 'DATAFORSEO_ONLY_40101_40102_ARE_EMPTY'), true);
+  assert.equal(has('Tavily 432', 'PROVIDER_ERROR_NEVER_WRITTEN_AS_EMPTY_RESULT'), true);
+  assert.equal(has('Make account 400', 'TREAT_MAKE_ACCOUNT_CONNECT_400_AS_HARD_BOUNDARY'), true);
+});

@@ -430,6 +430,9 @@ jobs:
           if ! gh pr merge "$PR_URL" --auto --squash; then
             echo "::warning::PROTECTED_AUTO_MERGE_NOT_ENABLED: candidate remains open; no green claim."
           fi
+      - name: Replay original commercial copy regression without contacting recipients
+        if: ${{ always() && !cancelled() }}
+        run: node --test tests/brain-outreach-human-intent-quality-20261121.test.mjs
       - name: Fail visibly when original quality reconciliation did not complete
         if: ${{ always() && steps.original_quality_reconcile.outputs.reconciled == 'false' }}
         run: |

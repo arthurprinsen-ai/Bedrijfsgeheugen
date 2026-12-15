@@ -1,0 +1,33 @@
+{
+  "fingerprint": "powerhouse|control-plane|shared-handoff-cockpit-provider-904-lock|20261203-v1",
+  "root_cause": "The native Supabase deploy applied the protected cockpit migration before the Git manifest contained its new version and name.",
+  "prevention_rule": "Reconcile precisely the provider-verified migration identity after comparing the complete existing ordered version/name inventory.",
+  "compiler": {
+    "failure_class": "SCHEMA_DRIFT",
+    "scope": "DATABASE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-supabase-migration-lock-provider-20261029.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6330",
+    "protected_source": "0a4894c844064a9b5a80819dce6eaf2774baca6b",
+    "observed_at": "2026-12-03T19:02:54.615185Z",
+    "project_ref": "adhjwmvyoixzjtmiroln",
+    "native_count": 904,
+    "previous_lock_count": 903,
+    "old_identities_digest": "ef9a631747ce0a44852094a9c2681218",
+    "full_native_digest": "a9d40d2ace3faae00208ac33c6981c01",
+    "migration": "20261203185000:original_handoff_cockpit_identity_v1",
+    "live_social_next_actions": 483
+  },
+  "terminal_success": false
+}

@@ -1,0 +1,34 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|unverified-registry-format|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The editorial selector read LinkedIn post format from a registry label that could describe a planned variant rather than the published post.",
+  "fix": "Use exact provider text transport and readback to determine text history. Keep unverifiable and conflicting formats unknown.",
+  "prevention_rule": "A registry format label cannot establish a published attachment. Add real media only through the original exact-asset approval and publisher readback.",
+  "compiler": {
+    "failure_class": "LINKEDIN_UNVERIFIED_PROVIDER_FORMAT",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-linkedin-shared-editorial-decision-20261124.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-linkedin-shared-editorial-decision-20261124.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-linkedin-shared-editorial-decision-20261124.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6327",
+    "observed_state": "Five carousel tags joined to verified LinkedIn commentary-only transport in the recent production sample.",
+    "live_effect": null
+  }
+}

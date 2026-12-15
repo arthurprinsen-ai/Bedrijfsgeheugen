@@ -1,0 +1,24 @@
+{
+  "fingerprint": "growth|cro|frisse-blik-direct-consultation|20261205-v1",
+  "date": "2026-12-05",
+  "status": "CANDIDATE",
+  "owner": "existing Growth/Market and website delivery owner",
+  "root_cause": "The product page promises a free consultation and directs visitors to Frisse Blik, whose existing visible offer section lacks a direct booking action.",
+  "prevention_rule": "Keep the free consultation directly bookable in the existing bilingual offer block and track the action via the original consent-gated producer. Keep appointment proof separate.",
+  "compiler": {
+    "failure_class": "FREE_CONSULTATION_DESTINATION_MISSING",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-site-shell-frisse-blik-concreet-20261118.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "landing": "https://www.bedrijfsgeheugen.nl/frisse-blik",
+    "origin": "https://www.bedrijfsgeheugen.nl/product",
+    "production_verified": false
+  }
+}

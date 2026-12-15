@@ -304,6 +304,15 @@ jobs:
           )
           echo "candidate_branch=$CANDIDATE_BRANCH" >> "$GITHUB_OUTPUT"
 
+      - name: Check existing original obligation before creating candidate branch
+        if: steps.render.outputs.changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.verification_mode)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_BRANCH: ${{ steps.commit.outputs.candidate_branch }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/approved-blog-obligation-dedupe.mjs "$CANDIDATE_BRANCH"
+
       - name: Candidate branch publiceren
         if: steps.render.outputs.changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.verification_mode)
         env:
@@ -360,6 +369,7 @@ jobs:
           print('No direct main push, self-merge, or queue Published before BG169, Netlify, external URL readback and ONE BRAIN/Heartbeat.')
           PY
           )"
+          node scripts/ci/approved-blog-obligation-dedupe.mjs "$CANDIDATE_BRANCH"
           number=$(gh pr list --head "$CANDIDATE_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
           if [ -z "$number" ]; then
             url=$(gh pr create \

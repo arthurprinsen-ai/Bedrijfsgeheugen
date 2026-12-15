@@ -2,6 +2,60 @@
  * Reproducible on-page diagnostics for the EXISTING website browser gate.
  * No Ahrefs proprietary index or 170-rule parity is claimed.
  */
+import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+
+// Reusable workflows can check out a candidate different from GITHUB_SHA.
+// Read the actual scanner checkout; a caller/trigger SHA is not a fallback.
+export function readAuditSourceSha(cwd=new URL('../../',import.meta.url)){
+  const diagnostic=(status,reason,scopedRetry=false)=>console.warn('AUDIT_SOURCE_IDENTITY '+JSON.stringify({
+    status,reason,scoped_retry:scopedRetry
+  }));
+  let checkout;
+  try{checkout=realpathSync(cwd);}catch{
+    diagnostic('UNKNOWN','CHECKOUT_PATH_UNAVAILABLE');
+    return 'UNKNOWN';
+  }
+  const failureReason=error=>{
+    const stderr=String(error?.stderr||'');
+    if(error?.status===128&&stderr.split(/\r?\n/).includes(`fatal: detected dubious ownership in repository at '${checkout}'`))
+      return 'GIT_OWNERSHIP_DENIED';
+    if(/(?:^|\n)fatal: not a git repository(?:\s|:)/.test(stderr))return 'GIT_REPOSITORY_MISSING';
+    if(error?.code==='ENOENT')return 'GIT_UNAVAILABLE';
+    if(error?.code==='ETIMEDOUT')return 'GIT_READ_TIMEOUT';
+    if(error?.code==='ENOBUFS')return 'GIT_OUTPUT_LIMIT';
+    return 'GIT_READ_FAILED';
+  };
+  const read=scoped=>execFileSync('git',[
+    ...(scoped?['-c',`safe.directory=${checkout}`]:[]),'rev-parse','--verify','HEAD'
+  ],{cwd:checkout,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:5000,maxBuffer:4096}).trim();
+  let sha,scopedRetry=false;
+  try{
+    sha=read(false);
+  }catch(error){
+    const reason=failureReason(error);
+    let workspaceMatches=false;
+    if(reason==='GIT_OWNERSHIP_DENIED'&&process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_WORKSPACE){
+      try{workspaceMatches=realpathSync(process.env.GITHUB_WORKSPACE)===checkout;}catch{}
+    }
+    if(!workspaceMatches){diagnostic('UNKNOWN',reason);return 'UNKNOWN';}
+    // checkout@v5 trusts this exact workspace in temporary Git configuration,
+    // then removes it. Reuse that same scope for one read-only metadata command.
+    // No persistent/global trust, wildcard, other repository or SHA fallback.
+    scopedRetry=true;
+    try{sha=read(true);}catch(retryError){
+      diagnostic('UNKNOWN',failureReason(retryError),scopedRetry);
+      return 'UNKNOWN';
+    }
+  }
+  if(!/^[0-9a-f]{40}$/.test(sha)){
+    diagnostic('UNKNOWN','INVALID_GIT_HEAD',scopedRetry);
+    return 'UNKNOWN';
+  }
+  if(scopedRetry)diagnostic('RECOVERED','EXACT_WORKSPACE_GIT_OWNERSHIP',true);
+  return sha;
+}
+
 export const SEO_AUDIT_VERSION='sitewide-seo-health-v2-20261124';
 export const SEO_RULES=Object.freeze(['HTML_TITLE_PRESENT','META_DESCRIPTION_PRESENT','SELF_CANONICAL','INDEXABILITY','H1_UNIQUENESS','HTML_LANG_MATCH','VIEWPORT_META','DESCRIPTION_LENGTH','TITLE_LENGTH','IMAGE_ALT','IMAGE_DIMENSIONS','STRUCTURED_DATA_JSON','HREFLANG_TARGET','HREFLANG_INVENTORY','HREFLANG_SELF','HREFLANG_RECIPROCAL','EXCESSIVE_STYLESHEETS','DUPLICATE_TITLE','DUPLICATE_DESCRIPTION']);
 // Source-grounded method inventory: this is a coverage contract, not a ranking score.
@@ -106,5 +160,53 @@ export function summarizeSeoAudit({pages,sitemapRoutes,releaseSha,source}){
     rule_count:SEO_RULES.length,issue_counts:counts,issue_types:byCode,issues:all.sort((a,b)=>a.route.localeCompare(b.route)||a.code.localeCompare(b.code)),
     external_data:{gsc_clicks:'NOT_MEASURED',backlinks:'NOT_MEASURED',ai_citations:'NOT_MEASURED',ai_human_referrals:'NOT_MEASURED',crux_lcp_inp:'NOT_MEASURED'},
     limits:[SEO_RULES.length+' deterministic on-page issue types only; not equivalent to 170+ Ahrefs rules','No independent provider/consumer ACK from this browser report','Missing external measurements are unknown, not zero']
+  };
+}
+
+/** Preserve every viewport failure and observed production identity alongside on-page diagnostics. */
+export function attachBrowserAuditEvidence(report,{
+  sitemapRoutes,viewports,observations,failures,sourceSha,expectedProductionSha,isCanonicalProduction
+}){
+  if(!report||![sitemapRoutes,viewports,observations,failures].every(Array.isArray))
+    throw new TypeError('SEO_BROWSER_EVIDENCE_REQUIRED');
+  const fullSha=sha=>/^[0-9a-f]{40}$/.test(String(sha||''));
+  const source=fullSha(sourceSha)?sourceSha:null;
+  const expected=fullSha(expectedProductionSha)?expectedProductionSha:null;
+  const key=(route,viewport)=>JSON.stringify([route,viewport]);
+  const expectedKeys=new Set(sitemapRoutes.flatMap(route=>viewports.map(viewport=>key(route,viewport))));
+  const observedKeys=new Set(observations.map(row=>key(row.route,row.viewport)));
+  const missing=[...expectedKeys].filter(entry=>!observedKeys.has(entry)).map(entry=>JSON.parse(entry));
+  const unexpected=[...observedKeys].filter(entry=>!expectedKeys.has(entry)).map(entry=>JSON.parse(entry));
+  const duplicates=observations.length-observedKeys.size;
+  const complete=expectedKeys.size>0&&expectedKeys.size===sitemapRoutes.length*viewports.length
+    &&!missing.length&&!unexpected.length&&!duplicates;
+  const observedShas=[...new Set(observations.map(row=>row.releaseSha).filter(fullSha))].sort();
+  const invalidMarkers=observations.filter(row=>!fullSha(row.releaseSha)).map(row=>({route:row.route,viewport:row.viewport}));
+  const identityMatched=isCanonicalProduction===true&&!!expected&&complete&&!invalidMarkers.length
+    &&observedShas.length===1&&observedShas[0]===expected;
+  const auditFailures=[...failures];
+  if(!complete)auditFailures.push('BROWSER_AUDIT_COVERAGE_INCOMPLETE');
+  if(isCanonicalProduction===true&&!source)auditFailures.push('CHECKER_SOURCE_SHA_REQUIRED');
+  if(isCanonicalProduction===true&&!identityMatched)auditFailures.push('PRODUCTION_IDENTITY_UNPROVEN');
+  return{
+    ...report,
+    source_sha:source||'UNKNOWN',
+    // A workflow commit or expected commit alone is never an observed release.
+    release_sha:identityMatched?observedShas[0]:'UNKNOWN',
+    on_page_status:report.status,
+    status:auditFailures.length?'BROWSER_AUDIT_FAILED':report.status,
+    production_identity:{
+      scope:isCanonicalProduction===true?'CANONICAL_PRODUCTION':'NON_PRODUCTION',
+      status:isCanonicalProduction===true?(identityMatched?'MATCHED':'UNPROVEN'):'NOT_APPLICABLE',
+      expected_sha:isCanonicalProduction===true?expected:null,
+      observed_shas:observedShas,missing_or_invalid_markers:invalidMarkers
+    },
+    browser_audit:{
+      status:auditFailures.length?'FAILED':'PASSED',
+      expected_checks:expectedKeys.size,observed_checks:observedKeys.size,coverage_complete:complete,
+      missing:missing.map(([route,viewport])=>({route,viewport})),
+      unexpected:unexpected.map(([route,viewport])=>({route,viewport})),duplicate_observations:duplicates,
+      failures:auditFailures
+    }
   };
 }

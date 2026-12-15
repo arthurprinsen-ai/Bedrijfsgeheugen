@@ -1,4 +1,5 @@
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { CONSULTATION_URL, CONSULTATION_LABELS, normalizeConsultationLinks } from './finalize-site-contracts.mjs';
 
 const catalog=JSON.parse(await readFile('config/commercial-offers-v1.json','utf8'));
 const euro=cents=>cents==null?'Op maat':new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(cents/100);
@@ -46,7 +47,7 @@ function renderServices(){
   <div class="sprice">${s.price_cents===0?'€ 0':s.price_cents!=null?euro(s.price_cents):'Vanaf '+euro(s.price_cents_from)} <span>| ${esc(s.unit)}</span></div>
   <ul>${s.includes.map(x=>`<li>✓ ${esc(x)}</li>`).join('')}</ul>
   ${s.portal_access?`<p class="access">Incl. ${s.portal_days?s.portal_days+' dagen ':''}${esc(s.portal_access)}-toegang</p>`:''}
-  <a class="cta dark"${s.code==='frisse-blik'?' data-bg-conversion="frisse-blik" data-bg-page-role="money" data-bg-funnel-stage="decide"':''} href="${s.code==='frisse-blik'?'https://www.bedrijfsgeheugen.nl/frisse-blik':'https://www.bedrijfsgeheugen.nl/contact?onderwerp='+encodeURIComponent(s.code)}">${s.code==='frisse-blik'?'Plan een Frisse Blik':'Bespreek '+esc(s.name)} →</a>
+  <a class="cta dark"${s.code==='frisse-blik'?' data-bg-conversion="adviesgesprek" data-bg-page-role="money" data-bg-funnel-stage="decide"':''} href="${s.code==='frisse-blik'?CONSULTATION_URL:'https://www.bedrijfsgeheugen.nl/contact?onderwerp='+encodeURIComponent(s.code)}">${s.code==='frisse-blik'?CONSULTATION_LABELS.nl:'Bespreek '+esc(s.name)+' →'}</a>
  </article>`).join('');
 }
 function page(){
@@ -81,6 +82,7 @@ function page(){
 function englishPage(){
   let html=page();
   const replacements=[
+    [CONSULTATION_LABELS.nl,CONSULTATION_LABELS.en],
     ['POWERHOUSE PRIJZEN','POWERHOUSE PRICING'],
     ['Kies software of expertise.','Choose software or expertise.'],
     ['Combineer wanneer het nodig is.','Combine them when needed.'],
@@ -259,9 +261,19 @@ function englishPage(){
 }
 
 async function apply(path,locale='nl'){
- try{await access(path)}catch{return}
- let html=await readFile(path,'utf8');
- if(locale==='nl' && html.includes('data-bg-commercial-pricing-v1'))return;
+ let html;
+ try{
+  html=await readFile(path,'utf8');
+ }catch(error){
+  if(error.code==='ENOENT')return;
+  throw error;
+ }
+ const normalized=normalizeConsultationLinks(html);
+ if(locale==='nl' && html.includes('data-bg-commercial-pricing-v1')){
+  if(normalized!==html)await writeFile(path,normalized,'utf8');
+  return;
+ }
+ html=normalized;
  const start=html.search(/<main\b[^>]*>/i), end=html.search(/<\/main>/i);
  if(start<0||end<0)throw new Error('Pricing page missing main: '+path);
  const openEnd=html.indexOf('>',start)+1;

@@ -1,0 +1,159 @@
+{
+  "fingerprint": "powerhouse|linkedin|document-format-capability-gap|20261207-v1",
+  "root_cause": "At source 8f7ebf3e766e1ce8498b10393930e5b25ce870b5 the existing catalogue advertised carrousel, but personal eligible formats were text-only and company formats were text or reviewed image. The original preparation, independent media review, single-use capability and publisher had no executable native PDF document chain. Current company metric attribution already rejects legacy carousel labels when exact provider readback shows text; those labels are not evidence of applied format variation.",
+  "prevention_rule": "A selected LinkedIn format must have a source-bound executable path in the existing orchestrator, independent reviewer and canonical publisher. Render document pages solely from the exact approved copy, bind immutable PDF bytes and current source revision, require AVAILABLE upload plus single-use matching capability, and count a carousel only after the same post readback proves the exact document attachment. Preserve same-channel experiment arbitration, once-only publication and the original daily measurement/learning owners. An observed metric or deployed feature never proves an applied lesson or improved engagement. Project the real recommendation day and normalize PostgreSQL Date values at the original adapter without inventing freshness. For an actual permanent PDF copy/layout failure, route at most one source/hash-bound revision to the same original editor through the existing decided-state scheduler inlet; any publication effect, consumed authority, changed source or exhausted attempt blocks that revision and still requires fresh independent text and document review.",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-document-format-learning-20261207.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-document-format-learning-20261207.test.mjs",
+      "tests/brain-linkedin-document-runtime-20261207.test.mjs"
+    ]
+  },
+  "evidence": {
+    "original_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_sha": "8f7ebf3e766e1ce8498b10393930e5b25ce870b5",
+    "obligation_id": "linkedin-document-format-and-learning-20261207",
+    "related": [
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6351",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6352",
+      "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6324"
+    ],
+    "original_owners": {
+      "producer": "powerhouse-content-orchestrator",
+      "reviewer": "bg-pre-publish-review",
+      "publisher": "powerhouse-social-publisher",
+      "metrics": "bg-social-metrics-sync",
+      "recovery": "agent-social-delivery-recovery"
+    },
+    "canonical_observation": {
+      "maturity": "OBSERVED",
+      "version": 1,
+      "occurrence_count": 1,
+      "payload_sha256": "b5fe5d4fe91d90df34bffae8ac7ff3d494e7da8ce38261634ce7b9f340747aa5",
+      "proven_fix": null
+    },
+    "source_regression": {
+      "test": "tests/brain-linkedin-document-format-learning-20261207.test.mjs",
+      "original_strategy": {
+        "passed": 2,
+        "failed": 2
+      },
+      "candidate_strategy": {
+        "passed": 4,
+        "failed": 0
+      },
+      "baseline_failures": "Exact native document format and company metric attribution are absent; legacy text and negative cases already pass. Actual original transitive imports were present."
+    },
+    "evaluation_scope": "Deterministic component and state-machine replay/canary; not a new LinkedIn post, live upload, or causal engagement experiment.",
+    "native_postgres17_replay_required": true,
+    "same_daily_owners_and_cadence": true,
+    "measurement_truth": {
+      "company_recent_latest_snapshots": 13,
+      "company_latest_actual_format": "tekstpost",
+      "recent_company_exact_attachment_readbacks": 4,
+      "recent_company_attachment_format": "TEXT",
+      "source_window": "2026-11-24 through 2026-12-07 Europe/Amsterdam",
+      "causal_improvement_verified": false
+    },
+    "separate_personal_registry_gap": "Recent personal provider create ACKs exist, but the original obligation identity trigger rejects the verified trusted-advisor business-perspective branch. Exact original source alignment and timestamp-safe recovery remain a separate original-owner obligation; this document patch does not change it.",
+    "provider_documentation": [
+      "https://learn.microsoft.com/linkedin/marketing/community-management/shares/documents-api?view=li-lms-2026-11",
+      "https://learn.microsoft.com/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-11"
+    ],
+    "release_state": "LOCAL_CANDIDATE_NOT_MERGED",
+    "native_document_publication": false,
+    "original_owner_consumer_ack": false,
+    "learning_applied": false,
+    "engagement_uplift_proven": false,
+    "author_base_sha": "b9f689734bacec1631389892b7bce427f536098a",
+    "existing_required_ci_registration": {
+      "job": "lease-postgres-pr-replay",
+      "tests": [
+        "tests/brain-linkedin-document-capability-20261207.test.mjs",
+        "tests/brain-linkedin-document-format-learning-20261207.test.mjs",
+        "tests/brain-linkedin-document-media-20261207.test.mjs",
+        "tests/brain-linkedin-document-runtime-20261207.test.mjs"
+      ],
+      "new_job_or_trigger": false
+    },
+    "actual_pdf_validation": {
+      "runtime": "pdf-lib@1.17.1",
+      "independent_parser": "pypdf",
+      "approved_copy_preserved": true,
+      "opening_thought_closing_structure": true,
+      "deterministic_regeneration_byte_equal": true,
+      "live_provider_upload": false
+    },
+    "local_verification": {
+      "targeted_builtin_tests": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "34 unchanged historical source readers and33 current document-runtime cases after native-reader repair"
+      },
+      "changed_typescript_syntax": {
+        "passed": 3,
+        "failed": 0
+      },
+      "real_postgres_wasm_pgcrypto_tests": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "independent_runtime_replay": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "34 unchanged historical source readers and33 current document-runtime cases",
+        "log": "log_N7OuQyZo9kQi"
+      },
+      "native_postgres17_status": "PENDING_NATIVE_CI",
+      "prior_targeted_builtin_tests": {
+        "passed": 82,
+        "failed": 0,
+        "skipped": 0,
+        "candidate_head": "9f0e1641eb5caefdfa54ccf234c7908fd5cf31b6"
+      }
+    },
+    "original_editor_repair": {
+      "permanent_copy_layout_codes": 8,
+      "automatic_revision_limit": 1,
+      "same_source_revision_and_rejected_text_hash": true,
+      "existing_loop_inlet": "REQUESTED repair stores decision decided; original obligation remains BLOCKED",
+      "known_side_effect_or_consumed_capability_veto": true,
+      "new_review_required": true,
+      "new_loop_or_scheduler": false
+    },
+    "real_recommendation_date_boundary": {
+      "actual_select_projects_run_date": true,
+      "postgres_date_normalized_to_utc_day": true,
+      "missing_or_invalid_date_not_replaced_with_today": true
+    },
+    "native_initial_attempt": {
+      "head_sha": "9f0e1641eb5caefdfa54ccf234c7908fd5cf31b6",
+      "required_run_url": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47840611614",
+      "postgres17_document_step": {
+        "passed": 65,
+        "failed": 0,
+        "skipped": 0
+      },
+      "changed_readers": {
+        "passed": 30,
+        "failed": 4,
+        "skipped": 0
+      },
+      "source_readers_unchanged": true,
+      "repair": "Preserve original stale-source selection after an additional same-source eligibility filter, and preserve canonical company commentary matching after an additional exact-document veto. Two new executed behavior cases protect the repair-source no-fallback and exact document text boundaries.",
+      "new_exact_head_native_gates_required": true
+    }
+  },
+  "terminal_success": false
+}

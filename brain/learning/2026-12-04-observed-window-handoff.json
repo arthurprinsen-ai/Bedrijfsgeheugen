@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|social-learning|observed-window-handoff-missing|20261204-v1",
+  "date": "2026-12-04",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning evaluator and store",
+  "root_cause": "The evaluator only recorded a source obligation after failing to select a measurement. A valid canonical evaluation could be persisted with no source work for the original Brain projector.",
+  "prevention_rule": "Use the original hourly reconciliation to create one OPEN source task only after exact evaluation/provider agreement. Wait for the original Brain mirror before marking the source measured, then verify the exact versioned Brain transition.",
+  "compiler": {
+    "failure_class": "SOCIAL_MEASUREMENT_RECEIPT_WRITE_PATH",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-learning-canonical-window-20261204.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "observed_utc": "2026-12-04T16:50:00Z",
+    "recent_evaluations_missing_source_task": 2,
+    "production_verified": false
+  }
+}

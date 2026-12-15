@@ -1,5 +1,10 @@
+import { execFileSync } from 'node:child_process';
+import { prepareReviewedUnion } from './reviewed-union.mjs';
+import { publishReviewedUnion } from './reviewed-cas.mjs';
+import { createNativeReviewedTransport } from './reviewed-native-cas.mjs';
+import { consumeReviewedWriterHandoff } from './reviewed-writer-consumer.mjs';
 import { createGitHubWriterAdapter, createSupabaseLeaseVerifier } from './writer-real-adapters.mjs';
-import { resolveReviewedEpoch } from './reviewed-epoch.mjs';
+import { resolveReviewedEpoch, verifyPreparedRecoveryCandidate } from './reviewed-epoch.mjs';
 import { integrateHandoffAfterLease } from './writer-handoff-integration.mjs';
 export async function runAuthorizedWriterHandoff({
  owner,repo,githubToken,authorizedPgQuery,manifest,approvedPaths,
@@ -42,4 +47,38 @@ export async function preflightReviewedWriterHandoff({
  return resolveReviewedEpoch({manifest,manifestBytes,policy,invocationSha,checkoutSha,
    readMain:()=>github.readHead('main'),readPR:n=>github.readReviewedPR(n),
    readFile:(p,ref)=>github.readFile(p,ref),verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)});
+}
+
+// Existing writer's read-only recovery review. Deliberately excludes all
+// lease acquisition, ref mutation, promotion, and approval operations.
+// The result is evidence about source integrity, never execution authority.
+export async function reviewPreparedRecovery({owner,repo,githubToken,expected,fetchImpl}={}){
+ const github=createGitHubWriterAdapter({owner,repo,token:githubToken,fetchImpl});
+ return verifyPreparedRecoveryCandidate({
+   expected,readMain:()=>github.readHead('main'),
+   readPR:n=>github.readReviewedPR(n),readCommit:s=>github.readCommit(s),
+   readTree:s=>github.readTree(s),readFile:(p,s)=>github.readFile(p,s),
+   verifyAncestor:(a,b)=>github.verifyReviewedAncestor(a,b)
+ });
+}
+
+// Review candidate integration only: no production entrypoint or grant is added.
+// A separately approved provider-enforced reservation adapter is still required.
+export async function runReviewedWriterHandoff({
+ owner,repo,githubToken,manifest,manifestBytes,policy,policyBytes,invocationSha,checkoutSha,
+ cwd,holder,authorizedPgQuery,slot,ttlSeconds=120
+}={}){
+ const env=process.env;
+ if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='arthurprinsen-ai/Bedrijfsgeheugen'||
+    env.GITHUB_REF!=='refs/heads/main'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||
+    env.GITHUB_JOB!=='authorized-patch-handoff'||
+    env.GITHUB_WORKFLOW_REF!=='arthurprinsen-ai/Bedrijfsgeheugen/.github/workflows/powerhouse-delivery-recovery-supervisor.yml@refs/heads/main'||
+    env.GITHUB_SHA!==invocationSha||holder!=='github-actions:'+env.GITHUB_RUN_ID+':'+env.GITHUB_RUN_ATTEMPT)
+   throw Error('REVIEWED_PROTECTED_JOB_REQUIRED');
+ if(typeof slot?.readReservation!=='function'||typeof slot?.readPendingReservation!=='function')throw Error('REVIEWED_PROVIDER_SLOT_REQUIRED');
+ if(typeof cwd!=='string'||!cwd||execFileSync('git',['rev-parse','HEAD'],{cwd,encoding:'utf8'}).trim()!==checkoutSha||checkoutSha!==invocationSha)throw Error('UNTRUSTED_EXECUTION_REVISION');
+ const preflight=await preflightReviewedWriterHandoff({owner,repo,githubToken,manifest,manifestBytes,policy,policyBytes,invocationSha,checkoutSha});
+ const github=createGitHubWriterAdapter({owner,repo,token:githubToken});
+ const transport=createNativeReviewedTransport({cwd,github,githubToken});
+ return consumeReviewedWriterHandoff({cwd,manifest,manifestBytes,preflight,github,slot,transport,authorizedPgQuery,holder,ttlSeconds,prepareUnion:prepareReviewedUnion,publishUnion:publishReviewedUnion});
 }

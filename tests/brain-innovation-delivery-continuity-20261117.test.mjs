@@ -239,3 +239,34 @@ test('verified quality analysis receipt does not erase a genuine no-change or pr
   const a=examineOriginalDelivery(f);assert.equal(a.stage,options.noop?'NO_CHANGE_INDEPENDENT_OWNER_REVIEW_DUE':'PROVIDER_PR_READBACK_DUE');assert.equal(a.terminal_success,false);assert.equal(a.independent_impact_verified,false);
  }
 });
+
+test('original CRO continuity exposes the durable measurement reference for the same owner without claiming execution',()=>{
+ const f=fixture({owner:'cro',decision:'CRO_MEASUREMENT_AND_HOLDOUT_DESIGN_REQUIRED'});
+ const operation=f.operation;
+ operation.evidence.original_owner_decision.fingerprint='f'.repeat(64);
+ const receipt={
+   status:'EVIDENCE_ATTACHED_AWAIT_ORIGINAL_OWNER',tenant_id:'bedrijfsgeheugen',
+   original_owner:operation.capability_id,original_cro_operation_id:operation.id,
+   original_decision_fingerprint:'f'.repeat(64),latest_daily_obligation_id:id,
+   latest_daily_source_revision:'e'.repeat(64),target_page:'https://www.bedrijfsgeheugen.nl/product',
+   consumer_ack_verified:false,assignment_verified:false,customer_outcome_verified:false
+ };
+ operation.evidence.cro_current_source_measurement_followup_v1=receipt;
+ const a=examineOriginalDelivery(f);
+ assert.equal(a.stage,'CRO_CONSENT_BASELINE_AND_HOLDOUT_DUE');
+ assert.equal(a.current_cro_measurement.daily_source_revision,'e'.repeat(64));
+ assert.equal(a.current_cro_measurement.status,'CURRENT_SOURCE_AND_OWNER_ACK_DUE');
+ assert.equal(a.current_cro_measurement.consumer_ack_verified,false);
+ assert.equal(a.actual_impact,null);
+ assert.notEqual(examineOriginalDelivery({
+   ...f,operation:{...operation,evidence:{...operation.evidence,
+      cro_current_source_measurement_followup_v1:{...receipt,latest_daily_source_revision:'b'.repeat(64)}}}
+ }).assessment_fingerprint,a.assessment_fingerprint);
+ for(const invalid of [{tenant_id:'different'},{original_owner:'agent:other'},
+   {original_cro_operation_id:id},{original_decision_fingerprint:'b'.repeat(64)},
+   {latest_daily_source_revision:'unverified'},{target_page:'https://other.invalid/product'},
+   {consumer_ack_verified:true},{assignment_verified:true},{customer_outcome_verified:true}]){
+   operation.evidence.cro_current_source_measurement_followup_v1={...receipt,...invalid};
+   assert.equal(examineOriginalDelivery(f).current_cro_measurement,undefined);
+ }
+});

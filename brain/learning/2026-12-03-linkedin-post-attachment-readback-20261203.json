@@ -1,0 +1,34 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|attachment-readback|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "The canonical exact-readback record omitted LinkedIn attachment metadata.",
+  "fix": "Capture format and stable asset identifiers for each exact provider readback, including reconciliation, and prevent contradictory text-only classification.",
+  "prevention_rule": "Keep media selection, file-byte approval and published attachment confirmation distinct. No upload authorization is issued on observed metadata alone.",
+  "compiler": {
+    "failure_class": "LINKEDIN_ATTACHMENT_READBACK_MISSING",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-post-attachment-readback-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6328",
+    "provider_docs": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-08",
+    "live_effect": null
+  }
+}

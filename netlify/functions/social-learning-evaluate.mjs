@@ -7,6 +7,14 @@ function defaultConfig(){
   try{return JSON.parse(fs.readFileSync(new URL('../../config/social-learning-engine.json',import.meta.url),'utf8'));}
   catch{return {windowsHours:[24,48,72],windowToleranceHours:6,promotion:{minSampleSize:5,minPublicationDates:2,minConfidence:.75},explorationTarget:.2,metricPriority:['revenue','orders','offers','qualified_leads','meetings','dms','substantive_interactions','clicks','likes']};}
 }
+const LEARNING_STATES=new Set(['CANDIDATE','TESTING','PROVEN','WEAKENING','RETIRED']);
+const PENDING_POST_STATES=new Set(['pending_measurement','pending','PENDING']);
+
+function initialLearningState(postStatus){
+  if(!postStatus||PENDING_POST_STATES.has(postStatus))return 'CANDIDATE';
+  return LEARNING_STATES.has(postStatus)?postStatus:null;
+}
+
 const dateOnly=value=>String(value||'').slice(0,10);
 
 function deriveEvidence(target,cohort,config){
@@ -110,13 +118,14 @@ export async function runEvaluation({store,now=new Date(),config=defaultConfig()
     const evaluation={evaluationId,postId:post.postId,tenantId,windowHours,observedAt:snapshot.observedAt,metricVector:observedVector,cohortSize:cohort.length,evidence};
     await store.putEvaluation(evaluation);
     evaluated++;
-    if(evidence&&store.upsertLearning){
+    const currentLearningState=initialLearningState(post.learningStatus);
+    if(evidence&&currentLearningState&&store.upsertLearning){
       const fingerprint=[post.platform,post.hookType,post.narrativeType,post.emotion,post.ctaType].filter(Boolean).join('|')||`post:${post.postId}`;
-      const status=transitionLearningState(post.learningStatus||'CANDIDATE',evidence,config);
+      const status=transitionLearningState(currentLearningState,evidence,config);
       await store.upsertLearning({tenantId,learningId:post.learningId||`learning:${fingerprint}`,fingerprint,componentScope:'social_components',claim:`${fingerprint} effect on ${evidence.metric}`,baselineDefinition:`cohort:${cohort.length}:window:${windowHours}`,effectMetric:evidence.metric,effectSize:evidence.effectSize,sampleSize:evidence.sampleSize,confidence:evidence.confidence,status,evidenceWindow:`${windowHours}h`,firstSeenAt:post.learningFirstSeenAt||new Date(now).toISOString(),lastValidatedAt:new Date(now).toISOString(),expiresOrReviewAt:new Date(new Date(now).getTime()+30*864e5).toISOString(),evidenceRefs:[evaluationId]});
       learningsUpdated++;
     }
-    if(store.reconcileApplications) await store.reconcileApplications({tenantId,postId:post.postId,windowHours,evaluationId,effect:evidence?.effectSize??null,verificationStatus:evidence?'VERIFIED':'INSUFFICIENT_EVIDENCE'});
+    if(store.reconcileApplications) await store.reconcileApplications({tenantId,postId:post.postId,windowHours,evaluationId,effect:currentLearningState?evidence?.effectSize??null:null,verificationStatus:evidence&&currentLearningState?'VERIFIED':'INSUFFICIENT_EVIDENCE'});
   }
   return {evaluated,missedObligations,learningsUpdated,dueTotal:due.length,attempted:bounded.length,unprocessedDue:Math.max(0,due.length-bounded.length)};
 }
@@ -138,19 +147,23 @@ export async function runScheduledTenants({
   }
   const settled=await Promise.allSettled(distinct.map(async tenantId=>{
     const store=storeFactory({tenantId});
-    const result=await runEvaluation({store,now,maxDuePosts,config});
+    const [evaluation]=await Promise.allSettled([runEvaluation({store,now,maxDuePosts,config})]);
     // Same ORIGINAL hourly owner performs post→evaluation→obligation ACK.
     // The provider snapshot and deterministic evaluation must agree in the
     // original authenticated store. This also heals previously orphaned ACKs.
-    const receipts=store.reconcileVerifiedObligations
-      ? await store.reconcileVerifiedObligations()
-      : {checked:0,resolved:0};
-    return {...result,
+    const [handoff]=await Promise.allSettled([Promise.resolve().then(()=>store.reconcileVerifiedObligations?.())]);
+    const receipts=handoff.status==='fulfilled'?handoff.value??{}:{};
+    const result=evaluation.status==='fulfilled'?evaluation.value:{
+      evaluated:0,missedObligations:0,learningsUpdated:0,unprocessedDue:null};
+    const error_class=evaluation.status==='rejected'?'TENANT_EVALUATION_FAILED'
+      :handoff.status==='rejected'?'TENANT_HANDOFF_FAILED':null;
+    return {...result,ok:error_class===null,error_class,
       obligationReceiptsResolved:receipts.resolved||0,
-      obligationReceiptsChecked:receipts.checked||0};
+      obligationReceiptsChecked:receipts.checked||0,
+      brainReceiptsAcknowledged:receipts.brain_receipts_acknowledged||0};
   }));
   const done=settled.map((result,i)=>result.status==='fulfilled'
-    ? {tenantId:distinct[i],...result.value,ok:true}
+    ? {tenantId:distinct[i],...result.value}
     : {tenantId:distinct[i],ok:false,error_class:'TENANT_EVALUATION_FAILED',
        evaluated:0,missedObligations:0,learningsUpdated:0,unprocessedDue:null});
   const healthy=done.every(result=>result.ok);
@@ -158,6 +171,8 @@ export async function runScheduledTenants({
     tenants:done,healthy,
     totals:{evaluated:done.reduce((a,x)=>a+x.evaluated,0),
       missedObligations:done.reduce((a,x)=>a+x.missedObligations,0),
+      obligationReceiptsResolved:done.reduce((a,x)=>a+(x.obligationReceiptsResolved||0),0),
+      brainReceiptsAcknowledged:done.reduce((a,x)=>a+(x.brainReceiptsAcknowledged||0),0),
       dueBacklog:healthy?done.reduce((a,x)=>a+x.unprocessedDue,0):null,
       failedTenantScopes:done.filter(x=>!x.ok).length},
     status:healthy?'COMPLETE':'PARTIAL_FAILURE_RETRY_EXISTING_HOURLY_OWNER'};

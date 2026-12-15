@@ -1,0 +1,40 @@
+{
+  "fingerprint": "delivery|terminal-release|combined-supabase-scope-routed-to-netlify|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "powerhouse-terminal-delivery",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original terminal classifier recognized Edge runtime but classified an exact SQL migration as unknown runtime. A combined Edge and SQL release therefore bypassed the Edge provider route and waited for an unrelated Netlify release. The migration-only branch correctly rejected Edge and could not handle the combination.",
+  "prevention_rule": "Treat exact SQL migration paths as known provider runtime while retaining their mandatory independent migration readback. A combined Supabase release must still prove Edge version/hash and protected-main containment before the original migration and durable terminal evidence gates. Never classify SQL as non-runtime or relax website, unknown-path, malformed-migration, provider or writer-lease guards. Positive SQL fixtures must name an actual canonical migration and pass the original reference-integrity scanner over all test and Brain-script sources.",
+  "compiler": {
+    "failure_class": "SUPABASE_COMBINED_RELEASE_SCOPE_MISCLASSIFIED",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-terminal-release-authority-scoped-v1.test.mjs"
+    ],
+    "tests": "19 passed, 0 failed, 0 skipped: 17 routing cases and 2 original migration-reference integrity cases",
+    "baseline": "The original twelve cases passed. With the new regression and the unchanged helper, fourteen cases passed and three failed. The helper correction makes all seventeen pass.",
+    "coverage": [
+      "actual original production shell step with synthetic Edge plus exact SQL paths",
+      "SQL remains runtime and the migration-only fast path still excludes Edge",
+      "missing or invalid Edge proof, failed main containment and changed Edge runtime block",
+      "website, unknown runtime and malformed SQL retain the Netlify proof route",
+      "actual original durable evidence predicate independently requires migration, Edge and durable readback"
+    ],
+    "fixture_scope": "The positive SQL fixture names the existing canonical migration 20261207093000_original_verified_learning_observation_replay_v1.sql. Other paths, commits and receipt objects are local synthetic fixtures; Git and external API commands are intercepted. The test executes the original shell body and jq predicate without HTTP, provider writes, retries or waits.",
+    "reference_integrity_test": "tests/supabase-migration-reference-integrity.test.mjs",
+    "reference_integrity_validation": "The unchanged original scanner passed against all repository test and scripts/brain sources and all 909 authentic canonical SQL migrations. An earlier fictitious positive SQL fixture was correctly rejected by this existing gate and was replaced with the actual canonical file; the scanner and migration inventory remain unchanged."
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_workflow": ".github/workflows/obligation-terminal-closure.yml",
+    "classifier": "tools/delivery/terminal-release-scope.mjs",
+    "workflow_modified": false,
+    "production_verified": false,
+    "remaining_proof": "Exact-head protected checks and release, then the original terminal owner must independently prove all applicable Edge and migration identities, required skill projection, durable FULFILLED readback and original writer-lease release. Local regression success does not supply these receipts."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "fingerprint": "powerhouse|growth|shared-mission-handoffs|20261203-v1",
+  "root_cause": "The original 14-agent assignment carried shared commercial goals but each specialist chose a different candidate independently. Neither the existing daily output nor the production control plane carried a single prioritized company mission with named downstream owners.",
+  "prevention_rule": "Derive one deterministic shared priority from the original ranked portfolio, attach the same mission fingerprint to all specialist assignments and route evidence, decisions, protected delivery and independent measurement through named existing owners. Preserve exact source revision and receipt requirements. Keep missing evidence in measurement and keep all execution authority unchanged.",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "baseline": "Protected source exposed shared objectives and independent specialist selections without a shared mission or handoff map."
+  },
+  "terminal_success": false
+}

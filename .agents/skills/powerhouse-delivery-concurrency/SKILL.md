@@ -579,3 +579,13 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. De enige GitHub Actio
 ## Immutable receipts and provider projections (2026-12-01)
 
 GitHub returns different `created_at`/`updated_at` for one run attempt on the run listing and the attempt endpoint. Compare stored failure receipts on identity fields; never require these timestamps to be equal.
+
+## 2026-12-11 — BG169 admission race: pending wacht duurzaam, hervat dezelfde exacte head
+
+INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. Bewijs #6394: BG169-run 48014485052 las de verplichte checks terwijl een nieuwe exact-head `hygiene / admission` nog `in_progress` was, behandelde dat als rood (exit 78) en liet de verplichting zonder checkpoint vallen; native auto-merge landde de PR daarna buiten BG169. Regel voor iedere delivery-agent:
+- `evaluateTerminalMergeGuard` onderscheidt `TERMINAL_MERGE_ADMISSION_PENDING` (pending/ontbrekende Required, admission of CodeQL, of `mergeable=null`; exit 75) van `BLOCKED_TERMINAL_MERGE` (mislukt, conflict, achter main, head-/epoch-drift, opvolger; exit 78). Pending is nooit groen en nooit falen.
+- De bestaande BG169-stap wacht begrensd (`BG169_ADMISSION_MAX_ATTEMPTS`, standaard 24×30s) op dezelfde obligation + exacte head + main-epoch en hervat dan de bestaande exact-sha squash-merge. Blijft het pending: `bg169-admission-checkpoint` (POWERHOUSE-ASYNC-CHECKPOINT-v1) met eigenaar `powerhouse-repository-janitor/backlog-promotion-continuation`; die herstart dezelfde BG169 met alle poorten opnieuw. Geen tweede writer, scheduler of merge-route.
+- Een ongewijzigde lease wordt niet opnieuw ge-PATCHt, zodat BG169 zelf geen nieuwe admission veroorzaakt.
+Regressie `tests/brain-bg169-admission-race-resume-20261211.test.mjs`; learning `brain/learning/2026-12-11-bg169-admission-race-resume-v1.json`; P0 #4198. Pas bewezen na beschermde merge en een volgende natuurlijke BG169-flight die via pending → resume tot `bg169-production-evidence` komt.
+
+**PR #6402 admission learning:** Native Required run [48747602776](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776) rejected a noncanonical canary test path. Before dispatch validate every required mode using the existing `validateEvaluationContract`; preserve the original noncanonical regression suites through the canonical `tests/brain-*.test.mjs` entry point. Keep historical replay, shadow, canary and all security-sensitive gates intact. Material delivery changes require separate learning, development-ledger and `docs/changes/` or `docs/learning/` artifacts. No proof of repaired admission or LIVE until fresh native checks and original production readback.

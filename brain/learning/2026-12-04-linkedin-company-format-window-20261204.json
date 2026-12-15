@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|company-format-window|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-company-editorial-and-publisher",
+  "root_cause": "The original LinkedIn cycle immediately replaced a concluded company hook experiment with another hook experiment before the editor could select a verified available format.",
+  "fix": "When the existing editor selects an eligible image, evaluate the original experiments first and serialize the source and image assignment on the existing day decision.",
+  "prevention_rule": "An active or extended copy experiment has priority. Reserve a sole format treatment on the original day decision only after the existing evaluator leaves no company experiment active.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_COPY_EXPERIMENT_STARVES_VERIFIED_FORMAT_ROTATION",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-original-linkedin-editor-runtime-consumption-20261124.test.mjs"],
+    "shadow": ["tests/brain-original-linkedin-editor-runtime-consumption-20261124.test.mjs"],
+    "canary": ["tests/brain-original-linkedin-editor-runtime-consumption-20261124.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6350",
+    "live_effect": null
+  }
+}

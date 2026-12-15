@@ -62,7 +62,7 @@ test('one ORIGINAL tenant-scoped hourly executor calls existing store ACK and du
   assert.match(edge,/query\(\)\.range\(30\+oldPage\*20,49\+oldPage\*20\)/);
   assert.match(edge,/\.eq\('status','OPEN'\)\.select\('obligation_id'\)/);
   assert.match(client,/reconcileVerifiedObligations:.*reconcile_verified_obligations/);
-  assert.match(evaluator,/const receipts=store.reconcileVerifiedObligations/);
+  assert.match(evaluator,/store\.reconcileVerifiedObligations\?\.\(\)/);
   assert.match(evaluator,/schedule:'@hourly'/);
   assert.match(agent,/reconcile-original-provider-window-and-evaluation-receipt/);
   assert.doesNotMatch(edge,/cron\.schedule|provider_create|publish_post|buffer\.com\/api/i);
@@ -180,4 +180,44 @@ test('the original authenticated social-learning-store uses source-qualified coh
   assert.match(edge,/selectQualifiedSocialCohortSnapshot\(\{/);
   assert.match(edge,/post:p,snapshots:byPost\.get\(p\.post_id\)/);
   assert.doesNotMatch(edge,/if\(d<=tolerance&&d<delta\)/);
+});
+
+test('a failed learning update cannot withhold an independently verified measurement receipt',async()=>{
+  const now=new Date('2026-12-05T09:01:00Z'), publishedAt='2026-12-04T08:01:00Z';
+  const calls=[];
+  const measured={observedAt:now.toISOString(),dataQuality:'OBSERVED',metrics:{impressions:4,comments:0}};
+  const store={
+    listDuePosts:async()=>[{postId:'company:original',tenantId:'bedrijfsgeheugen',externalPostId:'urn:li:share:75000000000002',
+      publishedAt,platform:'linkedin',dueWindow:24,hasWindowSnapshot:true,learningStatus:'pending_measurement'}],
+    getSnapshots:async()=>[measured],
+    getCohort:async()=>[{...measured,postId:'company:cohort',platform:'linkedin'}],
+    putEvaluation:async()=>{calls.push('evaluation persisted');},
+    upsertLearning:async()=>{calls.push('learning write failed');throw Error('STORE_OPERATION_FAILED');},
+    reconcileVerifiedObligations:async()=>{
+      calls.push('verified source receipts reconciled');
+      return {checked:1,resolved:1,brain_receipts_acknowledged:1};
+    }
+  };
+  const run=await runScheduledTenants({storeFactory:()=>store,tenants:['bedrijfsgeheugen'],
+    now,config:{metricPriority:['substantive_interactions']}});
+  assert.deepEqual(calls,['evaluation persisted','learning write failed','verified source receipts reconciled']);
+  assert.equal(run.healthy,false);
+  assert.equal(run.tenants[0].error_class,'TENANT_EVALUATION_FAILED');
+  assert.equal(run.totals.brainReceiptsAcknowledged,1);
+  assert.equal(run.totals.obligationReceiptsResolved,1);
+});
+
+test('a receipt failure keeps the confirmed measurement count and the retry status',async()=>{
+  const now=new Date('2026-12-05T09:01:00Z');
+  const store={
+    listDuePosts:async()=>[{postId:'example',tenantId:'canonical',publishedAt:'2026-12-04T09:01:00Z',dueWindow:24}],
+    getSnapshots:async()=>[{observedAt:now.toISOString(),dataQuality:'OBSERVED',metrics:{impressions:4}}],
+    putEvaluation:async()=>{},
+    reconcileVerifiedObligations:async()=>{throw Error('STORE_OPERATION_FAILED');}
+  };
+  const run=await runScheduledTenants({storeFactory:()=>store,tenants:['canonical'],now});
+  assert.equal(run.healthy,false);
+  assert.equal(run.tenants[0].error_class,'TENANT_HANDOFF_FAILED');
+  assert.equal(run.totals.evaluated,1);
+  assert.equal(run.totals.brainReceiptsAcknowledged,0);
 });

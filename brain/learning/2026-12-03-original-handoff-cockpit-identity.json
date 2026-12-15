@@ -1,0 +1,31 @@
+{
+  "fingerprint": "powerhouse|control-plane|shared-handoff-cockpit-identity|20261203-v1",
+  "date": "2026-12-03",
+  "status": "CANDIDATE",
+  "owner": "original ONE BRAIN control-plane cockpit owner",
+  "root_cause": "The cockpit joined all handoffs in a shared family by their common label and reported generic PLAN even when the source obligation supplied an owner-specific next action.",
+  "prevention_rule": "Bind operation, evidence and recovery to the exact original obligation for this family. Surface the recorded next action while the obligation is active and has no bound operation.",
+  "compiler": {
+    "failure_class": "HANDOFF_COCKPIT_SHARED_IDENTITY",
+    "scope": "delivery",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-handoff-cockpit-identity-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "observed_on": "2026-12-03",
+    "open_social_learning_rows": 484,
+    "received_source_only": 483,
+    "provider_measurement_proven": 0,
+    "production_verified": false,
+    "shadow_changed_next_actions": 752,
+    "shadow_changed_outcome_claims": 0,
+    "shadow_original_metrics_actions": 483,
+    "read_only_sql_fixture_rows": 4
+  }
+}

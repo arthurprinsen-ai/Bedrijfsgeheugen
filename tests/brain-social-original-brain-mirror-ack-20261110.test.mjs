@@ -36,12 +36,16 @@ test('same original store reconciles only independently acknowledged source mirr
   "original_tenant_id:tenantId","original_post_id:o.post_id",
   "stage:'MEASUREMENT_WINDOW_ACK_VERIFIED'","exact_source_receipt:originalProof",
   "mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'",
-  ".eq('version',mirror.version)","measurement_only:true,causal_lift_proven:false",
+  "db.rpc('brain_transition_obligation'","p_obligation_id:mirror.id","p_expected_version:expectedVersion","measurement_only:true,causal_lift_proven:false",
   "brain_receipts_acknowledged:brainAcked"
  ])assert.ok(edge.includes(phrase),phrase);
  assert.match(edge,/persisted\.source_event_id!==originalProof\.source_event_id/);
  assert.match(edge,/persisted\.evaluation_id!==originalProof\.evaluation_id/);
  assert.match(edge,/if\(\(mirrors\|\|\[\]\)\.length>1\)/);
+ assert.doesNotMatch(edge,/db\.from\('brain_obligations'\)\s*\.update/);
+ assert.match(edge,/mirrorWriteError\?\.code==='P0001'&&mirrorWriteError\.message==='STATE_VERSION_CONFLICT'\)continue/);
+ assert.match(edge,/written\.evidence\?\.exact_source_receipt\?\.source_event_id!==originalProof\.source_event_id/);
+ assert.match(edge,/written\.evidence\?\.exact_source_receipt\?\.evaluation_id!==originalProof\.evaluation_id/);
  assert.match(originalHourly,/schedule:'@hourly'/);
  assert.doesNotMatch(edge,/cron\.schedule\(|SEND_EMAIL|POST_SOCIAL|PUBLISH_POST/);
 });
