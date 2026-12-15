@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-en-titles|20261215-v1",
+  "root_cause":"Machine translated English page titles of 25 pages ran to 61 to 81 characters, and the audit counted the characters of HTML entities, so search results cut the title and the report overstated the problem.",
+  "prevention_rule":"A page title is at most 60 characters after decoding entities. Fix an English title in the cache entry that belongs to the Dutch source string. Hreflang is only expected where a language twin exists.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":8,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-en-titles-20261215.test.mjs"],"shadow":["tests/brain-seo-en-titles-20261215.test.mjs"],"canary":["tests/brain-seo-en-titles-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","title_over_60_before":36,"cache_entries_rewritten":25,"no_hreflang_before":8,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}

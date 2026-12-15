@@ -1,7 +1,7 @@
 // Live technical SEO audit (Ahrefs-style site audit) of the production site.
 // Read-only: fetches sitemap.xml and every URL in it, plus internal link targets.
 // Usage: node tools/content-growth/live-seo-audit.mjs [origin]
-import { metaContent } from './seo-meta-parse.mjs';
+import { metaContent, decodeEntities } from './seo-meta-parse.mjs';
 const ORIGIN = (process.argv[2] || 'https://www.bedrijfsgeheugen.nl').replace(/\/$/, '');
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; BG-SEO-Audit/1.0)' };
 
@@ -42,12 +42,14 @@ const text = h => stripTags(dropBlocks(h, ['script', 'style', 'noscript']));
 
 const sm = await get(`${ORIGIN}/sitemap.xml`);
 const urls = all(sm.body, /<loc>([^<]+)<\/loc>/g);
+const urlSet = new Set(urls.map(u => u.replace(/\/$/, '')));
+const enTwin = u => u.replace(/\/$/, '').replace(ORIGIN, ORIGIN + '/en');
 const pages = await pool(urls, 8, async u => {
   const r = await get(u);
   const h = r.body; const p = { url: u, status: r.status, final: r.url, ms: r.ms };
   if (r.status !== 200 || !/html/.test(r.type)) return p;
   const head = dropBlocks(h, ['script', 'style', 'svg']);
-  p.title = (head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1].trim();
+  p.title = decodeEntities((head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1]).trim();
   const md = head.match(/<meta[^>]+name=["']description["'][^>]*>/i);
   p.desc = md ? metaContent(md[0]) : '';
   p.canonical = (head.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)/i) || [, ''])[1];
@@ -88,7 +90,8 @@ const rep = {
   canonicalMismatch: ok.filter(p => p.canonical && p.canonical.replace(/\/$/, '') !== p.url.replace(/\/$/, '')).map(p => p.url),
   h1NotOne: ok.filter(p => p.h1.length !== 1).map(p => p.url),
   duplicateTitles: dup(ok, p => p.title), duplicateDescriptions: dup(ok, p => p.desc), duplicateH1: dup(ok, p => p.h1[0]),
-  noHreflang: ok.filter(p => !p.hreflang.length).map(p => p.url),
+  // Hreflang is only expected where a language twin exists; Dutch-only pages without an /en peer are fine.
+  noHreflang: ok.filter(p => !p.hreflang.length && (p.url.includes('/en/') || p.url.endsWith('/en') || urlSet.has(enTwin(p.url)))).map(p => p.url),
   noOgImage: ok.filter(p => !p.ogImage).map(p => p.url),
   badJsonLd: ok.filter(p => p.ld.includes(0)).map(p => p.url),
   imagesWithoutAlt: ok.filter(p => p.imgNoAlt).map(p => p.url),
