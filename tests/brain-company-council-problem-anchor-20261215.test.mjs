@@ -25,3 +25,8 @@ test('with filled problem sources the council forbids a hold or a no-source note
   assert.match(council, /nooit een melding dat er geen bron is/);
   assert.match(council, /Alleen zonder enig anker \(lege entrepreneur_problem_sources\): HOLD en brononderzoek/);
 });
+
+test('the company pre-generation gate names the problem sources as the source anchor', () => {
+  assert.match(council, /ondernemersprobleem uit entrepreneur_problem_sources \(gevuld betekent: bronanker aanwezig/);
+  assert.match(council, /Lever echt bronanker en nieuwe bronfamilie voor de oorspronkelijke reviewer/);
+});

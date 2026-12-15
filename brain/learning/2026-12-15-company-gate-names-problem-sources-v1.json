@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-gate-without-source-anchor-name|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_PREGENERATION_GATE_MISSING_SOURCE_NAME",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6453, 6455 and 6457 the 18:20 UTC run still returned a 30 word note asking to select a new source anchor. The company pre-generation gate text orders the model to deliver a real source anchor and a new source family but does not point to entrepreneur_problem_sources, so the model treats the anchor as missing.",
+  "prevention": "The pre-generation gate now names entrepreneur_problem_sources as the source anchor and states that filled means anchor present, write the full post. The editorial gate is unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-council-problem-anchor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_1820_utc_still_meta_note": true,
+    "next_natural_run_verified": false
+  }
+}
