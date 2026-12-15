@@ -1176,12 +1176,12 @@ Deno.serve(async (req) => {
       if(!apiKey)throw new Error('AI_KEY_UNAVAILABLE');
       const initialBudget=pending.channel==='blog'?4800:1800;
       try {
-        artifact=await callAI(apiKey,gov.model_id,editorialSystem,artifactInput,artifactTool,initialBudget,pending.channel==='linkedin_personal'?'low':undefined);
+        artifact=await callAI(apiKey,gov.model_id,editorialSystem,artifactInput,artifactTool,initialBudget,(pending.channel==='linkedin_personal'||pending.channel==='linkedin_company')?'low':undefined);
       } catch(firstError) {
         if(!(firstError instanceof AIProviderIncompleteOutputError))throw firstError;
         const retryBudget=largerArtifactTokenBudget(initialBudget);
         console.warn('ORCHESTRATOR_ARTIFACT_OUTPUT_BOUNDED_RETRY',pending.channel,gov.model_id,initialBudget,retryBudget);
-        artifact=await callAI(apiKey,gov.model_id,editorialSystem,artifactInput,artifactTool,retryBudget,pending.channel==='linkedin_personal'?'low':undefined);
+        artifact=await callAI(apiKey,gov.model_id,editorialSystem,artifactInput,artifactTool,retryBudget,(pending.channel==='linkedin_personal'||pending.channel==='linkedin_company')?'low':undefined);
       }
     } catch(error) {
       if(!composioFallbackEligible(error))throw error;
