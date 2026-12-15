@@ -1,6 +1,7 @@
 // Live technical SEO audit (Ahrefs-style site audit) of the production site.
 // Read-only: fetches sitemap.xml and every URL in it, plus internal link targets.
 // Usage: node tools/content-growth/live-seo-audit.mjs [origin]
+import { metaContent } from './seo-meta-parse.mjs';
 const ORIGIN = (process.argv[2] || 'https://www.bedrijfsgeheugen.nl').replace(/\/$/, '');
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; BG-SEO-Audit/1.0)' };
 
@@ -48,7 +49,7 @@ const pages = await pool(urls, 8, async u => {
   const head = dropBlocks(h, ['script', 'style', 'svg']);
   p.title = (head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1].trim();
   const md = head.match(/<meta[^>]+name=["']description["'][^>]*>/i);
-  p.desc = md ? (md[0].match(/content=["']([\s\S]*?)["']/i) || [, ''])[1] : '';
+  p.desc = md ? metaContent(md[0]) : '';
   p.canonical = (head.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)/i) || [, ''])[1];
   p.noindex = /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(head);
   p.h1 = all(head, /<h1[^>]*>([\s\S]*?)<\/h1>/gi).map(x => stripTags(x).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
