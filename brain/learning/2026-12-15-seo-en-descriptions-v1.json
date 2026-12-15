@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-en-descriptions|20261215-v1",
+  "root_cause":"Machine translated English meta descriptions of 27 pages ran to 157 to 188 characters or ended in an ellipsis, so search results cut the promise.",
+  "prevention_rule":"An English meta description is between 70 and 160 characters and ends in a full sentence. Fix it in the English cache entry that belongs to the Dutch source string.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":6,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-en-descriptions-20261215.test.mjs"],"shadow":["tests/brain-seo-en-descriptions-20261215.test.mjs"],"canary":["tests/brain-seo-en-descriptions-20261215.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-15","en_description_over_160_before":27,"cache_entries_rewritten":27,"i18n_cache":"STATIC_I18N_CACHE_COMPLETE after patch"},
+  "terminal_success":false
+}
