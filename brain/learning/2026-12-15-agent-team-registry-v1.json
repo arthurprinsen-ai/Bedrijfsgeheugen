@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|agents|team-registry-handoff-health|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "ROLE_WITHOUT_OWNER_OR_HANDOFF",
+    "scope": "AGENT_TEAM_GOVERNANCE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "Original ONE BRAIN agent objective registry (powerhouse_agent_objective_registry_v1)",
+  "root_cause": "The agent registry knew only six agents. CRO, SEO, data science/ML, innovation, sales and marketing had work spread across functions but no objective, owner components or handoff contract, so nothing could show whether they worked or fed each other. The handoff scorecard was DEGRADED (30 of 35 original email actions with broken or unproven handoffs) and 13,623 of 15,206 forecasts were unresolved.",
+  "prevention": "One registry extended in place with objective, guardrails, role and owner components; one handoff contract with an evidence relation per edge; one health view that reads bg_gezondheid. A role without an owner component shows no_owner instead of looking healthy. Add a role by extending the registry, never by a parallel list.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-team-registry-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "registry_rows_before": 6,
+    "handoff_health_before": "DEGRADED",
+    "forecast_resolution_debt_before": 13623,
+    "next_natural_run_verified": false
+  }
+}
