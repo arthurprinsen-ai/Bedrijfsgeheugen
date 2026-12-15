@@ -1,0 +1,28 @@
+{
+  "fingerprint": "powerhouse|growth|company-mission-original-receipt|20261204-v1",
+  "root_cause": "The scheduled assignment gave all 14 agents one mission but always rendered the intake as awaiting a handoff, even after the original growth source was accepted in ONE BRAIN.",
+  "prevention_rule": "Read only the existing current Amsterdam business-day receipt from the original growth handoff. Verify canonical tenant and consumer, exact source revision and receipt time. Preserve measurement-only behavior and await CRO outcome when sources are incomplete.",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-all-agent-innovation-duty-20261030.test.mjs"
+    ]
+  },
+  "evidence": {
+    "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47274796485/job/144845915611",
+    "baseline": "All 14 agents were assigned the same mission in the original scheduled run. The later exact canonical receipt was already accepted with five missing or unverified sources while the assignment had no receipt input."
+  },
+  "terminal_success": false
+}

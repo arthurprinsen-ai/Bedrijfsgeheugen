@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { trustedBrainReadConfig } from './planned-action-review-audit.mjs';
 import { DEFAULT_AGENT_TEAM } from '../../platform/agents/agent-team.mjs';
 import { buildAutonomousInnovationPortfolio } from '../../brain/self-improvement/autonomous-innovation-portfolio.mjs';
 import { buildAllAgentInnovationDuties } from '../../brain/self-improvement/all-agent-innovation-duties.mjs';
@@ -17,7 +18,48 @@ const walk=(root,out=[])=>{
   return out;
 };
 
-export function buildDailySelfEvolutionSnapshot({now=new Date().toISOString()}={}){
+const growthTimezone='Europe/Amsterdam';
+const growthDay=new Intl.DateTimeFormat('sv-SE',{timeZone:growthTimezone});
+const growthStage='ORIGINAL_BRAIN_INPUT_ACCEPTED_WAIT_CRO_OUTCOME';
+
+export async function readDailyGrowthReceipt({now,env=process.env,fetchImpl=globalThis.fetch}={}){
+  const at=Date.parse(now);
+  if(!Number.isFinite(at))return null;
+  try{
+    const {origin,key}=trustedBrainReadConfig(env);
+    if(origin!=='https://adhjwmvyoixzjtmiroln.supabase.co')return null;
+    const businessDate=growthDay.format(at);
+    const query=new URLSearchParams({
+      select:'stage:evidence->>stage,revision:evidence->>source_revision,ack:evidence->consumer_ack,missing:evidence->missing_or_unverified_sources',
+      capability_id:'eq.website-seo-dataforseo-ai-cro',
+      obligation_type:'eq.GROWTH_SOURCE_DAILY_HANDOFF',
+      business_period:'eq.'+businessDate,business_timezone:'eq.'+growthTimezone,
+      'evidence->>tenant_id':'eq.bedrijfsgeheugen',
+      'evidence->>contract':'eq.original-daily-growth-source-one-loop-v1',
+      limit:'2'
+    });
+    const response=await fetchImpl(origin+'/rest/v1/brain_obligations?'+query,{
+      method:'GET',headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',
+      signal:AbortSignal.timeout(8000)
+    });
+    if(!response.ok)return null;
+    const rows=await response.json();
+    if(!Array.isArray(rows)||rows.length!==1)return null;
+    const {stage,revision,ack,missing}=rows[0]??{};
+    const consumedAt=Date.parse(ack?.consumed_at);
+    if(stage!==growthStage||typeof revision!=='string'||!(/^[a-f0-9]{64}$/.test(revision))||
+      ack?.accepted!==true||ack.consumed_revision!==revision||
+      ack.consumer!=='original powerhouse-content-orchestrator-140'||
+      !Number.isFinite(consumedAt)||consumedAt>at||growthDay.format(consumedAt)!==businessDate||
+      !Number.isSafeInteger(missing)||missing<0)return null;
+    return {businessDate,revision,consumedAt:new Date(consumedAt).toISOString(),missingSources:missing,
+      consumer:ack.consumer};
+  }catch{
+    return null;
+  }
+}
+
+export function buildDailySelfEvolutionSnapshot({now=new Date().toISOString(),growthReceipt=null}={}){
   const surfaceRows=[];
   for(const [surface,roots] of Object.entries(contract.surfaces)){
     const files=[...new Set(roots.flatMap(root=>walk(root)))].sort();
@@ -45,6 +87,11 @@ export function buildDailySelfEvolutionSnapshot({now=new Date().toISOString()}={
   // Read-only and source-controlled evidence; no real production data or execution asserted.
   const candidatePortfolio=buildAutonomousInnovationPortfolio({at:now});
   const agentInnovation=buildAllAgentInnovationDuties({agents:DEFAULT_AGENT_TEAM,innovationPortfolio:candidatePortfolio,at:now});
+  const mission=agentInnovation.companyGrowth?.mission;
+  if(mission?.id==='consented-conversion-recovery'&&growthReceipt){
+    mission.executionState=growthStage;
+    mission.sourceHandoff=growthReceipt;
+  }
   const agentDutyReady=agentInnovation.status==='ROSTER_COVERED_APPLICATION_EVIDENCE_DUE'&&
     agentInnovation.assignedCount===DEFAULT_AGENT_TEAM.length&&
     Boolean(agentInnovation.companyGrowth?.mission?.fingerprint)&&
@@ -76,7 +123,9 @@ export function buildDailySelfEvolutionSnapshot({now=new Date().toISOString()}={
 function fileCount(files){return files.length;}
 
 if(import.meta.url===`file://${process.argv[1]}`){
-  const snapshot=buildDailySelfEvolutionSnapshot();
+  const now=new Date().toISOString();
+  const growthReceipt=await readDailyGrowthReceipt({now});
+  const snapshot=buildDailySelfEvolutionSnapshot({now,growthReceipt});
   fs.mkdirSync('artifacts/quality',{recursive:true});
   fs.writeFileSync('artifacts/quality/powerhouse-daily-self-evolution.json',JSON.stringify(snapshot,null,2)+'\n');
   fs.writeFileSync('artifacts/quality/powerhouse-all-agent-innovation-duties.json',JSON.stringify(snapshot.all_registered_agents_innovation_duty,null,2)+'\n');
