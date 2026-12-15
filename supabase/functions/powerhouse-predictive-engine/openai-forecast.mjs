@@ -31,7 +31,7 @@ export async function requestForecastPlan({apiKey,model,schema,payload,instructi
     signal:AbortSignal.timeout(Math.max(1,Math.min(90000,timeoutMs))),
     body:JSON.stringify({model,store:false,instructions,
       input:[{role:'user',content:[{type:'input_text',text:JSON.stringify(payload)}]}],
-      reasoning:{effort:'minimal'},max_output_tokens:Math.min(6000,maxOutputTokens),
+      reasoning:{effort:'low'},max_output_tokens:Math.min(6000,maxOutputTokens),
       tools:[{type:'function',name:toolName,description:'Evidence-bound predictive market forecasts',strict:true,parameters:schema}],
       tool_choice:{type:'function',name:toolName},parallel_tool_calls:false})
   });
