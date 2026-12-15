@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-refusal-without-input-visibility|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_REFUSAL_INPUT_NOT_OBSERVABLE",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6461, 6464 and 6465 the 21:20 and 21:44 UTC runs still returned a no-source note. The health row shows only the model reply, not what the model was given, so the next fix would again be a guess.",
+  "prevention": "The company contract failure detail now carries the anchor topic, number of problem sources, recommendation type, input size and the first 60 characters of the brief. No prompt or gate change.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-run-diagnostics-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "runs_2120_2144_utc_still_refused": true,
+    "next_natural_run_verified": false
+  }
+}
