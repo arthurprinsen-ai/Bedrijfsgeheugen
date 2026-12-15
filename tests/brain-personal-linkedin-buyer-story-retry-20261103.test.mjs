@@ -7,7 +7,12 @@ test('original personal builder removes the conflicting model/page/action status
   assert.doesNotMatch(source,/Gebruik journey_snapshot om in gewone taal te laten zien wat er inmiddels aantoonbaar staat en gebeurt: bijvoorbeeld hoeveel AI-modellen/);
   assert.match(source,/Gebruik journey_snapshot uitsluitend als interne feitelijke bron/);
   assert.match(source,/P0 EXPERT-BOUWER/);
-  assert.match(source,/Begin bij de echte situatie of een scherpe technische afweging/);
+  assert.match(source,/Laat mijn eigen geverifieerde ervaring of technische afweging vanaf de opening inhoudelijk leiden/);
+  const general='Een ondernemer wacht op duidelijkheid.\n\nIk kies een relevante ervaring voor de klant.';
+  assert.ok(personalEditorialViolations(general,{ai_native_builder_story_verified:true})
+    .some(v=>v.code==='PERSONAL_EDITORIAL_AUTHENTIC_VOICE'));
+  assert.ok(!personalEditorialViolations('Voor mij begint deze technische afweging bij de klant en mijn eigen keuzes.',{ai_native_builder_story_verified:true})
+    .some(v=>v.code==='PERSONAL_EDITORIAL_AUTHENTIC_VOICE'));
   assert.match(source,/zonder vast sjabloon/);
   assert.match(source,/als geen geloofwaardig eigen nieuw feit bestaat, verzin niets/i);
 });

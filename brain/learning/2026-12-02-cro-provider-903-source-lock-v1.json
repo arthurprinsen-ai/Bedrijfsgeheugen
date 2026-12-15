@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|delivery|cro-provider-903-source-lock-parity|20261202-v1",
+  "root_cause": "The original native deployment applied the protected CRO migration and production exposed the corrected view before the repository migration lock reflected the new identity.",
+  "prevention_rule": "Compare the complete native production inventory with the source lock after each migration. Reconcile only exact provider-confirmed version and name pairs through protected delivery.",
+  "compiler": {
+    "failure_class":"SCHEMA_DRIFT","scope":"DATABASE","machine_enforceable":true,"security_sensitive":false
+  },
+  "evaluation": {
+    "historical_replay":["tests/brain-supabase-migration-lock-provider-20261029.test.mjs"],
+    "shadow":["tests/brain-supabase-migration-lock-provider-20261029.test.mjs"]
+  },
+  "evidence": {
+    "original_incident":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_release":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6314",
+    "protected_source":"c5ebad8be50fbaf66e74c5fd59a5431744a23dc1",
+    "original_terminal_run":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46941947964",
+    "observed_at":"2026-12-02T18:42:45.061464Z",
+    "project_ref":"adhjwmvyoixzjtmiroln",
+    "native_count":903,
+    "previous_lock_count":902,
+    "old_identities_digest":"28b2b41c15cf0d3e55f48f241e790444",
+    "full_native_digest":"ef9a631747ce0a44852094a9c2681218",
+    "migration":"20261202184500:original_cro_consent_cta_gap_v1"
+  },
+  "terminal_success":false
+}

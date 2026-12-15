@@ -1,0 +1,20 @@
+{
+  "fingerprint": "growth|cro-primary-cta-source-trace|20261206-v1",
+  "date": "2026-12-06",
+  "status": "CANDIDATE",
+  "owner": "original Growth/Market daily intelligence",
+  "root_cause": "The existing scorecard stored only page-level aggregates and discarded the exact observed primary CTA source reference.",
+  "prevention_rule": "Retain the latest explicitly non-robot primary CTA source per registered commercial page in the existing Growth/Market scorecard.",
+  "compiler": {
+    "failure_class": "CRO_CTA_SOURCE_TRACE_DROPPED",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-growth-intelligence-delivery-closure.test.mjs"]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "production_verified": false
+  }
+}

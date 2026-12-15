@@ -1,0 +1,3 @@
+# Shared acquisition objectives
+
+The original 14-agent innovation duty projection now includes each specialist's contribution to the shared company funnel. The existing Growth Market coordinates priorities. Use the same verified tenant, source revision and outcome for each handoff, and count a new payer once at their first independently verified payment. The existing daily and private admin paths consume the same assignment projection. Regression covers roster, coordinator, objective definitions and measurement status. Parent [#4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198).

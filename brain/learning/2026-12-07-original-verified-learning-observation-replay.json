@@ -1,0 +1,48 @@
+{
+  "fingerprint": "powerhouse|original-social-learning|verified-state-blocks-later-source-receipts|20261207-v1",
+  "date": "2026-12-07",
+  "status": "CANDIDATE",
+  "owner": "powerhouse-runtime-scheduler-mux-v1 / original BRAIN learning owner",
+  "independent_verifier": "agent-reliability",
+  "root_cause": "The original effect evaluator can set an original provider-proven variant application to VERIFIED with a retained effect. The descriptive observation producer then excludes that shared status and non-null effect, so a later authenticated source event never receives its exact evaluation. The original secondary auditor also rejects VERIFIED after an exact latest descriptive receipt exists because it treats an older status prefix as the only application ACK.",
+  "prevention_rule": "Keep the original bounded producer and authentic provider, author, tenant, post, role, time and metric predicates. Append an idempotent descriptive receipt for a later exact source event even when the original application is VERIFIED, without changing its effect or state, an earlier receipt, or PROVEN learning memory. The original auditor may acknowledge VERIFIED only with the newest exact descriptive evaluation. Preserve the primary consumer's exact source-event match and never turn a descriptive observation into causal improvement. The original production authority must also compare the actual server-unbundled shared helper and entrypoint against protected main, bracketed by an unchanged ACTIVE provider version and bundle hash.",
+  "compiler": {
+    "failure_class": "ORIGINAL_ANALYSIS_HANDOFF_BLOCKED_BY_SHARED_VERIFICATION_STATE",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-verified-learning-observation-replay-20261207.test.mjs",
+      "tests/brain-windsor-native-learning-provider-repair-20261105.test.mjs",
+      "tests/brain-original-company-learning-provider-source-20261207.test.mjs"
+    ],
+    "database_engine": "PostgreSQL 17.5, isolated PGlite 0.3.14",
+    "coverage": [
+      "original missing late source receipt reproduced in PostgreSQL",
+      "VERIFIED application effect and complete state preserved",
+      "PROVEN learning and existing evaluation receipts immutable",
+      "TESTING evidence appended without replacing baseline or effect",
+      "original source, author, post, tenant, role, metric and time gates retained",
+      "original per-application and total replay bounds retained",
+      "exact migration repeat, source hash guard and service-only ACL preserved",
+      "secondary auditor accepts VERIFIED only with the latest exact descriptive receipt",
+      "older, mismatched and missing receipts and unknown states remain unaccepted",
+      "actual original provider-comparison branch rejects an old or missing shared helper despite identical entrypoints",
+      "stable ACTIVE provider version and bundle identity bracket the original download",
+      "invalid identity, symlink, missing source and metadata authorization refusal remain unproven"
+    ],
+    "database_test_requirement": "Set ORIGINAL_LEARNING_REPLAY_TEST_PGLITE_MODULE to an isolated PGlite 0.3.14 module. A default skipped database case is not runtime verification.",
+    "tests": "34 passed, 0 failed, 0 skipped; one full PostgreSQL replay, one source-integrity check, 19 original auditor cases and 13 original authority/source-proof cases"
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4900",
+    "related_incident": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "reviewed_main_sha": "710d8b440f1985dc7d9bafeaa360276e2bdbe2e5",
+    "original_function_md5": "2cf85a8ef15733ffa20fe3c87d531ae9",
+    "candidate_function_md5": "f13e7b51942543e82cbe2e6c572ca48c",
+    "production_verified": false,
+    "fixture_scope": "Isolated synthetic PostgreSQL and JavaScript fixtures; no production records, provider requests or new schedules.",
+    "remaining_proof": "Protected native checks and preview, original provider migration and shared-module application, exact function and service-only ACL readback, original full-scope source attestation including the actual shared helper under a stable provider identity, original bounded execution, unchanged application/effect and existing receipt identities, then an exact primary consumer ACK."
+  }
+}

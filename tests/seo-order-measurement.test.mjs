@@ -44,6 +44,7 @@ test('unmarked dynamic in-content CTA is measured once without collecting form o
     window:{location,addEventListener:()=>{}},location,
     document:{referrer:'',body:{getAttribute:()=>''},addEventListener:(name,fn)=>{listeners[name]=fn;}},
     navigator:{sendBeacon:()=>false},sessionStorage:{getItem:()=>'',setItem:()=>{}},
+    localStorage:{getItem:key=>key==='bg_consent'?'granted':null},
     fetch:(_url,options)=>{sent.push(JSON.parse(options.body));return Promise.resolve({ok:true});},
     crypto:{randomUUID:()=>String(sent.length+1)},setTimeout:()=>{},URL
   };
@@ -66,6 +67,7 @@ test('unmarked external and non-content links do not become commercial conversio
     window:{location,addEventListener:()=>{}},location,URL,crypto:{randomUUID:()=>String(sent.length+1)},
     document:{referrer:'',body:{getAttribute:()=>''},addEventListener:(n,h)=>{listeners[n]=h;}},
     navigator:{sendBeacon:()=>false},sessionStorage:{getItem:()=>'',setItem:()=>{}},
+    localStorage:{getItem:key=>key==='bg_consent'?'granted':null},
     fetch:(_url,o)=>{sent.push(JSON.parse(o.body));return Promise.resolve({ok:true});},setTimeout:()=>{}
   });
   const mk=(href,inside)=>({href,getAttribute:()=>null,closest:s=>s==='main'?(inside?{}:null):null,hasAttribute:()=>false});
@@ -85,6 +87,7 @@ test('explicit button CTA and first-party form intents use safe non-PII events',
     window:{location,addEventListener:()=>{}},location,URL,crypto:{randomUUID:()=>String(sent.length+1)},
     document:{referrer:'',body:{getAttribute:()=>''},addEventListener:(n,h)=>{listeners[n]=h;}},
     navigator:{sendBeacon:()=>false},sessionStorage:{getItem:()=>'',setItem:()=>{}},
+    localStorage:{getItem:key=>key==='bg_consent'?'granted':null},
     fetch:(_url,o)=>{sent.push(JSON.parse(o.body));return Promise.resolve({ok:true});},setTimeout:()=>{}
   });
   const button={href:'',getAttribute:n=>n==='data-bg-conversion'?'zelfscan':null,closest:s=>s==='main'?{}:null,hasAttribute:()=>false};
@@ -132,7 +135,7 @@ test('one canonical growth producer measures NL and EN pricing, scan and checkou
    window:{location,addEventListener:()=>{}},location,URL,URLSearchParams,
    navigator:{webdriver:false,sendBeacon:()=>false},
    crypto:{randomUUID:()=>String(++next)},
-   sessionStorage:{getItem:()=>'',setItem:()=>{}},localStorage:{getItem:()=>null},
+   sessionStorage:{getItem:()=>'',setItem:()=>{}},localStorage:{getItem:key=>key==='bg_consent'?'granted':null},
    document:{referrer:'',visibilityState:'visible',querySelector:()=>null,body:{getAttribute:()=>''},
     documentElement:{scrollHeight:2100,clientHeight:1000},
     addEventListener:(name,fn)=>{listeners[name]=fn;}},
@@ -146,7 +149,7 @@ test('one canonical growth producer measures NL and EN pricing, scan and checkou
   assert.equal(clicks[0].cta_action,action,route);
   assert.equal(clicks[0].target_canonical,href,route);
   assert.equal(clicks[0].source,'website',route);
-  assert.equal(clicks[0].medium,'unattributed',route);
+  assert.equal(clicks[0].medium,'direct',route);
   const starts=sent.filter(e=>e.event_type==='selfscan_start'||e.event_type==='frisse_blik_start');
   assert.equal(starts.length,startType?1:0,route);
   if(startType)assert.equal(starts[0].event_type,startType,route);
@@ -164,7 +167,7 @@ test('even an explicitly marked cross-origin EN scan link cannot create a false 
   window:{location,addEventListener:()=>{}},location,URL,URLSearchParams,
   navigator:{webdriver:false,sendBeacon:()=>false},
   crypto:{randomUUID:()=>String(++next)},
-  sessionStorage:{getItem:()=>'',setItem:()=>{}},localStorage:{getItem:()=>null},
+  sessionStorage:{getItem:()=>'',setItem:()=>{}},localStorage:{getItem:key=>key==='bg_consent'?'granted':null},
   document:{referrer:'',visibilityState:'visible',querySelector:()=>null,body:{getAttribute:()=>''},
    documentElement:{scrollHeight:2100,clientHeight:1000},
    addEventListener:(name,fn)=>{listeners[name]=fn;}},
@@ -217,7 +220,7 @@ test('critical CTA delivery uses durable ACK, bounded same-ID retry, and current
   assert.equal(await scenario('mismatch'),2);
   assert.equal(await scenario('missing'),2);
   assert.equal(await scenario('offline'),2);
-  assert.equal(await scenario('offline',false),1);
+  assert.equal(await scenario('offline',false),0);
   assert.equal(await scenario('offline',true,true),1);
   assert.equal(await scenario('permanent'),1);
   assert.equal(await scenario('rate'),1);

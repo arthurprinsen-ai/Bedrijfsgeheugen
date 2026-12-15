@@ -1,0 +1,23 @@
+{
+  "fingerprint": "social-learning|saved-measurement-receipt-isolation|20261206-v1",
+  "date": "2026-12-06",
+  "status": "CANDIDATE",
+  "owner": "original hourly Social Learning agent",
+  "root_cause": "The tenant's original receipt reconciliation was skipped when a learning write failed after a durable evaluation.",
+  "prevention_rule": "Always run the original receipt reconciliation after evaluation settles, keep verified receipts independent and keep a failed step retryable.",
+  "compiler": {
+    "failure_class": "SOCIAL_MEASUREMENT_RECEIPT_STARVATION",
+    "scope": "delivery",
+    "machine_enforceable": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-obligation-evidence-ack-20261110.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6362",
+    "production_verified": false
+  }
+}

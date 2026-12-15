@@ -1,0 +1,27 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-04",
+  "fingerprint": "powerhouse|linkedin|company-campaign-attribution-key|20261204-v1",
+  "status": "CANDIDATE",
+  "owner": "original-social-metrics-sync",
+  "root_cause": "The original LinkedIn company registry stored a synthetic daily publication key while the website redirect and GA4 used the exact published campaign key.",
+  "fix": "Confirm the one published link against the original campaign registry and reconcile the existing company post without overwriting conflicting campaign data.",
+  "prevention_rule": "A valid publisher flag and exact independent post and URL identity are required. Provider clicks and an indexed campaign are never counted as site visits.",
+  "compiler": {
+    "failure_class": "LINKEDIN_COMPANY_CANONICAL_CAMPAIGN_KEY_NOT_INDEXED",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "shadow": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"],
+    "canary": ["tests/brain-linkedin-company-windsor-proof-link-v1.test.mjs"]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6352",
+    "live_effect": null
+  }
+}

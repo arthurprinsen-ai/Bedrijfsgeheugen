@@ -66,9 +66,12 @@ test('no synthetic account aggregate from company share totals and no unknown li
 });
 test('canonical original source poll must run before original linking and never create a second scheduler',async()=>{
  const code=await readFile('supabase/functions/bg-social-metrics-sync/index.ts','utf8');
- const start=code.indexOf('companySourceRefresh=await refreshOriginalCompanyWindsorSources');
+ const start=code.indexOf('const refresh=await refreshOriginalCompanyWindsorSources');
  const next=code.indexOf('companyMetricLink=await reconcileCompanyMetricEvidence');
  assert.ok(start>0&&next>start,'same existing original poll pulls Windsor before its original downstream linker');
+ assert.match(code,/companySourceRefresh=refresh\.receipt/);
+ assert.match(code,/reconcileCompanyMetricEvidence\(db,freshCompanyObservations\)/);
+ assert.match(code,/upsert\(freshWindows,\{onConflict:'tenant_id,source_event_id',ignoreDuplicates:true\}\)/);
  assert.match(code,/WINDSOR_API_KEY/);
  assert.match(code,/select_accounts/);
  assert.match(code,/linkedin_organic/);

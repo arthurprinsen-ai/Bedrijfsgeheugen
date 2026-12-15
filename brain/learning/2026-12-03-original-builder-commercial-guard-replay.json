@@ -1,0 +1,30 @@
+{
+  "fingerprint": "powerhouse|innovation|commercial-guard-replay|20261203-v1",
+  "root_cause": "The daily original engineering run exposed a generic source-quality block while the exact known commercial copy regression was not replayed there. An isolated guard_required source remained open despite the known test in protected main.",
+  "prevention_rule": "Run the exact existing offline composer and last-mile sender regression in the daily original owner job after independent candidate submission. Give the original owner the quality fingerprint, component and presence of the registered guard reference. Retain the source-quality gate and visible nonzero exit until original reconciliation succeeds.",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-innovation-original-evidence-reconciliation-20261117.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-innovation-original-evidence-reconciliation-20261117.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-innovation-original-evidence-reconciliation-20261117.test.mjs"
+    ]
+  },
+  "evidence": {
+    "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/47034256314/job/144006855916",
+    "baseline": "One isolated guard_required source and zero CAS writeback failures. All 15 existing offline commercial guard tests passed on main 1fe903ab21abcc7cb0f5c3f05a940ea0a99adc06.",
+    "quality_fingerprint": "powerhouse-commercial-email-human-intent-leak-20261121-v1",
+    "production_status": "UNVERIFIED"
+  },
+  "terminal_success": false
+}

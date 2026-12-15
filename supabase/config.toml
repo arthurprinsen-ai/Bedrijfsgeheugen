@@ -1,5 +1,12 @@
 project_id = "bedrijfsgeheugen"
 
+[functions.growth-datahub-ingest]
+# Existing provider function: native verify_jwt=false. Each action keeps its
+# own authorization; technical audit OIDC grants only the source receipt route.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/growth-datahub-ingest/index.ts"
+
 [functions.powerhouse-blog-export]
 enabled = true
 verify_jwt = true

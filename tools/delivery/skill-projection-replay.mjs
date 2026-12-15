@@ -11,6 +11,22 @@ export function classifyProjectionReplay(pages,title,since){
  return result.matching_flights>1?{...result,status:'REPLAY_DUPLICATE_FLIGHTS',complete:false,safe_to_dispatch:false}:result;
 }
 
+// Repository workflow history can lag behind exact-commit check results.
+// This only supplies a candidate run ID. The caller still verifies the
+// native workflow, protected ancestry and immutable learning artifact.
+export function exactProjectionCheckRunId(response,repo,mergeSha){
+ if(!/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repo)||!sha.test(mergeSha)||
+    response?.total_count!==1||!Array.isArray(response.check_runs)||response.check_runs.length!==1)return null;
+ const check=response.check_runs[0];
+ if(check?.name!=='skill-projection-contract'||check.head_sha!==mergeSha||
+    check.app?.slug!=='github-actions'||check.status!=='completed'||check.conclusion!=='success'||
+    !Number.isSafeInteger(check.id)||check.id<1)return null;
+ const prefix='https://github.com/'+repo+'/actions/runs/';
+ if(typeof check.details_url!=='string'||!check.details_url.startsWith(prefix))return null;
+ const match=/^([1-9]\d*)\/job\/([1-9]\d*)$/.exec(check.details_url.slice(prefix.length));
+ return match&&match[2]===String(check.id)?match[1]:null;
+}
+
 // A failed, pre-evaluation installation may be replaced once, but only by
 // a different protected workflow revision. Historical failure remains evidence.
 export function classifyFailedInstallRecovery(pages,title,since,proof){
@@ -69,6 +85,11 @@ export function verifyProjectionReplayEvidence({evidence,mergeSha,parentSha,lear
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{
   const [mode,...args]=process.argv.slice(2);
+  if(mode==='exact-check-id'){
+   const runId=exactProjectionCheckRunId(JSON.parse(readFileSync(0,'utf8')),args[0],args[1]);
+   if(runId)console.log(runId);
+   process.exit(0);
+  }
   const result=mode==='index'?classifyProjectionReplay(JSON.parse(readFileSync(0,'utf8')),args[0],args[1]):
    mode==='recovery-index'?classifyFailedInstallRecovery(JSON.parse(readFileSync(0,'utf8')),args[0],args[1],JSON.parse(readFileSync(args[2],'utf8'))):
    mode==='verify'?verifyProjectionReplayEvidence({evidence:JSON.parse(readFileSync(args[0],'utf8')),mergeSha:args[1],parentSha:args[2],learningFiles:readFileSync(args[3],'utf8').split(/\r?\n/).filter(Boolean)}):null;

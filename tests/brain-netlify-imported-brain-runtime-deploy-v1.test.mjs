@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import { deriveNetlifyDeploymentApplicability } from '../tools/delivery/netlify-deployment-applicability.mjs';
 import { projectLivingMemory } from '../brain/operating-loop/living-memory.mjs';
 import policy from '../config/brain-delivery-system.json' with { type: 'json' };
@@ -18,6 +19,15 @@ test('pure learning/docs do not trigger Netlify',()=>{
     const r=classify([p]);
     assert.equal(r.deploymentRequired,false,p);
   }
+});
+test('company growth assignments deploy when imported by the hosted read model',()=>{
+  const module='brain/self-improvement/all-agent-innovation-duties.mjs';
+  const hosted=readFileSync('netlify/functions/_powerhouse-compound-improvement-proof.mjs','utf8');
+  assert.ok(hosted.includes(`from '../../${module}'`));
+  const result=classify([module]);
+  assert.equal(result.netlifyRuntimeRequired,true);
+  assert.equal(result.deploymentRequired,true);
+  assert.ok(result.runtimeChangedPaths.includes(module));
 });
 test('mixed governance/backend runtime changes trigger a real deploy',()=>{
   const r=classify(['docs/changes/example.md','brain/operating-loop/living-memory.mjs','tools/delivery/netlify-deployment-applicability.mjs']);

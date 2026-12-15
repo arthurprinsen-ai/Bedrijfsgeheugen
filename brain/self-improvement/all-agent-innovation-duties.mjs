@@ -5,6 +5,29 @@
  */
 export const ALL_AGENT_INNOVATION_DUTY_CONTRACT='POWERHOUSE_ALL_AGENT_INNOVATION_DUTY_V1';
 
+const growthContributions=Object.freeze({
+  'agent-integration-engineer':'Deliver the smallest protected fix for a verified funnel bottleneck.',
+  'agent-code-quality':'Catch regressions in visitor, CTA, lead and payment attribution before release.',
+  'agent-reliability':'Restore broken funnel handoffs and confirm the original consumer received them.',
+  'agent-security':'Protect consent and tenant boundaries so growth signals can be used responsibly.',
+  'agent-cost':'Compare realized cost per qualified lead and first paid customer.',
+  'agent-performance':'Link measured load and latency improvements to completion of visitor tasks.',
+  'agent-data-quality':'Verify source, identity, bot filtering and deduplication at every stage.',
+  'agent-website-ux':'Test one reversible improvement to a consented, measurable conversion path.',
+  'agent-seo-content':'Bring relevant human visitors through SEO, content and social referrals and verify lead attribution.',
+  'agent-growth-market':'Prioritize the evidenced bottleneck, compare the incumbent and challenger, and verify customer outcomes.',
+  'agent-integration-composio':'Verify CRM and provider readback against the original conversion identity.',
+  'agent-social-delivery-recovery':'Restore original publication proof and reconcile attributable visits with the content owner.',
+  'agent-governance-ai-act':'Verify applicable consent, transparency and evidence controls on proposed growth actions.',
+  'agent-product-opportunity':'Use qualified lead and customer evidence to validate offer fit and realized customer value.'
+});
+
+const companyGrowthObjectives=Object.freeze([
+  Object.freeze({id:'eligible_human_visits',definition:'Attributed human visits from eligible first-party or provider observations.'}),
+  Object.freeze({id:'verified_conversions',definition:'Deduplicated observed conversions with attributable eligible visits and original event proof.'}),
+  Object.freeze({id:'qualified_leads',definition:'Distinct eligible leads qualified in the original commercial workflow.'}),
+  Object.freeze({id:'new_paid_customers',definition:'Distinct customer identities with a first independently verified paid order.'})
+]);
 
 // KPI definitions are part of the existing assignment projection, not a metrics store.
 // Never infer numerical results from assignment coverage. The original Heartbeat
@@ -33,6 +56,44 @@ const domainMatches={
   'autonomous-agent-quality-ratchet':['Reliability','Operations','Security','Trust','Governance','AI Act','Cost','Performance','Data Quality'],
   'evidence-backed-buyer-problem-discovery':['Growth','Market','Commercial','Strategy','Opportunity','Content','SEO']
 };
+const missionStages=Object.freeze([
+  {id:'evidence',owner:'agent-data-quality',support:['agent-seo-content','agent-integration-composio','agent-social-delivery-recovery'],
+    requiredOutput:'Comparable source, baseline, attribution window and known gaps'},
+  {id:'decide',owner:'agent-growth-market',support:['agent-product-opportunity','agent-cost','agent-governance-ai-act'],
+    requiredOutput:'One evidence-backed bottleneck and a decision to measure, test or request a bounded change'},
+  {id:'deliver',owner:'agent-integration-engineer',support:['agent-website-ux','agent-code-quality','agent-security','agent-reliability'],
+    requiredOutput:'Exact candidate and existing writer receipt, or a supported decision to hold'},
+  {id:'verify',owner:'agent-performance',support:[],
+    requiredOutput:'Independent ONE BRAIN and Heartbeat readback, observed outcome and learning for the next run'}
+]);
+
+const decisionMode={
+  MEASUREMENT_OR_SOURCE_REPAIR:'MEASURE',
+  HYPOTHESIS_EVALUATION_DUE:'EVALUATE_HYPOTHESIS',
+  BOUNDED_OWNER_BUILD_CANDIDATE:'PROPOSE_PROTECTED_CHANGE'
+};
+
+function sharedGrowthMission(candidates,agentIds){
+  if(!missionStages.every(stage=>agentIds.has(stage.owner)))return null;
+  const ranked=candidates.filter(candidate=>typeof candidate.attentionRank==='number'&&Number.isFinite(candidate.attentionRank)).sort((a,b)=>
+    b.attentionRank-a.attentionRank||a.id.localeCompare(b.id));
+  const selected=ranked[0];
+  if(!selected)return null;
+  const stages=missionStages.map((stage,index)=>({
+    id:stage.id,owner:stage.owner,support:stage.support.filter(id=>agentIds.has(id)),
+    dependsOn:missionStages[index-1]?.id??null,
+    nextOwner:missionStages[index+1]?.owner??missionStages[0].owner,
+    requiredOutput:stage.requiredOutput
+  }));
+  return {
+    id:selected.id,fingerprint:selected.fingerprint,reason:selected.reason,
+    decisionMode:decisionMode[selected.stage],targetMetric:selected.primaryOutcome,
+    originalExecutionOwner:selected.owner,stages,
+    intakeStage:stages[0].id,executionState:'AWAITING_ORIGINAL_HANDOFF',
+    sourceRevisionRequired:true,consumerReceiptRequired:true,independentOutcomeRequired:true
+  };
+}
+
 const validId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9._-]{2,100}$/.test(x);
 const safeDate=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&Date.parse(x)>0;
 const invalid=(reason,observedAt=null)=>({
@@ -80,6 +141,7 @@ export function buildAllAgentInnovationDuties({agents=[],innovationPortfolio=nul
     assignments.push({
       agentId:agent.id,
       kpiContract:originalAgentKpiContract(agent.id),
+      growthContribution:growthContributions[agent.id]??'Investigate evidence and route a supported growth bottleneck within the registered role.',
       originalDomains:[...domains].sort(),
       innovationId:selection.id,
       innovationFingerprint:selection.fingerprint,
@@ -102,7 +164,15 @@ export function buildAllAgentInnovationDuties({agents=[],innovationPortfolio=nul
       verifiedOutcome:null
     });
   }
+  const mission=sharedGrowthMission(candidates,seen);
   const sorted=assignments.sort((a,b)=>a.agentId.localeCompare(b.agentId));
+  if(mission){
+    for(const assignment of sorted){
+      const stage=mission.stages.find(item=>item.owner===assignment.agentId||item.support.includes(assignment.agentId))??mission.stages[0];
+      assignment.companyMission={fingerprint:mission.fingerprint,stage:stage.id,
+        accountableAgent:stage.owner,nextOwner:stage.nextOwner,dependsOn:stage.dependsOn};
+    }
+  }
   return {
     contract:ALL_AGENT_INNOVATION_DUTY_CONTRACT,
     status:'ROSTER_COVERED_APPLICATION_EVIDENCE_DUE',
@@ -113,6 +183,16 @@ export function buildAllAgentInnovationDuties({agents=[],innovationPortfolio=nul
     kpiDefinitionCoverage:sorted.filter(x=>x.kpiContract.metrics.length>=3).length,
     kpiMeasuredCoverage:0,
     kpiMeasurementStatus:'INDEPENDENT_HEARTBEAT_READBACK_DUE',
+    companyGrowth:{
+      coordinator:'agent-growth-market',
+      measurementOwner:'existing ONE BRAIN and Heartbeat',
+      assignmentState:'DEFINED_NOT_MEASURED',
+      objectives:companyGrowthObjectives,
+      mission,
+      hypothesisRule:'Use a comparable closed 7d or 28d baseline and improve the largest evidenced conversion loss. Compare an incumbent and a reversible challenger with a holdout where feasible.',
+      attributionRule:'Count outcomes once for the company by original tenant, source and outcome identity. Record contribution per agent without summing it as additional outcomes.',
+      handoffRule:'Transfer the evidence and next action under the original source revision and correlation to the named owner. Verify consumer receipt and apply measured learning on the next natural run.'
+    },
     uncoveredAgentIds:[],
     assignments:sorted,
     appliedToNaturalRunVerified:false,

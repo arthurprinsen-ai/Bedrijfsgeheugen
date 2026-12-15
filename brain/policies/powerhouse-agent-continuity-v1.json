@@ -170,7 +170,24 @@
       "blindly-repeat-a-mutating-side-effect-after-reconnect"
     ],
     "parallelism_rule": "Independent verification, readback and evidence-gathering steps should run in parallel when technically safe and when they do not write competing state.",
-    "speed_safety_rule": "Optimize latency by reuse, delta execution and safe parallelism; never gain speed by skipping identity, security, truth, quality, permission, production-readback, idempotency, recovery or learning gates."
+    "speed_safety_rule": "Optimize latency by reuse, delta execution and safe parallelism; never gain speed by skipping identity, security, truth, quality, permission, production-readback, idempotency, recovery or learning gates.",
+    "checkpoint_identity_fields": [
+      "original_task",
+      "obligation_id",
+      "fingerprint",
+      "source_revision",
+      "candidate_head_sha",
+      "workflow_run_id",
+      "phase",
+      "phase_status",
+      "phase_evidence",
+      "next_safe_action",
+      "resume_condition"
+    ],
+    "next_action_rule": "Use the same original obligation checkpoint to select one executable next action and its expected verifiable result; keep the original owner, authority and idempotency lineage.",
+    "completed_phase_rule": "Preserve a phase completed with its required evidence. Other open goals or an unchanged blocker do not reopen that phase. Recheck it only after relevant source/head change, a new relevant failure or a missing applicable required gate; preserve unfinished parent obligations and their independent provider, consumer, outcome and learning requirements.",
+    "unchanged_blocker_rule": "Reuse one original owner handoff for the same unchanged blocker fingerprint and follow its authentic ACK and recorded resume condition. Do not redispatch, repeatedly escalate or claim completion from owner assignment; resume through the existing authorized owner when new evidence or the original due condition permits. A concrete correction already authorized under the same original owner and lease proceeds; the unchanged-observation and handoff rule does not prohibit that correction or grant new authority.",
+    "progress_rule": "State the currently proven phase, remaining original obligation and one concrete next action briefly. Distinguish saved instructions, CI, merge, production identity, consumer ACK and business outcome; source text and task descriptors never prove runtime execution."
   },
   "interruption_continuity_rule": {
     "canonical_contract": "config/powerhouse-execution-resilience-v1.json",
@@ -692,6 +709,7 @@
     "user_visible_rule": "Never keep a chat/tool chain open merely to poll required workflow jobs. One unchanged snapshot is enough to checkpoint and continue independent work.",
     "max_observation_tool_calls_per_cycle": 3,
     "max_observation_wall_seconds": 30,
-    "tool_budget_exhausted_behavior": "CHECKPOINT_AND_CONTINUE_INDEPENDENT_WORK"
+    "tool_budget_exhausted_behavior": "CHECKPOINT_AND_CONTINUE_INDEPENDENT_WORK",
+    "observation_scope_rule": "Observe only the original current phase and exact head/run identity. Reuse an active matching run and preserve successful phase evidence; unrelated open work is not a reason to enumerate successful sibling jobs or rerun that phase. Cooldown expiry alone is not new evidence; a new observation follows changed source/run evidence, a missing applicable gate or the recorded original resume condition."
   }
 }

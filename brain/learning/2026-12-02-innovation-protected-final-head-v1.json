@@ -1,0 +1,19 @@
+{
+  "fingerprint": "powerhouse|innovation|protected-final-head-handoff|20261202-v1",
+  "root_cause": "Original continuity retained the authored PR head after protected checks ran on a later final head of the same merged PR. The owner remained at head review despite independent GitHub merge and check evidence.",
+  "prevention_rule": "Accept a changed final head for the same native merged PR only with matching original identity and successful GitHub Actions test and admission on that exact head. Keep independent provider readback, consumer acknowledgement and measured effect open.",
+  "compiler": {"failure_class":"RECOVERY","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation": {
+    "historical_replay":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"],
+    "shadow":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"],
+    "canary":["tests/brain-innovation-delivery-continuity-20261117.test.mjs"]
+  },
+  "evidence": {
+    "original_pr":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6153",
+    "original_head":"82b687d439f24fcbfaaa8ef3d773ca9c8e0568bf",
+    "observed_final_head":"3dc7eb4e007261bba9e7e994de04aaa5e9d986a4",
+    "native_required_run":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/46303371953",
+    "continuity_before":"ORIGINAL_PR_HEAD_CHANGED_REVIEW_DUE"
+  },
+  "terminal_success":false
+}

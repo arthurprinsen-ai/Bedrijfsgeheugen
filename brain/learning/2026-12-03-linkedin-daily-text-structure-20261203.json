@@ -1,0 +1,34 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-03",
+  "fingerprint": "powerhouse|linkedin|daily-text-structure|20261203-v1",
+  "status": "CANDIDATE",
+  "owner": "original-powerhouse-editorial-and-social-analytics",
+  "root_cause": "A fixed founder narrative and a text-only format gate left daily text structure to repeated model defaults.",
+  "fix": "Rotate source-compatible text structures per Amsterdam date on the existing authoring path. Suppress company structure guidance when a controlled copy variable is selected.",
+  "prevention_rule": "Keep transport format separate from editorial structure. No measured treatment proof from a draft key.",
+  "compiler": {
+    "failure_class": "LINKEDIN_DAILY_TEXT_STRUCTURE_REPETITION",
+    "scope": "SOCIAL",
+    "machine_enforceable": true,
+    "repeat_count": 1
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-daily-text-structure-20261203.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-linkedin-daily-text-structure-20261203.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-linkedin-daily-text-structure-20261203.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "source_release": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6322",
+    "observed_state": "A fixed founder narrative and a text-only format gate left daily text structure to repeated model defaults.",
+    "live_effect": null
+  }
+}
