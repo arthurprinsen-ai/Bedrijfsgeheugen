@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|data|external-signals-not-reaching-ml-content|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "SIGNAL_INGESTED_BUT_NOT_HANDED_OVER",
+    "scope": "EXTERNAL_DATA_TO_ML_AND_CONTENT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "bg-externe-signalen (owned by the seo agent in powerhouse_agent_objective_registry_v1)",
+  "root_cause": "Tavily ingest ran green every day, but only 5 of 267 signals per week passed the publication gate (confidence 0.6 needs cross-domain confirmation; most topics return one domain). The rest was unused: nothing handed fresh signals to the data science agent or to blog and post research, so the data existed without effect.",
+  "prevention": "Two read-only feeds next to the unchanged gate: a daily per-topic feature view for ML and a fresh-signal brief for content with level confirmed or candidate. Candidates are research and ML input only, never quoted as fact. The gate and the ingest function are not changed. Both feeds are registered as handoff edges, and bg-externe-signalen is an owner component of the seo agent, so the team health view shows when ingest stops.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-external-signal-feeds-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "usable_signals_per_week_before": 5,
+    "fresh_brief_rows_at_design_time": 25,
+    "next_natural_run_verified": false
+  }
+}
