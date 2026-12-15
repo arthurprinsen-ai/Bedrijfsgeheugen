@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-meta-fixes|20261215-v1",
+  "root_cause":"The daily live SEO crawl found /zelfscan without a robots meta and /prijzen without an og:image. Hand-maintained pages are not covered by the generated head, so the gap stayed invisible until a crawl measured it.",
+  "prevention_rule":"Every indexable page declares robots and og:image in its source head. The live audit tool reports pages that miss either; fix in the source file, not in generated output.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":2,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-meta-fixes-20261215.test.mjs"],"shadow":["tests/brain-seo-meta-fixes-20261215.test.mjs"],"canary":["tests/brain-seo-meta-fixes-20261215.test.mjs"]},
+  "evidence":{"crawl":"312 sitemap URLs, 2026-12-15","pages_without_robots":2,"pages_without_og_image":2},
+  "terminal_success":false
+}
