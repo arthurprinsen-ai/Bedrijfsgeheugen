@@ -20,6 +20,9 @@
     "registry_rows_before": 6,
     "handoff_health_before": "DEGRADED",
     "forecast_resolution_debt_before": 13623,
-    "next_natural_run_verified": false
+    "next_natural_run_verified": false,
+    "production_readback_verified": true,
+    "registry_rows_after": 12,
+    "handoff_edges": 15
   }
 }
