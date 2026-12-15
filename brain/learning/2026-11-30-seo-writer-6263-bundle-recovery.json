@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-30",
+  "fingerprint": "powerhouse|delivery|seo-writer-6263-bundle-closure|20261130-v1",
+  "version": "v1",
+  "type": "POWERHOUSE_LEARNING",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "INTEGRATION_BUNDLE_CLOSURE_INCOMPLETE",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "The original SEO writer creates a material netlify.toml candidate without repository closure artifacts. After exact-head branch refresh and metadata correction, admission still failed on activity_ledger, brain_learning and human_documentation.",
+  "evidence": {
+    "obligation_id": "writer-candidate:2a61311f06805133c28bd1312934451261df5636b9645ad977908254794dcef9",
+    "predecessor_pr": 6263,
+    "original_writer_run": 46427286631,
+    "failed_admission_run": 46497679309,
+    "failed_admission_job": 142126945387,
+    "base_sha": "40639a332fb3c9acc86a984cd7b5134be04897e3",
+    "verified_predecessor_head": "1f68b18c456f1601c4ba725af6a2f6d9a06eb5aa",
+    "material_blob_sha": "10f09603e6c25636b3d6ada2463b73186e0315eb",
+    "material_paths": [
+      "netlify.toml"
+    ],
+    "redirect_count": 9,
+    "observed_admission_error": "INTEGRATION_BUNDLE_CLOSURE_INCOMPLETE: activity_ledger,brain_learning,human_documentation",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-integration-bundle-compiler-v1.test.mjs"
+    ],
+    "shadow": [
+      "tests/repo-writer-shadow.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/workflows/seo-controle.yml",
+    "netlify.toml"
+  ],
+  "prevention": {
+    "require_existing_bundle_compiler_before_candidate_dispatch": true,
+    "retain_obligation_lineage": true,
+    "never_synthesize_terminal_lease": true
+  },
+  "remaining": "Original writer emission of complete closure bundles remains a separate code fix. This candidate completes only the verified original material change; production validation remains pending."
+}
