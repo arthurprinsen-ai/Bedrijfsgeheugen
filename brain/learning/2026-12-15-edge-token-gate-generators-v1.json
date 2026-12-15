@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|security|public-paid-edge-functions-token-gate|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "PUBLIC_EDGE_FUNCTION_WITHOUT_CALLER_AUTH",
+    "scope": "EDGE_FUNCTIONS_PAID_PROVIDER_CALLS",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "owner": "bg-bedrijfsnieuws,bg-native-content-generate",
+  "root_cause": "bg-bedrijfsnieuws and bg-native-content-generate run with verify_jwt=false and had no caller check, while they call OpenAI, Tavily and Notion. Anyone with the function URL could trigger paid work. Two pg_cron jobs called them with a bare http_post and no token. Neither function was declared in supabase/config.toml, so the Edge Production Authority check would also block any change to them.",
+  "prevention": "Both entrypoints validate x-powerhouse-token against the vault secret before any provider call, the two cron jobs now go through public.bg_roep_functie which sends the token, and both functions are declared in config.toml with the deployed verify_jwt=false.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-edge-token-gate-generators-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "functions_gated": 2,
+    "cron_jobs_repointed": 2,
+    "next_natural_run_verified": false
+  }
+}
