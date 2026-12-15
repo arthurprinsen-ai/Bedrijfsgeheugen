@@ -103,3 +103,15 @@ Regel: een rode `test` of `Unified Brain Delivery` betekent vrijwel altijd een g
 | `growth-datahub-ingest`, `bg-interactie` VEROUDERD | Bezoekersmetingen (grenzen 12 en 6 uur); event-gedreven zonder eigen cron, bij weinig en consent-beperkt verkeer lang stil. Op 8 november 12:41 UTC niet in de lijst met niet-werkende onderdelen | Een drempel in uren past slecht bij een bron die alleen schrijft als er bezoekers zijn; beoordeel op verkeer, niet alleen op leeftijd |
 
 Regel: lees bij `pg_cron` FOUT eerst `cron.job_run_details` en de `return_message`; de naam van het alarm zegt niet welke job faalt. Zeg nooit dat een brein-status "groen" is zonder de lijst met niet-werkende onderdelen te noemen en het tijdstip.
+
+## 8. Open-PR-achterstand opruimen (besluit Arthur, 2026-12-15, geldt voor alle agents en chats)
+
+Op 15 december 2026 stonden 26 open PR's, waarvan 21 verouderd of dubbel. Opruiming bracht het aantal naar 0, productie-readback op `release.json` bevestigde main a861732.
+
+1. **Lijst via REST**, niet GraphQL. Lees per PR de body op `Writer-Lease-State` en `Candidate-Head`.
+2. **Zonder lease en verouderd of dubbel** (conflicterende regelgeving-snapshots, identieke weekblogs, dagblogs op een onderwerp dat al live staat, verlopen goedkeuring): sluiten met een reden-comment; de branch blijft bewaard en de writer maakt een verse candidate vanaf main.
+3. **Zonder lease en groen**: `update-branch`, wachten op `test`, `hygiene / admission` en CodeQL op de nieuwe head, squash-merge met `sha`. Eén PR tegelijk (strict).
+4. **Met lease en achter op main (MAIN_SYNC)**: nooit sluiten (de closure-guard heropent). Eerst `update-branch` of lokaal `git merge origin/main` met `git push`, daarna direct `Writer-Lease-Head` in de body op de nieuwe head zetten, via een bestand (`-F body=@bestand`), nooit via een shellvariabele: een lege variabele wist de hele body. Dan rerun failed jobs van Required test en mergen. Een kale `update-branch` zonder die body-aanpassing geeft `TERMINAL_CANDIDATE_MUTATED_WITHOUT_LEASE_TRANSITION`. Dit doe je alleen met mandaat van Arthur.
+5. **Supabase Preview `duplicate key schema_migrations_pkey`**: `reset_branch` op de preview-branch van de PR, wachten tot Supabase Preview groen is, dan Required test opnieuw draaien. Een rerun direct na de reset geeft 404 "Resource has been removed".
+6. Schrijven via de git-data-API (blobs, trees, commits) is geblokkeerd; gebruik `git push`. De lokale clone is ondiep: eerst `git fetch --unshallow`.
+7. Merge is geen live-bewijs: lees `release.json` terug en vergelijk `commit_ref` met de merge.
