@@ -75,6 +75,9 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get('SUPABASE_URL') || ''; const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   if (!url || !key) return json({ ok: false, error: 'CONFIG' }, 500);
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Public endpoint hardening (15 dec 2026): paid AI/Tavily/Notion work only for the scheduler token.
+  const expectedToken = (((await db.rpc('bg_geheim', { p_naam: 'powerhouse_daily_scheduler_token' })).data as string) || '').trim();
+  if (!expectedToken || req.headers.get('x-powerhouse-token') !== expectedToken) return json({ ok: false, error: 'UNAUTHORIZED' }, 401);
   const bewijs = (groen: boolean, detail: unknown, klasse: string | null = null) => db.rpc('bg_bewijs', { p_bron: BRON, p_groen: groen, p_detail: detail, p_foutklasse: klasse }).then(() => {}, () => {});
   const fail = async (status: number, body: Record<string, unknown>, klasse: string) => { await bewijs(false, body, klasse); return json({ ok: false, ...body }, status); };
   const secret = async (env: string, vault: string) => (Deno.env.get(env) || ((await db.rpc('bg_geheim', { p_naam: vault })).data as string) || '').trim();

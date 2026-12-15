@@ -299,3 +299,16 @@ entrypoint = "./functions/netlify-live-repair-inspector/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/powerhouse-composio-instagram-auth-repair/index.ts"
+
+# Daily business-news and native content generators. Both are scheduled by pg_cron
+# through public.bg_roep_functie, which sends x-powerhouse-token; the entrypoints
+# validate it before any paid work. Preserve the deployed verify_jwt=false.
+[functions.bg-bedrijfsnieuws]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/bg-bedrijfsnieuws/index.ts"
+
+[functions.bg-native-content-generate]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/bg-native-content-generate/index.ts"
