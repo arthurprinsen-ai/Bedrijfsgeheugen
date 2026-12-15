@@ -20,7 +20,8 @@
     "provider_source": "https://developers.openai.com/api/docs/deprecations.md",
     "heartbeat_detail": "artifact-ai:AI_PROVIDER_REQUEST_FAILED:404:gpt-5-mini:invalid_request_error:The model `gpt-5-mini` has been deprecated",
     "registry_rows_affected": 10,
-    "production_readback_verified": false,
-    "next_natural_run_verified": false
+    "production_readback_verified": true,
+    "next_natural_run_verified": false,
+    "production_readback": "brain_ai_governance_registry: 10 OpenAI rows model_id=gpt-6.1-terra, 0 gpt-5-mini; schema_migrations holds 20261215100000 (2026-12-15)"
   }
 }
