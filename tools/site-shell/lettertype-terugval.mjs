@@ -47,6 +47,19 @@ function ensureFrauncesPreload(input) {
   return html.replace(/<head\b[^>]*>/i, head => `${head}\n${FRAUNCES_PRELOAD}`);
 }
 
+/* Self-hosted body font ("Instrument Sans R", declared next to Fraunces R). The Google
+   preloads above do not help when Google Fonts is blocked or slow, so the body text
+   swapped to the web font after first layout and reflowed by about 24 px (CLS above
+   0.10 on the tablet viewport, on a different blog route in every CI run). A same-origin
+   preload makes the font arrive before first layout. */
+export const INSTRUMENT_SANS_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2">';
+
+function ensureInstrumentSansPreload(input) {
+  const html = String(input);
+  if (!html.includes('rituals-belevenis.css') || html.includes(INSTRUMENT_SANS_PRELOAD)) return html;
+  return html.replace(/<head\b[^>]*>/i, head => `${head}\n${INSTRUMENT_SANS_PRELOAD}`);
+}
+
 const ARIAL = { regular: ["Arial", "ArialMT", "Helvetica", "Liberation Sans", "Arimo"], bold: ["Arial Bold", "Arial-BoldMT", "Helvetica Bold", "Liberation Sans Bold", "Arimo Bold"] };
 const ROBOTO = { regular: ["Roboto", "Roboto-Regular"], bold: ["Roboto Bold", "Roboto-Bold"] };
 export const LETTERTYPEN = Object.freeze({
@@ -93,6 +106,7 @@ export function metLettertypeTerugval(input) {
   // 31–63px reflow op content- en advisorpagina's.
   html = ensureCriticalFontPreloads(html);
   html = ensureFrauncesPreload(html);
+  html = ensureInstrumentSansPreload(html);
 
   // Bestaande gegenereerde pagina's kunnen de fallback-marker al bevatten.
   // Preloads moeten daar alsnog worden toegevoegd; de stack-normalisatie zelf

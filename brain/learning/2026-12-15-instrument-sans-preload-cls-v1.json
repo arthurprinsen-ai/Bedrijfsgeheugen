@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|instrument-sans-preload-cls|20261215-v1",
+  "root_cause":"The self-hosted body font Instrument Sans R had no same-origin preload; only Google-hosted preloads existed. When Google Fonts is blocked or slow, the body text swapped to the web font after first layout and reflowed by about 24 px, so the tablet CLS gate failed on a different untouched blog route in each CI run (0.127 to 0.234).",
+  "prevention_rule":"Every font that a page really renders from its own origin has a same-origin preload before first layout. Keep font-display swap and the metric-matched fallbacks.",
+  "compiler":{"failure_class":"WEBSITE_CLS_FLAKE","scope":"WEBSITE","machine_enforceable":true,"repeat_count":4,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-website-instrument-sans-preload-cls-20261215.test.mjs"],"shadow":["tests/brain-website-instrument-sans-preload-cls-20261215.test.mjs"],"canary":["tests/brain-website-instrument-sans-preload-cls-20261215.test.mjs"]},
+  "evidence":{"ci_runs":"49564864309, 49571926438, 49630237739","live_check":"Chrome with Google Fonts blocked: Instrument Sans R is fetched from /assets/fonts but not preloaded"},
+  "terminal_success":false
+}
