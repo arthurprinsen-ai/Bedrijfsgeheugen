@@ -46,3 +46,10 @@ test('predictive forecast requests do not use the reasoning effort the successor
   const source = read('supabase/functions/powerhouse-predictive-engine/openai-forecast.mjs');
   assert.doesNotMatch(source, /effort:\s*'minimal'/);
 });
+
+test('company LinkedIn posts use low reasoning effort like the personal channel', () => {
+  const source = read('supabase/functions/powerhouse-content-orchestrator/index.ts');
+  const calls = source.match(/callAI\(apiKey,gov\.model_id,editorialSystem,artifactInput,artifactTool,(?:initialBudget|retryBudget),[^\n]*\)/g) || [];
+  assert.equal(calls.length, 2);
+  for (const call of calls) assert.match(call, /linkedin_company/);
+});

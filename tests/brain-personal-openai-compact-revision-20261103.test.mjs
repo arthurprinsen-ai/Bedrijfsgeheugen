@@ -7,8 +7,8 @@ const source=readFileSync(new URL('../supabase/functions/powerhouse-content-orch
 test('original OpenAI response adapter uses low reasoning only when explicitly enabled for personal editorial',()=>{
  assert.match(source,/async function callAI\([^\n]+reasoningEffort\?: 'low'\)/);
  assert.match(source,/reasoningEffort\?\{reasoning:\{effort:reasoningEffort\}\}:\{\}/);
- assert.match(source,/initialBudget,pending\.channel==='linkedin_personal'\?'low':undefined/);
- assert.match(source,/retryBudget,pending\.channel==='linkedin_personal'\?'low':undefined/);
+ assert.match(source,/initialBudget,\(pending\.channel==='linkedin_personal'\|\|pending\.channel==='linkedin_company'\)\?'low':undefined/);
+ assert.match(source,/retryBudget,\(pending\.channel==='linkedin_personal'\|\|pending\.channel==='linkedin_company'\)\?'low':undefined/);
  assert.match(source,/correctionPrompt,revisionInput,artifactTool,budget,'low'/);
 });
 test('original rejected-personal retry uses concise source-locked instruction and no repeated full system',()=>{
