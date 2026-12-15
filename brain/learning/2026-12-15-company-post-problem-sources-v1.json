@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-post-without-problem-context|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_POST_WITHOUT_PROBLEM_CONTEXT",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "Between 12:20 and 14:14 UTC five company runs in a row ended with a 21-51 word meta note saying no dated, checkable source was supplied, each time for a different recommendation. The orchestrator only fills entrepreneur_problem_sources for the personal builder; the company post received a recommendation but no entrepreneur problem context. The canonical ledger powerhouse_mira_problem_signals_v1 holds 94 usable signals over 19 topics (debiteuren, kennisoverdracht, capaciteitsplanning, ...) and was never offered to the company channel. Skipping rejected recommendations (PR 6448) only burned one recommendation per run.",
+  "prevention": "The company channel reads the same canonical ledger read-only and receives up to 12 signals as external context only, with an instruction to pick one topic not in recent_company_posts and never present it as a customer result. The editorial gate is unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-post-problem-sources-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "usable_signals_in_ledger": 94,
+    "topics_in_ledger": 19,
+    "consecutive_meta_note_runs_before_fix": 5,
+    "next_natural_run_verified": false
+  }
+}

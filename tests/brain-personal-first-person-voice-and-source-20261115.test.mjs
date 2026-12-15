@@ -145,13 +145,13 @@ test('20 November personal AI builder uses original external entrepreneur proble
  const gen=readFileSync('supabase/functions/powerhouse-content-orchestrator/index.ts','utf8');
  const skill=readFileSync('.agents/skills/personal-linkedin-life-only/SKILL.md','utf8');
  const channels=JSON.parse(readFileSync('config/powerhouse-source-backed-channel-contract-v1.json','utf8'));
- assert.ok(gen.includes("if(personalBuilder){"),'external source read is restricted to genuine builder mode');
+ assert.ok(gen.includes("const problemContextChannel=personalBuilder||pending.channel==='linkedin_company';")&&gen.includes("if(problemContextChannel){"),'external source read is restricted to genuine builder mode for personal posts (the company page may read it too)');
  assert.ok(gen.includes(".from('powerhouse_mira_problem_signals_v1')"),'reuse existing original problem source, no parallel table');
  assert.ok(gen.includes(".eq('eligible',true)")&&gen.includes("seenTopics=new Set"),'eligible and deduplicated source filtering');
  assert.ok(gen.includes("personalEntrepreneurProblemSources.length>=12"),'bounded optional evidence');
  assert.ok(gen.includes("proof_of_arthur_experience:false"),'external source is not author proof');
- assert.ok(gen.includes("entrepreneur_problem_sources:personalBuilder?personalEntrepreneurProblemSources:null"),'model actually receives sources; not just a prompt referencing missing input');
- assert.ok(gen.includes("entrepreneur_problem_context_status:personalBuilder?"),'missing external sources remain visibly empty');
+ assert.ok(gen.includes("entrepreneur_problem_sources:problemContextChannel?personalEntrepreneurProblemSources:null"),'model actually receives sources; not just a prompt referencing missing input');
+ assert.ok(gen.includes("entrepreneur_problem_context_status:problemContextChannel?"),'missing external sources remain visibly empty');
  assert.ok(gen.includes("als LEESBARE externe inspiratie"),'strict editorial boundaries');
  assert.ok(gen.includes("zonder geforceerde link")||gen.includes("maak geen geforceerde link"),'no irrelevant friction insertion');
  assert.ok(skill.includes("MKB Probleemradar")&&skill.includes("Voice of Customer"));
