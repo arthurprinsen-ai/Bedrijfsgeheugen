@@ -32,9 +32,9 @@ test('governance registry migration moves every OpenAI gpt-5-mini row to the suc
   assert.doesNotMatch(sql, /DELETE|DROP|TRUNCATE/i);
 });
 
-test('lock stays untouched in the PR: protected preflight forbids predeclaring an unapplied migration', () => {
+test('lock records the migration only after provider readback (separate reconciliation PR)', () => {
   const lock = JSON.parse(read('supabase/migration-history.lock.json'));
-  assert.equal(lock.applied.some((entry) => entry.version === '20261215100000'), false);
+  assert.equal(lock.applied.some((entry) => entry.version === '20261215100000'), true);
 });
 
 test('Mira vision does not use the reasoning effort the successor does not list', () => {

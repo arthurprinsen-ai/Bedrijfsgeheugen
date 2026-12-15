@@ -3652,6 +3652,10 @@
     {
       "name": "linkedin_personal_registry_source_and_time_alignment",
       "version": "20261207134500"
+    },
+    {
+      "name": "openai_gpt5_mini_shutdown_successor_v1",
+      "version": "20261215100000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
