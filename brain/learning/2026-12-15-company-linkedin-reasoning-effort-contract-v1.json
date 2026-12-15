@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-linkedin-reasoning-effort-contract|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "EXTERNAL_PROVIDER_BEHAVIOR_CHANGE",
+    "scope": "CONTENT_GENERATION",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "Original ONE BRAIN content orchestrator owner (powerhouse-content-orchestrator)",
+  "root_cause": "After the registry moved to gpt-6.1-terra, powerhouse-content-orchestrator accepted the model call but the LinkedIn company post failed the protected editorial contract (COMPANY_READER_LENGTH_INVALID, COMPANY_ENTREPRENEUR_PROBLEM_REQUIRED). The personal channel already sent reasoning effort low; the company channel used the successor default (medium). Hypothesis: the default effort changes the visible output. The raw failed text is not stored, so this is not yet proven.",
+  "prevention": "Company posts now use effort low like the personal channel. The editorial contract is unchanged and still blocks bad output. Verify with the next natural orchestrator run in bg_gezondheid; if it still fails, store the rejected text in generation evidence before changing anything else.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-openai-gpt5-mini-shutdown-successor-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "heartbeat_detail": "powerhouse-content-orchestrator 2026-12-15 09:35 UTC artifact-ai:COMPANY_EDITORIAL_CONTRACT_FAILED:COMPANY_READER_LENGTH_INVALID,COMPANY_ENTREPRENEUR_PROBLEM_REQUIRED",
+    "call_site": "supabase/functions/powerhouse-content-orchestrator/index.ts callAI for artifactInput",
+    "next_natural_run_verified": false
+  }
+}
