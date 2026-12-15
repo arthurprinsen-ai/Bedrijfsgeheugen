@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|assignment-netlify-deployment-impact|20261202-v1",
+  "root_cause":"The existing admin Netlify bundle imports the agent growth assignment module, but the canonical dependency classifier returned non-netlify-impact when that module changed alone.",
+  "prevention_rule":"Classify the exact imported assignment module as hosted runtime using the existing deployment authority. Keep learning-only files deploy-ineligible and require real production readback.",
+  "compiler":{"failure_class":"CLASSIFIER_GAP","scope":"GITHUB","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-netlify-imported-brain-runtime-deploy-v1.test.mjs"],"shadow":["tests/brain-netlify-imported-brain-runtime-deploy-v1.test.mjs"],"canary":["tests/brain-netlify-imported-brain-runtime-deploy-v1.test.mjs"]},
+  "evidence":{"protected_merge":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6311","observed_previous_deploy":"6b103fdb98901c352b21ac00","classifier_before":"non-netlify-impact","source":"netlify/functions/_powerhouse-compound-improvement-proof.mjs"},
+  "terminal_success":false
+}

@@ -1,0 +1,3 @@
+# Original CRO source diagnostic
+
+The active daily handoff for 2 December accepted source revision `d3bc2b12f131d98c6d38818add74730db461562b1a13574fc0aa18ce2f28ed67` and remained open for a CRO outcome. The existing diagnostic included unconsented clicks in a gap flag for the consented commercial stream. A read-only replay isolated five ineligible page flags. The scoped candidate preserves the original 7-day window and view columns and must be read back through the protected Supabase release and the next natural #140 run. See the [original CRO consumer release](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/5973) and [incident](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198).

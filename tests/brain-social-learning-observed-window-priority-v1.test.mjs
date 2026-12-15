@@ -47,7 +47,8 @@ test('new window data index keeps one existing store/action/scheduler, tenant fi
  const runner=fs.readFileSync(new URL('../netlify/functions/social-learning-evaluate.mjs',import.meta.url),'utf8');
  assert.ok(source.includes("select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)"));
  assert.ok(source.includes("limit(900)"));
- assert.ok(source.includes("COVERAGE_TRUNCATED_FALLBACK"));
+ assert.ok(source.includes("COVERAGE_TRUNCATED_POSITIVE_ONLY"));
+ assert.match(source,/coverageComplete:complete/);
  assert.equal(runner.split("schedule:'@hourly'").length-1,1);
  assert.ok(runner.includes("runScheduledTenants"));
 });
@@ -112,4 +113,19 @@ test('source-less historical synthetic event never receives original provider pr
   {...post,tenantId:'different-tenant'},
   {...post,postId:'different-original-post'}
  ])assert.equal(tagDuePostsWithObservedWindows([invalidPost],snapshots)[0].hasWindowSnapshot,false);
+});
+
+test('an incomplete scan prioritizes exact observations and leaves unseen windows unknown',()=>{
+ const snapshot=snapshots[0];
+ const positive=posts.find(p=>tagDuePostsWithObservedWindows([p],[snapshot])[0].hasWindowSnapshot);
+ assert.ok(positive);
+ const unseen={...positive,postId:'not-in-the-bounded-scan'};
+ const due=tagDuePostsWithObservedWindows([unseen,positive],[snapshot],{coverageComplete:false});
+ assert.equal(due[0].hasWindowSnapshot,undefined);
+ assert.equal(due[1].hasWindowSnapshot,true);
+ assert.equal('hasWindowSnapshot' in JSON.parse(JSON.stringify(due[0])),false);
+ const selected=selectDueEvaluationBatch(due,{now:new Date('2026-12-04T11:00:00Z'),limit:1});
+ assert.deepEqual(selected.map(p=>p.postId),[positive.postId]);
+ const unrelated={...snapshot,tenant_id:'other-tenant'};
+ assert.equal(tagDuePostsWithObservedWindows([positive],[unrelated],{coverageComplete:false})[0].hasWindowSnapshot,undefined);
 });

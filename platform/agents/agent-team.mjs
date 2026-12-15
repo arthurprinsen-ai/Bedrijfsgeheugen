@@ -10,7 +10,7 @@ export const ORIGINAL_ONE_LOOP_ALL_AGENT_TASKS = Object.freeze([
   'reconcile-original-owner-tenant-source-revision-correlation-and-idempotent-lease',
   'hand-off-to-one-brain-named-consumer-with-exact-processed-receipt-or-keep-open',
   'verify-heartbeat-independent-provider-outcome-measurement-and-applied-learning-before-terminal',
-  'record-failure-in-original-brain-fingerprint-with-owner-safe-retry-regression-and-next-due'
+  'record-failure-in-original-brain-fingerprint-with-owner-safe-retry-regression-and-next-due-resume-one-proven-delta-with-bounded-workflow-observation'
 ]);
 
 

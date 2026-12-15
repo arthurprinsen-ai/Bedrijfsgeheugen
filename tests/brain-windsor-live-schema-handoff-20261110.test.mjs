@@ -66,3 +66,24 @@ test('prior staged legacy account + post_identity format remains compatible, and
   assert.equal(s.metrics.impressions,3);
   assert.equal(Object.hasOwn(s.metrics,'causal_improvement_verified'),false);
 });
+
+test('a later real Windsor sample can fill a learning window without replacing the daily observation',()=>{
+ const published=Date.parse(post.published_at);
+ const observe=(age,impressions=3)=>({...stage,
+   source_observed_at:new Date(published+age*3600000).toISOString(),
+   metrics:{...stage.metrics,share_impression_count:impressions}});
+ const capture=(observation,verified=proof)=>buildVerifiedCompanyMetricSnapshots({
+   observations:[observation],publicationProofs:[verified],ownedPosts:[post],
+   now:new Date(observation.source_observed_at),measurementWindowsOnly:true});
+ assert.deepEqual(capture(observe(17.22)),[]);
+ const [window]=capture(observe(29.22));
+ assert.equal(window.source_event_id,'windsor:linkedin-company:'+urn+':window:24h');
+ assert.equal(window.metrics.measurement_window_hours,24);
+ assert.equal(window.observed_at,observe(29.22).source_observed_at);
+ assert.equal(capture(observe(28,9))[0].source_event_id,window.source_event_id);
+ assert.equal(capture(observe(48))[0].metrics.measurement_window_hours,48);
+ assert.equal(capture(observe(72))[0].metrics.measurement_window_hours,72);
+ assert.deepEqual(capture(observe(30.01)),[]);
+ assert.deepEqual(capture(observe(29.22),{...proof,status:'PUBLISHED'}),[]);
+ assert.notEqual(run()[0].source_event_id,window.source_event_id);
+});

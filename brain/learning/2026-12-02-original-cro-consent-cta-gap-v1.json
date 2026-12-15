@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|cro|consent-aware-cta-gap|20261202-v1",
+  "root_cause": "The original CRO site diagnostic used all non-robot clicks to flag a CTA mapping gap. The commercial tracker emits consented events, so the existing rule flags pages even when no consented click is recorded.",
+  "prevention_rule": "Use consented non-robot clicks for CTA mapping-gap triage. Keep low-sample coverage separate and verify the configured CTA, queue receipt and persistence before concluding an instrumentation defect.",
+  "compiler": {"failure_class":"RECOVERY","scope":"SUPABASE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation": {
+    "historical_replay":["tests/brain-original-cro-consent-cta-gap-20261202.test.mjs"],
+    "shadow":["tests/brain-original-cro-consent-cta-gap-20261202.test.mjs"]
+  },
+  "evidence": {
+    "original_incident":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+    "original_consumer_release":"https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/5973",
+    "source":"public.powerhouse_cro_site_signal_v1",
+    "original_daily_handoff":"0929c09a-9a2a-455e-a0fc-c7b77587aa47",
+    "source_revision":"d3bc2b12f131d98c6d38818add74730db461562b1a13574fc0aa18ce2f28ed67",
+    "observed_date":"2026-12-02",
+    "old_candidate_pages":8,
+    "shadow_candidate_pages":3,
+    "excluded_without_consented_clicks":5,
+    "low_consent_pages":299
+  },
+  "terminal_success":false
+}

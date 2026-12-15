@@ -6,6 +6,7 @@ const truth = JSON.parse(readFileSync(new URL('../../brain/contracts/production-
 const verifierOnlyPrefixes = truth.verifierOnlyPrefixes || [];
 const verifierOnlyExact = new Set(truth.verifierOnlyPaths || []);
 const isVerifierOnly = path => verifierOnlyExact.has(path) || verifierOnlyPrefixes.some(prefix => path.startsWith(prefix));
+const migrationPath = /^supabase\/migrations\/[0-9]{14}_[a-z0-9_]+\.sql$/;
 
 export function classifyTerminalReleaseScope(changedPaths = []) {
   const paths=[...new Set(changedPaths.map(path=>String(path||'').trim()).filter(Boolean))];
@@ -21,7 +22,9 @@ export function classifyTerminalReleaseScope(changedPaths = []) {
   return Object.freeze({
     website:runtime.some(isNetlifyRuntimePath),
     edge:runtime.some(isEdge),
-    other:runtime.some(path=>!isNetlifyRuntimePath(path)&&!isEdge(path)),
+    // Exact SQL has its own mandatory terminal provider readback. Keep it in
+    // runtime, but do not misroute an Edge + SQL release as unknown/Netlify.
+    other:runtime.some(path=>!isNetlifyRuntimePath(path)&&!isEdge(path)&&!migrationPath.test(path)),
     non_runtime:runtime.length===0
   });
 }
@@ -33,8 +36,7 @@ export function classifyTerminalReleaseScope(changedPaths = []) {
  */
 export function isMigrationAndNonRuntimeScope(changedPaths = []) {
   const paths = [...new Set(changedPaths.map(path => String(path || '').trim()).filter(Boolean))];
-  const migration = /^supabase\/migrations\/[0-9]{14}_[a-z0-9_]+\.sql$/;
-  if (!paths.some(path => migration.test(path))) return false;
-  const nonMigration = paths.filter(path => !migration.test(path));
+  if (!paths.some(path => migrationPath.test(path))) return false;
+  const nonMigration = paths.filter(path => !migrationPath.test(path));
   return nonMigration.length === 0 || classifyTerminalReleaseScope(nonMigration).non_runtime;
 }

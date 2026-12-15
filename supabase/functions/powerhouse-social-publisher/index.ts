@@ -1,3 +1,10 @@
+import {isLinkedInDocumentCopyFailure,linkedInDocumentCopyRepairRequest,linkedInDocumentRepairHasProviderEffect} from '../_shared/linkedin-company-editorial-window.mjs';
+import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
+import {renderApprovedLinkedInDocument} from '../_shared/linkedin-document-render.mjs';
+import {prepareLinkedInDocument,readVerifiedLinkedInDocumentBytes,approvedLinkedInDocument,linkedInDocumentReadbackMatches,publishPreparedLinkedInDocument,LINKEDIN_DOCUMENT_TRANSPORT} from '../_shared/linkedin-document-media.mjs';
+import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinkedInImage,LINKEDIN_IMAGE_TRANSPORT} from '../_shared/linkedin-single-image-transport.mjs';
+import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
+import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
 import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_shared/social-publish-claim-recovery.mjs';
@@ -283,6 +290,186 @@ async function preflightLinkedInCompanyViaComposio(db:any){
   return {apiKey:ctx.apiKey,accountId:ctx.accountId,userId:ctx.userId,organizationUrn:ctx.targetOrg,organizationAdminVerified:true,organizationWriteScopeAuthorized:true,companyOauthFreshVerified:true,companyReadbackReady:ctx.companyReadbackReady,adminOauthVerifiedAt:ctx.adminOauthVerifiedAt};
 }
 
+async function readCurrentLinkedInDocumentPlan(db:any,art:any,runDate:string,textHash:string){
+  const plan=art.generation_evidence?.linkedin_document_preparation_intent;
+  const strategy=art.generation_evidence?.original_editorial_strategy;
+  if(!['linkedin_personal','linkedin_company'].includes(art.channel)
+    ||plan?.contract!=='LINKEDIN-APPROVED-COPY-DOCUMENT-INTENT-v1'
+    ||plan.channel!==art.channel||plan.run_date!==runDate||plan.final_text_hash!==textHash
+    ||plan.template_version!=='LINKEDIN-APPROVED-COPY-PDF-v1'||plan.editorial_format!=='carrousel'
+    ||strategy?.contract!=='ORIGINAL_LINKEDIN_EDITORIAL_DECISION-v1'
+    ||strategy.sourceId!==plan.source_id||strategy.sourceRevision!==plan.source_revision
+    ||strategy.selection?.format!=='carrousel'||strategy.channel!==art.channel
+    ||strategy.runDate!==runDate||strategy.draft_body_sha256!==textHash
+    ||art.generation_evidence?.final_copy_approved!==true||!/^[a-f0-9]{64}$/.test(plan.source_revision||''))
+    throw new Error('LINKEDIN_DOCUMENT_SOURCE_BINDING_REQUIRED');
+  const {data:source,error}=await db.from('powerhouse_content_recommendations')
+    .select('recommendation_id,run_date,target_channel,status,reason,evidence')
+    .eq('recommendation_id',plan.source_id).maybeSingle();
+  if(error||!source)throw new Error('LINKEDIN_DOCUMENT_SOURCE_READ_FAILED');
+  if(source.target_channel!==art.channel||source.run_date!==runDate
+    ||!['suggested','accepted'].includes(clean(source.status)))
+    throw new Error('LINKEDIN_DOCUMENT_SOURCE_REJECTED_OR_STALE');
+  const revision=await digest(JSON.stringify({id:clean(source.recommendation_id),reason:source.reason||null,evidence:source.evidence||null}));
+  if(revision!==plan.source_revision)throw new Error('LINKEDIN_DOCUMENT_SOURCE_REVISION_DRIFT');
+  if(art.channel==='linkedin_personal'&&personalFirstPersonSourceViolations(source.evidence||{},runDate).length)
+    throw new Error('LINKEDIN_DOCUMENT_PERSONAL_SOURCE_TRUTH_REQUIRED');
+  return plan;
+}
+
+async function recordLinkedInDocumentCopyFailure(db:any,row:any,art:any,runDate:string,textHash:string,code:string){
+  if(!isLinkedInDocumentCopyFailure(code))return false;
+  const plan=await readCurrentLinkedInDocumentPlan(db,art,runDate,textHash);
+  const previous=row.delivery_evidence||{};
+  if(clean(row.delivery_ref)||linkedInDocumentRepairHasProviderEffect(previous)
+    ||previous.linkedin_document_upload_checkpoint||previous.linkedin_document_upload_receipt
+    ||Object.hasOwn(art.generation_evidence||{},'linkedin_document_manifest')
+    ||await digest(clean(art.body))!==textHash)return false;
+  const [{data:capabilities,error:capError},{data:obligation,error:obligationError}]=await Promise.all([
+    db.from('powerhouse_social_publish_capabilities_v1').select('consumed_at,revoked_at').eq('run_date',runDate).eq('channel',row.channel),
+    db.from('content_publication_obligations').select('status,external_id,evidence').eq('tenant_id','canonical').eq('publication_date',runDate).eq('channel',row.channel).maybeSingle()
+  ]);
+  if(capError||obligationError)throw new Error('LINKEDIN_DOCUMENT_COPY_REPAIR_PROOF_READ_FAILED');
+  if((capabilities||[]).some((cap:any)=>!!cap.consumed_at||!cap.revoked_at)||obligation?.external_id
+    ||['DISPATCHED','PUBLISHED','LIVE_PROVEN','MEASURED','LEARNED'].includes(obligation?.status)
+    ||linkedInDocumentRepairHasProviderEffect(obligation?.evidence))return false;
+  const repair=linkedInDocumentCopyRepairRequest({runDate,channel:row.channel,plan,textHash,code,
+    previous:previous.linkedin_document_editorial_repair||null,at:new Date().toISOString()});
+  if(!repair)return false;
+  repair.previous_text_review={pre_publish_gate:previous.pre_publish_gate||null,review_status:previous.review_status||null,reviewed_text_hash:previous.reviewed_text_hash||null};
+  const evidence={...previous,linkedin_document_editorial_repair:repair,
+    error:repair.status==='EXHAUSTED'?'LINKEDIN_DOCUMENT_COPY_REPAIR_EXHAUSTED':'LINKEDIN_DOCUMENT_COPY_REPAIR_REQUIRED',
+    pre_publish_gate:'blocked',provider_create_success:false,provider_truth_verified:false,possible_provider_side_effect:false};
+  const {data:saved,error}=await db.from('powerhouse_channel_decisions')
+    .update({state:repair.status==='REQUESTED'?'decided':'blocked',delivery_evidence:evidence,updated_at:new Date().toISOString()})
+    .eq('run_date',runDate).eq('channel',row.channel).eq('state','content_ready').eq('decision','publish')
+    .is('delivery_ref',null).eq('updated_at',row.updated_at).select('channel').maybeSingle();
+  if(error)throw new Error('LINKEDIN_DOCUMENT_COPY_REPAIR_REQUEST_WRITE_FAILED');
+  if(!saved)return false;
+  await recordObligation(db,runDate,row.channel,'BLOCKED',null,evidence,
+    repair.status==='EXHAUSTED'?'Original editor must resolve the blocked document; no further automatic rewrite or publication.':'Original editor may revise this exact source once, then require new independent text and PDF review.',evidence.error);
+  return true;
+}
+
+async function prepareLinkedInDocumentHandoff(db:any,storageBase:string,row:any,art:any,runDate:string,textHash:string){
+  const plan=await readCurrentLinkedInDocumentPlan(db,art,runDate,textHash);
+  const rendered=await renderApprovedLinkedInDocument({body:clean(art.body),runDate,channel:row.channel,pdfLib:{PDFDocument,StandardFonts,rgb}});
+  if(rendered.final_text_hash!==textHash||rendered.template_version!==plan.template_version)
+    throw new Error('LINKEDIN_DOCUMENT_RENDER_BINDING_REQUIRED');
+  const account:any=row.channel==='linkedin_company'?await composioLinkedInCompanyContext(db):await composioLinkedInContext(db);
+  if(row.channel==='linkedin_company'&&(account.organizationAdminVerified!==true
+    ||account.organizationWriteScopeAuthorized!==true||account.companyOauthFreshVerified!==true||account.companyReadbackReady!==true))
+    throw new Error('LINKEDIN_DOCUMENT_COMPANY_AUTHORITY_REQUIRED');
+  const authorUrn=row.channel==='linkedin_company'?await linkedinCompanyAuthorUrn(db):`urn:li:person:${clean(account.personId)}`;
+  if(!new RegExp(row.channel==='linkedin_company'?'^urn:li:organization:[A-Za-z0-9_-]+$':'^urn:li:person:[A-Za-z0-9_-]+$').test(authorUrn))
+    throw new Error('LINKEDIN_DOCUMENT_AUTHOR_REQUIRED');
+  const intent={...plan,text_sha256:textHash,media_sha256:rendered.final_media_sha256,mime_type:'application/pdf',author_urn:authorUrn};
+  let version=clean(row.updated_at);
+  let evidence=row.delivery_evidence||{};
+  const saveCheckpoint=async(checkpoint:any,receipt:any=null)=>{
+    const updatedAt=new Date(Math.max(Date.now(),Date.parse(version)+1)).toISOString();
+    const next={...evidence,linkedin_document_upload_checkpoint:checkpoint};
+    delete next.first_time_right_preflight;
+    if(receipt)next.linkedin_document_upload_receipt=receipt;
+    const {data,error}=await db.from('powerhouse_channel_decisions')
+      .update({delivery_evidence:next,updated_at:updatedAt}).eq('run_date',runDate)
+      .eq('channel',row.channel).eq('state','content_ready').eq('decision','publish')
+      .is('delivery_ref',null).eq('updated_at',version).select('updated_at').maybeSingle();
+    if(error)throw new Error('LINKEDIN_DOCUMENT_CHECKPOINT_WRITE_FAILED');
+    if(!data)return false;
+    version=clean(data.updated_at);evidence=next;return true;
+  };
+  // Immutable content-addressed asset; a collision is read and byte-checked by
+  // the separate reviewer. Never overwrite another asset or issue a post here.
+  await db.storage.from('media').upload(`linkedin-reviewed/${rendered.final_media_sha256}.pdf`,rendered.bytes,
+    {contentType:'application/pdf',upsert:false,cacheControl:'31536000'});
+  const storedBytes=await readVerifiedLinkedInDocumentBytes({storageBase,sha:rendered.final_media_sha256,fetchFile:fetch});
+  if(!storedBytes||storedBytes.length!==rendered.bytes.length||!storedBytes.every((byte:number,index:number)=>byte===rendered.bytes[index]))
+    throw new Error('LINKEDIN_DOCUMENT_ASSET_STORE_FAILED');
+  const receipt=await prepareLinkedInDocument({ctx:{...account,authorUrn},intent,bytes:rendered.bytes,
+    checkpoint:evidence.linkedin_document_upload_checkpoint,saveCheckpoint,fetchProxy:fetch});
+  if(!receipt)return 'LINKEDIN_DOCUMENT_UPLOAD_PENDING';
+  if(!await saveCheckpoint(evidence.linkedin_document_upload_checkpoint,receipt))
+    return 'LINKEDIN_DOCUMENT_CONCURRENT_PREPARATION';
+  const {data:current,error}=await db.from('powerhouse_content_artifacts')
+    .select('channel,body,generation_evidence,updated_at').eq('run_date',runDate)
+    .eq('channel',row.channel).eq('status','content_ready').maybeSingle();
+  if(error||!current)throw new Error('LINKEDIN_DOCUMENT_ARTIFACT_READ_FAILED');
+  if(await digest(clean(current.body))!==textHash)return 'LINKEDIN_DOCUMENT_ARTIFACT_REVISED';
+  await readCurrentLinkedInDocumentPlan(db,current,runDate,textHash);
+  const manifest={contract:'LINKEDIN-DOCUMENT-MANIFEST-v1',channel:row.channel,channel_id:channelIds[row.channel],
+    run_date:runDate,final_text_hash:textHash,final_media_sha256:rendered.final_media_sha256,mime_type:'application/pdf',
+    provider_document_urn:receipt.provider_document_urn,author_urn:receipt.author_urn,title:rendered.title,
+    page_count:rendered.page_count,template_version:rendered.template_version,source_id:plan.source_id,source_revision:plan.source_revision};
+  const {data:saved,error:saveError}=await db.from('powerhouse_content_artifacts')
+    .update({generation_evidence:{...current.generation_evidence,linkedin_document_manifest:manifest},updated_at:new Date().toISOString()})
+    .eq('run_date',runDate).eq('channel',row.channel).eq('status','content_ready')
+    .eq('updated_at',current.updated_at).select('channel').maybeSingle();
+  if(saveError)throw new Error('LINKEDIN_DOCUMENT_MANIFEST_WRITE_FAILED');
+  return saved?'LINKEDIN_DOCUMENT_READY_FOR_INDEPENDENT_REVIEW':'LINKEDIN_DOCUMENT_CONCURRENT_PREPARATION';
+}
+
+async function readCurrentCompanyImagePlan(db:any,art:any,runDate:string){
+  const plan=art.generation_evidence.linkedin_image_preparation_intent;
+  const {data:source,error:sourceError}=await db.from('powerhouse_content_recommendations')
+    .select('recommendation_id,run_date,target_channel,recommendation_type,topic_key,status,evidence').eq('recommendation_id',plan.source_id).maybeSingle();
+  if(sourceError)throw new Error('LINKEDIN_IMAGE_SOURCE_READ_FAILED');
+  const freshPlan=plan.owned_card_id?ownedCompanyCardIntent({source,runDate}):companyImageIntent({source,runDate});
+  if(!freshPlan||Object.entries(freshPlan).some(([field,value])=>plan[field]!==value)
+    ||art.generation_evidence.recommendation_id!==freshPlan.source_id)
+    throw new Error('LINKEDIN_IMAGE_SOURCE_APPROVAL_CHANGED');
+  return freshPlan;
+}
+
+async function prepareCompanyImageHandoff(db:any,storageBase:string,row:any,art:any,runDate:string,textHash:string){
+  const freshPlan=await readCurrentCompanyImagePlan(db,art,runDate);
+  const intent={...freshPlan,text_sha256:textHash};
+  const ctx=await composioLinkedInCompanyContext(db);
+  let version=clean(row.updated_at);
+  let evidence=row.delivery_evidence||{};
+  const saveCheckpoint=async(checkpoint:any,receipt:any=null)=>{
+    const updatedAt=new Date(Math.max(Date.now(),Date.parse(version)+1)).toISOString();
+    const next={...evidence,linkedin_image_upload_checkpoint:checkpoint};
+    delete next.first_time_right_preflight;
+    if(receipt)next.linkedin_image_upload_receipt=receipt;
+    const {data,error}=await db.from('powerhouse_channel_decisions')
+      .update({delivery_evidence:next,updated_at:updatedAt}).eq('run_date',runDate)
+      .eq('channel','linkedin_company').eq('state','content_ready').eq('decision','publish')
+      .is('delivery_ref',null).eq('updated_at',version).select('updated_at').maybeSingle();
+    if(error)throw new Error('LINKEDIN_IMAGE_CHECKPOINT_WRITE_FAILED');
+    if(!data)return false;
+    version=clean(data.updated_at);
+    evidence=next;
+    return true;
+  };
+  const checkpoint=evidence.linkedin_image_upload_checkpoint;
+  if(freshPlan.owned_card_id&&!checkpoint)
+    await storeOwnedCompanyCard({storage:db.storage,plan:freshPlan,storageBase,fetchFile:fetch});
+  const receipt=await prepareCompanyImage({ctx,intent,checkpoint,storageBase,saveCheckpoint,fetchProxy:fetch,fetchFile:fetch});
+  if(!receipt)return 'LINKEDIN_IMAGE_UPLOAD_PENDING';
+  if(!await saveCheckpoint({intent,phase:'AVAILABLE',image_urn:receipt.provider_image_urn},receipt))
+    return 'LINKEDIN_IMAGE_CONCURRENT_PREPARATION';
+  // Persist the provider receipt before exposing a manifest to the separate
+  // reviewer. A later preparation can repair an interrupted manifest write.
+  const {data:current,error:artifactError}=await db.from('powerhouse_content_artifacts')
+    .select('body,generation_evidence,updated_at').eq('run_date',runDate)
+    .eq('channel','linkedin_company').eq('status','content_ready').maybeSingle();
+  if(artifactError)throw new Error('LINKEDIN_IMAGE_ARTIFACT_READ_FAILED');
+  const currentPlan=current?.generation_evidence?.linkedin_image_preparation_intent;
+  if(!currentPlan||Object.entries(freshPlan).some(([field,value])=>currentPlan[field]!==value)
+    ||await digest(clean(current.body))!==textHash)
+    return 'LINKEDIN_IMAGE_ARTIFACT_REVISED';
+  const manifest={contract:'LINKEDIN-SINGLE-IMAGE-MANIFEST-v1',channel:'linkedin_company',channel_id:COMPANY,
+    run_date:runDate,final_text_hash:textHash,final_media_sha256:intent.media_sha256,mime_type:intent.mime_type,
+    provider_image_urn:receipt.provider_image_urn,author_urn:receipt.author_urn};
+  const {data:saved,error:saveError}=await db.from('powerhouse_content_artifacts')
+    .update({generation_evidence:{...current.generation_evidence,linkedin_image_manifest:manifest},updated_at:new Date().toISOString()})
+    .eq('run_date',runDate).eq('channel','linkedin_company').eq('status','content_ready')
+    .eq('updated_at',current.updated_at).select('channel').maybeSingle();
+  if(saveError)throw new Error('LINKEDIN_IMAGE_MANIFEST_WRITE_FAILED');
+  return saved?'LINKEDIN_IMAGE_READY_FOR_INDEPENDENT_REVIEW':'LINKEDIN_IMAGE_CONCURRENT_PREPARATION';
+}
+
 function isLinkedInAuthPreflightError(error:any){
   const message=clean(error instanceof Error?error.message:error).toUpperCase();
   const status=Number((error as any)?.http||0);
@@ -479,7 +666,15 @@ async function preflightLinkedInViaComposio(db:any){
   if(!personId)throw new Error('COMPOSIO_LINKEDIN_PERSON_ID_MISSING');
   return {apiKey,accountId,userId,personId};
 }
-async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
+// Publication time is provider evidence. Observation/authorization time and
+// create-ACK metadata never supply a missing personal publication timestamp.
+function linkedInNativePublicationTime(value:any){
+  if(typeof value!=='number'||!Number.isSafeInteger(value)||value<=0)return {publishedAt:null,published_at:null};
+  const date=new Date(value);
+  return Number.isFinite(date.getTime())?{publishedAt:value,published_at:date.toISOString()}:{publishedAt:null,published_at:null};
+}
+
+async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any,image:any=null,document:any=null){
   // Last-metre transport veto: re-hash the actual bytes about to be sent.
   // This cannot be bypassed by a stale PASS, prior capability or accepted news.
   const commentary=clean(art.body);
@@ -501,9 +696,18 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
   const {apiKey,accountId,userId,personId}=await composioLinkedInContext(db);
   if(!personId)throw new Error('COMPOSIO_LINKEDIN_PERSON_ID_MISSING');
   const author=`urn:li:person:${personId}`;
-  const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
-  const createdData=created?.data||created;
-  const postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  let createdData:any=null;
+  let postUrn:string;
+  if(image&&document)throw new Error('LINKEDIN_EXCLUSIVE_MEDIA_REQUIRED');
+  if(document){
+    postUrn=await publishPreparedLinkedInDocument({apiKey,accountId,userId,author,commentary,document});
+  }else if(image){
+    postUrn=await publishPreparedLinkedInImage({apiKey,accountId,userId,author,commentary,image});
+  }else{
+    const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
+    createdData=created?.data||created;
+    postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  }
   if(!postUrn)throw new Error('COMPOSIO_LINKEDIN_POST_URN_MISSING');
   try{
     const readback=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_POST_CONTENT',{post_id:postUrn});
@@ -511,7 +715,9 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
     const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
     const truth=rbUrn===postUrn&&clean(rb?.author)===author&&clean(rb?.commentary)===commentary&&clean(rb?.lifecycleState).toUpperCase()==='PUBLISHED';
     if(!truth)throw new Error('COMPOSIO_LINKEDIN_EXACT_READBACK_MISMATCH');
-    const publishedAtMs=Number(rb?.publishedAt||createdData?.publishedAt||Date.now());
+    if(!linkedInImageReadbackMatches(rb,image?.provider_image_urn||''))throw new Error('LINKEDIN_IMAGE_ATTACHMENT_READBACK_MISMATCH');
+    if(!linkedInDocumentReadbackMatches(rb,document?.provider_document_urn||''))throw new Error('LINKEDIN_DOCUMENT_ATTACHMENT_READBACK_MISMATCH');
+    const publicationTime=linkedInNativePublicationTime(rb?.publishedAt);
     return {
       provider:'composio',
       provider_post_id:postUrn,
@@ -520,9 +726,9 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
       provider_truth_checked_at:new Date().toISOString(),
       provider_status:'published',
       republish_forbidden:true,
-      published_at:Number.isFinite(publishedAtMs)?new Date(publishedAtMs).toISOString():new Date().toISOString(),
+      published_at:publicationTime.published_at,
       author_urn:author,
-      linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
+      linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState),publishedAt:publicationTime.publishedAt}
     };
   }catch(error){
     const readbackError=error instanceof Error?error.message:String(error);
@@ -536,6 +742,7 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
       provider_truth_checked_at:new Date().toISOString(),
       provider_status:'published',
       republish_forbidden:true,
+      published_at:null,
       verification_pending:true,
       readback_permission_limited:permissionLimited,
       readback_error:readbackError,
@@ -543,7 +750,7 @@ async function publishLinkedInPersonalViaComposio(db:any,art:any,approval:any){
     };
   }
 }
-async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expectedCommentary:string=''){
+async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expectedCommentary:string='',expectedImageUrn='',expectedDocumentUrn=''){
   const ref=clean(postUrn);
   if(!/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))throw new Error('COMPOSIO_LINKEDIN_POST_URN_INVALID');
   const {apiKey,accountId,userId,personId}=await composioLinkedInContext(db);
@@ -554,9 +761,10 @@ async function readLinkedInPersonalPostViaComposio(db:any,postUrn:string,expecte
   const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
   const commentary=clean(rb?.commentary);
   const lifecycleState=clean(rb?.lifecycleState).toUpperCase();
-  const truth=rbUrn===ref&&clean(rb?.author)===author&&lifecycleState==='PUBLISHED'&&(!clean(expectedCommentary)||commentary===clean(expectedCommentary));
+  const truth=rbUrn===ref&&clean(rb?.author)===author&&lifecycleState==='PUBLISHED'&&(!clean(expectedCommentary)||commentary===clean(expectedCommentary))&&linkedInImageReadbackMatches(rb,expectedImageUrn)&&linkedInDocumentReadbackMatches(rb,expectedDocumentUrn);
   if(!truth)throw new Error('COMPOSIO_LINKEDIN_EXACT_RECONCILE_MISMATCH');
-  return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
+  const publicationTime=linkedInNativePublicationTime(rb?.publishedAt);
+  return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',published_at:publicationTime.published_at,author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState,publishedAt:publicationTime.publishedAt}};
 }
 
 function canonicalPublicationStorySource(value:unknown){
@@ -692,23 +900,35 @@ async function linkedInCompanyCommentaryMatches(db:any,expected:string,observed:
   return !!clean(expectedNorm)&&clean(expectedNorm)===clean(observedNorm);
 }
 
-async function publishLinkedInCompanyViaComposio(db:any,art:any){
+async function publishLinkedInCompanyViaComposio(db:any,art:any,image:any=null,document:any=null){
   const {apiKey,accountId,userId,organizationAdminVerified,organizationWriteScopeAuthorized,companyOauthFreshVerified,companyReadbackReady,adminOauthVerifiedAt}=await composioLinkedInCompanyContext(db);
   if(organizationAdminVerified!==true||organizationWriteScopeAuthorized!==true||companyOauthFreshVerified!==true)throw new Error('LINKEDIN_COMPANY_FRESH_ORG_OAUTH_REQUIRED');
   const author=await linkedinCompanyAuthorUrn(db);
   const commentary=clean(art.body);
   assertLinkedInCompanyContentPolicy(commentary);
-  const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
-  const createdData=created?.data||created;
-  const postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  let createdData:any=null;
+  let postUrn:string;
+  if(image&&document)throw new Error('LINKEDIN_EXCLUSIVE_MEDIA_REQUIRED');
+  if(document){
+    postUrn=await publishPreparedLinkedInDocument({apiKey,accountId,userId,author,commentary,document});
+  }else if(image){
+    postUrn=await publishPreparedLinkedInImage({apiKey,accountId,userId,author,commentary,image});
+  }else{
+    const created=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_CREATE_LINKED_IN_POST',{author,commentary,visibility:'PUBLIC',lifecycleState:'PUBLISHED'});
+    createdData=created?.data||created;
+    postUrn=clean(createdData?.x_restli_id)||deepPickLinkedInPostUrn(createdData);
+  }
   if(!postUrn)throw new Error('COMPOSIO_LINKEDIN_COMPANY_POST_URN_MISSING');
   try{
     const readback=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_POST_CONTENT',{post_id:postUrn});
     const rb=readback?.data||readback;
     const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
+    if(document&&commentary!==clean(rb?.commentary))throw new Error('LINKEDIN_DOCUMENT_COMMENTARY_READBACK_MISMATCH');
     const commentaryMatch=await linkedInCompanyCommentaryMatches(db,commentary,clean(rb?.commentary));
     const truth=rbUrn===postUrn&&clean(rb?.author)===author&&commentaryMatch&&clean(rb?.lifecycleState).toUpperCase()==='PUBLISHED';
     if(!truth)throw new Error('COMPOSIO_LINKEDIN_COMPANY_EXACT_READBACK_MISMATCH');
+    if(!linkedInImageReadbackMatches(rb,image?.provider_image_urn||''))throw new Error('LINKEDIN_IMAGE_ATTACHMENT_READBACK_MISMATCH');
+    if(!linkedInDocumentReadbackMatches(rb,document?.provider_document_urn||''))throw new Error('LINKEDIN_DOCUMENT_ATTACHMENT_READBACK_MISMATCH');
     const publishedAtMs=Number(rb?.publishedAt||createdData?.publishedAt||Date.now());
     return {
       provider:'composio',provider_post_id:postUrn,provider_create_success:true,provider_truth_verified:true,
@@ -717,7 +937,7 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any){
       company_oauth_fresh_verified:true,company_oauth_connection_id:accountId,company_oauth_verified_at:adminOauthVerifiedAt,
       company_readback_ready:companyReadbackReady===true,
       published_at:Number.isFinite(publishedAtMs)?new Date(publishedAtMs).toISOString():new Date().toISOString(),
-      author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
+      author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary:clean(rb?.commentary),lifecycleState:clean(rb?.lifecycleState)}
     };
   }catch(error){
     const readbackError=error instanceof Error?error.message:String(error);
@@ -732,7 +952,7 @@ async function publishLinkedInCompanyViaComposio(db:any,art:any){
     };
   }
 }
-async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expectedCommentary:string=''){
+async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expectedCommentary:string='',expectedImageUrn='',expectedDocumentUrn=''){
   const ref=clean(postUrn);
   if(!/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))throw new Error('COMPOSIO_LINKEDIN_COMPANY_POST_URN_INVALID');
   const {apiKey,accountId,userId,organizationAdminVerified,organizationWriteScopeAuthorized,companyOauthFreshVerified,adminOauthVerifiedAt}=await composioLinkedInCompanyContext(db);
@@ -742,10 +962,11 @@ async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expected
   const rbUrn=clean(rb?.id)||deepPickLinkedInPostUrn(rb);
   const commentary=clean(rb?.commentary);
   const lifecycleState=clean(rb?.lifecycleState).toUpperCase();
+  if(expectedDocumentUrn&&(!clean(expectedCommentary)||clean(expectedCommentary)!==commentary))throw new Error('LINKEDIN_DOCUMENT_COMMENTARY_READBACK_MISMATCH');
   const commentaryMatch=!clean(expectedCommentary)||await linkedInCompanyCommentaryMatches(db,clean(expectedCommentary),commentary);
   const idMatch=rbUrn===ref;
   const authorMatch=clean(rb?.author)===author;
-  const truth=idMatch&&authorMatch&&lifecycleState==='PUBLISHED'&&commentaryMatch;
+  const truth=idMatch&&authorMatch&&lifecycleState==='PUBLISHED'&&commentaryMatch&&linkedInImageReadbackMatches(rb,expectedImageUrn)&&linkedInDocumentReadbackMatches(rb,expectedDocumentUrn);
   if(!truth)throw new Error('COMPOSIO_LINKEDIN_COMPANY_EXACT_RECONCILE_MISMATCH:'+JSON.stringify({
     id_match:idMatch,
     author_match:authorMatch,
@@ -759,7 +980,7 @@ async function readLinkedInCompanyPostViaComposio(db:any,postUrn:string,expected
   return {provider:'composio',provider_post_id:ref,provider_truth_verified:true,provider_truth_checked_at:new Date().toISOString(),provider_status:'published',
     linkedin_company_admin_oauth_proven:organizationAdminVerified===true,organization_write_scope_authorized:organizationWriteScopeAuthorized===true,
     company_oauth_fresh_verified:companyOauthFreshVerified===true,company_oauth_connection_id:accountId,company_oauth_verified_at:adminOauthVerifiedAt,
-    author_urn:author,linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
+    author_urn:author,linkedin_attachment_readback:readLinkedInPostAttachments(rb),linkedin_readback:{id:rbUrn,author:clean(rb?.author),commentary,lifecycleState}};
 }
 
 function deepPickId(value:any,preferred:string[]=[]):string{
@@ -877,7 +1098,7 @@ async function bufferRequest(token: string, query: string, variables?: Record<st
 async function getPost(token: string, id: string) { if (!clean(id)) return null; const body = await bufferRequest(token, `query { post(input:{id:"${esc(id)}"}) { id text status dueAt channelId } }`); if (body?.errors?.length) { const message = clean(body.errors[0]?.message).toLowerCase(); if (message.includes('not found') || message.includes('could not find') || message.includes('unknown post')) return null; throw new Error(`BUFFER_GQL:${clean(body.errors[0]?.message)}`); } return body?.data?.post || null; }
 async function createPost(token: string, input: Record<string,unknown>) { const body = await bufferRequest(token, 'mutation($input:CreatePostInput!){createPost(input:$input){__typename ... on PostActionSuccess{post{id text status dueAt channelId}} ... on MutationError{message}}}', { input }); if (body?.errors?.length) throw new Error(`BUFFER_GQL:${clean(body.errors[0]?.message)}`); const action = body?.data?.createPost || {}; return { post: action.post || null, error: action.message || null }; }
 async function deletePost(token: string, id: string) { const body = await bufferRequest(token, `mutation { deletePost(input:{id:"${esc(id)}"}) { __typename ... on DeletePostSuccess { id } ... on VoidMutationError { message } } }`); const result = body?.data?.deletePost || {}; return { ok: result.__typename === 'DeletePostSuccess' && result.id === id, id: result.id || null, error: result.message || body?.errors?.[0]?.message || null }; }
-async function review(url: string, payload: any) { const response = await fetch(`${url}/functions/v1/bg-pre-publish-review`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); const body = await response.json().catch(() => ({})); return { http: response.status, ...body }; }
+async function review(url: string, payload: any, imageReviewKey = '') { const response = await fetch(`${url}/functions/v1/bg-pre-publish-review`, { method: 'POST', redirect:'error', headers: { 'content-type': 'application/json', ...(imageReviewKey?{authorization:'Bearer '+imageReviewKey}:{}) }, body: JSON.stringify(payload) }); const body = await response.json().catch(() => ({})); return { http: response.status, ...body }; }
 async function recordObligation(db: any, runDate: string, channel: string, status: string, externalId: string | null, evidence: any, nextAction: string | null, error: string | null = null) { const mapped = obligationChannels[channel]; if (!mapped) return; const { error: rpcError } = await db.rpc('record_content_publication_state', { p_tenant_id: 'canonical', p_publication_date: runDate, p_channel: mapped, p_status: status, p_content_id: null, p_slug: null, p_external_id: externalId, p_canonical_url: null, p_evidence: evidence || {}, p_metrics: {}, p_next_action: nextAction, p_error: error }); if (rpcError) throw new Error(`OBLIGATION_WRITE:${rpcError.message}`); }
 
 async function ingestDirectInstagramSocialPost(db:any,runDate:string,art:any,direct:any,textHash:string){
@@ -1045,12 +1266,25 @@ async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUr
    independent_public_source:'SCRAPECREATORS_GET_LINKEDIN_POST',
    independent_public_post_url:actualPermalink,
    independent_public_author_url:clean(author.url),
-   independent_public_published_at:published.toISOString(),
+   independent_public_published_at:linkedInExactPublicPublicationTime(publicPost?.date_published),
    independent_public_readback_checked_at:new Date().toISOString(),
    public_linkedin_urn:urn
   }};
  }catch(_error){return fail('PUBLIC_LINKEDIN_PROVIDER_READBACK_UNAVAILABLE')}
  finally{clearTimeout(timer)}
+}
+
+function linkedInExactPublicPublicationTime(value){
+  const raw=typeof value==='string'?value.trim():'';
+  const parts=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(raw);
+  if(!parts||Number(parts[2])>23||Number(parts[3])>59||Number(parts[4])>59
+    ||Number(parts[8]||0)>23||Number(parts[9]||0)>59)return null;
+  const epoch=Date.parse(raw);if(!Number.isFinite(epoch))return null;
+  const offset=parts[6]==='Z'?0:(parts[7]==='-'?-1:1)*(Number(parts[8])*60+Number(parts[9]));
+  const wallTime=new Date(epoch+offset*60000);
+  const expected=parts[1]+'T'+parts[2]+':'+parts[3]+':'+parts[4]+'.'+(parts[5]||'').padEnd(3,'0')+'Z';
+  if(!Number.isFinite(wallTime.getTime())||wallTime.toISOString()!==expected)return null;
+  return new Date(epoch).toISOString();
 }
 
 async function reconcileExistingProviderTruth(db: any, token: string | null, runDate: string) {
@@ -1082,13 +1316,23 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
     }
     const ref = clean(row.delivery_ref) || clean(obligation?.external_id);
     if (!ref) continue;
+    let expectedImageUrn=clean(row.delivery_evidence?.linkedin_expected_image_urn || obligation?.evidence?.linkedin_expected_image_urn);
+    let expectedDocumentUrn=clean(row.delivery_evidence?.linkedin_expected_document_urn || obligation?.evidence?.linkedin_expected_document_urn);
     const lineageRecovered = !clean(row.delivery_ref) && !!ref;
     if (row.channel === 'linkedin_personal' && (declaredProvider === 'linkedin_direct' || /^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))) {
       try {
-        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body').eq('run_date',runDate).eq('channel','linkedin_personal').maybeSingle();
+        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body,generation_evidence').eq('run_date',runDate).eq('channel','linkedin_personal').maybeSingle();
         if(artifactError)throw new Error(`LINKEDIN_DIRECT_ARTIFACT_READ:${artifactError.message}`);
-        const direct=await readLinkedInPersonalPostViaComposio(db,ref,clean(artifact?.body));
-        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        if(!expectedImageUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_image_manifest')){
+          expectedImageUrn=clean(artifact.generation_evidence.linkedin_image_manifest?.provider_image_urn)||'MISSING';
+        }
+        if(!expectedDocumentUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_document_manifest')){
+          expectedDocumentUrn=clean(artifact.generation_evidence.linkedin_document_manifest?.provider_document_urn)||'MISSING';
+        }
+        const direct=expectedDocumentUrn
+          ?await readLinkedInPersonalPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn,expectedDocumentUrn)
+          :await readLinkedInPersonalPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn);
+        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,...(expectedImageUrn?{linkedin_expected_image_urn:expectedImageUrn}:{}),...(expectedDocumentUrn?{linkedin_expected_document_urn:expectedDocumentUrn,linkedin_document_editorial_format:'carrousel'}:{}),stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
         await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Collect LinkedIn outcome metrics and feed learning loop.',null);
         results.push({channel:row.channel,post_id:ref,state:'published',provider:'composio',provider_truth_verified:true,lineage_recovered_from_obligation:lineageRecovered});
@@ -1101,13 +1345,13 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
         // public post has vanished. Preserve verified public author+copy proof
         // for this same LinkedIn URN, but never promote a different post.
         const publicProof=obligation?.evidence||{};
-        const independentPublicProof=clean(obligation?.external_id)===ref
+        const independentPublicProof=!expectedImageUrn && !expectedDocumentUrn && clean(obligation?.external_id)===ref
           && clean(obligation?.status)==='LIVE_PROVEN'
           && publicProof.independent_public_readback_verified===true
           && publicProof.readback_exact_first_85_characters_matched===true
           && publicProof.readback_exact_last_90_characters_matched===true
           && clean(obligation?.canonical_url).includes(ref);
-        const verifiedPublicPage=providerCreateProven && permissionLimited && !independentPublicProof
+        const verifiedPublicPage=!expectedImageUrn && !expectedDocumentUrn && providerCreateProven && permissionLimited && !independentPublicProof
           ?await originalLinkedInPersonalPublicReadback(db,ref,runDate,clean(obligation?.canonical_url)):null;
         if(providerCreateProven && (independentPublicProof || verifiedPublicPage?.ok===true)){
           const evidence={...previous,...(verifiedPublicPage?.ok===true?verifiedPublicPage.evidence:{}),provider:'composio',provider_post_id:ref,
@@ -1125,7 +1369,7 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
             evidence_source:'independent_public_linkedin_page',readback_permission_limited:permissionLimited});
           continue;
         }
-        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,error:message,republish_forbidden:true,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         if(providerCreateProven){
           await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
           await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Provider create acknowledgement is authoritative for side-effect existence; collect outcomes and never republish because readback/auth changed later.',null);
@@ -1140,10 +1384,18 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
     }
     if (row.channel === 'linkedin_company' && ((declaredProvider === 'composio' || declaredProvider === 'linkedin_direct') || /^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref))) {
       try {
-        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body').eq('run_date',runDate).eq('channel','linkedin_company').maybeSingle();
+        const {data:artifact,error:artifactError}=await db.from('powerhouse_content_artifacts').select('body,generation_evidence').eq('run_date',runDate).eq('channel','linkedin_company').maybeSingle();
         if(artifactError)throw new Error(`LINKEDIN_COMPANY_DIRECT_ARTIFACT_READ:${artifactError.message}`);
-        const direct=await readLinkedInCompanyPostViaComposio(db,ref,clean(artifact?.body));
-        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        if(!expectedImageUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_image_manifest')){
+          expectedImageUrn=clean(artifact.generation_evidence.linkedin_image_manifest?.provider_image_urn)||'MISSING';
+        }
+        if(!expectedDocumentUrn && Object.hasOwn(artifact?.generation_evidence||{},'linkedin_document_manifest')){
+          expectedDocumentUrn=clean(artifact.generation_evidence.linkedin_document_manifest?.provider_document_urn)||'MISSING';
+        }
+        const direct=expectedDocumentUrn
+          ?await readLinkedInCompanyPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn,expectedDocumentUrn)
+          :await readLinkedInCompanyPostViaComposio(db,ref,clean(artifact?.body),expectedImageUrn);
+        const evidence={...(obligation?.evidence||{}),...(row.delivery_evidence||{}),...direct,...(expectedImageUrn?{linkedin_expected_image_urn:expectedImageUrn}:{}),...(expectedDocumentUrn?{linkedin_expected_document_urn:expectedDocumentUrn,linkedin_document_editorial_format:'carrousel'}:{}),stale_delivery_ref:false,lineage_recovered_from_obligation:lineageRecovered,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         const liveProven=direct.provider_truth_verified===true
           && evidence.linkedin_company_admin_oauth_proven===true
           && evidence.organization_write_scope_verified===true
@@ -1156,7 +1408,7 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
         const previous={...(obligation?.evidence||{}),...(row.delivery_evidence||{})};
         const providerCreateProven=previous?.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(ref);
         const permissionLimited=/\b(401|403|FORBIDDEN|UNAUTHORIZED|PERMISSION)\b/i.test(message);
-        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,error:message,republish_forbidden:true,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false};
+        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         if(providerCreateProven){
           await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
           await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Provider create acknowledgement is authoritative for side-effect existence; collect outcomes and do not republish because readback is permission-limited.',null);
@@ -1471,7 +1723,7 @@ Deno.serve(async (req) => {
   const cockpit_autopilot: any[] = []; // explicit cockpit_autopilot mode owns this work; publication never does
   const [{ data: rows, error: rowsError }, { data: artifacts, error: artifactsError }] = await Promise.all([
     db.from('powerhouse_channel_decisions')
-      .select('channel,scheduled_for,delivery_evidence,priority')
+      .select('channel,scheduled_for,delivery_evidence,priority,updated_at')
       .eq('run_date', runDate)
       .eq('decision', 'publish')
       .eq('state', 'content_ready')
@@ -1493,6 +1745,20 @@ Deno.serve(async (req) => {
     const art: any = artifactByChannel.get(row.channel) || null;
     if (!art?.body) {
       results.push({ channel: row.channel, status: 'skipped', reason: 'CONTENT_ARTIFACT_MISSING' });
+      continue;
+    }
+    const linkedinDocumentIntent=['linkedin_personal','linkedin_company'].includes(row.channel)
+      &&Object.hasOwn(art.generation_evidence||{},'linkedin_document_preparation_intent');
+    const pendingLinkedInDocument=linkedinDocumentIntent&&!art.generation_evidence?.linkedin_document_manifest;
+    if(pendingLinkedInDocument&&!prepareOnly){
+      results.push({channel:row.channel,status:'document_preparation_pending',reason:'LINKEDIN_DOCUMENT_ORIGINAL_PREPARATION_REQUIRED',provider_create:false});
+      continue;
+    }
+    const pendingCompanyImage=row.channel==='linkedin_company'
+      && !!art.generation_evidence?.linkedin_image_preparation_intent
+      && !art.generation_evidence?.linkedin_image_manifest;
+    if(pendingCompanyImage&&!prepareOnly){
+      results.push({channel:row.channel,status:'image_preparation_pending',reason:'LINKEDIN_IMAGE_ORIGINAL_PREPARATION_REQUIRED',provider_create:false});
       continue;
     }
     if(!prepareOnly){
@@ -1692,9 +1958,43 @@ Deno.serve(async (req) => {
     }
     // Temporary reviewer outages are not content/identity rejections. Keep the original
     // content_ready claim retryable; never call any provider without a complete PASS.
+    const linkedinDocumentPlanned=['linkedin_personal','linkedin_company'].includes(row.channel)
+      &&Object.hasOwn(art.generation_evidence||{},'linkedin_document_manifest');
+    if((linkedinDocumentIntent||linkedinDocumentPlanned)
+      &&(art.generation_evidence?.linkedin_image_preparation_intent||Object.hasOwn(art.generation_evidence||{},'linkedin_image_manifest'))){
+      results.push({channel:row.channel,status:'blocked',reason:'LINKEDIN_EXCLUSIVE_MEDIA_REQUIRED',provider_create:false});continue;
+    }
+    if(linkedinDocumentIntent||linkedinDocumentPlanned){
+      try{await readCurrentLinkedInDocumentPlan(db,art,runDate,textHash);}catch{
+        results.push({channel:row.channel,status:'document_preparation_pending',reason:'LINKEDIN_DOCUMENT_CURRENT_SOURCE_APPROVAL_REQUIRED',provider_create:false});continue;
+      }
+    }
+    const linkedinImagePlanned=(row.channel==='linkedin_personal'||row.channel==='linkedin_company')
+      && Object.hasOwn(art.generation_evidence||{},'linkedin_image_manifest');
+    if(linkedinImagePlanned&&row.channel==='linkedin_company'&&art.generation_evidence.linkedin_image_preparation_intent){
+      try{
+        const plan=await readCurrentCompanyImagePlan(db,art,runDate);
+        const manifest=art.generation_evidence.linkedin_image_manifest;
+        if(plan.media_sha256!==manifest?.final_media_sha256||plan.mime_type!==manifest?.mime_type)
+          throw new Error('LINKEDIN_IMAGE_SOURCE_APPROVAL_CHANGED');
+      }catch{
+        results.push({channel:row.channel,status:'image_preparation_pending',reason:'LINKEDIN_IMAGE_CURRENT_SOURCE_APPROVAL_REQUIRED',provider_create:false});
+        continue;
+      }
+    }
+    if(linkedinImagePlanned) reviewPayload={...reviewPayload,channel:row.channel,run_date:runDate,linkedin_image_review_requested:true};
+    if(linkedinDocumentPlanned) reviewPayload={...reviewPayload,channel:row.channel,run_date:runDate,linkedin_document_review_requested:true};
     let gate: any;
     try {
-      gate = await review(url, reviewPayload);
+      if(linkedinImagePlanned||linkedinDocumentPlanned){
+        gate = await review(url, reviewPayload, key);
+        if(gate?.http===200 && ((linkedinImagePlanned&&gate.linkedin_image_review?.approved!==true)
+          ||(linkedinDocumentPlanned&&gate.linkedin_document_review?.approved!==true))){
+          gate={...gate,can_publish:false,violations:[{code:linkedinDocumentPlanned?'LINKEDIN_DOCUMENT_APPROVAL_RECEIPT_REQUIRED':'LINKEDIN_IMAGE_APPROVAL_RECEIPT_REQUIRED'}]};
+        }
+      }else{
+        gate = await review(url, reviewPayload);
+      }
     } catch (error) {
       gate = { http: 503, review_transport_error: error instanceof Error ? error.message : String(error) };
     }
@@ -1727,6 +2027,27 @@ Deno.serve(async (req) => {
       await recordObligation(db, runDate, row.channel, 'BLOCKED', null, evidence, 'Repair canonical gate evidence before any dispatch.', 'PRE_PUBLISH_GATE_BLOCKED');
       results.push({ channel: row.channel, status: 'blocked', violations: gate.violations || [] }); continue;
     }
+    if(pendingLinkedInDocument){
+      let reason:string,copyRepairRecorded=false;
+      try{reason=await prepareLinkedInDocumentHandoff(db,url,row,art,runDate,textHash);}catch(error){
+        const code=clean((error as Error)?.message);
+        reason=/^LINKEDIN_DOCUMENT_[A-Z0-9_]+$/.test(code)?code:'LINKEDIN_DOCUMENT_PREPARATION_UNAVAILABLE';
+        if(isLinkedInDocumentCopyFailure(reason))
+          copyRepairRecorded=await recordLinkedInDocumentCopyFailure(db,row,art,runDate,textHash,reason);
+      }
+      results.push({channel:row.channel,status:copyRepairRecorded?'blocked':'document_preparation_pending',reason,provider_create:false});continue;
+    }
+    if(pendingCompanyImage){
+      let reason:string;
+      try{
+        reason=await prepareCompanyImageHandoff(db,url,row,art,runDate,textHash);
+      }catch(error){
+        const code=clean((error as Error)?.message);
+        reason=/^LINKEDIN_IMAGE_[A-Z0-9_]+$/.test(code)?code:'LINKEDIN_IMAGE_PREPARATION_UNAVAILABLE';
+      }
+      results.push({channel:row.channel,status:'image_preparation_pending',reason,provider_create:false});
+      continue;
+    }
     // The same original independent final review returned exact PASS/HTTP 200
     // and confirmed the current SHA256 above. Old 422 evidence from a prior
     // rejected draft is historical, never the CURRENT approval status.
@@ -1739,14 +2060,36 @@ Deno.serve(async (req) => {
           violations:earlierReview.violations.slice(0,8),
           current_approved_text_hash:textHash}
       : null;
+    const linkedinImage=linkedinImagePlanned
+      ? approvedLinkedInImage(gate.linkedin_image_review,art.generation_evidence?.linkedin_image_manifest,textHash)
+      : null;
+    const linkedinDocument=linkedinDocumentPlanned
+      ?approvedLinkedInDocument(gate.linkedin_document_review,art.generation_evidence?.linkedin_document_manifest,textHash):null;
     const gatePassedEvidence={
+      ...(linkedinImage?{linkedin_image_review:gate.linkedin_image_review,linkedin_expected_image_urn:linkedinImage.provider_image_urn}:{}),
       ...earlierReview,pre_publish_gate:'passed',identity_gate_version:GATE,
+      ...(linkedinDocument?{linkedin_document_review:gate.linkedin_document_review,linkedin_expected_document_urn:linkedinDocument.provider_document_urn,linkedin_document_editorial_format:'carrousel'}:{}),
       final_text_hash:textHash,publication_authority_version:PUBLICATION_AUTHORITY,
       review_status:gate.http,reviewed_text_hash:textHash,violations:[],
       review_transport_error:null,independent_final_review_verified:true,
       independent_final_review_verified_at:new Date().toISOString(),
       ...(priorRejectedReview?{prior_rejected_review:priorRejectedReview}:{})
     };
+    if(linkedinDocumentPlanned&&!linkedinDocument){
+      results.push({channel:row.channel,status:'document_reviewed_awaiting_transport',reason:'LINKEDIN_DOCUMENT_APPROVAL_BINDING_UNVERIFIED',provider_create:false});continue;
+    }
+    if(linkedinImagePlanned&&!linkedinImage){
+      // Retain the draft if exact approval evidence cannot be reproduced.
+      // Keep the draft retryable and never consume a text-only capability for it.
+      const evidence={...gatePassedEvidence,linkedin_image_review:null,
+        linkedin_image_status:'IMAGE_APPROVAL_BINDING_UNVERIFIED'};
+      const {error:imageReviewWriteError}=await db.from('powerhouse_channel_decisions')
+        .update({delivery_evidence:evidence,updated_at:new Date().toISOString()})
+        .eq('run_date',runDate).eq('channel',row.channel).eq('state','content_ready');
+      if(imageReviewWriteError)throw new Error('LINKEDIN_IMAGE_REVIEW_WRITE:'+imageReviewWriteError.message);
+      results.push({channel:row.channel,status:'image_reviewed_awaiting_transport'});
+      continue;
+    }
     if(prepareOnly){
       // An early independent review is PREPARATION, not an irrevocable approval.
       // Validate original LinkedIn auth without creating a post or claiming a lease.
@@ -1869,7 +2212,7 @@ Deno.serve(async (req) => {
       results.push({ channel: row.channel, status: 'skipped', reason: 'ALREADY_CLAIMED_OR_DELIVERED' });
       continue;
     }
-    const mediaSha=row.channel==='instagram_company'?clean(art?.generation_evidence?.instagram_media_proof?.final_media_sha256):'';
+    const mediaSha=row.channel==='instagram_company'?clean(art?.generation_evidence?.instagram_media_proof?.final_media_sha256):linkedinDocument?clean(linkedinDocument.final_media_sha256):clean(linkedinImage?.final_media_sha256);
     let capability:any;
     try{
       capability=await issuePublishCapability(db,runDate,row.channel,textHash,mediaSha);
@@ -1925,16 +2268,17 @@ Deno.serve(async (req) => {
           results.push({channel:row.channel,status:'blocked_source_revision',reason:lastPersonalSource.code});
           continue;
         }
+        if(linkedinDocument)await readCurrentLinkedInDocumentPlan(db,art,runDate,textHash);
         await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);
         const direct=await publishLinkedInPersonalViaComposio(db,art,{
           runDate,
           evidence:row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{},
           review:gate,expectedTextHash:textHash,sourceVerified:lastPersonalSource.ok===true
-        });
+        },linkedinImage,linkedinDocument);
         const exactReadbackVerified=direct.provider_truth_verified===true;
         const providerCreateProven=direct.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(clean(direct.provider_post_id));
         if(!providerCreateProven)throw new Error('LINKEDIN_PERSONAL_PROVIDER_CREATE_NOT_PROVEN');
-        const sourceEvidence=row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{}; const evidence={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,personal_truth_verified:sourceEvidence.personal_truth_verified===true,observational_personal_theme_verified:sourceEvidence.observational_personal_theme_verified===true,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
+        const sourceEvidence=row.delivery_evidence?.identity_gate_evidence||art.generation_evidence?.identity_gate_evidence||{}; const evidence={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,personal_truth_verified:sourceEvidence.personal_truth_verified===true,observational_personal_theme_verified:sourceEvidence.observational_personal_theme_verified===true,transport_contract:linkedinDocument?LINKEDIN_DOCUMENT_TRANSPORT:linkedinImage?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
         // Provider accepted: remove stale preflight failure labels.
         for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required']) delete evidence[staleKey];
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:direct.provider_post_id,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
@@ -1954,12 +2298,15 @@ Deno.serve(async (req) => {
 
     if (row.channel === 'linkedin_company') {
       try {
+        if(linkedinDocument)await readCurrentLinkedInDocumentPlan(db,art,runDate,textHash);
         await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);
-        const direct=await publishLinkedInCompanyViaComposio(db,art);
+        const direct=linkedinDocument
+          ? await publishLinkedInCompanyViaComposio(db,art,null,linkedinDocument)
+          : linkedinImage?await publishLinkedInCompanyViaComposio(db,art,linkedinImage):await publishLinkedInCompanyViaComposio(db,art);
         const exactReadbackVerified=direct.provider_truth_verified===true;
         const providerCreateProven=direct.provider_create_success===true&&/^urn:li:(ugcPost|share):[A-Za-z0-9_-]+$/.test(clean(direct.provider_post_id));
         if(!providerCreateProven)throw new Error('LINKEDIN_COMPANY_PROVIDER_CREATE_NOT_PROVEN');
-        const evidence:any={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,transport_contract:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
+        const evidence:any={...gatePassedEvidence,...direct,provider_publication_ack_verified:true,pre_publish_gate:'passed',final_text_hash:textHash,transport_contract:linkedinDocument?LINKEDIN_DOCUMENT_TRANSPORT:linkedinImage?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false,republish_forbidden:true,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
         for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required']) delete evidence[staleKey];
         await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:direct.provider_post_id,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
         await db.from('powerhouse_content_artifacts').update({status:'published',updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);

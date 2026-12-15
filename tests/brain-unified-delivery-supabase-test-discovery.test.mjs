@@ -8,7 +8,7 @@ const workflow = await readFile('.github/workflows/unified-brain-delivery.yml', 
 test('backend lane executes tests/supabase-* because they are classified as backend', async () => {
   assert.match(
     workflow,
-    /node tools\/ci\/brain-backend-migration-aware-tests\.mjs[^\n]*tests\/supabase-\*\.test\.mjs/,
+    /node "\$driver"[^\n]*tests\/supabase-\*\.test\.mjs/,
     'backend lane must pass every tests/supabase-* test it classifies to the migration-aware runner',
   );
   const files = (await readdir('tests')).filter(f => /^(canonical-|agent-fabric|brain-|supabase-|cost-).*\.test\.mjs$/.test(f) || f === 'powerhouse-runtime-action-learning-api.test.mjs').map(f => 'tests/'+f);

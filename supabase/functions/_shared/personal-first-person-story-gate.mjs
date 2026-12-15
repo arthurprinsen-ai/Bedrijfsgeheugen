@@ -155,12 +155,29 @@ export function magazineGiftLinkIsExact(text,evidence={}){
  return urls.length===1&&urls[0]===ORIGINAL_MAGAZINE_GIFT_URL;
 }
 
+/**
+ * Necessary structural author signal only, not a semantic perspective verdict.
+ * Quoted speakers cannot supply Arthur's voice; source/scope checks still apply.
+ */
+export function personalAuthorOpeningSignal(text,evidence={}){
+ let opening=clean(text).replace(/\r\n?/gu,'\n');
+ if(isVerifiedPersonalMagazineGift(evidence))
+   opening=opening.replace(/^Goedemorgen en een fijne zaterdag! ☕[ \t]*\n+/u,'');
+ opening=opening.split(/\n[ \t]*\n/u,1)[0].slice(0,260);
+ const unquoted=opening
+   .replace(/^\s*>[^\n]*(?:\n|$)/gmu,' ')
+   .replace(/“[^”]*(?:”|$)|„[^”]*(?:”|$)|«[^»]*(?:»|$)|"[^"]*(?:"|$)/gu,' ')
+   .replace(/(^|[\s([{])(?:‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*’|'(?:[^']|(?<=\p{L})'(?=\p{L}))*')(?=$|[\s.,!?;:)\]}])/gu,'$1 ')
+   .replace(/(^|[\s([{])(?:‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*|'(?![sStTnNkK](?:\s|$))(?:[^']|(?<=\p{L})'(?=\p{L}))*)$/gu,'$1 ');
+ return firstPerson.test(unquoted);
+}
+
 export function personalFirstPersonCopyViolations(text,evidence={},runDate){
  const out=personalFirstPersonSourceViolations(evidence,runDate);
  const perspective=isVerifiedPersonalFounderPerspective(evidence);
  const body=clean(text);
  out.push(...personalFounderDecisionSourceScopeViolations(body,evidence));
- if(!firstPerson.test(body.slice(0,260)))out.push('PERSONAL_FIRST_PERSON_OPENING_REQUIRED');
+ if(!personalAuthorOpeningSignal(body,evidence))out.push('PERSONAL_FIRST_PERSON_OPENING_REQUIRED');
  if(evidence?.ai_native_builder_story_verified!==true&&!perspective&&businessTopic.test(body))out.push('PERSONAL_COMPANY_COPY_NOT_ALLOWED');
  if(commercialCta.test(body))out.push('PERSONAL_SALES_CTA_NOT_ALLOWED');
  // LinkedIn 2026: reject narrow explicit engagement bait while allowing

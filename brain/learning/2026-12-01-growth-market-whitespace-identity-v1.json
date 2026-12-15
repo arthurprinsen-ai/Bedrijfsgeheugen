@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "fingerprint": "powerhouse|growth-intelligence|seo-market-graph-identity|20261201-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "DATA_INTEGRITY",
+    "scope": "GROWTH_INTELLIGENCE",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "Existing Growth Intelligence and SEO source owner",
+  "root_cause": "The original daily runtime deduplicated by locale, market and keyword but persisted graph entities and relationships under a truncated keyword-only identity. Canonical batch upserts then silently coalesced distinct markets and long terms.",
+  "prevention": "Use one normalized locale, market and full-keyword identity for source deduplication, graph record keys and evidence linkage. Test the runtime at the Brain upsert identity boundary.",
+  "evaluation": {
+    "historical_replay": ["tests/brain-growth-market-whitespace-identity-20261201.test.mjs"]
+  },
+  "evidence": {
+    "baseline_sha": "ecc60ffddbf95420c67490aade9c2ee0bae1f464",
+    "baseline_fixture_entities_persisted": 2,
+    "expected_fixture_entities_persisted": 5,
+    "production_readback_verified": false
+  }
+}

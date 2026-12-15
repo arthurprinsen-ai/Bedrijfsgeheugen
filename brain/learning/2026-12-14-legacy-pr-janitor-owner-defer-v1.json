@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-14",
+  "fingerprint": "delivery|legacy-pr-janitor|original-owner-defer|20261214-v1",
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CLASSIFIER_GAP",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": true
+  },
+  "root_cause": "The active legacy PR Janitor can close an open predecessor based only on equal obligation IDs and a proposed Supersedes link, or close aged generated PRs, without checking original writer ownership or terminal evidence. The source path is directly observed; actual premature closure of #6333 is not claimed.",
+  "evidence": {
+    "state": "CANDIDATE_NOT_RELEASED",
+    "protected_base": "4cf53e4062207faf7c5298be75c5520665a20b63",
+    "legacy_script_blob": "cad78bf3046b09cad50179030212a03c551aaa61",
+    "legacy_workflow_id": 376481175,
+    "legacy_workflow_state": "active",
+    "predecessor": 6333,
+    "successor": 6428,
+    "predecessor_head": "ead0fd000193ec57c81d627a4080a05604503a50",
+    "active_protected_release_run": 49176708382,
+    "premature_close_observed": false,
+    "local_fixture_tests": "Seven deterministic tests provided; native evaluation pending.",
+    "production_verified": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-legacy-pr-janitor-owner-guard-20261214.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-legacy-pr-janitor-owner-guard-20261214.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-legacy-pr-janitor-owner-guard-20261214.test.mjs"
+    ]
+  },
+  "affected_paths": [
+    ".github/scripts/pr-janitor.mjs",
+    "tools/delivery/legacy-pr-janitor-owner-guard.mjs",
+    "tests/brain-legacy-pr-janitor-owner-guard-20261214.test.mjs"
+  ],
+  "prevention_rule": "Both legacy close paths defer any observed governed obligation, writer branch, lease or regulatory candidate. Legacy cleanup retains genuinely ungoverned stale debris only after a fresh identity check and independent closure readback. The original owner retains retirement authority.",
+  "remaining": "Independent review, native Required, CodeQL, protected promotion and original janitor run/readback. GitHub PR closure is not an atomic CAS; do not claim a race-free guarantee. No permissions, schedules or writer authorities changed. Keep #6333 open until existing original-owner terminal retirement."
+}

@@ -78,3 +78,10 @@ test('no added network owner, PII, scheduler or side effect',()=>{
  const html=injectGrowthMeasurement('<html><body><main></main></body></html>',{canonical:ORIGIN+'/aanpak'});
  assert.equal(injectGrowthMeasurement(html,{canonical:ORIGIN+'/aanpak'}),html);
 });
+
+test('generated CTA and scan intent require analytics consent before the first send',()=>{
+ for(const path of ['/zelfscan','/frisse-blik','/contact']){
+  const {events}=runGeneratedCta(ORIGIN+path,{consented:false});
+  assert.deepEqual(events.map(event=>event.event_type),['page_view'],path);
+ }
+});

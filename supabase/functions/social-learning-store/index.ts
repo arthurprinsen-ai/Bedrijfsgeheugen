@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { tagDuePostsWithObservedWindows } from '../_shared/social-learning-due-evidence.mjs';
-import { verifiedSocialWindowAck, selectQualifiedSocialCohortSnapshot } from '../_shared/social-learning-window-ack.mjs';
+import { completedSocialEvaluationWindows, tagDuePostsWithObservedWindows } from '../_shared/social-learning-due-evidence.mjs';
+import { verifiedSocialWindowAck, selectQualifiedSocialCohortSnapshot, pendingObservedWindowHandoff, OBSERVED_WINDOW_HANDOFF, SOCIAL_WINDOW_HANDOFF_TYPES } from '../_shared/social-learning-window-ack.mjs';
 
 const TOKEN_HASH='0ca9abe4469bea5e83355a193662d5d9455b04f7b6f76a668755e87348eadb75';
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
@@ -34,16 +34,9 @@ Deno.serve(async(req:Request)=>{
     if(action==='get_snapshots'){const {data,error}=await db.from('social_metric_snapshots').select('*').eq('tenant_id',tenantId).eq('post_id',body.postId).order('observed_at',{ascending:true});if(error)throw error;return json({snapshots:(data||[]).map((r:any)=>({snapshotId:r.snapshot_id,postId:r.post_id,tenantId:r.tenant_id,observedAt:r.observed_at,ageHours:r.age_hours,source:r.source,sourceEventId:r.source_event_id,dataQuality:r.data_quality,metrics:r.metrics}))});}
     if(action==='list_due_posts'){
       const now=new Date(body.now||Date.now());const {data:posts,error}=await db.from('social_posts').select('*').eq('tenant_id',tenantId).not('published_at','is',null).lte('published_at',new Date(now.getTime()-24*36e5).toISOString());if(error)throw error;
-      const {data:evals,error:e2}=await db.from('social_learning_evaluations').select('post_id,window_hours,metric_vector').eq('tenant_id',tenantId);
+      const {data:evals,error:e2}=await db.from('social_learning_evaluations').select('evaluation_id,post_id,window_hours,metric_vector').eq('tenant_id',tenantId).like('evaluation_id','evaluation:%');
       if(e2)throw e2;
-      // Historical evaluations made before provider field normalization can
-      // contain an all-null vector. Such a record is NOT a measured result.
-      // Re-open only those windows, then upsert the SAME deterministic ID
-      // when the exact original source snapshot can be re-normalized.
-      const observedKeys=['impressions','reach','likes','reactions','comments','shares','saves','clicks','views','qualified_leads','orders','revenue'];
-      const measured=(evals||[]).filter((e:any)=>observedKeys.some(k=>
-        typeof e.metric_vector?.[k]==='number'&&Number.isFinite(e.metric_vector[k])&&e.metric_vector[k]>=0));
-      const done=new Set(measured.map((e:any)=>`${e.post_id}:${e.window_hours}`)),out:any[]=[];
+      const done=completedSocialEvaluationWindows(evals||[]),out:any[]=[];
       for(const p of posts||[])for(const w of [24,48,72])if(now.getTime()>=new Date(p.published_at).getTime()+w*36e5&&!done.has(`${p.post_id}:${w}`))out.push({...camelPost(p),dueWindow:w});
       // One bounded extra read in the EXISTING store, not a second
       // metric-ingestion engine. No provider credentials, visitor data, or
@@ -51,13 +44,12 @@ Deno.serve(async(req:Request)=>{
       const since=new Date(now.getTime()-100*86400000).toISOString();
       const {data:observations,error:snapshotError}=await db.from('social_metric_snapshots')
         .select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)
-        .gte('observed_at',since).order('observed_at',{ascending:false}).limit(900);
+        .gte('observed_at',since).order('observed_at',{ascending:false}).order('snapshot_id').limit(900);
       if(snapshotError)throw snapshotError;
-      // Fail closed on read truncation. The evaluator falls back to existing
-      // rotating debt handling rather than misclassifying unseen observations.
+      // A partial scan can prove individual windows. Unseen windows stay unknown.
       const complete=(observations||[]).length<900;
-      const annotated=complete?tagDuePostsWithObservedWindows(out,observations||[],{toleranceHours:6}):out;
-      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_FALLBACK',provider_rows_scanned:(observations||[]).length});
+      const annotated=tagDuePostsWithObservedWindows(out,observations||[],{toleranceHours:6,coverageComplete:complete});
+      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_POSITIVE_ONLY',provider_rows_scanned:(observations||[]).length});
     }
     if(action==='get_cohort'){
       const input=body.query||{},target=input.post||{},windowHours=Number(input.windowHours||24),tolerance=Number(input.toleranceHours||6);
@@ -130,8 +122,8 @@ Deno.serve(async(req:Request)=>{
       if(!ids.length)return json({checked:0,resolved:0,unverified_preserved:true});
       const [os,ps,ss]=await Promise.all([
         db.from('social_learning_obligations').select('tenant_id,obligation_id,type,status,post_id,window_hours,payload')
-          .eq('tenant_id',tenantId).eq('status','OPEN')
-          .in('type',['MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW'])
+          .eq('tenant_id',tenantId)
+          .in('type',[...SOCIAL_WINDOW_HANDOFF_TYPES])
           .in('post_id',ids).limit(250),
         db.from('social_posts').select('tenant_id,post_id,published_at,external_post_id')
           .eq('tenant_id',tenantId).in('post_id',ids).limit(250),
@@ -144,13 +136,52 @@ Deno.serve(async(req:Request)=>{
       const posts=new Map((ps.data||[]).map((p:any)=>[p.post_id,p]));
       const byPost=new Map<string,any[]>();
       for(const snap of ss.data||[])byPost.set(snap.post_id,[...(byPost.get(snap.post_id)||[]),snap]);
-      const byKey=new Map((evals||[]).map((e:any)=>[e.post_id+':'+e.window_hours,e]));
+      const byKey=new Map<string,any>(evals.map((e:any)=>[e.post_id+':'+e.window_hours,e]));
+      const existingKeys=new Set((os.data||[]).map((o:any)=>o.post_id+':'+o.window_hours));
+      const pending=[...byKey.entries()].flatMap(([key,evaluation])=>{
+        if(existingKeys.has(key))return [];
+        const row=pendingObservedWindowHandoff({post:posts.get(evaluation.post_id),
+          evaluation,snapshots:byPost.get(evaluation.post_id)||[]});
+        return row?[row]:[];
+      });
+      // Keep the new source OPEN until the original Brain projector has accepted it.
+      // A repeated hourly evaluation can fill a missing source row, without reopening one.
+      let registered=0;
+      if(pending.length){
+        const {data:stored,error:se}=await db.from('social_learning_obligations')
+          .upsert(pending,{onConflict:'tenant_id,obligation_id',ignoreDuplicates:true})
+          .select('obligation_id');
+        if(se)throw se;
+        registered=(stored||[]).length;
+      }
+      async function readOpenBrainMirror(o:any){
+        const {data:mirrors,error:mirrorReadError}=await db.from('brain_obligations')
+          .select('id,capability_id,owner,state,version,evidence')
+          .eq('obligation_type','CONTENT_HANDOFF')
+          .eq('business_entity','original-provider-to-learning-chain')
+          .eq('business_period','continuous')
+          .eq('business_timezone','Europe/Amsterdam')
+          .eq('state','OPEN')
+          .contains('evidence',{original_obligation_id:o.obligation_id,
+            original_tenant_id:tenantId,original_post_id:o.post_id})
+          .limit(2);
+        if(mirrorReadError)throw mirrorReadError;
+        if((mirrors||[]).length>1)throw Error('DUPLICATE_ORIGINAL_BRAIN_MIRROR');
+        const mirror=mirrors?.[0];
+        if(!mirror)return null;
+        if(!String(mirror.capability_id||'').startsWith('social-learning:')||
+          mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'||
+          !Number.isSafeInteger(Number(mirror.version)))throw Error('BRAIN_MIRROR_AUTHORITY_MISMATCH');
+        return mirror;
+      }
       let resolved=0;
       for(const o of os.data||[]){
+        if(o.status!=='OPEN')continue;
         const e=byKey.get(o.post_id+':'+o.window_hours);
         const proof=verifiedSocialWindowAck({obligation:o,post:posts.get(o.post_id),
           evaluation:e,snapshots:byPost.get(o.post_id)||[]});
         if(!proof)continue;
+        if(o.type===OBSERVED_WINDOW_HANDOFF&&!(await readOpenBrainMirror(o)))continue;
         const {data:ack,error:we}=await db.from('social_learning_obligations')
           .update({status:'MEASUREMENT_VERIFIED',
             payload:{...(o.payload||{}),resolution:proof},
@@ -167,7 +198,7 @@ Deno.serve(async(req:Request)=>{
       const {data:acknowledged,error:ackReadError}=await db.from('social_learning_obligations')
         .select('tenant_id,obligation_id,type,status,post_id,window_hours,payload')
         .eq('tenant_id',tenantId).eq('status','MEASUREMENT_VERIFIED')
-        .in('type',['MISSED_OBLIGATION','UNVERIFIED_OR_PARTIAL_WINDOW'])
+        .in('type',[...SOCIAL_WINDOW_HANDOFF_TYPES])
         .in('post_id',ids).limit(250);
       if(ackReadError)throw ackReadError;
       if((acknowledged||[]).length>=250)
@@ -187,41 +218,34 @@ Deno.serve(async(req:Request)=>{
           persisted.evaluation_id!==originalProof.evaluation_id||
           persisted.post_id!==originalProof.post_id||
           Number(persisted.window_hours)!==originalProof.window_hours)continue;
-        const {data:mirrors,error:mirrorReadError}=await db.from('brain_obligations')
-          .select('id,capability_id,owner,state,version,evidence')
-          .eq('obligation_type','CONTENT_HANDOFF')
-          .eq('business_entity','original-provider-to-learning-chain')
-          .eq('business_period','continuous')
-          .eq('business_timezone','Europe/Amsterdam')
-          .eq('state','OPEN')
-          .contains('evidence',{original_obligation_id:o.obligation_id,
-            original_tenant_id:tenantId,original_post_id:o.post_id})
-          .limit(2);
-        if(mirrorReadError)throw mirrorReadError;
-        if((mirrors||[]).length>1)throw Error('DUPLICATE_ORIGINAL_BRAIN_MIRROR');
-        const mirror=mirrors?.[0];
+        const mirror=await readOpenBrainMirror(o);
         if(!mirror){brainMirrorMissing++;continue;}
-        if(!String(mirror.capability_id||'').startsWith('social-learning:')||
-          mirror.owner!=='POWERHOUSE_SOCIAL_LEARNING'||
-          !Number.isSafeInteger(Number(mirror.version)))throw Error('BRAIN_MIRROR_AUTHORITY_MISMATCH');
-        const {data:written,error:mirrorWriteError}=await db.from('brain_obligations')
-          .update({state:'FULFILLED',version:Number(mirror.version)+1,
-            evidence:{...(mirror.evidence||{}),
-              stage:'MEASUREMENT_WINDOW_ACK_VERIFIED',
-              original_source_status:'MEASUREMENT_VERIFIED',
-              exact_source_receipt:originalProof,
-              next_action:'MEASUREMENT_ACK_FINISHED_NEXT_POST_CAUSAL_EFFECT_REQUIRES_SEPARATE_PROOF',
-              measurement_only:true,causal_lift_proven:false,
-              forbid_unsupported_repost:true},
-            updated_at:new Date().toISOString()})
-          .eq('id',mirror.id).eq('state','OPEN').eq('version',mirror.version)
-          .select('id,state,evidence');
+        const expectedVersion=Number(mirror.version);
+        const {data:written,error:mirrorWriteError}=await db.rpc('brain_transition_obligation',{
+          p_obligation_id:mirror.id,
+          p_expected_version:expectedVersion,
+          p_state:'FULFILLED',
+          p_evidence:{...(mirror.evidence||{}),
+            stage:'MEASUREMENT_WINDOW_ACK_VERIFIED',
+            original_source_status:'MEASUREMENT_VERIFIED',
+            exact_source_receipt:originalProof,
+            next_action:'MEASUREMENT_ACK_FINISHED_NEXT_POST_CAUSAL_EFFECT_REQUIRES_SEPARATE_PROOF',
+            measurement_only:true,causal_lift_proven:false,
+            forbid_unsupported_repost:true}
+        }).single();
+        // Another original run can advance the mirror between the read and CAS.
+        // Leave the source receipt intact so the next run can reconcile it.
+        if(mirrorWriteError?.code==='P0001'&&mirrorWriteError.message==='STATE_VERSION_CONFLICT')continue;
         if(mirrorWriteError)throw mirrorWriteError;
-        if((written||[]).length>1)throw Error('ORIGINAL_BRAIN_ACK_AMBIGUOUS');
-        brainAcked+=(written||[]).length;
+        if(written?.id!==mirror.id||written.state!=='FULFILLED'||
+          Number(written.version)!==expectedVersion+1||
+          written.evidence?.exact_source_receipt?.source_event_id!==originalProof.source_event_id||
+          written.evidence?.exact_source_receipt?.evaluation_id!==originalProof.evaluation_id)
+          throw Error('ORIGINAL_BRAIN_ACK_READBACK_MISMATCH');
+        brainAcked++;
       }
       return json({contract:'ORIGINAL_SOCIAL_WINDOW_EVIDENCE_ACK_V1',
-        checked:(os.data||[]).length,resolved,
+        checked:(os.data||[]).length,resolved,missing_source_tasks_registered:registered,
         brain_receipts_acknowledged:brainAcked,brain_mirror_missing:brainMirrorMissing,
         unverified_preserved:true,
         total_evaluations:total,history_page:oldPage,history_pages:oldPages,
