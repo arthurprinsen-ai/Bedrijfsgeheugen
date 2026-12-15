@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
     if (!gevonden.length) { const r = { ok: true, bedrijven: bedrijven.length, nieuws: 0, te_oud: teOud, dms: 0 }; await bewijs(true, r); return json(r); }
 
     const schema = { type: 'object', properties: { oordelen: { type: 'array', items: { type: 'object', properties: { url: { type: 'string' }, over_dit_bedrijf: { type: 'boolean', description: 'Waar alleen als het bericht aantoonbaar over precies dit bedrijf gaat, niet over een naamgenoot' }, soort: { type: 'string', enum: ['groei', 'overname of fusie', 'nieuwe vestiging', 'nieuwe dienst of product', 'personeel of vacatures', 'directiewisseling', 'prijs of erkenning', 'samenwerking', 'overig', 'persoonlijk'] }, haak: { type: 'string', description: 'Eén zin met het feit uit het bericht' }, zekerheid: { type: 'number' }, dm: { type: 'string', description: 'LinkedIn-DM van 35-65 woorden. Begint letterlijk met "Hoi {voornaam}," (de placeholder {voornaam} laten staan). Felicitatie of reactie op het nieuws met het concrete feit, dan één open vraag over hoe ze kennis en processen meenemen in die verandering. Geen link, geen verkooppraat, geen verzonnen ervaringen. Leeg als soort persoonlijk of overig is.' } }, required: ['url', 'over_dit_bedrijf', 'soort', 'haak', 'zekerheid', 'dm'] } } }, required: ['oordelen'] };
-    // Original canonical use case already approved for OpenAI gpt-5-mini.
+    // Original canonical use case already approved for OpenAI gpt-6.1-terra.
     const ai = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { authorization: `Bearer ${ak}`, 'content-type': 'application/json' },

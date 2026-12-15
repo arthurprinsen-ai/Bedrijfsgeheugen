@@ -7,7 +7,7 @@ import {createAiUsageStore} from './_ai-usage-store.mjs';
 import {createDataSovereigntyClient} from './_data-sovereignty-client.mjs';
 
 const MODEL_ID='OPENAI-GPT-5-MINI-CONNECTOR';
-const MODEL='gpt-5-mini';
+const MODEL='gpt-6.1-terra';
 const PURPOSE='connector-configuration-guidance';
 
 const providerRegistry=createProviderRegistry([{

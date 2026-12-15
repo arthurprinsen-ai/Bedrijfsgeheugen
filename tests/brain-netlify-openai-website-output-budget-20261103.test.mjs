@@ -8,7 +8,7 @@ const route=readFileSync(new URL('../netlify/functions/vraag.mjs',import.meta.ur
 const start=source.indexOf('async function openai({');
 const end=source.indexOf('async function attachTokenUsage(',start);
 assert.ok(start>=0&&end>start,'original OpenAI inference helper must exist');
-const openai=new Function('fetch','MODEL',source.slice(start,end)+'\nreturn openai;')(globalThis.fetch,'gpt-5-mini');
+const openai=new Function('fetch','MODEL',source.slice(start,end)+'\nreturn openai;')(globalThis.fetch,'gpt-6.1-terra');
 const argumentsFor=fetchImpl=>({
   authorized:{context:{question:'Wat doet Bedrijfsgeheugen?',fragments:'Bedrijfsgeheugen ondersteunt ondernemers met data en AI.'}},
   apiKey:'test-only',
@@ -36,7 +36,7 @@ test('empty completion with length finish is rejected as exhausted budget, never
     })};
   };
   await assert.rejects(openai(argumentsFor(fetchImpl)),/OPENAI_OUTPUT_BUDGET_EXHAUSTED/);
-  assert.equal(payload.model,'gpt-5-mini');
+  assert.equal(payload.model,'gpt-6.1-terra');
   assert.equal(payload.reasoning_effort,'low');
   assert.equal(payload.max_completion_tokens,2200);
 });

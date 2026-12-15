@@ -11,7 +11,7 @@ export async function requestMiraVision({apiKey,model,name,schema,content,instru
     method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'content-type':'application/json'},
     signal:AbortSignal.timeout(90000),
     body:JSON.stringify({model,store:false,instructions,input:[{role:'user',content:input}],
-      reasoning:{effort:'minimal'},max_output_tokens:2000,
+      reasoning:{effort:'low'},max_output_tokens:2000,
       tools:[{type:'function',name,description:'Conservative exact-media verification verdict.',strict:true,parameters:schema}],
       tool_choice:{type:'function',name},parallel_tool_calls:false})
   });

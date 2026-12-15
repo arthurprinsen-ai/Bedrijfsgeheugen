@@ -2635,7 +2635,7 @@ export const PREDICTIVE_OPENAI_PUBLIC_MARKET_V1=Object.freeze({
  calibrationQueueProjection:'powerhouse_public_market_calibration_due_v1 (service-role only, existing queue, public scopes before limit)',
  calibrationBoundary:'opaque source refs, two actual sources, verified ISO horizon, no unverified negative outcome or global revenue attribution',
  governanceUseCase:'supabase-powerhouse-predictive-first-mover-v1',
- provider:'OpenAI',api:'Responses',model:'gpt-5-mini',store:false,
+ provider:'OpenAI',api:'Responses',model:'gpt-6.1-terra',store:false,
  sourceAuthority:'existing canonical public market and search-demand signals',
  mutationAuthority:'protected main + Supabase GitHub Integration',
  privateContextExcluded:true,noAdditionalScheduler:true,noProviderFallback:true,

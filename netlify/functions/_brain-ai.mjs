@@ -7,9 +7,9 @@ import { createAiUsageStore } from './_ai-usage-store.mjs';
 import { createDataSovereigntyClient } from './_data-sovereignty-client.mjs';
 
 const MODEL_ID = 'OPENAI-GPT-5-MINI';
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 const TRANSLATION_MODEL_ID = 'OPENAI-GPT-5-MINI-TRANSLATION';
-const TRANSLATION_MODEL = 'gpt-5-mini';
+const TRANSLATION_MODEL = 'gpt-6.1-terra';
 
 async function assertTenantAiAllowed(tenantId,sovereigntyClient=null){
   if(!tenantId)throw Object.assign(new Error('DATA_SOVEREIGNTY_TENANT_REQUIRED'),{code:'DATA_SOVEREIGNTY_TENANT_REQUIRED'});
@@ -62,7 +62,7 @@ async function openai({ authorized, apiKey, system, maxTokens, renderUser, prove
   if (data.choices?.[0]?.message?.refusal) throw new Error('OPENAI_REFUSAL');
   const text = String(data.choices?.[0]?.message?.content ?? '').trim();
   if (!text) {
-    // GPT-5 Mini uses invisible reasoning tokens from the same completion budget.
+    // Reasoning models use invisible reasoning tokens from the same completion budget.
     // A finish_reason=length with no visible text is an exhausted budget, NOT a valid answer.
     // Never expose provider payload or customer question in logs/headers.
     if (data.choices?.[0]?.finish_reason === 'length') throw new Error('OPENAI_OUTPUT_BUDGET_EXHAUSTED');

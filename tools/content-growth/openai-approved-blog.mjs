@@ -161,7 +161,7 @@ const CORRECTABLE=/^OPENAI_BLOG_(TITLE|SLUG|KEYWORD|META|WORD_COUNT|H2|REASON|ME
 // Self-correcting author loop: the validator's rejection code goes back to the
 // model, within a fixed budget of three requests. Every candidate passes the
 // same validator; only an accepted candidate reaches Notion.
-export async function generateApprovedBlog({learning, apiKey, fetchImpl=fetch, model='gpt-5-mini'}) {
+export async function generateApprovedBlog({learning, apiKey, fetchImpl=fetch, model='gpt-6.1-terra'}) {
   if (!apiKey?.trim()) throw new Error('OPENAI_API_KEY_MISSING');
   if (!learning || typeof learning !== 'object' ||
       !['learning','context','candidate_scores','exploit_candidates'].some(k=>k in learning)) {
@@ -230,7 +230,7 @@ async function main() {
   const learning = JSON.parse(await fs.readFile('tmp/brain-content-learning.json','utf8'));
   const result = await generateApprovedBlog({
     learning,apiKey:process.env.OPENAI_API_KEY || '',
-    model:process.env.OPENAI_BLOG_MODEL || 'gpt-5-mini'
+    model:process.env.OPENAI_BLOG_MODEL || 'gpt-6.1-terra'
   });
   const output='tmp/native-approved-blog.json';
   await fs.mkdir(path.dirname(output),{recursive:true});

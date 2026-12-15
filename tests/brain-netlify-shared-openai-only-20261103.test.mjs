@@ -14,8 +14,8 @@ test('all three original user-facing wrappers select only the OpenAI secret',()=
 });
 test('original shared Brain source registers OpenAI and no Anthropic API fallback',()=>{
   assert.match(brain,/provider:'OpenAI'/);
-  assert.match(brain,/const MODEL = 'gpt-5-mini'/);
-  assert.match(brain,/const TRANSLATION_MODEL = 'gpt-5-mini'/);
+  assert.match(brain,/const MODEL = 'gpt-6.1-terra'/);
+  assert.match(brain,/const TRANSLATION_MODEL = 'gpt-6.1-terra'/);
   assert.ok(brain.includes("fetchImpl('https://api.openai.com/v1/chat/completions'"));
   assert.ok(!brain.includes('ANTHROPIC_API_KEY'));
   assert.match(brain,/authorization:'Bearer '\+apiKey/);
