@@ -17,7 +17,27 @@ async function pool(items, n, fn) {
   return out;
 }
 const all = (s, re) => [...s.matchAll(re)].map(m => m[1]);
-const text = h => h.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ');
+// Plain scanners instead of regex tag stripping: this tool only measures, it never sanitizes.
+function dropBlocks(html, tags) {
+  let out = ''; let i = 0; const low = html.toLowerCase();
+  while (i < html.length) {
+    let next = -1; let tag = '';
+    for (const t of tags) { const k = low.indexOf(`<${t}`, i); if (k !== -1 && (next === -1 || k < next)) { next = k; tag = t; } }
+    if (next === -1) { out += html.slice(i); break; }
+    out += html.slice(i, next);
+    const end = low.indexOf(`</${tag}`, next);
+    if (end === -1) break;
+    const close = low.indexOf('>', end);
+    i = close === -1 ? html.length : close + 1;
+  }
+  return out;
+}
+function stripTags(html) {
+  let out = ''; let inTag = false;
+  for (const ch of html) { if (ch === '<') { inTag = true; out += ' '; } else if (ch === '>') inTag = false; else if (!inTag) out += ch; }
+  return out;
+}
+const text = h => stripTags(dropBlocks(h, ['script', 'style', 'noscript']));
 
 const sm = await get(`${ORIGIN}/sitemap.xml`);
 const urls = all(sm.body, /<loc>([^<]+)<\/loc>/g);
@@ -25,13 +45,13 @@ const pages = await pool(urls, 8, async u => {
   const r = await get(u);
   const h = r.body; const p = { url: u, status: r.status, final: r.url, ms: r.ms };
   if (r.status !== 200 || !/html/.test(r.type)) return p;
-  const head = h.replace(/<(script|style|svg)[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const head = dropBlocks(h, ['script', 'style', 'svg']);
   p.title = (head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1].trim();
   const md = head.match(/<meta[^>]+name=["']description["'][^>]*>/i);
   p.desc = md ? (md[0].match(/content=["']([\s\S]*?)["']/i) || [, ''])[1] : '';
   p.canonical = (head.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)/i) || [, ''])[1];
   p.noindex = /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(head);
-  p.h1 = all(head, /<h1[^>]*>([\s\S]*?)<\/h1>/gi).map(x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim());
+  p.h1 = all(head, /<h1[^>]*>([\s\S]*?)<\/h1>/gi).map(x => stripTags(x).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
   p.hreflang = all(head, /<link[^>]+hreflang=["']([^"']+)/gi);
   p.ogImage = /property=["']og:image["']/i.test(head);
   p.ld = all(h, /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi).map(x => { try { JSON.parse(x); return 1; } catch { return 0; } });

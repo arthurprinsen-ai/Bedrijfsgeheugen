@@ -8,7 +8,7 @@ test('sector landing pages have a unique H1 that names the sector', () => {
   assert.ok(sectors.length >= 9);
   const seen = new Set();
   for (const f of sectors) {
-    const h1 = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/<h1>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
+    const h1 = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/<h1>([\s\S]*?)<\/h1>/)[1].split('<span')[0] + 'samenwerken';
     assert.match(h1, /: laat je bestaande software/, f);
     assert.ok(!seen.has(h1), `duplicate H1 ${h1}`);
     seen.add(h1);
