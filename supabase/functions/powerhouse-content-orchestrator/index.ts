@@ -203,6 +203,8 @@ function createDirectDb(sqlClient:any=directSql,locked=false){
 }
 
 const clean = (v: unknown) => String(v ?? '').trim();
+// Business-owner problem families in powerhouse_mira_problem_signals_v1 (consumer topics such as parcels, parking and passwords are excluded).
+const COMPANY_BUSINESS_PROBLEM_TOPICS=['debiteuren','kennisoverdracht','capaciteitsplanning','groei-zonder-winst','directie-bottleneck','klantafhankelijkheid','klantverlies','dubbele-invoer','excel-chaos','appstapeling-en-digitale-frictie','offertes-zonder-opvolging'];
 const num = (v: unknown) => Number.isFinite(Number(v)) ? Number(v) : 0;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -952,11 +954,15 @@ Deno.serve(async (req) => {
     const problemContextChannel=personalBuilder||pending.channel==='linkedin_company';
     if(problemContextChannel){
       try{
-        const {data:problemSignals,error:problemSignalError}=await db
+        // The company page speaks to owners/directors of SMEs. The top-scored ledger rows are mostly consumer
+        // frictions (parcels, parking, passwords), which the model rightly refuses as 'no entrepreneur problem'.
+        let problemQuery=db
           .from('powerhouse_mira_problem_signals_v1')
           .select('signal_id,source_url,source_type,topic_key,title,excerpt,source_published_at,observed_at,total_score')
           .eq('eligible',true)
-          .gte('observed_at',new Date(Date.now()-75*86400000).toISOString())
+          .gte('observed_at',new Date(Date.now()-75*86400000).toISOString());
+        if(pending.channel==='linkedin_company')problemQuery=problemQuery.in('topic_key',COMPANY_BUSINESS_PROBLEM_TOPICS);
+        const {data:problemSignals,error:problemSignalError}=await problemQuery
           .order('total_score',{ascending:false}).limit(45);
         if(problemSignalError)throw new Error(problemSignalError.message);
         const seenTopics=new Set<string>();
@@ -992,14 +998,16 @@ Deno.serve(async (req) => {
     let companyLedgerAnchor:any=null;
     if(pending.channel==='linkedin_company'&&personalEntrepreneurProblemSources.length){
       const recentJoined=(recentCompanyPosts||[]).join(' ').toLowerCase();
-      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!recentJoined.includes(clean(x.topic_key).toLowerCase()))||null;
+      // topic_key is a slug (offertes-zonder-opvolging): compare the readable phrase and its long words with the recent posts.
+      const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w));};
+      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||null;
     }
     const companyRecommendationView=companyLedgerAnchor&&recommendation?{
       ...recommendation,
       evidence:{
         ...(recommendation?.evidence||{}),
         source_backed:true,source_kind:'entrepreneur_problem_ledger',
-        source_url:companyLedgerAnchor.source_url,source_title:companyLedgerAnchor.topic_key,
+        source_url:companyLedgerAnchor.source_url,source_title:clean(companyLedgerAnchor.topic_key).replace(/-/g,' '),
         source_excerpt:companyLedgerAnchor.problem_summary,source_published_at:companyLedgerAnchor.source_published_at,
         target_audience:'CEO_MT_MKB',
         replaced_news_source_url:clean((recommendation?.evidence as any)?.source_url)||null
