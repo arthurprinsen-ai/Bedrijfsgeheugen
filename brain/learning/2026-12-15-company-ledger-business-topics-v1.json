@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "fingerprint": "powerhouse|content|company-ledger-consumer-topics-refused|20261215-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "COMPANY_LEDGER_ANCHOR_IS_CONSUMER_TOPIC",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "After PR 6461 the 19:50 UTC run still returned a no-source note. The problem-signal ledger has 99 usable rows but the highest scored topics are consumer frictions (bezorging-en-pakketten, wachtwoord-en-inloggen, parkeren-en-apps). The model correctly refuses those as an entrepreneur problem. The novelty check also compared a hyphenated slug with prose, so it never recognised used topics.",
+  "prevention": "For linkedin_company the ledger read is limited to business-owner problem families and the used-topic check compares the readable phrase and its long words. Gate unchanged.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-ledger-anchor-brief-20261215.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_1950_utc_still_meta_note": true,
+    "next_natural_run_verified": false
+  }
+}

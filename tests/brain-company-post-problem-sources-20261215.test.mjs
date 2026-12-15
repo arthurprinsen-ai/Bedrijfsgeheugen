@@ -6,7 +6,7 @@ const source = readFileSync('supabase/functions/powerhouse-content-orchestrator/
 
 test('the company channel reads the same canonical problem-signal ledger as the personal builder, read-only', () => {
   assert.match(source, /const problemContextChannel=personalBuilder\|\|pending\.channel==='linkedin_company';/);
-  assert.match(source, /if\(problemContextChannel\)\{\s*try\{\s*const \{data:problemSignals/);
+  assert.match(source, /if\(problemContextChannel\)\{\s*try\{[\s\S]{0,900}?await problemQuery/);
   assert.match(source, /\.from\('powerhouse_mira_problem_signals_v1'\)/);
   const reads = source.match(/powerhouse_mira_problem_signals_v1/g) || [];
   assert.equal(reads.length >= 1, true);
