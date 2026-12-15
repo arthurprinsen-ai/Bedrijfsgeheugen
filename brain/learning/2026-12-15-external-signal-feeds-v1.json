@@ -19,6 +19,9 @@
   "evidence": {
     "usable_signals_per_week_before": 5,
     "fresh_brief_rows_at_design_time": 25,
-    "next_natural_run_verified": false
+    "next_natural_run_verified": false,
+    "production_readback_verified": true,
+    "brief_rows_after": 25,
+    "handoff_edges_after": 17
   }
 }

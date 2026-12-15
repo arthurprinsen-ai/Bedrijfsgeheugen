@@ -26,7 +26,7 @@ test('handoff contract and seo owner include the new feeds', () => {
   assert.match(code, /'seo','content'[^)]*powerhouse_external_signal_brief_v1/);
 });
 
-test('migration lock row is reconciled separately after provider readback', () => {
+test('migration lock row is recorded after provider readback', () => {
   const lock = JSON.parse(readFileSync('supabase/migration-history.lock.json', 'utf8'));
-  assert.equal((lock.applied || []).some((e) => e.version === '20261215140000'), false);
+  assert.equal((lock.applied || []).some((e) => e.version === '20261215140000'), true);
 });
