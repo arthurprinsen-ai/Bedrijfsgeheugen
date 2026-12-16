@@ -3,7 +3,7 @@
 import { parse } from 'parse5';
 
 export function parsePage(html) {
-  const page = { lang: '', titles: [], metas: [], links: [], anchors: [], ids: new Set(), h: [], images: [], jsonLd: [], assets: [] };
+  const page = { lang: '', titles: [], metas: [], links: [], anchors: [], ids: new Set(), h: [], images: [], jsonLd: [], assets: [], headStyles: [] };
   const textOf = node => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(textOf).join('');
   const visit = (node, inHead, inSvg) => {
     const tag = node.tagName;
@@ -16,6 +16,9 @@ export function parsePage(html) {
       if (tag === 'svg') inSvg = true;
       if (tag === 'title' && inHead && !inSvg) page.titles.push(textOf(node).trim());
       if (tag === 'meta') page.metas.push(a);
+      if (node.parentNode?.tagName === 'head' && (tag === 'style' || (tag === 'link' && /stylesheet/i.test(a.rel || '')))) {
+        page.headStyles.push({ key: JSON.stringify([tag, a, textOf(node)]), label: a.id || a.href || textOf(node).trim().slice(0, 40), css: textOf(node) });
+      }
       if (tag === 'link') page.links.push(a);
       if (tag === 'script') {
         if (a.type === 'application/ld+json') page.jsonLd.push(textOf(node));
@@ -41,6 +44,10 @@ export const metaByProperty = (page, property) => page.metas.filter(m => (m.prop
 export const canonicalsOf = page => page.links.filter(l => (l.rel || '').toLowerCase() === 'canonical').map(l => l.href || '');
 export const alternatesOf = page => page.links.filter(l => (l.rel || '').toLowerCase() === 'alternate' && l.hreflang).map(l => ({ lang: l.hreflang, href: l.href || '' }));
 export const isNoindex = page => metaByName(page, 'robots').some(m => /noindex/i.test(m.content || ''));
+export const socialImagesOf = page => [...metaByProperty(page, 'og:image'), ...metaByProperty(page, 'twitter:image'), ...metaByName(page, 'twitter:image')].map(m => m.content).filter(Boolean);
+// Dropping an earlier copy of an identical stylesheet never changes the cascade,
+// except for @layer, whose order is set by the first appearance.
+export const isRepeatableStyle = css => css.includes('@layer');
 
 const jsonLdUrls = value => {
   const out = [];
@@ -107,6 +114,19 @@ export function auditPage(url, page, ctx) {
   const ogImage = metaByProperty(page, 'og:image')[0]?.content;
   if (ogImage && !/^https:\/\//.test(ogImage)) add('og-image-relative', ogImage);
   if (!metaByName(page, 'twitter:card').length) add('twitter-card-missing');
+  for (const image of new Set(socialImagesOf(page))) {
+    let target;
+    try { target = new URL(image, url); } catch { continue; }
+    if (target.hostname !== host) continue;
+    const r = ctx.resolve(target.href);
+    if (r && r.status >= 400) add('social-image-broken', image);
+    else if (r && r.location) add('social-image-redirects', `${image} -> ${r.location}`);
+  }
+  const styles = new Set();
+  for (const style of page.headStyles) {
+    if (styles.has(style.key) && !isRepeatableStyle(style.css)) add('style-duplicate', style.label);
+    styles.add(style.key);
+  }
 
   const h1 = page.h.filter(h => h.level === 1);
   if (h1.length !== 1) add('h1-count', String(h1.length));

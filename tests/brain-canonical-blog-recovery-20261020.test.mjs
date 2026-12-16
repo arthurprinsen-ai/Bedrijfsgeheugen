@@ -18,7 +18,7 @@ test('daily canonical article is present exactly once in blog listing and sitema
 
 test('RSS entry exists exactly once and preserves the canonical origin',()=>{
   const rss=read('blog/rss.xml');
-  assert.equal(count(rss,'<item><title>Kennisverlies door: wat verandert er voor jou?</title>'),1);
+  assert.equal(count(rss,'<item><title>Kennisverlies door personeelstekort voorkomen</title>'),1);
   assert.equal(count(rss,'<guid>'+url+'</guid>'),1);
   assert.ok(rss.includes('<link>'+url+'</link>'));
   assert.ok(rss.includes('<pubDate>Tue, 20 Oct 2026'));

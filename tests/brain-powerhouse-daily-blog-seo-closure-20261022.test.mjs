@@ -18,7 +18,7 @@ test('same-day daily blog has exactly one candidate URL in index/RSS/sitemap',()
  assert.equal((sitemap.split('<loc>'+canonical+'</loc>').length-1),1);
 });
 test('SEO title is readable and English cache has translated keys',()=>{
- assert.match(article,/<h1>Nederlandse cyberoefeningen: wat verandert er voor jou\?<\/h1>/);
+ assert.match(article,/<h1>Nationale cyberoefeningen: wat leert je bedrijf\?<\/h1>/);
  for(const s of [article,listing,rss,...Object.keys(i18n)])assert.doesNotMatch(s,/Hoe Nederlandse/);
  assert.ok(Object.keys(i18n).some(k=>k.startsWith('Nederlandse cyberoefeningen:')));
  assert.ok(Object.values(i18n).some(v=>String(v).startsWith('Dutch cyber exercises:')));

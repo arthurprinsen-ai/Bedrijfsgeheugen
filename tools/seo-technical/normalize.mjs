@@ -1,13 +1,13 @@
 // Last build writer for mechanical technical SEO on every sitemap page:
 // links and structured data point at the final URL, English pages stay in
-// English, social tags follow the canonical and images carry their size.
-// Only the affected attributes are rewritten; the rest of the HTML is kept.
+// English, social tags follow the canonical, images carry their size and each
+// stylesheet is included once. Only the affected parts are rewritten.
 // Usage: node tools/seo-technical/normalize.mjs [root]
 import { readFileSync, existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'parse5';
-import { canonicalsOf, metaByName, metaByProperty } from './rules.mjs';
+import { canonicalsOf, isRepeatableStyle, metaByName, metaByProperty } from './rules.mjs';
 import { loadBuiltSite, ORIGIN } from './site.mjs';
 import { imageSize } from './image-size.mjs';
 
@@ -68,9 +68,25 @@ function missingLanguage(anchor, pageUrl, site) {
   try { return Boolean(site.resolve(new URL(anchor.href, pageUrl).href).location); } catch { return false; }
 }
 
+/** Earlier copies of a head stylesheet that appears again, byte for byte, further down. */
+function repeatedStyles(html, nodes) {
+  const last = new Map();
+  const repeated = [];
+  for (const node of nodes) {
+    const stylesheet = node.tagName === 'style' || (node.tagName === 'link' && node.attrs.some(a => a.name === 'rel' && /stylesheet/i.test(a.value)));
+    if (!stylesheet || node.parentNode?.tagName !== 'head' || !node.sourceCodeLocation) continue;
+    const { startOffset, endOffset } = node.sourceCodeLocation;
+    const source = html.slice(startOffset, endOffset);
+    if (isRepeatableStyle(source)) continue;
+    if (last.has(source)) repeated.push(last.get(source));
+    last.set(source, [startOffset, html[endOffset] === '\n' ? endOffset + 1 : endOffset, '']);
+  }
+  return repeated;
+}
+
 export function normalizePage(html, pageUrl, site, root = '.') {
   const nodes = elements(html);
-  const edits = [];
+  const edits = repeatedStyles(html, nodes);
   const replaceAttr = (node, name, value) => {
     const at = node.sourceCodeLocation?.attrs?.[name];
     if (at) edits.push([at.startOffset, at.endOffset, `${name}="${escapeAttr(value)}"`]);
@@ -121,6 +137,13 @@ export function normalizePage(html, pageUrl, site, root = '.') {
       edits.push([end, end, ` ${added.join(' ')}`]);
       sized ||= !a.width && !a.height;
     }
+  }
+
+  for (const { node, a } of metas) {
+    const name = (a.property || a.name || '').toLowerCase();
+    if ((name !== 'og:image' && name !== 'twitter:image') || !a.content?.startsWith(`${site.origin}/`)) continue;
+    const next = finalUrl(a.content, site);
+    if (next) replaceAttr(node, 'content', next);
   }
 
   const canonical = canonicalsOf(page)[0];
