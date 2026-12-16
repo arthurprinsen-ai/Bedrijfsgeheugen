@@ -7,5 +7,5 @@
   "root_cause": "bg_salescyclus_cijfers scanned all interactions with correlated lookups and exceeded the 8 second statement timeout, so the cycle returned EXPERIMENT_CYCLE_SOURCE_FAILURE while the cron job reported succeeded.",
   "prevention": "A cron that posts to an edge function is only healthy when the HTTP response is healthy; time the owner queries under the real role limit.",
   "evaluation": {"historical_replay": ["tests/brain-cro-cycle-timeout-20261216.test.mjs"]},
-  "evidence": {"production_readback_verified": false}
+  "evidence": {"production_readback_verified": true}
 }
