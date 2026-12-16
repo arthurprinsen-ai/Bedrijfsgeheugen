@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "build|render-cache|walkers-edit-dot-directories|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "BUILD_STEP_MUTATES_CACHE_DIRECTORY",
+    "scope": "WEBSITE_BUILD_OUTPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "seo-revenue-growth",
+  "skill_targets": ["powerhouse-technical-seo"],
+  "root_cause": "apply-i18n and apply-cms-runtime walked every directory, including the .cache render cache that CI restores between builds.",
+  "prevention": "HTML walkers skip dot directories, and the render cache version changes when cached output may be wrong. Verify build changes with a cold and a warm cache build.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-canonical-shell-idempotency-v1.test.mjs"
+    ]
+  },
+  "evidence": {
+    "broken_links_warm_cache_before": 306,
+    "broken_links_warm_cache_after": 0,
+    "production_readback": false
+  }
+}
