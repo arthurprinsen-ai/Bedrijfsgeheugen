@@ -1,0 +1,28 @@
+{
+  "fingerprint": "powerhouse|skills|agent-team-and-face-gate-documentation|20261216-v1",
+  "root_cause": "Skills still described the Mira face gate as 0.940 after the owner moved it to 0.90, said nothing about the new daily Instagram starter, and gave no rule to classify red components before fixing them. A row limit on the agent health query hid seven of twelve agents.",
+  "prevention_rule": "After a gate or schedule changes, update the skills that name it in the same delivery; classify a red component (protective gate, stale reading, truthful no-activity, real fault) before changing code; read agent team health without a row limit.",
+  "compiler": {
+    "failure_class": "STALE_SKILL_DOCUMENTATION",
+    "scope": "BACKEND",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-skills-agent-team-face-gate-20261216.test.mjs"],
+    "shadow": ["tests/brain-skills-agent-team-face-gate-20261216.test.mjs"],
+    "canary": ["tests/brain-skills-agent-team-face-gate-20261216.test.mjs"]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "agents_registered": 12,
+    "agents_healthy": 10,
+    "intelligence_domains": 40,
+    "ga4_sessions_after_2026_12_09": 0,
+    "search_console_clicks_2026_12": 0
+  },
+  "date": "2026-12-16",
+  "maturity": "OBSERVED",
+  "owner": "powerhouse-agent-team"
+}
