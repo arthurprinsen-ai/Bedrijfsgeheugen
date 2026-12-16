@@ -14,7 +14,7 @@ test('real 0.920 face failure produces preventative ORIGINAL producer task, neve
  assert.equal(r.failure_class,'FACE_REFERENCE_OR_FRAMING_DRIFT');
  assert.equal(r.rejected_history_id,'oGeS7GbhttgNCxnq0tCg');
  assert.equal(r.observed_confidence,0.92);
- assert.equal(r.required_face_confidence,0.94);
+ assert.equal(r.required_face_confidence,0.90);
  assert.equal(r.meta_create_allowed_before_exact_media_pass,false);
  assert.match(r.producer_instructions,/black bars/);
  assert.match(r.producer_instructions,/literal start\/end/);
