@@ -1,0 +1,47 @@
+---
+name: powerhouse-agent-team
+description: Use when working on any Powerhouse agent (revenue, sales, marketing, content, seo, cro, data_science_ml, innovation, engineering, operations, cfo, customer), on their handoffs, or when asked whether the agents work and collaborate.
+---
+
+# Powerhouse agent team
+
+## Shared goal
+Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
+
+## What an agent is
+Scheduled jobs and edge functions in Supabase. This skill steers coding agents that change them; it does not change what a cron job does. Changed behaviour needs changed code.
+
+## Duties and handoffs
+| Agent | Must deliver | Reads from | Hands to |
+|---|---|---|---|
+| seo | keyword and page opportunities, external signals | data_science_ml, engineering | content, cro, data_science_ml |
+| content | posts and blogs past the quality gate | seo, data_science_ml, cro, sales | marketing, sales |
+| marketing | published distribution and its visit outcomes | content | data_science_ml |
+| cro | at most three reversible experiments and a decision each | seo, data_science_ml | data_science_ml, content, engineering |
+| data_science_ml | resolved forecasts and calibrated priorities | marketing, cro, seo | seo, content, sales, cro |
+| sales | prepared actions, sent only with approved recipient authority, and recorded replies | content, data_science_ml | content |
+| innovation | at most one small experiment proposal per week | learnings | engineering |
+| engineering | green, safe releases | innovation, cro | seo |
+| revenue | paid orders with evidence | registry only, no handoff contract yet | |
+| operations | recurring work that keeps running | registry only, no handoff contract yet | |
+| cfo | cash and margin truth | registry only, no handoff contract yet | |
+| customer | portal quality and acknowledged handoffs | registry only, no handoff contract yet | |
+
+## Before claiming an agent works
+1. `powerhouse_agent_team_health_v1`: does the job run? Heartbeat only.
+2. `powerhouse_agent_handoff_status_v1`: did output arrive in the last 7 days? Supply only.
+3. The agent's primary metric in `powerhouse_agent_objective_registry_v1` with a provider or database readback: did it move? Only this counts as working.
+
+A green cron is never evidence of an outcome. Report EMPTY, STALE and UNDATED as they are.
+
+## When a handoff is broken
+Repair the producer's existing owner first; then check that the receiver actually queries the relation. No second scheduler, queue, publisher or store.
+
+## Boundaries
+- No outreach without recipient authority, suppression and cooldown gates.
+- No invented outcomes, leads, replies or revenue; censored forecasts are not misses.
+- No private person or company data to public AI beyond the approved use cases.
+- A provider or model change is proven by a real production call, not by source-string tests.
+
+## Incidents
+INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: register it with `public.brain_observe_failure` (cause, owner, next action), repair the existing owner, verify with a real run, then close. Never report success while the incident is open.
