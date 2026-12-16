@@ -9,3 +9,5 @@ Fingerprint: `powerhouse|health|cron-null-start-time-masks-success|20261216-v1`.
 **Wijziging.** `desc nulls last` op beide deelselecties. Verder ongewijzigd.
 
 **Open.** Migratie toepassen, readback en lock-regel in een aparte PR.
+
+**Agent team.** De agent `customer` had geen eigenaar-component (`no_owner`) in het teamregister. Hij beheert nu `powerhouse-portal-visual-assurance-sync-v1` en `powerhouse-original-handoff-ack`, zodat zijn gezondheid meetbaar is.

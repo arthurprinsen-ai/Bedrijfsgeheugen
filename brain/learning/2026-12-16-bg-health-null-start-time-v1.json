@@ -10,7 +10,7 @@
   },
   "owner": "powerhouse-health",
   "root_cause": "bg_gezondheid_meten reads the latest cron run with ORDER BY start_time DESC LIMIT 1. A run recorded as failed before it started (server restarted) has start_time NULL and sorts first under DESC in Postgres, so powerhouse-identity-graph-v1 and powerhouse-revenue-intelligence-snapshot-15m were reported as fout while their later runs succeeded every five and fifteen minutes.",
-  "prevention": "Both latest-run subselects use DESC NULLS LAST. A test pins both occurrences.",
+  "prevention": "Both latest-run subselects use DESC NULLS LAST. A test pins both occurrences. The customer agent now owns powerhouse-portal-visual-assurance-sync-v1 and powerhouse-original-handoff-ack, so it no longer reports no_owner.",
   "evaluation": {
     "historical_replay": [
       "tests/brain-health-null-start-time-20261216.test.mjs"

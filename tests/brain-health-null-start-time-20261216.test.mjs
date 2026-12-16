@@ -16,3 +16,10 @@ test('the health function keeps its contract', () => {
   assert.match(sql, /security definer/i);
   assert.match(sql, /laatste run faalde: /);
 });
+
+test('the customer agent owns real components in the team registry', () => {
+  const view = readFileSync('supabase/migrations/20261216081000_agent_registry_customer_owner_components_v1.sql', 'utf8');
+  assert.match(view, /'customer'::text[^)]*ARRAY\['powerhouse-portal-visual-assurance-sync-v1'::text, 'powerhouse-original-handoff-ack'::text\]/);
+  assert.match(view, /with \(security_invoker=true\)/);
+  assert.match(view, /grant select on public\.powerhouse_agent_objective_registry_v1 to service_role/);
+});
