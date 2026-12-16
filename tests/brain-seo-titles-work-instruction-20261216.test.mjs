@@ -44,5 +44,5 @@ test('the work instruction guide answers the search questions with matching stru
   }
   assert.ok(guide.includes('<strong>Kort antwoord:</strong>'));
   assert.ok(guide.includes('href="/bedrijfsprocessen-automatiseren"'));
-  assert.ok(read('llms.txt').includes('https://www.bedrijfsgeheugen.nl/blog/werkinstructie-voorbeeld/'));
+  assert.ok(read('llms.txt').split(/\s+/).some(token => token === 'https://www.bedrijfsgeheugen.nl/blog/werkinstructie-voorbeeld/'));
 });
