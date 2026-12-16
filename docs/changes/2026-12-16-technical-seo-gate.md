@@ -20,3 +20,5 @@ The old live audit reported no errors. A deeper audit of all 314 sitemap pages f
 Page speed, Search Console coverage and ranking effect are not measured by this change.
 
 The browser gate flagged links to `/portaal/demo` after normalization. That page is the noindex destination of `/klantportaal?klant=demo`; the exact path is now declared in `tools/site-shell/sitewide-href-integrity.mjs`, with a test that another unlisted portal path is still rejected. Local run of the sitewide visibility check: 942 browser checks green, 36,347 hrefs.
+
+The gate also caught an older build defect in CI: `apply-i18n.mjs` and `apply-cms-runtime.mjs` walked dot directories and edited the cached translation renders, so a warm cache produced language links to `/.cache/...`. Both walkers now skip dot directories and the render cache version is `v2`, so earlier entries are not reused. Verified with a cold and a warm cache build (0 issues each). The live pages checked (`/`, `/aanmelden`, `/ai-act`, `/en/`) had no such links.

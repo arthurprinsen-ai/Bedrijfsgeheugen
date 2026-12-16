@@ -64,7 +64,8 @@ function injectMobileLanguage(html,file) {
 }
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
-    if (SKIP.has(entry.name)) continue;
+    // Dot directories hold build state such as the translation render cache.
+    if (SKIP.has(entry.name) || entry.name.startsWith('.')) continue;
     const full = path.join(dir,entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && entry.name.endsWith('.html')) patch(full);
