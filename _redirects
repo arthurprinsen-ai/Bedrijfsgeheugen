@@ -55,6 +55,27 @@
 /intern/koppelingen-klant  /intern/koppelingen-klant.html  200
 /intern/api/linkedin-revenue  /.netlify/functions/linkedin-revenue-cockpit  200!
 /koppelingen  /systemen-koppelen  301
+# Near-duplicate Twinfield articles merged into the strongest one (2026-12-16).
+/blog/hoe-je-twinfield-koppeling-voorbereidt-voor-mobiele-betalingen-praktis  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/hoe-je-twinfield-koppeling-voorbereidt-voor-mobiele-betalingen-praktis/  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/hoe-je-twinfield-koppeling-voorbereidt-voor-mobiele-betalingen-praktis  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/hoe-je-twinfield-koppeling-voorbereidt-voor-mobiele-betalingen-praktis/  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/twinfield-en-mobiele-betalingen-praktijkplan-voor-mkb-om-verbindingen  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/twinfield-en-mobiele-betalingen-praktijkplan-voor-mkb-om-verbindingen/  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/twinfield-en-mobiele-betalingen-praktijkplan-voor-mkb-om-verbindingen  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/twinfield-en-mobiele-betalingen-praktijkplan-voor-mkb-om-verbindingen/  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/voorbereiden-op-een-twinfield-koppeling-voor-mobiele-betalingen-prakti  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/voorbereiden-op-een-twinfield-koppeling-voor-mobiele-betalingen-prakti/  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/voorbereiden-op-een-twinfield-koppeling-voor-mobiele-betalingen-prakti  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/voorbereiden-op-een-twinfield-koppeling-voor-mobiele-betalingen-prakti/  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/voorbereiden-op-twinfield-api-praktisch-stappenplan-voor-mkb-om-mobiel  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/voorbereiden-op-twinfield-api-praktisch-stappenplan-voor-mkb-om-mobiel/  /blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/voorbereiden-op-twinfield-api-praktisch-stappenplan-voor-mkb-om-mobiel  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/en/blog/voorbereiden-op-twinfield-api-praktisch-stappenplan-voor-mkb-om-mobiel/  /en/blog/twinfield-koppelen-met-mobiele-betalingen-praktisch-stappenplan-voor-m/  301!
+/blog/hoe-jouw-mkb-zich-praktisch-voorbereidt-op-de-verwachte-twinfield-open  /blog/voorbereid-op-twinfield-integratie-praktisch-stappenplan-voor-mkb-dat/  301!
+/blog/hoe-jouw-mkb-zich-praktisch-voorbereidt-op-de-verwachte-twinfield-open/  /blog/voorbereid-op-twinfield-integratie-praktisch-stappenplan-voor-mkb-dat/  301!
+/en/blog/hoe-jouw-mkb-zich-praktisch-voorbereidt-op-de-verwachte-twinfield-open  /en/blog/voorbereid-op-twinfield-integratie-praktisch-stappenplan-voor-mkb-dat/  301!
+/en/blog/hoe-jouw-mkb-zich-praktisch-voorbereidt-op-de-verwachte-twinfield-open/  /en/blog/voorbereid-op-twinfield-integratie-praktisch-stappenplan-voor-mkb-dat/  301!
 /blog/afas-koppeling  /afas-koppeling  301!
 /blog/afas-koppeling/  /afas-koppeling  301!
 /blog/onprijsd-probleem-bedrijfsvoering/  /blog/ongeprijsd-probleem-bedrijfsvoering/  301!

@@ -213,7 +213,19 @@ section.hero-video.hero-inspiration .hero-economics .hero-metric strong{font-wei
 section.hero-video.hero-inspiration .magnetic{transition:transform .6s cubic-bezier(.2,.6,.2,1),background-color .45s,color .45s,opacity .45s!important}
 @media(prefers-reduced-motion:reduce){section.hero-video.hero-inspiration .magnetic{transition:none!important;transform:none!important}}
 </style>`;
-    home = home.replace('</head>', INHOUD_CSS + '\n' + VRAAG_CSS + '\n' + CONTEXT_CSS + '\n' + BEWEGING_CSS + '\n' + blauw + '\n' + rituals + '\n</head>');
+    // Contrast (WCAG 2.2 AA): muted labels were 2.1-4.4:1. Same greys, one step
+    // darker; no layout, text or route change.
+    const contrast = `<style id="v18-home-contrast">
+html body :is(.proof-label,.leak-head span,.savings-kicker,.savings-note,.pulse-label,.pulse-card small,#motionStageLabel,#scenarioKicker,.flow-item span,.story-head span,.story-row small,.story-row em,.compare-note,.topic-link p,.signal-source small){color:#5d6b74!important}
+html body .leak-sticky p{color:#5d6b74!important}
+html body .signal-source em{color:#1f7a45!important}
+html body .floating-toast.toast2{color:#fff!important}
+html body .floating-toast.toast2 :is(b,strong,small,span){color:#fff!important}
+html body :is(.v18-chaos-section,.evidence-calc,.motion-story,.product-story.dark,.platform-section,.big-cta-inner) .eyebrow:not(.yellow){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.22)!important;color:#b9c4ff!important}
+html body .motion-story .eyebrow:not(.yellow){color:#FFE86B!important}
+@media(prefers-reduced-motion:reduce){html body [data-bg-process-step],html body [data-bg-change-flow] [data-bg-change-step]{opacity:1!important;filter:none!important}}
+</style>`;
+    home = home.replace('</head>', INHOUD_CSS + '\n' + VRAAG_CSS + '\n' + CONTEXT_CSS + '\n' + BEWEGING_CSS + '\n' + blauw + '\n' + rituals + '\n' + contrast + '\n</head>');
     home = home.replace('</body>', RING + '\n' + VRAAG_JS + '\n' + CONTEXT_JS + '\n' + BEWEGING_JS + '\n</body>');
     home = maakBeweeglijk(home);
   }
@@ -293,7 +305,7 @@ if (fouten.length) {
 // Rituals-beleving: interactielaag (onthulling bij scrollen, ademmoment, zachte
 // overgangen). Alleen presentatie; zonder JS blijft alles gewoon zichtbaar.
 {
-  const script = '<script src="/assets/rituals-beleving.js?v=20261118o" defer></script>';
+  const script = '<script src="/assets/rituals-beleving.js?v=20261216a" defer></script>';
   for (const pad of await allePaginas()) {
     let h = await readFile(pad, 'utf8');
     if (!h.includes('</body>') || h.includes('rituals-beleving.js')) continue;
@@ -376,7 +388,7 @@ async function allePaginas() {
 </script>`;
   await writeFile('versie.txt', nu.toISOString(), 'utf8');
   const stijl = `<style id="v18-stempel">.bgx-stempel{margin:0;padding:14px 0 22px;text-align:center;font-size:11px;
-    letter-spacing:.06em;color:rgba(255,255,255,.34);font-family:'IBM Plex Mono',ui-monospace,monospace}</style>`;
+    letter-spacing:.06em;color:rgba(255,255,255,.55);font-family:'IBM Plex Mono',ui-monospace,monospace}</style>`;
   for (const p of await allePaginas()) await stempelOp(p);
 
   async function stempelOp(pad) {
@@ -384,8 +396,46 @@ async function allePaginas() {
     if (h.includes('bgx-stempel') || !h.includes('</footer>')) return;
     h = h.replace('</head>', stijl + '\n</head>');
     h = h.replace('</footer>', merk + '</footer>');
+    // a horizontally scrollable table must be reachable by keyboard (axe: scrollable-region-focusable)
+    h = h.replace("wrap.className='v18-table-scroll';", "wrap.className='v18-table-scroll';wrap.tabIndex=0;");
     h = h.replace('</body>', wachter + '\n</body>');
     await writeFile(pad, h, 'utf8');
+  }
+}
+
+// The hero video is 2.9 MB and was most of the page weight on a phone. Show its
+// first frame as a 4 kB poster and fetch the video only after the page has loaded.
+{
+  const poster = '/assets/hero-shanghai-v2-poster.webp';
+  const loader = `<script id="bg-defer-hero-video">
+(function(){
+  function start(){
+    if (navigator.connection && navigator.connection.saveData) return;
+    document.querySelectorAll('video[data-bg-defer-video]').forEach(function(video){
+      video.querySelectorAll('source[data-src]').forEach(function(source){ source.src = source.getAttribute('data-src'); source.removeAttribute('data-src'); });
+      video.autoplay = true;
+      video.load();
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function(){});
+    });
+  }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+})();
+</script>`;
+  for (const p of await allePaginas()) {
+    const h = await readFile(p, 'utf8');
+    let deferred = false;
+    let out = h.replace(/<video\b([^>]*)>(\s*)<source src="(\/assets\/hero-shanghai-v2\.mp4)"/g, (whole, attrs, gap, src) => {
+      if (!/\sautoplay\b/.test(attrs)) return whole;
+      deferred = true;
+      const kept = attrs.replace(/\s(?:autoplay(?:="")?|preload="[^"]*"|poster="[^"]*")(?=\s|$)/g, '');
+      return `<video${kept} preload="none" poster="${poster}" data-bg-defer-video>${gap}<source data-src="${src}"`;
+    });
+    if (!deferred) continue;
+    out = out.replace('</head>', () => `<link rel="preload" as="image" href="${poster}" fetchpriority="high">\n</head>`);
+    out = out.replace(/<\/body>(?![\s\S]*<\/body>)/, () => loader + '\n</body>');
+    await writeFile(p, out, 'utf8');
   }
 }
 
