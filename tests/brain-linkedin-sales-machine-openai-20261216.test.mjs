@@ -19,3 +19,8 @@ test('no person or company data reaches the model', () => {
 test('a run without comments to write does not depend on AI governance', () => {
   assert.match(source, /if\(actions\?\.length\)\{\s*aiKey=await secret\(db,'OPENAI_API_KEY'\)/);
 });
+
+test('the function is registered for deployment with its existing auth mode', () => {
+  const config = readFileSync('supabase/config.toml', 'utf8');
+  assert.match(config, /\[functions\.powerhouse-linkedin-sales-machine\]\s*enabled = true\s*verify_jwt = false/);
+});
