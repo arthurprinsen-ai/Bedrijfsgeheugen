@@ -6,6 +6,7 @@
 //    op basis van samengevoegde cijfers (pagina, knop, scroll, formulier, trechter) en eerdere lessen.
 // 3. Te weinig verkeer voor een zinnige meting: niets voorstellen, en dat eerlijk vastleggen.
 // Besluiten neemt Arthur in /intern/meetoverzicht. Bewijs: public.bg_bewijs.
+import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const BRON = 'bg-experimentcyclus';
@@ -72,10 +73,10 @@ Deno.serve(async (req: Request) => {
     const knoppen = (d.meet?.knoppen || []).slice(0, 40);
     const context = { periode_dagen: 30, totaal: d.meet?.totaal, paginas, knoppen, formulieren: d.meet?.formulieren || [], trechter_totaal: d.cyclus?.trechter_totaal, trechter: (d.cyclus?.trechter || []).slice(0, 30), eerdere_lessen: d.cyclus?.lessen || [], eerdere_experimenten: eigen.slice(0, 10).map((e: any) => ({ hypothese: e.hypothese, pagina: e.pagina, besluit: e.besluit, status: e.status })) };
     const schema = { type: 'object', properties: { hypothese: { type: 'string', description: 'Eén toetsbare zin in het Nederlands: als we X veranderen op pagina Y, dan stijgt meetpunt Z, omdat …' }, onderdeel: { type: 'string', enum: ['site', 'seo', 'content'] }, pagina: { type: 'string', description: 'Pad van een pagina uit de cijfers, bv. /prijzen' }, controle: { type: 'string', description: 'Wat er nu staat' }, variant: { type: 'string', description: 'Precies wat er verandert, concreet genoeg om in te voeren' }, meetpunt: { type: 'string', description: 'klik:<knoptekst>, klik_doel:<pad of extern:domein>, scroll:<25|50|75|90|100>, formulier, lead, gesprek, offerte of order' }, min_steekproef: { type: 'integer' }, looptijd_dagen: { type: 'integer' }, onderbouwing: { type: 'string', description: 'Waarom dit het grootste lek is, met de cijfers uit de context' } }, required: ['hypothese', 'onderdeel', 'pagina', 'controle', 'variant', 'meetpunt', 'min_steekproef', 'looptijd_dagen', 'onderbouwing'] };
-    const ai = await fetch('https://api.openai.com/v1/chat/completions', {
+    const ai = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { authorization: `Bearer ${ak}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(toResponsesRequest({
         model: gov.model_id,
         max_completion_tokens: 4000,
         messages: [
@@ -85,10 +86,10 @@ Deno.serve(async (req: Request) => {
         tools: [{ type: 'function', function: { name: 'voorstel', description: 'Een uitvoerbaar meetbaar experiment uit origineel meetbewijs', parameters: schema } }],
         tool_choice: { type: 'function', function: { name: 'voorstel' } },
         parallel_tool_calls: false
-      }),
+      })),
       signal: AbortSignal.timeout(60000)
     });
-    const ab: any = await ai.json().catch(() => ({}));
+    const ab: any = toChatShape(await ai.json().catch(() => ({})));
     if (!ai.ok) throw new Error(`OPENAI_${ai.status}`);
     const message = ab?.choices?.[0]?.message;
     if (message?.refusal) throw new Error('OPENAI_REFUSAL');
