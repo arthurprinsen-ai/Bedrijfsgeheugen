@@ -18,3 +18,5 @@ The old live audit reported no errors. A deeper audit of all 314 sitemap pages f
 
 ## Not covered
 Page speed, Search Console coverage and ranking effect are not measured by this change.
+
+The browser gate flagged links to `/portaal/demo` after normalization. That page is the noindex destination of `/klantportaal?klant=demo`; the exact path is now declared in `tools/site-shell/sitewide-href-integrity.mjs`, with a test that another unlisted portal path is still rejected. Local run of the sitewide visibility check: 942 browser checks green, 36,347 hrefs.
