@@ -10,7 +10,7 @@ Fingerprint: `seo|technical|normalize-and-gate-every-build|20261216-v1`.
 
 ## Every SEO run does this
 
-1. Audit the live site: `node tools/seo-technical/audit.mjs https://www.bedrijfsgeheugen.nl --json <out.json>`.
+1. Audit the live site: `node tools/seo-technical/audit.mjs https://www.bedrijfsgeheugen.nl --json > <out.json>`.
 2. Fix every structural finding at its source (generator or finalizer under `tools/`, or the source page), never in generated HTML or the V18 payload.
 3. Build and check locally: `node tools/ci/netlify-build-entry.mjs` in a copy of the repository. The build must end with `SEO_TECHNICAL_GATE ... blocking=0`.
 4. After merge: confirm `/release.json` shows the merge commit, then run the live audit again. Only then report it as live.
