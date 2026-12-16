@@ -3684,6 +3684,10 @@
     {
       "name": "forecast_resolution_observability_v1",
       "version": "20261216090000"
+    },
+    {
+      "name": "agent_handoff_status_v1",
+      "version": "20261216100000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",

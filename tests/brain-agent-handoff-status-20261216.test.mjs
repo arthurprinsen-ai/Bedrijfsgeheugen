@@ -27,3 +27,8 @@ test('skill carries all twelve agents, the goal and the outcome bar', () => {
   assert.match(skill, /never evidence of an outcome/);
   assert.match(read('AGENTS.md'), /powerhouse-agent-team\/SKILL\.md/);
 });
+
+test('migration lock row is recorded after provider readback', () => {
+  const lock = JSON.parse(read('supabase/migration-history.lock.json'));
+  assert.ok(lock.applied.some((entry) => entry.version === '20261216100000'));
+});
