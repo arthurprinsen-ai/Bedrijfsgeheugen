@@ -7,5 +7,5 @@
   "root_cause": "One undeployed CRO proposal blocked the weekly cycle since 3 November, bot sessions dominated the site baseline, and no model on own post data had a consumer.",
   "prevention": "Expire undeployed proposals, count human sessions only, and ship every model with a backtest and a named consumer.",
   "evaluation": {"historical_replay": ["tests/brain-agents-do-work-20261216.test.mjs"]},
-  "evidence": {"production_readback_verified": false}
+  "evidence": {"production_readback_verified": true}
 }
