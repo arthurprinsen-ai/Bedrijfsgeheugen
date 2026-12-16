@@ -3696,6 +3696,10 @@
     {
       "name": "cro_cycle_within_statement_timeout_v1",
       "version": "20261216140000"
+    },
+    {
+      "name": "personal_external_source_class_v1",
+      "version": "20261216150000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
