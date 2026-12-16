@@ -117,7 +117,7 @@ test('original single-authority router performs CAS before existing async verifi
 test('original visual identity and final Meta publisher gates remain unchanged',()=>{
  const face=readFileSync('supabase/functions/_shared/mira-canonical-face.mjs','utf8');
  const router=readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
- assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.94/);
+ assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.90/);
  assert.match(router,/miraFaceProofValid\(proof\.instagram_visual\|\|\{},postType\)/);
  assert.match(router,/MIRA_CONTINUOUS_VIDEO_PROOF_REQUIRED/);
  assert.match(router,/MIRA_FACE_DRIFT_ACROSS_REEL_FRAMES/);

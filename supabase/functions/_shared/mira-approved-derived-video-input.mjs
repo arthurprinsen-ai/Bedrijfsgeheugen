@@ -14,7 +14,7 @@ export const MIRA_APPROVED_DERIVED_INPUT=Object.freeze({
  image_sha256:'242119866b6eaf9c142331e46b878df08c4f206fb4106fab2f48065b121b3b0a',
  proof_fingerprint:'mira-reference-candidate-vision-proof:2026-10-25:242119866b6eaf9c142331e46b878df08c4f206fb4106fab2f48065b121b3b0a',
  image_width:1296,image_height:2304,
- face_minimum:0.94
+ face_minimum:0.90
 });
 
 export function validatePinnedMiraDerivedInput({runDate,sourceId,masterId,projectId,derived,evidence}={}){

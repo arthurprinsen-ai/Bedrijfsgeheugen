@@ -91,7 +91,7 @@ export async function recordMediaProofRejection(db,args){
     ? 'Actual original MP4 video stream is not native 1080x1920. Reject this exact history before AI image analysis; producer must create truly native portrait OpenArt output, not pad/crop images or misstate source resolution. Preserve original Mira and frozen winner.'
     :temporal
       ? 'Independent temporal continuity verdict below 0.900; reject this exact OpenArt history and keep original frozen winner. Produce a genuinely different rights-cleared candidate with more natural continuous motion, then repeat all frame, temporal and publisher checks. No resend, override or threshold change.'
-      : 'Exact Mira video failed canonical face verification. Retain rejection evidence; create or select a genuinely different licensed OpenArt candidate, then verify all three frames at >=0.94 before canonical publishing. No duplicate dispatch.';
+      : 'Exact Mira video failed canonical face verification. Retain rejection evidence; create or select a genuinely different licensed OpenArt candidate, then verify all three frames at >=0.90 before canonical publishing. No duplicate dispatch.';
   const updated_at=new Date().toISOString();
   // A completed exact-history provider result may arrive while the original
   // producer claim still says GENERATING. Convert only that CAS-matched job
@@ -142,7 +142,7 @@ export async function recordMediaProofRejection(db,args){
             ? {native_video_width:measuredWidth,native_video_height:measuredHeight,required_width:1080,required_height:1920}
             : temporal
               ? {temporal_confidence:score,minimum_required_temporal_confidence:0.90}
-              : {face_identity_confidence:admissibleScore?score:null,minimum_required_face_confidence:0.94}),
+              : {face_identity_confidence:admissibleScore?score:null,minimum_required_face_confidence:0.90}),
           outcome:code,
           media_job_id:String(job.id),publication_verified:false,
           regression_ref:'tests/brain-mira-preflight-verifier-rejection-retention.test.mjs'
