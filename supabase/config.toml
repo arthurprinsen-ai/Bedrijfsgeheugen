@@ -319,3 +319,10 @@ entrypoint = "./functions/bg-native-content-generate/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/bg-experimentcyclus/index.ts"
+
+# LinkedIn sales machine: custom x-powerhouse-token authentication in its entrypoint,
+# so preserve the deployed verify_jwt=false. Registered so changes actually reach production.
+[functions.powerhouse-linkedin-sales-machine]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/powerhouse-linkedin-sales-machine/index.ts"
