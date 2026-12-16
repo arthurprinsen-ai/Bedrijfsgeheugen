@@ -3,6 +3,8 @@
 export const PERSONAL_FIRST_PERSON_STORY_CONTRACT='arthur-verified-personal-story-v1';
 export const PERSONAL_LIFE_POLICY='personal-linkedin-personal-life-only-v1';
 export const PERSONAL_FOUNDER_PERSPECTIVE_POLICY='personal-linkedin-trusted-advisor-perspective-v1';
+export const PERSONAL_EXTERNAL_PERSPECTIVE_POLICY='personal-linkedin-external-source-perspective-v1';
+export const PERSONAL_EXTERNAL_STANDING_DECISION='user-standing-decision:2026-12-16:personal-friction-external-sources';
 const firstPerson=/\b(?:ik|mijn|mij|me)\b/iu;
 const businessTopic=/\b(?:Bedrijfsgeheugen|MKB|bedrijven?|organisaties?|klanten?|prospects?|consultancy|consultant|sales|dashboard|omzet|strategie|roadmap|data|AI|automatisering|propositie|offerte|leadgeneratie|management)\b/iu;
 const commercialCta=/\b(?:plan een afspraak|boek nu|gratis scan|stuur een dm|download|koop nu|meld je aan)\b/iu;
@@ -47,11 +49,39 @@ export function isVerifiedPersonalFounderPerspective(e={}){
    &&researchVerified;
 }
 
+/**
+ * Separate class (16 Dec 2026, owner decision): a personal post may be built on a
+ * dated EXTERNAL source or a radar friction, with Arthur's own stance. The source
+ * proves the external fact only. It never proves that Arthur experienced anything:
+ * lived-experience claims in the copy stay forbidden (see scope violations).
+ * It does not reuse the user-fact classes and loosens none of them.
+ */
+export function isVerifiedPersonalExternalSourcePerspective(e={}){
+ const lines=Array.isArray(e?.source_lineage)?e.source_lineage.map(clean):[];
+ const text=clean(e?.source_text);
+ return e?.personal_external_perspective_verified===true
+   &&e?.personal_external_perspective_policy===PERSONAL_EXTERNAL_PERSPECTIVE_POLICY
+   &&e?.own_experience_claims_allowed===false
+   &&clean(e?.source_kind)==='verified_external_source'
+   &&lines.includes(PERSONAL_EXTERNAL_STANDING_DECISION)
+   &&/^https:\/\/\S+/i.test(clean(e?.external_source_url))
+   &&Number.isFinite(Date.parse(clean(e?.external_source_checked_at)))
+   &&text.length>=240&&!/(?:\.{3}|…)\s*$/u.test(text)
+   &&e?.source_backed===true&&e?.business_topic===true&&e?.personal_life_topic===false
+   &&e?.corporate_voice===false&&e?.company_page_interchangeable===false&&e?.forced_business_moral===false
+   &&e?.ai_native_builder_story_verified!==true
+   &&e?.observational_personal_theme_verified!==true
+   &&e?.public_theme_source_verified!==true
+   &&e?.personal_founder_perspective_verified!==true
+   &&clean(e?.content_id).length>0;
+}
+
 export function personalFirstPersonSourceViolations(evidence={},runDate){
  const e=evidence||{};const out=[];
  const fail=condition=>out.push(condition);
  const builder=e.ai_native_builder_story_verified===true;
  const perspective=isVerifiedPersonalFounderPerspective(e);
+ const external=!builder&&!perspective&&isVerifiedPersonalExternalSourcePerspective(e);
  if(!isPersonalPublicationDay(runDate))fail('PERSONAL_SUNDAY_OR_INVALID_DATE');
  if(builder) {
    // First-person technology leadership is permitted ONLY for an independently
@@ -64,6 +94,8 @@ export function personalFirstPersonSourceViolations(evidence={},runDate){
      fail('PERSONAL_VERIFIED_BUILDER_SOURCE_REQUIRED');
    if(e.observational_personal_theme_verified===true||e.public_theme_source_verified===true)
      fail('PERSONAL_PUBLIC_NEWS_OR_BUSINESS_FALLBACK_FORBIDDEN');
+ } else if(external){
+   // Verified external source: scope is already enforced by the class check.
  } else if(perspective){
    if(e.personal_life_topic!==false||e.business_topic!==true)
      fail('PERSONAL_PERSPECTIVE_SOURCE_SCOPE_FAILED');
@@ -82,7 +114,7 @@ export function personalFirstPersonSourceViolations(evidence={},runDate){
  const lineage=Array.isArray(e.source_lineage)?e.source_lineage.map(clean):[clean(e.source_lineage)];
  if(builder) {
    if(!lineage.some(Boolean))fail('PERSONAL_VERIFIED_BUILD_LINEAGE_REQUIRED');
- } else if(!lineage.some(x=>userFactOrigin.test(x)))fail('PERSONAL_USER_AUTHORED_PROVENANCE_REQUIRED');
+ } else if(!external&&!lineage.some(x=>userFactOrigin.test(x)))fail('PERSONAL_USER_AUTHORED_PROVENANCE_REQUIRED');
  if(lineage.some(x=>/powerhouse_content_artifacts:|powerhouse_mira_problem_signals_v1:|bg_externe_signalen:|google\.com\/goto/i.test(x)))
    fail('PERSONAL_GENERATED_OR_PUBLIC_ARTICLE_SOURCE_FORBIDDEN');
  if(unwantedStoryFamily.test(clean(e.content_id)))fail('PERSONAL_EXCLUDED_OLD_STORY_FAMILY');
@@ -98,11 +130,14 @@ export function personalFounderDecisionSourceScopeViolations(text,evidence={}){
  const out=[];
  if(!(evidence?.ai_native_builder_story_verified===true
       &&evidence?.build_event_kind==='founder_directed_verified_product_design_decision_and_merged_delivery')
-    &&!isVerifiedPersonalFounderPerspective(evidence))
+    &&!isVerifiedPersonalFounderPerspective(evidence)
+    &&!isVerifiedPersonalExternalSourcePerspective(evidence))
    return out;
  const copy=String(text??'').trim();
  const source=String(evidence?.source_text??'').toLowerCase();
- const sourceDescribesTeams=/(?:zelf meegemaakt|persoonlijk gezien|eigen team|mijn team|met een klant|klantgesprek|teams die dashboards)/iu.test(source)
+ const externalClass=isVerifiedPersonalExternalSourcePerspective(evidence);
+ // An external source never describes Arthur's own teams or clients.
+ const sourceDescribesTeams=!externalClass&&/(?:zelf meegemaakt|persoonlijk gezien|eigen team|mijn team|met een klant|klantgesprek|teams die dashboards)/iu.test(source)
    && !/(?:niet geverifieerd|no claim|niet bevestigd)/iu.test(source);
  const sourceProvesOutcome=/(?:klantresultaten? (?:zijn|werd|is) geverifieerd|meetbaar bewezen resultaat|gerealiseerde besparing|snellere inzichten bewezen)/iu.test(source)
    && !/(?:niet geverifieerd|niet gemeten|geen klantresultaat)/iu.test(source);
@@ -114,6 +149,8 @@ export function personalFounderDecisionSourceScopeViolations(text,evidence={}){
  if(!sourceDescribesTeams
    && /(?:\bin de praktijk botste\b|\b(?:ik|mijn|wij)\s+(?:zag|merkte|ervoer|hoorde)\b.{0,120}\b(?:teams|klanten?|processen)\b|\b(?:losse|andere)\s+teams die\b|\bbij een klant\b)/iu.test(copy))
    out.push('PERSONAL_FOUNDER_UNVERIFIED_LIVED_TEAM_OR_CLIENT_CLAIM');
+ if(externalClass&&/\b(?:mijn|onze)\s+(?:klanten|klant|team|cliënten|opdrachtgevers)\b|\bik\s+(?:sprak|zag|zie|hoorde|hoor|merkte|merk)\b.{0,80}\b(?:ondernemers?|klanten?|bedrijven|teams?)\b/iu.test(copy))
+   out.push('PERSONAL_EXTERNAL_SOURCE_LIVED_EXPERIENCE_CLAIM_FORBIDDEN');
  if(!sourceProvesOutcome && (
    /\bhet resultaat was\b/iu.test(copy)
    || /\b(?:lever(?:t|de|en)|bracht|bespaarde|zorgde voor|leidde tot)\b.{0,80}\b(?:snellere?|betere?|meer|minder|effici[eë]nter|winst|omzet|tijd|geld|resultaten?|inzichten)\b/iu.test(copy)
@@ -174,7 +211,7 @@ export function personalAuthorOpeningSignal(text,evidence={}){
 
 export function personalFirstPersonCopyViolations(text,evidence={},runDate){
  const out=personalFirstPersonSourceViolations(evidence,runDate);
- const perspective=isVerifiedPersonalFounderPerspective(evidence);
+ const perspective=isVerifiedPersonalFounderPerspective(evidence)||isVerifiedPersonalExternalSourcePerspective(evidence);
  const body=clean(text);
  out.push(...personalFounderDecisionSourceScopeViolations(body,evidence));
  if(!personalAuthorOpeningSignal(body,evidence))out.push('PERSONAL_FIRST_PERSON_OPENING_REQUIRED');
