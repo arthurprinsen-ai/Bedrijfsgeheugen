@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|agents|green-jobs-no-work|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {"failure_class": "BLOCKED_LOOP_REPORTED_AS_RUNNING", "scope": "AGENT_TEAM", "machine_enforceable": true, "security_sensitive": false},
+  "owner": "powerhouse_post_model_next_test_v1",
+  "root_cause": "One undeployed CRO proposal blocked the weekly cycle since 3 November, bot sessions dominated the site baseline, and no model on own post data had a consumer.",
+  "prevention": "Expire undeployed proposals, count human sessions only, and ship every model with a backtest and a named consumer.",
+  "evaluation": {"historical_replay": ["tests/brain-agents-do-work-20261216.test.mjs"]},
+  "evidence": {"production_readback_verified": false}
+}

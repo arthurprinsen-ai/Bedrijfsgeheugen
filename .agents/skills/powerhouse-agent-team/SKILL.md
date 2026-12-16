@@ -45,3 +45,9 @@ Repair the producer's existing owner first; then check that the receiver actuall
 
 ## Incidents
 INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: register it with `public.brain_observe_failure` (cause, owner, next action), repair the existing owner, verify with a real run, then close. Never report success while the incident is open.
+
+## Models and experiments
+
+- Data science owns `powerhouse_post_model_backtest_v1` and `powerhouse_post_model_next_test_v1` (views, always current). The content owner reads the next test for company and Instagram posts and records it in `generation_evidence.post_performance_model`. `EXPLORE` means the model does not beat the channel mean: treat output as a test, never as a proven rule.
+- CRO measures human sessions only (scroll, 10 seconds, a second page, a form or consent) and keeps the 150 sessions per 30 days gate. A proposal that is not deployed within 14 days is closed so it cannot block the next one.
+- Sales never sends without recipient-specific authority; bot traffic, internal dossiers and prepared drafts are not outcomes.
