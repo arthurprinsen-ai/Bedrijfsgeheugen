@@ -59,3 +59,7 @@ test('migration adds a separate class and does not touch user-fact classes',()=>
   assert.match(sql,/current-chat:user-fact\|chat-history:user-fact/);
   assert.match(sql,/powerhouse_content_artifacts:\|powerhouse_mira_problem_signals_v1:\|bg_externe_signalen:/);
 });
+test('migration is in the lock after production readback',()=>{
+  const lock=JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json',import.meta.url),'utf8'));
+  assert.ok(JSON.stringify(lock).includes('"20261216150000"'));
+});
