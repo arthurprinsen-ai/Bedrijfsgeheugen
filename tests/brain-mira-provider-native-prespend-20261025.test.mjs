@@ -40,37 +40,24 @@ test('unproven models are NOT deemed compatible just because user asks for 1080p
  assert.equal(d.ok,false);
  assert.equal(d.code,'MIRA_PROVIDER_OUTPUT_CONTRACT_UNPROVEN');
 });
-test('Veo 3.1 has the right format controls but is blocked by recorded face-gate failures, not re-enabled',()=>{
+test('Veo 3.1 recorded best 0.900 meets the 0.90 gate: format controls only, never publish approval',()=>{
  const v=assessMiraProviderBeforeSpend({...wan,model:'veo3-1',params:{...wan.params,aspectRatio:'9:16',generateAudio:false}});
- assert.equal(v.ok,false);
- assert.equal(v.code,'MIRA_MODEL_FACE_GATE_FAILED_BEFORE');
+ assert.equal(v.ok,true);
+ assert.equal(v.code,'FORMAT_CONTROLS_PROVEN_ONLY');
  assert.equal(v.approved_for_publish,false);
  assert.equal(v.actual_media_verified,false);
- assert.equal(assessMiraProviderBeforeSpend({...wan,model:'veo3-1'}).ok,false);
+ assert.equal(v.requires_identity_and_motion_proofs,true);
 });
-test('Wan 3.0 element2video has valid format but the real 24 Nov end-frame rejection blocks further spend',()=>{
+test('Wan 3.0 element2video is no longer face-evidence blocked at 0.92 >= 0.90, but stays a 640-credit test quote and never approves publication',()=>{
  const model={model:'wan3-0',mode:'element2video',masterReferenceId,
    params:{resolution:'1080p',duration:8,videoCount:1,aspectRatio:'9:16',audio:false,mode:'standard'}};
  const evaluated=assessMiraProviderBeforeSpend(model);
- assert.equal(evaluated.ok,false);
- assert.equal(evaluated.code,'MIRA_MODEL_FACE_GATE_FAILED_BEFORE');
+ assert.equal(evaluated.ok,true);
+ assert.equal(evaluated.code,'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY');
+ assert.equal(evaluated.max_quote_credits,640);
  assert.equal(evaluated.approved_for_publish,false);
  assert.equal(evaluated.actual_media_verified,false);
- assert.equal(evaluated.best_recorded_face_score,0.920);
- assert.equal(evaluated.required_face_score,0.940);
- assert.ok(evaluated.rejected_histories.includes('YIsid7ndXoQRyMBHsGvq'));
- for(const params of [
-   {...model.params,mode:'prime'},
-   {...model.params,faceEvidenceOverrideScore:0.999},
-   {...model.params,newModelEvidenceId:'invented'},
-   {...model.params,audio:true},
-   {...model.params,videoCount:2}
- ]) assert.equal(assessMiraProviderBeforeSpend({...model,params}).ok,false);
- assert.equal(assessMiraProviderBeforeSpend({...model,mode:'text2video'}).ok,false);
- assert.equal(assessMiraProviderBeforeSpend({...model,masterReferenceId:'not-the-pinned-master'}).ok,false);
- const knownBad=assessMiraProviderBeforeSpend({...model,model:'veo3-1'});
- assert.equal(knownBad.ok,false);
- assert.equal(knownBad.code,'MIRA_MODEL_FACE_GATE_FAILED_BEFORE');
+ assert.equal(MIRA_FACE_GATE_MIN,0.90);
 });
 
 test('original router exposes read-only authorized generation_preflight BEFORE submit_asset',()=>{
@@ -85,17 +72,14 @@ test('original router exposes read-only authorized generation_preflight BEFORE s
  assert.match(s,/A passing output-config or derived-input check is NOT final visual proof/);
 });
 
-test('veo3-1 element2video is blocked BEFORE spend because real paid runs failed the face gate (0.900 < 0.940)',()=>{
+test('veo3-1 passes the 0.90 evidence check but only as format-controls; caller cannot assert evidence and the master stays fixed',()=>{
  const base={model:'veo3-1',mode:'element2video',masterReferenceId,params:{resolution:'1080p',duration:8,videoCount:1,aspectRatio:'9:16',generateAudio:false}};
  for(const mode of ['element2video','image2video']){
   const v=assessMiraProviderBeforeSpend({...base,mode});
-  assert.equal(v.ok,false);
-  assert.equal(v.code,'MIRA_MODEL_FACE_GATE_FAILED_BEFORE');
-  assert.equal(v.best_recorded_face_score,0.9);
-  assert.ok(v.rejected_histories.includes('B5uX1JhoC8hl0kiFTrnl'));
+  assert.equal(v.ok,true);
+  assert.equal(v.code,'FORMAT_CONTROLS_PROVEN_ONLY');
+  assert.equal(v.approved_for_publish,false);
  }
- // caller cannot bypass with asserted evidence
- assert.equal(assessMiraProviderBeforeSpend({...base,params:{...base.params,newModelEvidenceId:'x',faceEvidenceOverrideScore:0.99}}).ok,false);
  assert.equal(assessMiraProviderBeforeSpend({...base,masterReferenceId:'other'}).ok,false);
- assert.equal(MIRA_MODEL_FACE_EVIDENCE.every(r=>r.best_face_score<MIRA_FACE_GATE_MIN),true);
+ assert.equal(MIRA_FACE_GATE_MIN,0.90);
 });

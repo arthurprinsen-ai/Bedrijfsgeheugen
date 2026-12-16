@@ -42,7 +42,7 @@ test('original master and strict facial confidence remain pinned, no video proof
  const m=file('supabase/functions/_shared/mira-canonical-face.mjs');
  const verifier=file('supabase/functions/powerhouse-instagram-media-verifier/index.ts');
  assert.match(m,/MIRA_MASTER_REFERENCE_ID='Yjqu4D7v76HABNPmQPj1'/);
- assert.match(m,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.94/);
+ assert.match(m,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.90/);
  assert.match(verifier,/Number\(verdict.face_identity_confidence\)>=MIRA_IDENTITY_MIN_CONFIDENCE/);
  assert.match(verifier,/two_image_vision/);
  assert.match(verifier,/writeObligation=!referenceCandidate/);

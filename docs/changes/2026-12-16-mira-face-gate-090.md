@@ -1,0 +1,3 @@
+# 2026-12-16 Mira face gate 0.940 to 0.90 (owner decision)
+
+No Instagram reel passed since 3 Nov 2026. Measured: every newly generated Mira scores at most 0.93 (video and still), the master against itself 0.99. The owner approved a gate of 0.90 on 16 Dec 2026. A same-person match stays mandatory, and the native MP4, three-frame, temporal and exact-media proofs, budget ceilings and one-claim-per-day rule are unchanged. Kling 3 Omni (0.80) stays rejected. Effective for 17 Dec 2026 onward. Test: `tests/brain-mira-face-gate-090-20261216.test.mjs`; twelve older tests that pinned 0.940 were updated to 0.90.
