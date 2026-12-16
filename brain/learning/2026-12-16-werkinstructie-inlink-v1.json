@@ -1,0 +1,6 @@
+{
+  "fingerprint": "powerhouse|seo|werkinstructie-inlink|20261216-v1",
+  "root_cause": "The work instruction guide (119 impressions, position 86) had only 4 internal links, so it gets little internal authority.",
+  "prevention": "Pages that already show impressions get contextual internal links from related pages; every changed text node gets an English cache entry.",
+  "evaluation": { "historical_replay": "Link added in the knowledge-securing blog; test asserts the anchor and the three split translation entries. Measure position and impressions for blog/werkinstructie-voorbeeld on or after 2027-01-06." }
+}
