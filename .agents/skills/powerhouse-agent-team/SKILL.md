@@ -22,10 +22,10 @@ Scheduled jobs and edge functions in Supabase. This skill steers coding agents t
 | sales | prepared actions, sent only with approved recipient authority, and recorded replies | content, data_science_ml | content |
 | innovation | at most one small experiment proposal per week | learnings | engineering |
 | engineering | green, safe releases | innovation, cro | seo |
-| revenue | paid orders with evidence | registry only, no handoff contract yet | |
-| operations | recurring work that keeps running | registry only, no handoff contract yet | |
-| cfo | cash and margin truth | registry only, no handoff contract yet | |
-| customer | portal quality and acknowledged handoffs | registry only, no handoff contract yet | |
+| revenue | paid orders with evidence | registry only | cfo |
+| operations | recurring work that keeps running | registry only | engineering |
+| cfo | cash and margin truth | registry only | revenue |
+| customer | portal quality and acknowledged handoffs | registry only | sales |
 
 ## Before claiming an agent works
 1. `powerhouse_agent_team_health_v1`: does the job run? Heartbeat only.
