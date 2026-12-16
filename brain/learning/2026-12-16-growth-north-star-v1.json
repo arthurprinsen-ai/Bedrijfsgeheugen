@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|growth-north-star|20261216-v1",
+  "root_cause":"Growth agents worked from separate targets and raw counts: the revenue goal in the daily job was 1,000,000 EUR, the visitor target file had a November baseline, and sessions were not separated into human and automated, so agents optimised against numbers that did not describe real visitors.",
+  "prevention_rule":"All growth agents read config/growth-north-star-v1.json: one target, human-only metrics, provider totals instead of summed hidden-query rows, a declared data source list per role, and the experiment rule (hypothesis, metric, measure date, KEEP or ROLLBACK or NO_ACTION_EVIDENCE_INSUFFICIENT).",
+  "compiler":{"failure_class":"GOAL_AND_DATA_ALIGNMENT","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-growth-north-star-20261216.test.mjs"],"shadow":["tests/brain-growth-north-star-20261216.test.mjs"],"canary":["tests/brain-growth-north-star-20261216.test.mjs"]},
+  "evidence":{"search_console_90d":{"clicks":9,"impressions":787},"ga4_90d":{"sessions":153,"users":53,"key_events":0},"first_party_30d":{"sessions_non_robot_flag":4713,"sessions_2plus_pages":47},"ledger_rows_written":["windsor_searchconsole_90d","windsor_ga4_90d","first_party_human_baseline_30d","growth_north_star"],"known_gap":"revenue_goal job still computes against 1,000,000 EUR (migrations 20261019223000 and 20261112173000); changing it needs a migration with a lock PR"},
+  "terminal_success":false
+}
