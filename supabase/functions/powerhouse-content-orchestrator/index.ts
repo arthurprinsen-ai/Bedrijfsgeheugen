@@ -105,7 +105,7 @@ const executor_capabilities: Record<string, { executable: boolean; executor: str
 
 const DB_REF='adhjwmvyoixzjtmiroln';
 const DB_POOLER_HOST='aws-0-eu-central-1.pooler.supabase.com';
-const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings"]);
+const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings","powerhouse_mira_problem_signals_v1"]);
 const DIRECT_RPCS=new Set(["bg_geheim","powerhouse_materialize_source_backed_channel_candidates_v2","bg_social_lus_cyclus"]);
 const DB_JSON_COLUMNS=new Set([
  'bg_gezondheid.gegevens','brain_records.result','brain_records.provenance','brain_records.payload',
@@ -959,11 +959,13 @@ Deno.serve(async (req) => {
         let problemQuery=db
           .from('powerhouse_mira_problem_signals_v1')
           .select('signal_id,source_url,source_type,topic_key,title,excerpt,source_published_at,observed_at,total_score')
-          .eq('eligible',true)
-          .gte('observed_at',new Date(Date.now()-75*86400000).toISOString());
+          .eq('eligible',true);
+        // gte() on the direct client is scoped to the measurement snapshots; the 75 day window is applied below in code.
         if(pending.channel==='linkedin_company')problemQuery=problemQuery.in('topic_key',COMPANY_BUSINESS_PROBLEM_TOPICS);
-        const {data:problemSignals,error:problemSignalError}=await problemQuery
-          .order('total_score',{ascending:false}).limit(45);
+        const {data:problemSignalRows,error:problemSignalError}=await problemQuery
+          .order('total_score',{ascending:false}).limit(120);
+        const observedFloor=Date.now()-75*86400000;
+        const problemSignals=(problemSignalRows||[]).filter((r:any)=>Date.parse(clean(r.observed_at))>=observedFloor).slice(0,45);
         if(problemSignalError)throw new Error(problemSignalError.message);
         const seenTopics=new Set<string>();
         for(const item of problemSignals||[]){
