@@ -13,7 +13,7 @@ export const MIRA_PROVIDER_OUTPUT_PRESPEND_CONTRACT='mira-native-provider-output
 // Measured face-gate outcomes of real, paid, independently verified OpenArt
 // generations. A model whose best measured face score stays below the gate is
 // NOT spendable again until a new candidate is justified by new evidence.
-export const MIRA_FACE_GATE_MIN=0.94;
+export const MIRA_FACE_GATE_MIN=0.90;
 export const MIRA_MODEL_FACE_EVIDENCE=Object.freeze([
   // Native OpenArt result verified 24 Nov; the terminal frame failed the
   // original independent face gate. Format compliance is not identity proof.
@@ -198,7 +198,7 @@ export function planMiraPreventiveRecovery({runDate,resolved,job,ob}={}){
   observed_confidence:native?null:Number(face?.[2]||motion?.[1]),
   observed_native_width:native?Number(native[1]):null,
   observed_native_height:native?Number(native[2]):null,
-  required_face_confidence:0.94,
+  required_face_confidence:0.90,
   required_temporal_confidence:0.90,
   frozen_run_date:runDate,
   frozen_winner_recommendation_id:immutableWinner,

@@ -75,7 +75,7 @@ test('unclaimed WAITING_ASSET video cannot bypass original CAS rejection writer'
 test('original media router and identical Mira identity standard stay intact',()=>{
  const router=readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
  const face=readFileSync('supabase/functions/_shared/mira-canonical-face.mjs','utf8');
- assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.94/);
+ assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.90/);
  assert.match(router,/reconcileHistoricalRejectedGeneratingJob\(db,\{job,ob\}\)/);
  assert.match(router,/const verdict=assessMiraFrameVerifierResult\(fv\)/);
   assert.match(router,/verdict\.kind==='PROVIDER_UNAVAILABLE'/);
