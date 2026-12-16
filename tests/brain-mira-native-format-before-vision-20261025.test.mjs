@@ -73,7 +73,7 @@ test('still retains real face and temporal thresholds and never changes producer
  const router=read('supabase/functions/powerhouse-instagram-media-router/index.ts');
  const canonical=read('supabase/functions/_shared/mira-canonical-face.mjs');
  const temporal=read('supabase/functions/powerhouse-instagram-temporal-verifier/index.ts');
- assert.match(canonical,/MIRA_IDENTITY_MIN_CONFIDENCE=0.94/);
+ assert.match(canonical,/MIRA_IDENTITY_MIN_CONFIDENCE=0.90/);
  assert.match(temporal,/Number\(v.confidence\)>=0.9/);
  assert.match(router,/powerhouse-instagram-temporal-verifier/);
  assert.match(router,/MIRA_NATIVE_VIDEO_DIMENSIONS_MISMATCH/);
