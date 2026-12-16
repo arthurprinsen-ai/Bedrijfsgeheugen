@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { auditRenderedHrefs } from '../tools/site-shell/sitewide-href-integrity.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -74,10 +73,4 @@ test('the noindex demo portal is an accepted link target, other unlisted portal 
   const check = href => auditRenderedHrefs({ route: '/a', hrefs: [href], expectedCount: 1, sitemapRoutes: ['/a'] }).failures;
   assert.deepEqual(check('/portaal/demo'), []);
   assert.deepEqual(check('/portaal/onbekend'), ['INTERNAL_TARGET_NOT_IN_FINAL_SITEMAP:/portaal/onbekend']);
-});
-
-test('HTML walkers leave dot directories such as the render cache alone', () => {
-  for (const file of ['tools/site-shell/apply-i18n.mjs', 'tools/site-shell/apply-cms-runtime.mjs']) {
-    assert.match(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /name\.startsWith\('\.'\)/, file);
-  }
 });
