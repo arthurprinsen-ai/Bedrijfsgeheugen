@@ -3700,6 +3700,10 @@
     {
       "name": "personal_external_source_class_v1",
       "version": "20261216150000"
+    },
+    {
+      "name": "agent_handoff_coverage_v1",
+      "version": "20261216170000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",

@@ -20,3 +20,8 @@ test('revenue supply requires realised money and views stay private', () => {
   assert.match(sql, /from public\.powerhouse_sales_outcomes where revenue_eur > 0/);
   assert.doesNotMatch(sql, /\b(insert into|update public|delete from)\b/i);
 });
+
+test('migration lock row is recorded after provider readback', () => {
+  const lock = JSON.parse(readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  assert.ok(lock.applied.some((entry) => entry.version === '20261216170000'));
+});
