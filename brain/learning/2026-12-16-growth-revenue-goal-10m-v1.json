@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|growth-revenue-goal-10m|20261216-v1",
+  "root_cause":"The daily revenue_goal job computed gap and progress against 1,000,000 EUR while the recorded growth target is 10,000,000 EUR, so the ledger understated the distance to the goal.",
+  "prevention_rule":"The goal in the daily job must equal config/growth-north-star-v1.json targets.revenue_eur_12m; the test compares the latest migration with the config.",
+  "compiler":{"failure_class":"GOAL_AND_DATA_ALIGNMENT","scope":"BACKEND","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-growth-revenue-goal-10m-20261216.test.mjs"],"shadow":["tests/brain-growth-revenue-goal-10m-20261216.test.mjs"],"canary":["tests/brain-growth-revenue-goal-10m-20261216.test.mjs"]},
+  "evidence":{"production_function_goal_before":1000000,"migration":"20261216070000_growth_revenue_goal_10m_v1.sql","lock_pr":"separate reconciliation PR after production readback"},
+  "terminal_success":false
+}
