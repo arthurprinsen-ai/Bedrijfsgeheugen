@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|seo|afas-oci-split-and-twinfield-thin|20261216-v1",
+  "root_cause":"The AFAS cost article carried a full OCI paragraph, so two pages competed for the OCI queries; the Twinfield page did not answer the bank and webshop queries it was shown for.",
+  "prevention_rule":"One search intent has one owner page; other pages link to it with a short sentence. Answer observed queries with sourced facts.",
+  "compiler":{"failure_class":"SEO_INTENT_OWNERSHIP","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-afas-oci-twinfield-20261216.test.mjs"],"shadow":["tests/brain-seo-afas-oci-twinfield-20261216.test.mjs"],"canary":["tests/brain-seo-afas-oci-twinfield-20261216.test.mjs"]},
+  "evidence":{"search_console":"90 days to 2026-12-16: OCI queries split between /afas-koppeling and the cost article; Twinfield bank and webshop queries around position 90, 0 clicks","twinfield_banks":"https://www.wolterskluwer.com/nl-nl/solutions/twinfield-accounting/functies/bankkoppeling","twinfield_api":"https://developers.twinfield.com/documentation/getting-started/web-services-overview","review_date":"2027-01-13","metric":"Search Console position and clicks for the OCI and Twinfield queries"},
+  "terminal_success":false
+}
