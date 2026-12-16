@@ -1,0 +1,6 @@
+{
+  "fingerprint": "powerhouse|growth|north-star-visitors-per-month|20261216-v1",
+  "root_cause": "The visitor target was recorded as cumulative over 12 months on an assumption that was flagged as open; Arthur confirmed it is 100000 human visitors per month.",
+  "prevention": "Targets that rest on an interpretation carry that interpretation in the config and are corrected the moment the owner answers.",
+  "evaluation": { "historical_replay": "Config field renamed to human_visitors_per_month; test asserts monthly meaning and absence of the old cumulative key." }
+}
