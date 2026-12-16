@@ -81,6 +81,8 @@ console.log(JSON.stringify({contract:inventory.contract,covered,changed,inventor
 
 function walk(dir,out){
   for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+    // Dot directories hold build state such as the translation render cache.
+    if(e.name.startsWith('.'))continue;
     const p=path.join(dir,e.name);
     if(e.isDirectory())walk(p,out); else if(e.isFile()&&e.name.endsWith('.html'))out.push(p);
   }

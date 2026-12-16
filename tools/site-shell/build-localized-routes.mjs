@@ -25,7 +25,7 @@ const SEO_LOCALE_REVENUE_MAP_FILE = path.join(ROOT,'site','seo-locale-revenue-ma
 const STATIC_I18N_BUILD_CACHE_DIR = String(process.env.STATIC_I18N_BUILD_CACHE_DIR || '').trim()
   ? path.resolve(ROOT,String(process.env.STATIC_I18N_BUILD_CACHE_DIR).trim())
   : String(process.env.NETLIFY_CACHE_DIR || '').trim()
-    ? path.join(String(process.env.NETLIFY_CACHE_DIR).trim(),'bg-static-i18n-render-v1')
+    ? path.join(String(process.env.NETLIFY_CACHE_DIR).trim(),'bg-static-i18n-render-v2')
     : '';
 const STATIC_I18N_BUILD_CACHE_VERSION = 'bg-static-i18n-render-v1';
 
