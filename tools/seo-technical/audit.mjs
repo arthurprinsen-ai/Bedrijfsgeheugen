@@ -1,11 +1,11 @@
 // Full technical SEO audit of a deployed site (read-only).
-// Usage: node tools/seo-technical/audit.mjs [origin] [--json out.json]
-import { writeFile } from 'node:fs/promises';
+// Usage: node tools/seo-technical/audit.mjs [origin] [--json]
+// --json prints every issue as JSON to stdout instead of the summary.
 import { parsePage, auditPage, auditSite, isNoindex, siteContext } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf('--json');
-const jsonOut = jsonAt >= 0 ? args.splice(jsonAt, 2)[1] : '';
+const asJson = jsonAt >= 0 && args.splice(jsonAt, 1).length > 0;
 const ORIGIN = (args[0] || 'https://www.bedrijfsgeheugen.nl').replace(/\/$/, '');
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; BG-SEO-Audit/2.0)' };
 
@@ -108,11 +108,13 @@ else {
   });
 }
 
-const byRule = {};
-for (const issue of issues) (byRule[issue.rule] ||= []).push(issue);
-console.log(`pages: ${pages.size}, sitemap: ${urls.length}, targets: ${targets.size}, issues: ${issues.length}`);
-for (const [rule, list] of Object.entries(byRule).sort((a, b) => b[1].length - a[1].length)) {
-  console.log(`\n## ${rule}: ${list.length}`);
-  for (const i of list.slice(0, 6)) console.log(`  ${i.url.replace(ORIGIN, '') || '/'} ${i.detail}`);
+if (asJson) console.log(JSON.stringify(issues, null, 1));
+else {
+  const byRule = {};
+  for (const issue of issues) (byRule[issue.rule] ||= []).push(issue);
+  console.log(`pages: ${pages.size}, sitemap: ${urls.length}, targets: ${targets.size}, issues: ${issues.length}`);
+  for (const [rule, list] of Object.entries(byRule).sort((a, b) => b[1].length - a[1].length)) {
+    console.log(`\n## ${rule}: ${list.length}`);
+    for (const i of list.slice(0, 6)) console.log(`  ${i.url.replace(ORIGIN, '') || '/'} ${i.detail}`);
+  }
 }
-if (jsonOut) await writeFile(jsonOut, JSON.stringify(issues, null, 1));
