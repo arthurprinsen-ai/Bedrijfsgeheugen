@@ -29,6 +29,6 @@ test('skill carries all twelve agents, the goal and the outcome bar', () => {
 });
 
 test('migration lock row is recorded after provider readback', () => {
-  const lock = JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  const lock = JSON.parse(read('supabase/migration-history.lock.json'));
   assert.ok(lock.applied.some((entry) => entry.version === '20261216100000'));
 });
