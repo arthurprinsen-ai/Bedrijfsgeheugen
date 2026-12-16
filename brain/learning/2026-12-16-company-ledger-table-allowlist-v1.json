@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|content|company-ledger-table-not-allowlisted|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "ORCHESTRATOR_DIRECT_DB_TABLE_NOT_ALLOWLISTED",
+    "scope": "COMPANY_LINKEDIN_INPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse-content-orchestrator",
+  "root_cause": "The run diagnostics added in PR 6467 showed sources:0 and the function log showed DB_TABLE_REJECTED:powerhouse_mira_problem_signals_v1. The orchestrator direct SQL client only reads tables on DIRECT_TABLES and that table was never on it, so the problem-signal read has failed since PR 6453 and the model never received a single source. Eight earlier fixes changed the input the model would have received but not the failing read. The direct client also scopes gte() to the measurement snapshots.",
+  "prevention": "The table is added to the read-only DIRECT_TABLES list, the 75 day window is applied in code instead of gte(), and the read warning is no longer the only signal because the run diagnostics show sources:N.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-ledger-table-allowlist-20261216.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_0444_utc_sources_0": true,
+    "log_db_table_rejected": true,
+    "next_natural_run_verified": false
+  }
+}
