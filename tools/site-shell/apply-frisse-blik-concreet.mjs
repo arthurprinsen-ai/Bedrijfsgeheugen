@@ -10,6 +10,8 @@ const COPY = Object.freeze({
   nl: {
     title: 'Wat je krijgt, wat het kost en hoe lang het duurt',
     bookingLabel: 'Plan gratis adviesgesprek (30 min)',
+    scanLabel: 'Of start de gratis zelfscan (3 min)',
+    scanHref: '/zelfscan',
     lead: 'Je begint gratis en beslist pas daarna of je verder wilt. Nu niet kopen is ook een geldige uitkomst.',
     steps: [
       '<strong>Gratis zelfscan, 3 minuten online.</strong> Een eerste score, je grootste risico’s en drie concrete acties. <a href="/zelfscan">Start de zelfscan</a>',
@@ -22,6 +24,8 @@ const COPY = Object.freeze({
   en: {
     title: 'What you get, what it costs and how long it takes',
     bookingLabel: 'Book a free consultation (30 min)',
+    scanLabel: 'Or start the free self-scan (3 min)',
+    scanHref: '/en/zelfscan',
     lead: 'You start free and only then decide whether to continue. Not buying is a valid outcome too.',
     steps: [
       '<strong>Free self-scan, 3 minutes online.</strong> A first score, your biggest risks and three concrete actions. <a href="/en/zelfscan">Start the self-scan</a>',
@@ -37,7 +41,8 @@ function block(copy) {
   return '<div class="frisse-concreet" data-bg-frisse-concreet="v1" style="max-width:860px;margin:0 0 1.5rem">'
     + '<h2 style="margin:0 0 .5rem">' + copy.title + '</h2>'
     + '<p><a class="btn btn-primary" data-bg-conversion="adviesgesprek" href="' + BOOKING_URL + '">'
-    + copy.bookingLabel + '</a></p>'
+    + copy.bookingLabel + '</a> '
+    + '<a class="btn v18-btn-ghost" data-bg-conversion="zelfscan" href="' + copy.scanHref + '">' + copy.scanLabel + '</a></p>'
     + '<p>' + copy.lead + '</p>'
     + '<ol style="margin:.8rem 0 .8rem 1.2rem;padding:0;line-height:1.55">'
     + copy.steps.map(step => '<li style="margin:0 0 .5rem">' + step + '</li>').join('')
