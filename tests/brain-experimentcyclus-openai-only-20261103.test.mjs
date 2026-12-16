@@ -18,7 +18,7 @@ test('only specifically approved OpenAI provider and secret are accepted',()=>{
   assert.ok(match);
   const endpoint=new URL(match[1]);
   assert.equal(endpoint.origin,'https://api.openai.com');
-  assert.equal(endpoint.pathname,'/v1/chat/completions');
+  assert.equal(endpoint.pathname,'/v1/responses');
 });
 test('original named experiment schema is forced and parsed without client hallucinations',()=>{
   for(const key of ['voorstel', 'tool_choice:', 'parallel_tool_calls: false', 'message?.tool_calls',

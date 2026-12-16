@@ -312,3 +312,10 @@ entrypoint = "./functions/bg-bedrijfsnieuws/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/bg-native-content-generate/index.ts"
+
+# Existing weekly CRO owner; declared so protected-main deployment ships the source.
+# Preserve the currently deployed verify_jwt=false.
+[functions.bg-experimentcyclus]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/bg-experimentcyclus/index.ts"
