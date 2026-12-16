@@ -11,7 +11,9 @@ const NON_INDEXED_ROUTE = new Set([...PUBLIC_UTILITY_ROUTES,'/portal-v2','/klant
   // and deliberately noindex; they must not appear in the SEO sitemap.
   '/afsluiten','/en/afsluiten','/pakketadvies',
   // Exact localized login is a verified reachable noindex utility, not an SEO canonical.
-  '/en/inloggen']);
+  '/en/inloggen',
+  // Final destination of the /klantportaal?klant=demo redirect: a noindex app entry.
+  '/portaal/demo']);
 const NON_INDEXED_PREFIX = ['/api/','/.netlify/','/assets/','/fonts/','/images/','/img/','/portal-v2/'];
 const PUBLIC_ASSET = /\.(?:pdf|png|jpe?g|webp|gif|avif|svg|css|m?js|json|xml|txt|zip|ico|woff2?|ttf|eot|mp4|webm)$/i;
 

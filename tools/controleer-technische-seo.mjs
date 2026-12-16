@@ -115,6 +115,10 @@ export async function controleerTechnischeSeo() {
   }
 
   const routes = new Set(paginas.map(p => p.canonical));
+  // The AI model pages live in their own folders and are indexable link targets.
+  for (const patroon of ['*-ai-modellen/index.html', '*-vs-*/index.html']) {
+    for await (const pad of glob(patroon)) routes.add(verwachtCanonical(pad));
+  }
   for (const { pad, html } of paginas) {
     const body = bodyVan(html);
     const anchors = matches(body, /<a\b[^>]*href=(?:"([^"]*)"|'([^']*)')[^>]*>/gi);
