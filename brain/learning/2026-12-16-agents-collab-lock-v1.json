@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|health|agents-collab-lock|20261216-v1",
+  "root_cause":"Migrations 20261216080000 and 20261216081000 (PR #6483) changed the health function and the agent registry; the lock lines follow in a separate PR after production readback.",
+  "prevention_rule":"Lock lines are added only after schema_migrations, grants and the live definitions confirm the migrations.",
+  "compiler":{"failure_class":"MIGRATION_LOCK_PARITY","scope":"BACKEND","machine_enforceable":true,"repeat_count":2,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-agents-collab-lock-20261216.test.mjs"],"shadow":["tests/brain-agents-collab-lock-20261216.test.mjs"],"canary":["tests/brain-agents-collab-lock-20261216.test.mjs"]},
+  "evidence":{"production_readback_verified":true,"schema_migrations_latest":"20261216081000","anon_execute":false,"service_role_execute":true,"customer_owner_components":2},
+  "terminal_success":true
+}

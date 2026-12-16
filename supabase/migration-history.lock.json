@@ -3668,6 +3668,34 @@
     {
       "name": "bg_token_gated_generator_crons_v1",
       "version": "20261215150000"
+    },
+    {
+      "name": "growth_revenue_goal_10m_v1",
+      "version": "20261216070000"
+    },
+    {
+      "name": "bg_gezondheid_meten_null_start_time_last_v1",
+      "version": "20261216080000"
+    },
+    {
+      "name": "agent_registry_customer_owner_components_v1",
+      "version": "20261216081000"
+    },
+    {
+      "name": "forecast_resolution_observability_v1",
+      "version": "20261216090000"
+    },
+    {
+      "name": "agent_handoff_status_v1",
+      "version": "20261216100000"
+    },
+    {
+      "name": "agents_do_work_v1",
+      "version": "20261216130000"
+    },
+    {
+      "name": "cro_cycle_within_statement_timeout_v1",
+      "version": "20261216140000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",

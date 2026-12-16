@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|agents|handoff-contract-without-observation|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {"failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK", "scope": "AGENT_TEAM", "machine_enforceable": true, "security_sensitive": false},
+  "owner": "powerhouse_agent_handoff_status_v1",
+  "root_cause": "Agent health read job heartbeats only and the handoff contract had no readback, so agents looked healthy while handoffs were empty or weeks old.",
+  "prevention": "Judge agents on heartbeat, handoff supply and primary metric separately; a green cron is never outcome evidence.",
+  "evaluation": {"historical_replay": ["tests/brain-agent-handoff-status-20261216.test.mjs"]},
+  "evidence": {"contract_edges": 17, "production_readback_verified": true}
+}

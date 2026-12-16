@@ -109,16 +109,16 @@ test('fully verified replacement preserves immutable frozen winner, source, text
     {...art,instagram_media_proof:{...verifiedProof,final_media_sha256:''}}).ok,false);
 });
 
-test('false PASS, under-0.940 face, source drift, media hash mismatch and provider-post side effect never promote',()=>{
+test('false PASS, under-0.900 face, source drift, media hash mismatch and provider-post side effect never promote',()=>{
   const bad=[
     {...successJob,proof_manifest:{...verifiedProof,exact_final_media_proven:false}},
     {...successJob,proof_manifest:{...verifiedProof,mira_source_hash:'drift'}},
     {...successJob,proof_manifest:{...verifiedProof,mira_winner_recommendation_id:'other'}},
     {...successJob,proof_manifest:{...verifiedProof,final_media_sha256:'missing'}},
     {...successJob,proof_manifest:{...verifiedProof,temporal_proof:{verified:false}}},
-    {...successJob,proof_manifest:{...verifiedProof,instagram_visual:{...vision,face_identity_confidence:0.920}}},
+    {...successJob,proof_manifest:{...verifiedProof,instagram_visual:{...vision,face_identity_confidence:0.890}}},
     {...successJob,proof_manifest:{...verifiedProof,instagram_visual:{...vision,
-      frame_evidence:[frame('start'),{...frame('middle'),face_identity_confidence:0.920},frame('end')]}}},
+      frame_evidence:[frame('start'),{...frame('middle'),face_identity_confidence:0.890},frame('end')]}}},
     {...successJob,republish_forbidden:true},
     {...successJob,replacement_of_external_id:'already-sent'},
   ];

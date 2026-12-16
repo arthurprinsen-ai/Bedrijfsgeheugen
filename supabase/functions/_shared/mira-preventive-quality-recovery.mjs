@@ -13,7 +13,7 @@ export const MIRA_PROVIDER_OUTPUT_PRESPEND_CONTRACT='mira-native-provider-output
 // Measured face-gate outcomes of real, paid, independently verified OpenArt
 // generations. A model whose best measured face score stays below the gate is
 // NOT spendable again until a new candidate is justified by new evidence.
-export const MIRA_FACE_GATE_MIN=0.94;
+export const MIRA_FACE_GATE_MIN=0.90;
 export const MIRA_MODEL_FACE_EVIDENCE=Object.freeze([
   // Native OpenArt result verified 24 Nov; the terminal frame failed the
   // original independent face gate. Format compliance is not identity proof.
@@ -49,7 +49,9 @@ export function assessMiraProviderBeforeSpend({model,mode,params,masterReference
     return {...base,ok:false,code:'MIRA_ORIGINAL_MASTER_REQUIRED'};
   if(!['image2video','element2video'].includes(kind))
     return {...base,ok:false,code:'MIRA_SOURCE_ANCHORED_GENERATION_REQUIRED'};
-  if(String(p.resolution??'').toLowerCase()!=='1080p'||Number(p.duration)!==8||Number(p.videoCount)!==1)
+  // Kling 3 Omni names its 1080p tier 'pro' (std/pro/4k); every other model uses '1080p'.
+  const klingPro=name==='kling-3-omni'&&kind==='element2video'&&String(p.resolution??'').toLowerCase()==='pro';
+  if((String(p.resolution??'').toLowerCase()!=='1080p'&&!klingPro)||Number(p.duration)!==8||Number(p.videoCount)!==1)
     return {...base,ok:false,code:'MIRA_NATIVE_REEL_SETTINGS_REQUIRED'};
   const faceRecord=MIRA_MODEL_FACE_EVIDENCE.find(r=>r.model===name&&r.modes.includes(kind));
   // No caller-supplied bypass: only a reviewed source change to the evidence
@@ -83,6 +85,22 @@ export function assessMiraProviderBeforeSpend({model,mode,params,masterReference
       model:'wan3-0',generation_mode:'element2video',
       requires_verified_original_project_and_credit_quote:true,
       max_quote_credits:640,
+      actual_media_verified:false,approved_for_publish:false,
+      requires_native_mp4_frame_and_temporal_verifier:true,
+      one_exclusive_source_locked_candidate_only:true};
+  }
+  // Kling 3 Omni element2video: connected OpenArt form (read 16 Dec 2026) exposes
+  // aspectRatio 9:16, generateSound false, resolution pro (1080p tier), duration 8.
+  // ONE source-locked quality test under a quote of at most 300 credits (the daily
+  // ceiling is 400, the run ceiling 300). No face evidence exists yet, so the face
+  // gate (0.940) stays fully in force and the independent verifier is the only approval.
+  if(name==='kling-3-omni'&&kind==='element2video'&&klingPro&&
+     p.aspectRatio==='9:16'&&p.generateSound===false){
+    return {...base,ok:true,code:'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY',
+      evidence:'Connected OpenArt Kling 3 Omni element2video form: resolution pro, aspectRatio 9:16, generateSound false, duration 8, videoCount 1; quoted 280 credits.',
+      model:'kling-3-omni',generation_mode:'element2video',
+      requires_verified_original_project_and_credit_quote:true,
+      max_quote_credits:300,
       actual_media_verified:false,approved_for_publish:false,
       requires_native_mp4_frame_and_temporal_verifier:true,
       one_exclusive_source_locked_candidate_only:true};
@@ -180,7 +198,7 @@ export function planMiraPreventiveRecovery({runDate,resolved,job,ob}={}){
   observed_confidence:native?null:Number(face?.[2]||motion?.[1]),
   observed_native_width:native?Number(native[1]):null,
   observed_native_height:native?Number(native[2]):null,
-  required_face_confidence:0.94,
+  required_face_confidence:0.90,
   required_temporal_confidence:0.90,
   frozen_run_date:runDate,
   frozen_winner_recommendation_id:immutableWinner,

@@ -38,7 +38,7 @@ test('radar uses only the owner-approved OpenAI provider and no Anthropic billin
   assert.ok(providerCall, 'native radar provider call must exist');
   const providerEndpoint = new URL(providerCall[1]);
   assert.equal(providerEndpoint.origin, 'https://api.openai.com');
-  assert.equal(providerEndpoint.pathname, '/v1/chat/completions');
+  assert.equal(providerEndpoint.pathname, '/v1/responses');
   assert.ok(!radar.includes('ANTHROPIC_API_KEY'));
   assert.match(radar,/await geheim\('OPENAI_API_KEY'\)/);
 });

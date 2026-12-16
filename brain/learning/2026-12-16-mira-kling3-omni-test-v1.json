@@ -1,0 +1,28 @@
+{
+  "fingerprint": "powerhouse|mira|no-model-passes-face-gate-before-spend|20261216-v1",
+  "root_cause": "Both models the pre-spend gate allowed (Veo 3.1 at 0.90 and Wan 3.0 at 0.92) were recorded below the 0.940 face gate, and no other model had a control branch, so no Mira reel could be generated for weeks.",
+  "prevention_rule": "When every allowed model is recorded below the face gate, add exactly one new candidate model as a single test under the ceiling; never lower the face gate or the budget ceiling.",
+  "compiler": {
+    "failure_class": "NO_ELIGIBLE_MEDIA_PROVIDER",
+    "scope": "BACKEND",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-kling3-omni-test-20261216.test.mjs"],
+    "shadow": ["tests/brain-mira-kling3-omni-test-20261216.test.mjs"],
+    "canary": ["tests/brain-mira-kling3-omni-test-20261216.test.mjs"]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "veo3_1_best_face_score": 0.9,
+    "wan3_0_best_face_score": 0.92,
+    "face_gate_min": 0.94,
+    "instagram_live_posts_since_3_oct": 0,
+    "kling_3_omni_quote_credits": 280
+  },
+  "date": "2026-12-16",
+  "maturity": "OBSERVED",
+  "owner": "powerhouse-instagram-media-router"
+}

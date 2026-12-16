@@ -105,7 +105,7 @@ const executor_capabilities: Record<string, { executable: boolean; executor: str
 
 const DB_REF='adhjwmvyoixzjtmiroln';
 const DB_POOLER_HOST='aws-0-eu-central-1.pooler.supabase.com';
-const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings","powerhouse_mira_problem_signals_v1"]);
+const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings","powerhouse_mira_problem_signals_v1","powerhouse_post_model_next_test_v1"]);
 const DIRECT_RPCS=new Set(["bg_geheim","powerhouse_materialize_source_backed_channel_candidates_v2","bg_social_lus_cyclus"]);
 const DB_JSON_COLUMNS=new Set([
  'bg_gezondheid.gegevens','brain_records.result','brain_records.provenance','brain_records.payload',
@@ -905,6 +905,17 @@ Deno.serve(async (req) => {
         verifiedBrandLearnings=selectVerifiedBrandLearnings(pastLearnings||[],{now:new Date(),max:3});
       }
     }
+    // Data science model output: which post feature to test next. EXPLORE means the
+    // backtest does not beat the channel baseline yet, so it is a test, never a proven rule.
+    let postPerformanceModel:any=null;
+    if(['linkedin_company','instagram_company'].includes(pending.channel)){
+      const {data:nextTests,error:modelError}=await db.from('powerhouse_post_model_next_test_v1')
+        .select('channel_kind,feature,value,posts,lift_pct,score,mode')
+        .eq('channel_kind',pending.channel==='instagram_company'?'instagram':'linkedin_company')
+        .order('score',{ascending:false}).limit(3);
+      if(modelError) console.warn('POST_MODEL_READ_UNAVAILABLE',clean(modelError.message).slice(0,120));
+      else if(nextTests?.length) postPerformanceModel={mode:nextTests[0].mode,instruction:'Apply at most one of these as this post variation, only when it fits the source facts and active rules. Never mention the model.',tests:nextTests};
+    }
     // Next-day creative decisions consume fresh, comparable OWNED brand provider metrics only.
     // Lack of permission/snapshots is an explicit evidence gap, never an invented winner.
     let measuredNextPostTest:any={state:'NOT_APPLICABLE',mode:'READ_ONLY_DECISION_CONTEXT'};
@@ -1196,10 +1207,10 @@ Deno.serve(async (req) => {
     if(resolvedMira?.kind==='approved_frozen_library_mapping')resolvedMira=bindMiraGrowthExperiment(resolvedMira,{runDate,measured:measuredNextPostTest,creative:creativeExploration});
     const miraContext=resolvedMira?miraResolvedEvidence(resolvedMira):null;
     const artifactInput={channel:pending.channel,linkedin_document_copy_repair:linkedinDocumentRepair?{failure_code:linkedinDocumentRepair.claim.failure_code,rejected_body:linkedinDocumentRepair.rejected_body,source_id:linkedinDocumentRepair.claim.source_id,source_revision:linkedinDocumentRepair.claim.source_revision}:null,linkedin_text_editorial_brief:textEditorialBrief,original_editorial_strategy:originalEditorialBrief,...(companyChecklist?{company_checklist:{title:companyChecklist.title,questions:companyChecklist.questions}}:{}),editorial_quality_review:pending.channel==='blog'?pending.delivery_evidence?.blog_quality_repair?.quality_review||null:null,brief:companyBrief||recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,recommendation:companyRecommendationView,mira_entrepreneur_context:miraContext?{...miraContext,canonical_mira_reference_id:MIRA_MASTER_REFERENCE_ID,canonical_mira_reference_url:MIRA_MASTER_REFERENCE_URL}:null,
-      editorial_council:editorialCouncil,commercial_feedback:commercialFeedback,verified_brand_content_learnings:verifiedBrandLearnings,measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,tracking_url:companyTrackingUrl,recent_company_posts:pending.channel==='linkedin_company'?recentCompanyPosts.map(x=>x.slice(0,850)).slice(0,15):null,recent_personal_post_patterns:pending.channel==='linkedin_personal'?recentPersonalPosts.map(x=>({opening:x.slice(0,180),ending:x.slice(-180)})).slice(0,12):null,verified_personal_source:pending.channel==='linkedin_personal'?personalSource:null,entrepreneur_problem_sources:problemContextChannel?personalEntrepreneurProblemSources:null,entrepreneur_problem_context_status:problemContextChannel?(personalEntrepreneurProblemSources.length?'SOURCE_CONTEXT_ONLY':'NO_VALID_EXTERNAL_CONTEXT'):null,instagram_media_proof:pending.channel==='instagram_company'?instagramProof:null,active_rules:rules};
+      editorial_council:editorialCouncil,commercial_feedback:commercialFeedback,verified_brand_content_learnings:verifiedBrandLearnings,post_performance_model:postPerformanceModel,measured_next_post_test:measuredNextPostTest,editorial_exploration:creativeExploration,editorial_experiment_owner:editorialExperiment.owner,linkedin_loop:linkedinLoop,tracking_url:companyTrackingUrl,recent_company_posts:pending.channel==='linkedin_company'?recentCompanyPosts.map(x=>x.slice(0,850)).slice(0,15):null,recent_personal_post_patterns:pending.channel==='linkedin_personal'?recentPersonalPosts.map(x=>({opening:x.slice(0,180),ending:x.slice(-180)})).slice(0,12):null,verified_personal_source:pending.channel==='linkedin_personal'?personalSource:null,entrepreneur_problem_sources:problemContextChannel?personalEntrepreneurProblemSources:null,entrepreneur_problem_context_status:problemContextChannel?(personalEntrepreneurProblemSources.length?'SOURCE_CONTEXT_ONLY':'NO_VALID_EXTERNAL_CONTEXT'):null,instagram_media_proof:pending.channel==='instagram_company'?instagramProof:null,active_rules:rules};
     if(pending.channel==='linkedin_personal'){
       // Prevent commercial and brand intelligence from contaminating a verified life story.
-      for(const field of ['commercial_feedback','verified_brand_content_learnings','measured_next_post_test','linkedin_loop','tracking_url','recent_company_posts','editorial_council','editorial_exploration','editorial_experiment_owner'])
+      for(const field of ['post_performance_model','commercial_feedback','verified_brand_content_learnings','measured_next_post_test','linkedin_loop','tracking_url','recent_company_posts','editorial_council','editorial_exploration','editorial_experiment_owner'])
         (artifactInput as any)[field]=null;
     }
     let artifact:any;
@@ -1358,7 +1369,7 @@ Deno.serve(async (req) => {
 
     stage = 'write-artifact';
     const artifactPayload={run_date:runDate,channel:pending.channel,artifact_type:artifactType,title:clean(artifact.title),body:bodyText,cta:clean(artifact.cta),
-      content_brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,generation_evidence:{commercial_feedback:commercialFeedback,original_editorial_strategy:originalEditorialDecision?{...originalEditorialDecision,receipt_state:originalEditorialBrief?'DRAFT_CONTEXT_ONLY':'NO_NEW_EDITORIAL_SELECTION',draft_body_sha256:await digest(bodyText),learningApplied:false,authorizesPublication:false}:null,commercial_feedback_use:resolvedMira?.growth_experiment?'SINGLE_FROZEN_CAPTION_HYPOTHESIS_APPLIED':generationProvider==='approved-frozen-source'?'AVAILABLE_NOT_CONSUMED_BY_FROZEN_ARTIFACT':'MODEL_INPUT_CONTEXT_ONLY',model:generationModel,provider:generationProvider,primary_model:gov.model_id,fallback_reason:fallbackReason,orchestrator:VERSION,hook_type:clean(artifact.hook_type),focus_keyword:clean(artifact.focus_keyword),meta_description:clean(artifact.meta_description),
+      content_brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,generation_evidence:{commercial_feedback:commercialFeedback,post_performance_model:postPerformanceModel,original_editorial_strategy:originalEditorialDecision?{...originalEditorialDecision,receipt_state:originalEditorialBrief?'DRAFT_CONTEXT_ONLY':'NO_NEW_EDITORIAL_SELECTION',draft_body_sha256:await digest(bodyText),learningApplied:false,authorizesPublication:false}:null,commercial_feedback_use:resolvedMira?.growth_experiment?'SINGLE_FROZEN_CAPTION_HYPOTHESIS_APPLIED':generationProvider==='approved-frozen-source'?'AVAILABLE_NOT_CONSUMED_BY_FROZEN_ARTIFACT':'MODEL_INPUT_CONTEXT_ONLY',model:generationModel,provider:generationProvider,primary_model:gov.model_id,fallback_reason:fallbackReason,orchestrator:VERSION,hook_type:clean(artifact.hook_type),focus_keyword:clean(artifact.focus_keyword),meta_description:clean(artifact.meta_description),
       daily_text_structure_draft:dailyTextStructure?.key||null,
       linkedin_text_editorial_brief_draft:textEditorialBrief,
       ...(companyImageForPreparation?{linkedin_image_preparation_intent:companyImageForPreparation}:{}),
@@ -1386,6 +1397,7 @@ Deno.serve(async (req) => {
       const aw=await db.from('powerhouse_content_artifacts').upsert(artifactPayload);if(aw.error)throw new Error('ARTIFACT_WRITE_FAILED');
       const dw=await db.from('powerhouse_channel_decisions').update(decisionPayload).eq('run_date',runDate).eq('channel',pending.channel).eq('state','decided');if(dw.error)throw new Error('DECISION_STATE_WRITE_FAILED');
     }
+    try { await db.from('bg_gezondheid').insert({gemeten_op:new Date().toISOString(),onderdeel:'powerhouse-content-orchestrator',soort:'edge-function',status:'ok',detail:`artifact-generated:${pending.channel}`.slice(0,400),gegevens:{runDate,version:VERSION,channel:pending.channel}}); } catch (healthError) { console.error('ORCHESTRATOR_OK_HEALTH_WRITE_FAILED',clean((healthError as Error)?.message||healthError).slice(0,160)); }
     return json({ok:true,runDate,generated:true,channel:pending.channel,title:artifact.title,executor_capabilities,personal_truth_verified:pending.channel==='linkedin_personal'?true:null});
   } catch (error) {
     const message = String((error as Error)?.message||error).slice(0,500);
