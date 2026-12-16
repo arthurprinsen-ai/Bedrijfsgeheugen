@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|migration-lock|external-source-class|readback|v1",
+  "date": "2026-12-16",
+  "compiler": {"failure_class": "migration_without_lock_row_blocks_lock_parity"},
+  "root_cause": "Migration 20261216150000 reached production through PR #6506 and needs its lock row in a separate reconciliation PR after production readback.",
+  "prevention_rule": "Add the lock row only after reading back the migration version and the function body in production; never in the same PR as the migration.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-external-source-class-20261216.test.mjs"]},
+  "evidence": {"readback": "schema_migrations has 20261216150000; v2 materializer contains is_verified_external_source"}
+}
