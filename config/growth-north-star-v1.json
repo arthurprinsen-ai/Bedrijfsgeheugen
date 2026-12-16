@@ -1,0 +1,240 @@
+{
+  "version": "growth-north-star-v1",
+  "set_on": "2026-12-16",
+  "set_by": "Arthur",
+  "applies_to": "all growth agents",
+  "targets": {
+    "human_visitors_12m": 100000,
+    "revenue_eur_12m": 10000000,
+    "deadline": "2027-12-16",
+    "interpretation": "human_visitors_12m counts cumulative human visitors (no robots, no internal traffic) over the 12 months; if Arthur means 100000 per month, update this field first.",
+    "status": "UNPROVEN_TARGET",
+    "note": "A target, not a forecast. Nothing may be reported as achieved without provider or database readback."
+  },
+  "baseline_2026_12_16": {
+    "search_console_90d": {
+      "clicks": 9,
+      "impressions": 787,
+      "branded_clicks_in_query_rows": 2,
+      "note": "Totals come from the provider without dimensions; query-level rows hide anonymized queries and show only 2 clicks, so never sum query rows as the total",
+      "typical_position_range": [
+        50,
+        100
+      ]
+    },
+    "first_party_human_sessions_30d": "tens to a few hundred (4713 non-robot-flag sessions, 4666 single-page, 47 with 2+ pages)",
+    "linkedin_sessions_on_frisse_blik_45d": 16,
+    "form_submits_30d": 0,
+    "ga4_note": "GA4 only receives data after cookie consent and therefore understates visitors; first-party bg_interacties is the human baseline once the webdriver guard (meting.js v6) has run for a full week",
+    "ga4_90d": {
+      "sessions": 153,
+      "users": 53,
+      "new_users": 50,
+      "key_events": 0,
+      "note": "consent-gated, understates visitors"
+    }
+  },
+  "metrics": {
+    "primary": "qualified_human_visits_7d_avg",
+    "definition": "human sessions (is_robot=false, webdriver excluded) with 2+ pages or scroll>=50 or a conversion click, 7-day average, excluding brand queries and internal traffic",
+    "supporting": [
+      "search_console_clicks",
+      "non_brand_impressions",
+      "cta_clicks_per_human_session",
+      "zelfscan_starts",
+      "gesprekken_geboekt",
+      "qualified_leads",
+      "won_orders",
+      "revenue_eur"
+    ]
+  },
+  "data_sources": [
+    {
+      "key": "first_party_interactions",
+      "store": "public.bg_interacties",
+      "owner": "meting.js + bg-interactie",
+      "refresh": "continuous"
+    },
+    {
+      "key": "growth_daily_ledger",
+      "store": "public.powerhouse_growth_source_daily_v1",
+      "owner": "growth source daily job",
+      "refresh": "daily",
+      "note": "per source_key; windsor_* snapshot rows hold provider totals"
+    },
+    {
+      "key": "page_cro_daily",
+      "store": "public.growth_page_daily",
+      "owner": "growth page job",
+      "refresh": "daily"
+    },
+    {
+      "key": "search_console",
+      "provider": "Windsor.ai searchconsole",
+      "refresh": "daily",
+      "stored_as": "powerhouse_growth_source_daily_v1.windsor_searchconsole_90d"
+    },
+    {
+      "key": "ga4",
+      "provider": "Windsor.ai googleanalytics4",
+      "refresh": "daily",
+      "stored_as": "powerhouse_growth_source_daily_v1.windsor_ga4_90d"
+    },
+    {
+      "key": "seo_keywords",
+      "store": "public.bg_zoekwoordkansen + public.powerhouse_seo_keyword_intelligence_v1",
+      "provider": "DataForSEO",
+      "refresh": "weekly"
+    },
+    {
+      "key": "posts_social",
+      "store": "public.social_posts + public.bg_post_kenmerken + public.bg_buffer_sync",
+      "provider": "Buffer",
+      "refresh": "hourly"
+    },
+    {
+      "key": "linkedin_company",
+      "store": "public.powerhouse_linkedin_company_growth_daily_v1",
+      "provider": "LinkedIn organic via Windsor.ai",
+      "refresh": "daily"
+    },
+    {
+      "key": "external_intelligence",
+      "store": "public.powerhouse_evidence_source_observations",
+      "provider": "Tavily",
+      "refresh": "daily",
+      "status": "provider connection must be verified before use"
+    },
+    {
+      "key": "learning",
+      "store": "public.revenue_learnings + public.social_learnings + public.powerhouse_sales_learnings",
+      "refresh": "per experiment"
+    }
+  ],
+  "keyword_clusters_priority": [
+    {
+      "cluster": "afas-koppeling",
+      "pages": [
+        "/afas-koppeling",
+        "/blog/wat-kost-een-afas-koppeling/",
+        "/blog/afas-exact-koppelen/"
+      ],
+      "evidence": "afas oci koppelingen 65 impressions, afas webshop koppeling 55, positions 52-97"
+    },
+    {
+      "cluster": "werkinstructie",
+      "pages": [
+        "/blog/werkinstructie-voorbeeld/"
+      ],
+      "evidence": "werkinstructie maken 28, werkinstructie 25, voorbeeld procesbeschrijving 23, positions 60-95, werkinstructie template position 15"
+    },
+    {
+      "cluster": "twinfield-koppeling",
+      "pages": [
+        "/twinfield-koppeling"
+      ],
+      "evidence": "positions 85-100 across 20+ queries"
+    }
+  ],
+  "agents": [
+    {
+      "role": "seo_technical",
+      "reads": [
+        "search_console",
+        "seo_keywords",
+        "growth_daily_ledger"
+      ],
+      "owns": "indexing, titles, schema, internal links, crawl audit",
+      "daily_output": "1-3 verified fixes"
+    },
+    {
+      "role": "seo_content",
+      "reads": [
+        "search_console",
+        "seo_keywords",
+        "keyword_clusters_priority"
+      ],
+      "owns": "depth and FAQ per priority cluster, one keyword one page",
+      "daily_output": "one improved or new section per cluster per week"
+    },
+    {
+      "role": "content",
+      "reads": [
+        "posts_social",
+        "search_console",
+        "learning"
+      ],
+      "owns": "blogs and posts built from winning topics",
+      "daily_output": "posts derived from measured winners"
+    },
+    {
+      "role": "online_marketing",
+      "reads": [
+        "posts_social",
+        "linkedin_company",
+        "first_party_interactions"
+      ],
+      "owns": "distribution, UTM links in first comment, channel mix",
+      "daily_output": "distribution plan with UTM per post"
+    },
+    {
+      "role": "marketing",
+      "reads": [
+        "linkedin_company",
+        "posts_social",
+        "external_intelligence"
+      ],
+      "owns": "positioning, offers, lead magnets",
+      "daily_output": "one offer or hook experiment"
+    },
+    {
+      "role": "cro",
+      "reads": [
+        "first_party_interactions",
+        "page_cro_daily",
+        "ga4"
+      ],
+      "owns": "CTA paths and forms on pages with human sessions",
+      "daily_output": "max 3 reversible changes with a measurement date"
+    },
+    {
+      "role": "sales",
+      "reads": [
+        "page_cro_daily",
+        "learning",
+        "linkedin_company"
+      ],
+      "owns": "lead follow-up, scan and call conversion, outcomes",
+      "daily_output": "outcomes recorded in growth_outcomes"
+    },
+    {
+      "role": "data_science_ml",
+      "reads": [
+        "growth_daily_ledger",
+        "first_party_interactions",
+        "learning"
+      ],
+      "owns": "clean human baseline, attribution, experiment evaluation, forecasts with intervals",
+      "daily_output": "decision per experiment: KEEP, ROLLBACK or NO_ACTION_EVIDENCE_INSUFFICIENT"
+    },
+    {
+      "role": "innovation",
+      "reads": [
+        "external_intelligence",
+        "learning",
+        "seo_keywords"
+      ],
+      "owns": "new plays and channels, proposed as experiments",
+      "daily_output": "at most one new experiment proposal per week"
+    }
+  ],
+  "rules": [
+    "Every change is an experiment: hypothesis, metric, change, measure date at least 14 days out, decision KEEP, ROLLBACK or NO_ACTION_EVIDENCE_INSUFFICIENT.",
+    "Maximum 3 site changes per day across all agents.",
+    "Report on human traffic only; raw session counts are never the baseline.",
+    "Revenue and visitors are claimed only with database or provider readback.",
+    "One keyword, one canonical page; new keywords only after Arthur approves.",
+    "Site HTML changes go through generators in tools/; never edit generated HTML.",
+    "The sitewide primary CTA (booking a free consultation) changes only on an explicit decision."
+  ]
+}
