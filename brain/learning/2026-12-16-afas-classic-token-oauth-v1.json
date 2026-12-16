@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|seo|afas-classic-token-oauth|20261216-v1",
+  "root_cause":"The AFAS landing page ranks for no query that SMBs with an existing AFAS integration ask in 2026-27, while AFAS itself announced that classic-token app connectors stop working after 31 August 2027. The page had no section on that deadline, so the strongest time-bound search intent in the AFAS cluster was not answered.",
+  "prevention_rule":"Content on a dated provider change quotes the provider page and date, notes where provider pages differ, and carries FAQ text and FAQPage structured data that are identical.",
+  "compiler":{"failure_class":"SEARCH_INTENT_GAP","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-afas-classic-token-oauth-20261216.test.mjs"],"shadow":["tests/brain-afas-classic-token-oauth-20261216.test.mjs"],"canary":["tests/brain-afas-classic-token-oauth-20261216.test.mjs"]},
+  "evidence":{"tavily_scan":"powerhouse_growth_source_daily_v1 source_key tavily_cluster_scan_20261216","afas_sources":["https://klant.afas.nl/thema/oauth","https://help.afas.nl/help/NL/SE/142499.htm"],"experiment":{"hypothesis":"A dated, sourced AFAS OAuth section raises Search Console impressions and clicks for AFAS classic token and OAuth queries on /afas-koppeling","metric":"search_console impressions and clicks for /afas-koppeling, human sessions on the page","measure_after":"2027-01-06","decision_options":["KEEP","ROLLBACK","NO_ACTION_EVIDENCE_INSUFFICIENT"]}},
+  "terminal_success":false
+}
