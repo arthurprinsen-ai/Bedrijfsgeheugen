@@ -64,6 +64,8 @@
     if (NON_PAGE_PREFIXES.some(prefix => lowerPath.startsWith(prefix))) return raw;
     const stripped = url.pathname.replace(/^\/(nl|en)(?=\/|$)/i,'') || '/';
     if (stripped.startsWith('/portal') || stripped.startsWith('/klantportaal')) return raw;
+    // /portaal/* is the signed-in app and has no /en/ twin. /portaal-demo does.
+    if (stripped === '/portaal' || stripped.startsWith('/portaal/')) return raw;
     // These eight standalone model pages have no EN counterpart; keep their
     // original Dutch canonical target in internal content links.
     const strippedKey = normalizeRouteKey(stripped);
