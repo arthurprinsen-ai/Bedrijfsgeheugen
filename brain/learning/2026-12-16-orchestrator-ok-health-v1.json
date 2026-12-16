@@ -1,0 +1,8 @@
+{
+  "fingerprint":"powerhouse|content|orchestrator-only-writes-failure-health|20261216-v1",
+  "root_cause":"The content orchestrator wrote a health row only on failure, so after any failed run the content agent stayed red even when later runs succeeded.",
+  "prevention_rule":"A component that writes failure health rows must also write an ok row on success, otherwise its last known state is always a failure.",
+  "compiler":{"failure_class":"HEALTH_SIGNAL_ASYMMETRY","scope":"BACKEND","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-orchestrator-ok-health-20261216.test.mjs"],"shadow":["tests/brain-orchestrator-ok-health-20261216.test.mjs"],"canary":["tests/brain-orchestrator-ok-health-20261216.test.mjs"]},
+  "terminal_success":false
+}
