@@ -359,10 +359,13 @@ export const ONDERZOEK = Object.freeze([
  },
  {
   "dim": "sturing",
-  "t": "Uitgaven verdubbelen, rendement niet",
-  "cijfer": "1,7% van de omzet",
-  "bev": "Bedrijven begroten in 2026 gemiddeld 1,7% van hun omzet voor AI, meer dan het dubbele van vorig jaar. Slechts een kleine groep meldt substantieel rendement.",
-  "bron": "BCG AI Radar · Forbes Research",
+  "t": "AI-uitgaven verdubbelen, waarde komt op gang",
+  "cijfer": "3,3% van de omzet",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
+  "voorbehoud": "Peiling onder bestuurders en senior leiders, geen mkb-cijfer.",
+  "bev": "De AI-uitgaven stegen van circa 1,7% van de omzet eind 2025 naar 3,3% nu. Bijna de helft van de bedrijven haalt volgens BCG inmiddels wezenlijke waarde uit AI (1.330 bestuurders en senior leiders).",
+  "bron": "BCG, persbericht 30 september 2026",
   "advies": "Zet geen percentage van je omzet opzij. Zet één bedrag tegenover één probleem met een terugverdientijd."
  },
  {
@@ -378,10 +381,13 @@ export const ONDERZOEK = Object.freeze([
  },
  {
   "dim": "quality",
-  "t": "Het knelpunt is data en integratie, niet het model",
+  "t": "AI-projecten stranden zelden op het model alleen",
   "cijfer": "80%+",
-  "bev": "RAND meet een faalpercentage boven de 80% bij AI-projecten, doorgaans door ontbrekende of ontoegankelijke gegevens.",
-  "bron": "RAND",
+  "jaar": 2024,
+  "geverifieerd": "2026-12-16",
+  "voorbehoud": "De 80% is een schatting die RAND aanhaalt, geen eigen meting.",
+  "bev": "RAND haalt schattingen aan dat meer dan 80% van de AI-projecten mislukt. In interviews met 65 ervaren data scientists en engineers noemt RAND vijf hoofdoorzaken, waaronder een verkeerd begrepen probleem, onvoldoende data en ontbrekende infrastructuur.",
+  "bron": "RAND, onderzoeksrapport RRA2680-1 (augustus 2024)",
   "advies": "De saaie stap — afspreken wat een klant, order of uur precies is — bepaalt of de rest werkt."
  },
  {
@@ -396,10 +402,13 @@ export const ONDERZOEK = Object.freeze([
  },
  {
   "dim": "finance",
-  "t": "Kosten lopen structureel uit de hand",
+  "t": "AI-kosten vallen vaak hoger uit dan begroot",
   "cijfer": "79%",
-  "bev": "79% van de ondernemingen had het afgelopen jaar te maken met hogere AI-kosten dan begroot; de gemiddelde overschrijding lag rond 30%.",
-  "bron": "DoiT / Sapio Research",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
+  "voorbehoud": "Onderzoek onder grote bedrijven, geen mkb-cijfer.",
+  "bev": "79% van de ondervraagde organisaties overschreed in de afgelopen twaalf maanden het AI-budget (500 financiële leiders bij bedrijven met ruim 1.000 medewerkers in de VS en het VK).",
+  "bron": "DoiT / Sapio Research, AI spending survey (2026)",
   "advies": "Spreek vooraf een maximum af per toepassing, en meet het verbruik vanaf dag één."
  },
  {
@@ -424,7 +433,7 @@ export const ONDERZOEK = Object.freeze([
   "cijfer": "RVO",
   "bev": "RVO voert regelingen uit die op digitalisering en scholing zijn gericht — onder meer SLIM (leren en ontwikkelen in het mkb), MIT (innovatie) en WBSO (loonkosten voor ontwikkelwerk). Voorwaarden en openstellingsperiodes wisselen per jaar.",
   "bron": "RVO",
-  "advies": "Kijk vóór je begint of je stap onder een regeling valt. Achteraf aanvragen kan meestal niet, en dat scheelt zomaar een derde van de kosten."
+  "advies": "Kijk vóór je begint of je stap onder een regeling valt. Bij regelingen als WBSO kun je niet achteraf aanvragen."
  },
  {
   "dim": "commercie",
@@ -462,25 +471,32 @@ export const ONDERZOEK = Object.freeze([
   "dim": "governance",
   "t": "Toezichthouders kijken nu ook naar AI",
   "cijfer": "2026",
-  "bev": "DNB en het Financieel Stabiliteitscomité signaleren dat AI het cyberdreigingsbeeld verandert en de weerbaarheidseisen verhoogt. Tegelijk lopen de verplichtingen uit de EU AI Act vanaf augustus 2026 in.",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
+  "bev": "DNB en het Financieel Stabiliteitscomité signaleren dat AI het cyberdreigingsbeeld verandert en weerbaarheid urgenter maakt. Uit de EU AI Act gelden sinds augustus 2026 onder meer transparantieplichten; de verplichtingen voor hoog-risicosystemen zijn uitgesteld naar 2 december 2027 en 2 augustus 2028.",
   "bron": "DNB · Financieel Stabiliteitscomité · EU AI Act",
   "advies": "Zet op één A4 welke AI-tools jullie gebruiken en welke gegevens erin gaan. Dat is de eerste vraag die je bij een audit of due diligence krijgt."
  },
  {
   "dim": "sturing",
-  "t": "Nederland is Europees koploper — de lat ligt dus hoog",
+  "t": "Nederland zit in de Europese top drie, de lat ligt dus hoog",
   "cijfer": "89%",
-  "bev": "89% van het Nederlandse mkb haalt het basisniveau van digitale intensiteit (vier van twaalf technologieën), tegen 83% twee jaar eerder. Nederland staat daarmee op plek één in Europa. In de ict-sector haalt 98% dat niveau; in de horeca zit 41% juist op het laagste.",
-  "bron": "CBS en Eurostat (digitale-intensiteitsindex)",
+  "jaar": 2025,
+  "geverifieerd": "2026-12-16",
+  "bev": "89% van het Nederlandse mkb haalt het basisniveau van digitale intensiteit (vier van twaalf technologieën), tegen 83% twee jaar eerder en 71% gemiddeld in de EU. Nederland staat daarmee in de Europese top drie. In de ict-sector haalt 98% dat niveau; in de horeca zit 41% juist op het laagste.",
+  "bron": "CBS en Eurostat (2026, cijfers over 2025)",
   "advies": "Basisniveau is geen voorsprong meer maar een instapeis. De voorsprong zit in de stap daarna: gegevens die één keer worden ingevoerd."
  },
  {
   "dim": "mensen",
-  "t": "Tot 60% van je opleidingskosten vergoed",
+  "t": "Tot 60% subsidie op leren en ontwikkelen in het mkb",
   "cijfer": "€ 24.999",
-  "bev": "De SLIM-regeling vergoedt tot 60% van de kosten voor leren en ontwikkelen in het mkb, tot bijna € 25.000 per aanvraag. Voor 2026 is € 71,9 miljoen beschikbaar. Werkt je bedrijf aan technisch nieuwe processen of software, dan is de WBSO de grootste fiscale regeling.",
-  "bron": "RVO en Uitvoering Van Beleid (SZW)",
-  "advies": "Reken je verbeterplan door mét regeling. Een traject van € 20.000 kan netto € 8.000 kosten — dat verandert het gesprek in de directiekamer."
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
+  "voorbehoud": "Cursus- en opleidingskosten van medewerkers vallen niet onder SLIM. De subsidie is pas zeker na toekenning.",
+  "bev": "SLIM vergoedt 60% van de subsidiabele kosten voor onder meer een opleidingsplan, loopbaanadvies of een leermethode, tot € 24.999 per aanvraag van een mkb-bedrijf.",
+  "bron": "SLIM-menukaart, Uitvoering Van Beleid (SZW)",
+  "advies": "Kijk eerst wanneer het volgende aanvraagtijdvak opent en reken niet op de subsidie voor die is toegekend."
  },
  {
   "dim": "finance",
@@ -494,8 +510,10 @@ export const ONDERZOEK = Object.freeze([
   "dim": "tech",
   "t": "Kies gereedschap op je eigen situatie, niet op een ranglijst",
   "cijfer": "40%",
+  "jaar": 2025,
+  "geverifieerd": "2026-12-16",
   "bev": "Gartner verwacht dat ruim 40% van de agentische AI-projecten vóór eind 2027 wordt gestopt, door oplopende kosten en onduidelijk rendement. Leveranciersvergelijkingen zeggen iets over de markt, niet over jouw bedrijf.",
-  "bron": "Gartner",
+  "bron": "Gartner, persbericht 25 juni 2025 (voorspelling tot eind 2027)",
   "advies": "Kies op basis van wat er al draait bij jou. Een pakket dat hoog scoort maar niet koppelt met je huidige systemen, kost je meer dan het oplevert."
  },
  {
@@ -510,7 +528,9 @@ export const ONDERZOEK = Object.freeze([
   "dim": "sturing",
   "t": "De macro-belofte is groot, de weg ernaartoe traag",
   "cijfer": "± 7%",
-  "bev": "Goldman Sachs raamt dat brede AI-toepassing het mondiale bruto product op termijn met enkele procenten kan verhogen — in hun bekendste raming rond 7% — maar met invoering over tien jaar en per sector grote verschillen. Diezelfde bank publiceerde later ook een kritisch stuk over de vraag of de investeringen zich terugverdienen.",
+  "jaar": 2023,
+  "geverifieerd": "2026-12-16",
+  "bev": "Goldman Sachs raamde in april 2023 dat brede toepassing van generatieve AI het mondiale bruto product over tien jaar met ongeveer 7% kan verhogen, met grote verschillen per sector. Diezelfde bank publiceerde later ook een kritisch stuk over de vraag of de investeringen zich terugverdienen.",
   "bron": "Goldman Sachs Research",
   "advies": "Macrocijfers rechtvaardigen geen budget. Reken je eigen zaak door met de uren die je zelf hebt geteld."
  },
@@ -534,8 +554,8 @@ export const ONDERZOEK = Object.freeze([
   "dim": "mensen",
   "t": "Wat de wetenschap zegt over waarom het misgaat",
   "cijfer": "onderzoek",
-  "bev": "Onderzoek van MIT en RAND wijst steevast naar dezelfde oorzaken: ontbrekende of ontoegankelijke gegevens en werk dat niet opnieuw is ingericht. Niet het model, maar de organisatie eromheen bepaalt de uitkomst. Nederlandse instellingen als TNO en de universiteiten van Groningen en Tilburg komen op hetzelfde uit voor het mkb.",
-  "bron": "MIT · RAND · TNO en Nederlandse universiteiten",
+  "bev": "Onderzoek van MIT en RAND noemt onder meer ontbrekende of ontoegankelijke gegevens, een verkeerd begrepen probleem en werk dat niet opnieuw is ingericht. Niet alleen het model, ook de organisatie eromheen bepaalt de uitkomst.",
+  "bron": "MIT · RAND",
   "advies": "Behandel dit als een organisatievraagstuk met een technisch onderdeel, niet andersom."
  },
  {
@@ -582,6 +602,8 @@ export const ONDERZOEK = Object.freeze([
   "dim": "security",
   "t": "AI verandert het dreigingsbeeld",
   "cijfer": "—",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
   "bev": "Het Financieel Stabiliteitscomité constateerde in juni 2026 dat geavanceerde AI-modellen het cyberdreigingslandschap ingrijpend veranderen en de urgentie van weerbaarheid vergroten.",
   "bron": "DNB / FSC",
   "advies": "Begin bij het saaie deel: toegangsrechten, tweestapsverificatie en een back-up die je hebt teruggezet."
@@ -707,7 +729,7 @@ export const HERKOMST = Object.freeze({
     bronnen: 'McKinsey, MIT, BCG, Gartner, RAND, Forrester en anderen.',
     peildatum: '2026-12-16',
     herzienUiterlijk: '2027-03-01',
-    voorbehoud: 'Niet elke kaart is een cijfer: een deel verwijst naar een instantie of een body of work en heeft geen jaartal nodig. De kaarten die wél een percentage of bedrag claimen horen gedateerd te zijn, want zonder jaar kan een klant ze niet controleren. Op 16 december 2026 zijn vier kaarten opnieuw nagelopen: twee van McKinsey (bijgewerkt naar de editie van augustus 2026), Gartner (persbericht ongewijzigd) en MIT (via persberichtgeving, niet in het rapport zelf). De overige kaarten zijn niet opnieuw gecontroleerd en dragen nog de bronvermelding van het vorige portaal.'
+    voorbehoud: 'Niet elke kaart is een cijfer: een deel verwijst naar een instantie of een body of work en heeft geen jaartal nodig. De kaarten die wél een percentage of bedrag claimen horen gedateerd te zijn, want zonder jaar kan een klant ze niet controleren. Op 16 december 2026 zijn alle kaarten met een percentage, bedrag of gedateerde claim nagelopen bij de bron, MIT via persberichtgeving en niet in het rapport zelf. Kaarten zonder cijfer (onder meer Forrester, de banken, Morgan Stanley, Bain en Harvard) zijn niet opnieuw gecontroleerd en dragen nog de bronvermelding van het vorige portaal.'
   }),
   bronnen: Object.freeze({
     wat: 'Register van vindplaatsen achter de cijfers.',

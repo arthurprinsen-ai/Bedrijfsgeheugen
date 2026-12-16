@@ -1,0 +1,18 @@
+{
+  "fingerprint":"powerhouse|content|research-cards-unsupported-claims|20261216-v1",
+  "root_cause":"Research cards were carried over from the previous portal without a source check, so several figures were outdated or said more than the source supports.",
+  "prevention_rule":"A research card with a figure needs a year, a named source and a verification date; wording may not go beyond what the source states.",
+  "compiler":{"failure_class":"UNVERIFIED_EXTERNAL_CLAIM","scope":"PORTAL","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-research-cards-rechecked-20261216.test.mjs"],"shadow":["tests/brain-research-cards-rechecked-20261216.test.mjs"],"canary":["tests/brain-research-cards-rechecked-20261216.test.mjs"]},
+  "evidence":{
+    "bcg":"https://www.bcg.com/press/30september2026-ai-starting-to-pay-off-companies-generate-value",
+    "rand":"https://www.rand.org/pubs/research_reports/RRA2680-1.html",
+    "doit":"https://doit.com/blog/ai-spending-survey",
+    "cbs":"https://www.cbs.nl/nl-nl/nieuws/2026/14/bedrijven-met-digitalisering-in-top-3-eu-nederlanders-digitaal-meest-vaardig",
+    "slim":"https://uitvoeringvanbeleidszw.nl (SLIM Menukaart 2025)",
+    "ai_act":"https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act (law firm, not the Official Journal)",
+    "goldman":"https://www.goldmansachs.com/insights/articles/generative-ai-could-raise-global-gdp-by-7-percent",
+    "not_rechecked":"cards without a figure"
+  },
+  "terminal_success":false
+}
