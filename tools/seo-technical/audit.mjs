@@ -1,7 +1,7 @@
 // Full technical SEO audit of a deployed site (read-only).
 // Usage: node tools/seo-technical/audit.mjs [origin] [--json]
 // --json prints every issue as JSON to stdout instead of the summary.
-import { parsePage, auditPage, auditSite, isNoindex, siteContext } from './rules.mjs';
+import { parsePage, auditPage, auditSite, isNoindex, siteContext, socialImagesOf } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf('--json');
@@ -62,7 +62,7 @@ await pool(urls, 6, async url => {
 // Resolve every internal target once before the synchronous rules run.
 const targets = new Set();
 for (const [url, page] of pages) {
-  const refs = [...page.anchors.map(a => a.href), ...page.assets, ...page.jsonLd.flatMap(raw => raw.match(/https:\/\/www\.[^"\\\s]+/g) || [])];
+  const refs = [...page.anchors.map(a => a.href), ...page.assets, ...socialImagesOf(page), ...page.jsonLd.flatMap(raw => raw.match(/https:\/\/www\.[^"\\\s]+/g) || [])];
   for (const ref of refs) {
     if (!ref || /^(mailto:|tel:|sms:|data:|javascript:|#)/i.test(ref)) continue;
     try { const t = new URL(ref, url); t.hash = ''; if (t.origin === ORIGIN && !pages.has(t.href)) targets.add(t.href); } catch {}

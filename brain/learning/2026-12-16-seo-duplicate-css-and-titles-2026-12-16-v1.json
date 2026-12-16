@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-16",
+ "fingerprint": "seo|technical|repeated-css-and-truncated-titles|20261216-v1",
+ "maturity": "OBSERVED",
+ "compiler": {
+  "failure_class": "BUILD_REPEATS_CSS_AND_PUBLISHED_TITLES_ARE_FRAGMENTS",
+  "scope": "WEBSITE_BUILD_OUTPUT",
+  "machine_enforceable": true,
+  "security_sensitive": false
+ },
+ "owner": "seo-revenue-growth",
+ "skill_targets": [
+  "powerhouse-technical-seo",
+  "seo-revenue-growth",
+  "powerhouse-seo-conversion-orders"
+ ],
+ "root_cause": "Several build phases add shell stylesheets without recognising identical blocks, and older blog titles were generated from a cut-off keyword. No check looked at page weight or whether a title is a complete phrase.",
+ "prevention": "The build keeps one copy of each identical stylesheet and fails when one repeats; SEO runs read titles as a searcher would.",
+ "hypothesis": "Complete titles and lighter pages raise search clicks",
+ "primary_metric": "Search Console clicks on the changed blog pages",
+ "review_date": "2027-01-13",
+ "evaluation": {
+  "historical_replay": [
+   "tests/brain-website-canonical-shell-idempotency-v1.test.mjs"
+  ]
+ },
+ "evidence": {
+  "afas_page_bytes_before": 614187,
+  "afas_page_bytes_after": 410197,
+  "titles_fixed": 22,
+  "gate_findings_local": 0,
+  "production_readback": false
+ }
+}

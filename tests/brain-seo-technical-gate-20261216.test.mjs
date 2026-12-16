@@ -16,7 +16,8 @@ const page = (url, body, extraHead = '') => `<!doctype html><html lang="nl"><hea
 
 async function fixture(home) {
   const root = await mkdtemp(join(tmpdir(), 'seo-technical-'));
-  await mkdir(join(root, 'assets'));
+  await mkdir(join(root, 'assets', 'merk'), { recursive: true });
+  await writeFile(join(root, 'assets', 'merk', 'banner-instagram-tegel.jpg'), 'share image');
   // Smallest header the size reader needs: a 4x2 GIF.
   await writeFile(join(root, 'assets', 'a.gif'), Buffer.from([71, 73, 70, 56, 57, 97, 4, 0, 2, 0, 0, 0, 0]));
   await writeFile(join(root, 'netlify.toml'), '[[redirects]]\nfrom = "/old"\nto = "/target"\nstatus = 301\nforce = true\n');
@@ -42,6 +43,26 @@ test('the normalizer repairs redirecting links, social tags and image sizes', as
     assert.match(html, /id="bg-img-dim"/);
     await normalizeSite(root, origin);
     assert.equal(await readFile(join(root, 'index.html'), 'utf8'), html, 'a second run changes nothing');
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('each stylesheet ships once and share images point at the final file', async () => {
+  const base = '<style>.a{color:red}</style>';
+  const layered = '<style>@layer base{.b{color:blue}}</style>';
+  const root = await fixture('<a href="/target">Target</a>');
+  try {
+    await writeFile(join(root, 'netlify.toml'), '[[redirects]]\nfrom = "/share.png"\nto = "/assets/a.gif"\nstatus = 301\nforce = true\n');
+    const head = `<meta property="og:image" content="${origin}/share.png">${base}\n<style>.a{color:green}</style>\n${base}\n${layered}${layered}`;
+    await writeFile(join(root, 'index.html'), page('/', '<a href="/target">Target</a>', head));
+    const before = await blocking(root);
+    for (const rule of ['style-duplicate', 'social-image-redirects']) assert.ok(before.includes(rule), rule);
+    await normalizeSite(root, origin);
+    assert.deepEqual(await blocking(root), []);
+    const html = await readFile(join(root, 'index.html'), 'utf8');
+    assert.equal(html.split(base).length, 2, 'one copy stays');
+    assert.ok(html.indexOf('.a{color:green}') < html.indexOf(base), 'the last copy stays, so the cascade is unchanged');
+    assert.equal(html.split(layered).length, 3, 'layered styles keep their order');
+    assert.match(html, /content="https:\/\/www\.bedrijfsgeheugen\.nl\/assets\/a\.gif"/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
