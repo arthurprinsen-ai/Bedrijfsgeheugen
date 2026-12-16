@@ -10,7 +10,7 @@ const fn=readFileSync(new URL('../supabase/functions/bg-bedrijfsnieuws/index.ts'
 test('governance-poort staat voor elke externe aanroep', ()=>{
   const poort=fn.indexOf('AI_USE_CASE_NOT_APPROVED');
   const tavily=fn.indexOf('https://api.tavily.com/search');
-  const ai=fn.indexOf('https://api.openai.com/v1/chat/completions');
+  const ai=fn.indexOf('https://api.openai.com/v1/responses');
   assert.ok(poort>0 && tavily>poort);
   assert.ok(ai>poort);
 });
@@ -48,7 +48,7 @@ test('owner mandated OpenAI only for original news scoring',()=>{
   assert.ok(match);
   const endpoint = new URL(match[1]);
   assert.equal(endpoint.origin, 'https://api.openai.com');
-  assert.equal(endpoint.pathname, '/v1/chat/completions');
+  assert.equal(endpoint.pathname, '/v1/responses');
   assert.ok(fn.includes('INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1'));
 });
 test('OpenAI returns mandatory original function arguments and never invents valid output',()=>{

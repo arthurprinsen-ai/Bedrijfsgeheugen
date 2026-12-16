@@ -9,6 +9,7 @@
 // 5. Deadline-kalender: goedgekeurd signaal met einddatum > 10 dagen krijgt een herinneringspost 14 dagen vóór de deadline.
 //    v4: ontdubbeld — zelfde onderwerp + zelfde deadline = één herinnering (meerdere sites over dezelfde regeling).
 // Nooit versturen of publiceren: alles komt als concept bij Arthur. Sleutels: Vault. Bewijs: public.bg_bewijs.
+import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { classifyKansenradarSource, KANSENRADAR_SOURCE_GATE_CONTRACT } from '../_shared/kansenradar-source-coherence-gate.mjs';
 
@@ -22,10 +23,10 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const dag = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 async function openai(key: string, model: string, system: string, user: string, name: string, schema: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
+    body: JSON.stringify(toResponsesRequest({
       model, max_completion_tokens: 5500,
       messages: [
         { role: 'system', content: system + '\\nLever alleen de velden uit het originele function-schema. Geen wrapper met de functienaam; geen feiten buiten de bron.' },
@@ -34,10 +35,10 @@ async function openai(key: string, model: string, system: string, user: string, 
       tools: [{ type: 'function', function: { name, description: name, parameters: schema } }],
       tool_choice: { type: 'function', function: { name } },
       parallel_tool_calls: false
-    }),
+    })),
     signal: AbortSignal.timeout(60000)
   });
-  const body: any = await response.json().catch(() => ({}));
+  const body: any = toChatShape(await response.json().catch(() => ({})));
   if (!response.ok) throw new Error(`OPENAI_${response.status}: ${String(body?.error?.message || '').slice(0, 160)}`);
   const message = body?.choices?.[0]?.message;
   if (message?.refusal) throw new Error('OPENAI_REFUSAL');

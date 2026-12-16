@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|openai|function-tools-chat-completions-rejected|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {"failure_class": "PROVIDER_ENDPOINT_CONTRACT_DRIFT", "scope": "SUPABASE_AI_FUNCTIONS", "machine_enforceable": true, "security_sensitive": false},
+  "owner": "supabase/functions/_shared/openai-responses-tools.mjs",
+  "root_cause": "Four functions sent function tools to /v1/chat/completions for gpt-6.1-terra, which rejects that combination with HTTP 400. Tests pinned the endpoint string, so CI stayed green while the radar, company news and experiment proposals failed in production.",
+  "prevention": "Function-tool callers use /v1/responses through the shared helper. A provider model change is only proven by a real production call, not by source assertions.",
+  "evaluation": {"historical_replay": ["tests/brain-openai-responses-tools-20261216.test.mjs"]},
+  "evidence": {"observed_error": "OPENAI_400 Function tools with reasoning_effort are not supported for gpt-6.1-terra in /v1/chat/completions", "bedrijfsnieuws_red_since": "2026-11-26", "kansenradar_latest_red": "2026-12-16T06:00Z", "bedrijfsprofiel_failure_proven": false, "production_readback_verified": false}
+}

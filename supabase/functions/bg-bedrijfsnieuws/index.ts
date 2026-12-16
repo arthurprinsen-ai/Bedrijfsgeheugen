@@ -4,6 +4,7 @@
 // v2: bedrijfsnaam opgeschoond, venster 60 dagen, 15 bedrijven per dag.
 // v3: eigen datumfilter (Tavily respecteert 'days' niet altijd); per bericht de reden van afwijzen en de DM vastgelegd;
 //     body.alleen = [bedrijfsnamen] om gericht te toetsen.
+import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const BRON = 'bg-bedrijfsnieuws';
@@ -63,10 +64,10 @@ Deno.serve(async (req: Request) => {
 
     const schema = { type: 'object', properties: { oordelen: { type: 'array', items: { type: 'object', properties: { url: { type: 'string' }, over_dit_bedrijf: { type: 'boolean', description: 'Waar alleen als het bericht aantoonbaar over precies dit bedrijf gaat, niet over een naamgenoot' }, soort: { type: 'string', enum: ['groei', 'overname of fusie', 'nieuwe vestiging', 'nieuwe dienst of product', 'personeel of vacatures', 'directiewisseling', 'prijs of erkenning', 'samenwerking', 'overig', 'persoonlijk'] }, haak: { type: 'string', description: 'Eén zin met het feit uit het bericht' }, zekerheid: { type: 'number' }, dm: { type: 'string', description: 'LinkedIn-DM van 35-65 woorden. Begint letterlijk met "Hoi {voornaam}," (de placeholder {voornaam} laten staan). Felicitatie of reactie op het nieuws met het concrete feit, dan één open vraag over hoe ze kennis en processen meenemen in die verandering. Geen link, geen verkooppraat, geen verzonnen ervaringen. Leeg als soort persoonlijk of overig is.' } }, required: ['url', 'over_dit_bedrijf', 'soort', 'haak', 'zekerheid', 'dm'] } } }, required: ['oordelen'] };
     // Original canonical use case already approved for OpenAI gpt-6.1-terra.
-    const ai = await fetch('https://api.openai.com/v1/chat/completions', {
+    const ai = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { authorization: `Bearer ${ak}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(toResponsesRequest({
         model: gov.model_id, max_completion_tokens: 5500,
         messages: [
           { role: 'system', content: 'Beoordeel zakelijk nieuws over bedrijven: naamgenoten en privéberichten afwijzen. Gebruik uitsluitend bronfeiten. Schrijf alleen veilige Nederlandse DM-concepten, nooit verzonnen ervaringen, geen verkoopclaims.' },
@@ -75,10 +76,10 @@ Deno.serve(async (req: Request) => {
         tools: [{ type: 'function', function: { name: 'oordeel', description: 'Brongebonden nieuwsoordeel en veilig concept', parameters: schema } }],
         tool_choice: { type: 'function', function: { name: 'oordeel' } },
         parallel_tool_calls: false
-      }),
+      })),
       signal: AbortSignal.timeout(60000)
     });
-    const aiBody: any = await ai.json().catch(() => ({}));
+    const aiBody: any = toChatShape(await ai.json().catch(() => ({})));
     if (!ai.ok) return fail(502, { error: `OPENAI_${ai.status}` }, ai.status === 401 ? 'AUTH' : 'REMOTE');
     const message = aiBody?.choices?.[0]?.message;
     if (message?.refusal) return fail(502, { error: 'OPENAI_REFUSAL' }, 'VALIDATION');
