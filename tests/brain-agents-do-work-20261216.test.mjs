@@ -19,3 +19,8 @@ test('an undeployed proposal cannot block CRO and only human sessions count', ()
   assert.match(sql, /human_sessions/);
 });
 
+
+test('migration lock row is recorded after provider readback', () => {
+  const lock = JSON.parse(read('supabase/migration-history.lock.json'));
+  assert.ok(lock.applied.some((entry) => entry.version === '20261216130000'));
+});
