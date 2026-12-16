@@ -7,5 +7,5 @@
   "root_cause": "Resolution debt counted every overdue forecast as settleable. Most commercial forecasts had no observed contact with their target inside the horizon, and the required Gmail readback has been stale since 2026-11-25, so no calibrator could settle them.",
   "prevention": "Read debt by observability class. Censored forecasts are never calibrated as misses; work on the calibration rate starts at executing contact and reading replies back.",
   "evaluation": {"historical_replay": ["tests/brain-forecast-observability-20261216.test.mjs"]},
-  "evidence": {"commercial_debt": 13251, "commercial_with_observed_contact": 150, "censored": 13101, "non_commercial": 509, "gmail_last_observed": "2026-11-25", "production_readback_verified": false}
+  "evidence": {"commercial_debt": 13251, "commercial_with_observed_contact": 150, "censored": 13101, "non_commercial": 509, "gmail_last_observed": "2026-11-25", "production_readback_verified": true}
 }
