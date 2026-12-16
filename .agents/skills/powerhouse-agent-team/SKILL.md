@@ -51,3 +51,9 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: registe
 - Data science owns `powerhouse_post_model_backtest_v1` and `powerhouse_post_model_next_test_v1` (views, always current). The content owner reads the next test for company and Instagram posts and records it in `generation_evidence.post_performance_model`. `EXPLORE` means the model does not beat the channel mean: treat output as a test, never as a proven rule.
 - CRO measures human sessions only (scroll, 10 seconds, a second page, a form or consent) and keeps the 150 sessions per 30 days gate. A proposal that is not deployed within 14 days is closed so it cannot block the next one.
 - Sales never sends without recipient-specific authority; bot traffic, internal dossiers and prepared drafts are not outcomes.
+
+## Measured state 2026-12-16
+- All 12 agents (revenue, operations, cfo, content, customer, engineering, cro, seo, data_science_ml, innovation, sales, marketing) exist in `powerhouse_agent_objective_registry_v1`; read the full list from `powerhouse_agent_team_health_v1` **without a row limit** (a limit hid seven agents once). On 16 Dec 2026: 10 healthy, content and customer red.
+- The intelligence fabric has 40 active domains in `powerhouse_intelligence_domain_registry_v1` (external and internal).
+- Red does not always mean broken. Classify before fixing: (1) a protective gate working as designed (outreach held by `RECIPIENT_AUTHORITY_UNVERIFIED`; never bypass, fix the data), (2) a stale reading already healed by a later successful run, (3) a truthful no-activity signal (GA4 and Search Console showed about zero visits in December 2026; that is a traffic problem, not an outage), (4) a real fault.
+- Instagram has a daily starter task since 16 Dec 2026; see `instagram-composio-publisher`.
