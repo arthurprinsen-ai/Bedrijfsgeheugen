@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|agents|handoff-coverage-missing-producers|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "powerhouse_agent_handoff_status_v1",
+  "root_cause": "Four agents had no contracted handoff, innovation was measured on a relation it no longer writes and the CRO estimates had no date.",
+  "prevention": "Every registered agent produces at least one contracted, measured handoff; PRODUCING only on real rows.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-handoff-coverage-20261216.test.mjs"
+    ]
+  },
+  "evidence": {
+    "contract_edges": 21,
+    "production_readback_verified": false
+  }
+}
