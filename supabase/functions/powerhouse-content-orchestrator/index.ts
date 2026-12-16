@@ -1386,6 +1386,7 @@ Deno.serve(async (req) => {
       const aw=await db.from('powerhouse_content_artifacts').upsert(artifactPayload);if(aw.error)throw new Error('ARTIFACT_WRITE_FAILED');
       const dw=await db.from('powerhouse_channel_decisions').update(decisionPayload).eq('run_date',runDate).eq('channel',pending.channel).eq('state','decided');if(dw.error)throw new Error('DECISION_STATE_WRITE_FAILED');
     }
+    try { await db.from('bg_gezondheid').insert({gemeten_op:new Date().toISOString(),onderdeel:'powerhouse-content-orchestrator',soort:'edge-function',status:'ok',detail:`artifact-generated:${pending.channel}`.slice(0,400),gegevens:{runDate,version:VERSION,channel:pending.channel}}); } catch (healthError) { console.error('ORCHESTRATOR_OK_HEALTH_WRITE_FAILED',clean((healthError as Error)?.message||healthError).slice(0,160)); }
     return json({ok:true,runDate,generated:true,channel:pending.channel,title:artifact.title,executor_capabilities,personal_truth_verified:pending.channel==='linkedin_personal'?true:null});
   } catch (error) {
     const message = String((error as Error)?.message||error).slice(0,500);
