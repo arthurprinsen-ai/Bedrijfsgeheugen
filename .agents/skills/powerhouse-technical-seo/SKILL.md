@@ -20,8 +20,9 @@ A run with no findings reports nothing changed; do not invent work.
 ## What the build enforces
 
 `tools/seo-technical/normalize.mjs` repairs mechanical errors after the sitemap step:
-links and JSON-LD URLs behind permanent redirects, English pages linking to Dutch
-pages, missing social tags and missing image dimensions.
+links, share images and JSON-LD URLs behind permanent redirects, English pages linking
+to Dutch pages, missing social tags, missing image dimensions and stylesheets that a page
+ships more than once (the last copy stays, so the cascade does not change).
 
 `tools/seo-technical/gate.mjs` then fails the build on:
 
@@ -29,11 +30,19 @@ pages, missing social tags and missing image dimensions.
 - hreflang and canonical: self canonical, nl/en/x-default present, reciprocal, indexable targets;
 - head: one title, one description, one robots, viewport, charset, `lang`, Open Graph, Twitter card;
 - content: exactly one H1, no empty headings, image `alt` and dimensions;
+- weight and sharing: no byte-identical stylesheet twice, share images resolve without a redirect;
 - JSON-LD that does not parse or points at broken or redirecting URLs;
 - sitemap URLs that are not 200 or are `noindex`, and pages no other page links to.
 
 Title and description length and duplicates only warn. Blog articles only warn,
 so the daily publisher is never stopped; still fix what the gate prints for them.
+
+## Also check on every run
+
+- A title, H1 or `og:title` must be a complete phrase a person would search for. Never ship a cut-off
+  fragment such as "Op: wat verandert er voor jou?". Changing a title also changes `blog/index.html`,
+  `blog/rss.xml`, the JSON-LD, the breadcrumb and the English cache.
+- Compare page weight and mobile speed with the previous run; a passing gate says nothing about speed.
 
 ## Rules for new work
 
