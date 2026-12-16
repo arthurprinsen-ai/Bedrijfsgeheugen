@@ -152,7 +152,7 @@ Deno.serve(async req=>{
     openart_reference_id:MIRA_MASTER_REFERENCE_ID,
     openart_reference_url:MIRA_MASTER_REFERENCE_URL,
     generation_mode:'element2video',
-    openart_model:'wan3-0',
+    openart_model:clean(input.model),
     openart_quoted_credits:receipt.quoted_credits,
     original_async_generation_contract:MIRA_ORIGINAL_GENERATION_RECEIPT_CONTRACT,
     original_async_generation_receipt_at:updatedAt,
