@@ -39,12 +39,14 @@ const phases = Object.freeze([
   ['business-os-positioning','tools/site-shell/apply-business-os-positioning.mjs'],
   ['cms-runtime','tools/site-shell/apply-cms-runtime.mjs'],
   ['sitemap','tools/genereer-sitemap.mjs'],
+  ['seo-technical-normalize','tools/seo-technical/normalize.mjs'],
   ['locale-validation','tools/seo-order-engine/validate-locales.mjs'],
   ['checkout-final-contract','tools/site-shell/checkout-build-integrity.mjs','verify'],
   // Publish only explicit, read-only browser calculations under /portal-v2/;
   // keep /brain/* and /platform/* blocked for all other source files.
   ['portal-safe-runtime','tools/ci/build-portal-public-runtime.mjs'],
   ['release-evidence','tools/bouw-release-evidence.mjs'],
+  ['seo-technical-gate','tools/seo-technical/gate.mjs'],
 ]);
 
 async function runPrebuiltReuse() {

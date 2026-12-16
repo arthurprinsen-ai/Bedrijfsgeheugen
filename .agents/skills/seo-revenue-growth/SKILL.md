@@ -408,3 +408,7 @@ Fingerprint: `seo|critical-event-durable-ack|20261124-v1`. For existing generate
 A fix in the blog renderer does not change pages that are already published. After such a fix, scan `blog/*/index.html` for the same defect and repair those pages with English cache entries (`tests/brain-published-blog-faq-lines-20261130.test.mjs`).
 
 Approved text may already contain the "Veelgestelde vragen" heading; never add it twice, and count headings in the live readback.
+
+## Technical SEO is part of every run
+
+Always apply `.agents/skills/powerhouse-technical-seo/SKILL.md`: live audit, fix at the source, build gate `blocking=0`, live audit again after merge.
