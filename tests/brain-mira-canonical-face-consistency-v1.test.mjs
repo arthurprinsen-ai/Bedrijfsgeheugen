@@ -25,7 +25,7 @@ test('generation source requires canonical master URL, ID, image-to-video and fr
 test('each of three exact final Reel frames must match master with high confidence and same SHA',()=>{
  assert.equal(miraFaceProofValid(proof,'reel'),true);
  assert.equal(miraFaceProofValid({...proof,face_identity_match:false},'reel'),false);
- assert.equal(miraFaceProofValid({...proof,face_identity_confidence:.93},'reel'),false);
+ assert.equal(miraFaceProofValid({...proof,face_identity_confidence:.89},'reel'),false);
  assert.equal(miraFaceProofValid({...proof,master_reference_sha256:'not-a-hash'},'reel'),false);
  for(const position of ['start','middle','end']){
   assert.equal(miraFaceProofValid({...proof,frame_evidence:proof.frame_evidence.filter(f=>f.position!==position)},'reel'),false);

@@ -24,9 +24,9 @@ test('missing vision result cannot fabricate measured identity rejection',()=>{
   assert.equal(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:false,visual:{face_identity_match:false}}}).kind,'UNVERIFIED');
 });
 
-test('only genuine numeric face evidence below 0.940 may reject identity',()=>{
-  assert.deepEqual(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:false,visual:{...provenVisual,face_identity_confidence:0.939}}}),
-    {kind:'MEASURED_FACE_REJECTED',confidence:0.939});
+test('only genuine numeric face evidence below 0.900 may reject identity',()=>{
+  assert.deepEqual(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:false,visual:{...provenVisual,face_identity_confidence:0.899}}}),
+    {kind:'MEASURED_FACE_REJECTED',confidence:0.899});
   assert.deepEqual(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:false,visual:{...provenVisual,face_identity_match:false}}}),
     {kind:'MEASURED_FACE_REJECTED',confidence:0.962});
 });
@@ -36,7 +36,7 @@ test('high face score cannot override other actual creative-quality failures',()
   assert.equal(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:true,visual:{...provenVisual,master_reference_sha256:null}}}).kind,'OTHER_VISUAL_REJECTED');
 });
 
-test('full independent measured identity still passes without lowering 0.940',()=>{
+test('full independent measured identity still passes without lowering 0.900',()=>{
   assert.deepEqual(assessMiraFrameVerifierResult({http:200,body:{ok:true,pass:true,visual:provenVisual}}),{kind:'PASS'});
 });
 

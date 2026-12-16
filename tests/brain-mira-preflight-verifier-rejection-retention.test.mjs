@@ -54,7 +54,7 @@ test('one genuine verification failure writes exact diagnostic under CAS, never 
  assert.equal(calls.length,2);
  assert.equal(calls[0].name,'powerhouse_instagram_media_jobs_v1');
  assert.match(calls[0].fields.last_error,/^VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH:start:face=0\.920:openart=OpenArtHistory123$/);
- assert.match(calls[0].fields.next_action,/>=0.94/);
+ assert.match(calls[0].fields.next_action,/>=0.90/);
  assert.equal(Object.hasOwn(calls[0].fields,'status'),false);
  assert.equal(Object.hasOwn(calls[0].fields,'asset_manifest'),false);
  assert.equal(Object.hasOwn(calls[0].fields,'attempts'),false);

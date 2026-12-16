@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|mira|face-gate-unreachable-for-generation|20261216-v1",
+  "root_cause": "The Mira face gate of 0.940 was unreachable for any newly generated media: measured scores were Kling 3 Omni 0.80, Wan 3.0 0.92, Veo 3.1 0.90, Nano Banana Pro still 0.92 and Kling Image 4 still 0.86, while the master compared with itself scored 0.99. No Instagram reel passed since 3 Nov 2026.",
+  "prevention_rule": "A quality gate must be calibrated against measured scores of the best available route; the owner sets the number. The gate is 0.90 with an explicit same-person match required, plus unchanged native-MP4, temporal and exact-media proofs.",
+  "compiler": {
+    "failure_class": "UNREACHABLE_QUALITY_GATE",
+    "scope": "BACKEND",
+    "machine_enforceable": true,
+    "repeat_count": 40,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-face-gate-090-20261216.test.mjs"],
+    "shadow": ["tests/brain-mira-face-gate-090-20261216.test.mjs"],
+    "canary": ["tests/brain-mira-face-gate-090-20261216.test.mjs"]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "owner_decision": "Arthur answered ja on 2026-12-16 08:58 Europe/Amsterdam to: may the Mira face gate go from 0.940 to 0.90 with same-person match required and the existing image checks kept",
+    "scores": {"kling-3-omni":0.80,"wan3-0":0.92,"veo3-1":0.90,"nano-banana-pro-image":0.92,"kling-image-4-image":0.86,"master-vs-master":0.99},
+    "first_effective_day": "2026-12-17"
+  },
+  "date": "2026-12-16",
+  "maturity": "OBSERVED",
+  "owner": "powerhouse-instagram-media-router"
+}

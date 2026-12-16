@@ -40,7 +40,7 @@ test('fake success, changed master, different source/day, unproven bytes and loo
   {...req,evidence:{...evidence,provider_status:'prepublish_verified'}},
   {...req,evidence:{...evidence,exact_media_sha256:'0'.repeat(64)}},
   {...req,evidence:{...evidence,proof_lineage:{...evidence.proof_lineage,exact_final_media_proven:true}}},
-  {...req,evidence:{...evidence,proof_lineage:{...evidence.proof_lineage,instagram_visual:{...evidence.proof_lineage.instagram_visual,face_identity_confidence:0.93}}}},
+  {...req,evidence:{...evidence,proof_lineage:{...evidence.proof_lineage,instagram_visual:{...evidence.proof_lineage.instagram_visual,face_identity_confidence:0.89}}}},
   {...req,evidence:null},
  ]){
    assert.equal(verify(arg).ok,false,JSON.stringify(arg).slice(0,180));
@@ -62,6 +62,6 @@ test('production router verifies immutable DB proof before new model spend or fi
 });
 test('original Mira face threshold and Reel truth checks stay unchanged',()=>{
  const s=readFileSync(new URL('../supabase/functions/_shared/mira-canonical-face.mjs',import.meta.url),'utf8');
- assert.match(s,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.94/);
+ assert.match(s,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.90/);
  assert.match(s,/MIRA_MASTER_REFERENCE_ID='Yjqu4D7v76HABNPmQPj1'/);
 });

@@ -26,13 +26,9 @@ test('Kling needs mute, 9:16, pro tier and the original master',()=>{
  }
  assert.equal(assessMiraProviderBeforeSpend({...kling,masterReferenceId:'other'}).code,'MIRA_ORIGINAL_MASTER_REQUIRED');
 });
-test("'pro' is only accepted for Kling; Veo and Wan stay refused by their recorded face evidence",()=>{
+test("'pro' is only accepted for Kling element2video; the face gate is 0.90",()=>{
  const wan=assessMiraProviderBeforeSpend({model:'wan3-0',mode:'element2video',masterReferenceId,
   params:{resolution:'pro',duration:8,videoCount:1,aspectRatio:'9:16',audio:false}});
  assert.equal(wan.ok,false);
- const veo=assessMiraProviderBeforeSpend({model:'veo3-1',mode:'element2video',masterReferenceId,
-  params:{resolution:'1080p',duration:8,videoCount:1,aspectRatio:'9:16',generateAudio:false}});
- assert.equal(veo.code,'MIRA_MODEL_FACE_GATE_FAILED_BEFORE');
- assert.equal(MIRA_FACE_GATE_MIN,0.94);
- assert.ok(MIRA_MODEL_FACE_EVIDENCE.every(r=>r.best_face_score<0.94));
+ assert.equal(MIRA_FACE_GATE_MIN,0.90);
 });
