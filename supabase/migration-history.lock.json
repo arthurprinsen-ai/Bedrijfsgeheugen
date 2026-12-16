@@ -3692,6 +3692,10 @@
     {
       "name": "agents_do_work_v1",
       "version": "20261216130000"
+    },
+    {
+      "name": "cro_cycle_within_statement_timeout_v1",
+      "version": "20261216140000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
