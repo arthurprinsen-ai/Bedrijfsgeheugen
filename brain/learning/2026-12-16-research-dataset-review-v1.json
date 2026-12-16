@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|delivery|research-dataset-review|20261216-v1",
+  "root_cause":"The research dataset passed its review date of 2026-12-15, so the automation and portal lanes failed on every pull request from 2026-12-16.",
+  "prevention_rule":"When a dataset review date expires, recheck the figures at their source, update what changed and state which cards were not rechecked. Never move only the date.",
+  "compiler":{"failure_class":"EXPIRED_EXTERNAL_DATA","scope":"PORTAL","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-research-dataset-review-20261216.test.mjs"],"shadow":["tests/brain-research-dataset-review-20261216.test.mjs"],"canary":["tests/brain-research-dataset-review-20261216.test.mjs"]},
+  "evidence":{"mckinsey":"https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai/ (2026-08-25 edition)","gartner":"press release of 2025-06-25, unchanged","mit":"checked via Fortune coverage, not the report itself","not_rechecked":"all other cards"},
+  "terminal_success":false
+}

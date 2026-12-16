@@ -338,12 +338,12 @@ export const BRANCHES = Object.freeze({
 export const ONDERZOEK = Object.freeze([
  {
   "dim": "tech",
-  "t": "Bijna iedereen gebruikt AI, bijna niemand schaalt op",
-  "cijfer": "88% / 23%",
-  "bev": "88% van de organisaties gebruikt AI in minstens één functie, maar circa tweederde is nog niet begonnen met opschalen over de organisatie.",
-  "bron": "McKinsey, State of AI (gepubliceerd 5 november 2025; enquête juni-juli 2025, 1.993 respondenten in 105 landen)",
-  "jaar": 2025,
-  "geverifieerd": "2026-09-10",
+  "t": "Bijna iedereen gebruikt AI, minder dan de helft schaalt op",
+  "cijfer": "44%",
+  "bev": "Bijna negen op de tien organisaties gebruiken AI regelmatig in minstens één functie. 44% meldt dat AI bedrijfsbreed wordt opgeschaald, tegen 38% een jaar eerder.",
+  "bron": "McKinsey, The state of AI in 2026 (25 augustus 2026; enquête 4 mei-8 juni 2026, 1.719 respondenten in 97 landen)",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
   "advies": "Gebruik is geen voorsprong. De voorsprong zit in één werkproces dat er echt anders uitziet."
  },
  {
@@ -353,7 +353,7 @@ export const ONDERZOEK = Object.freeze([
   "bev": "MIT vond dat 95% van de generatieve AI-pilots geen meetbaar effect op het resultaat had. De oorzaak lag zelden bij het model, meestal bij data en integratie.",
   "bron": "MIT Project NANDA, The GenAI Divide: State of AI in Business (augustus 2025)",
   "jaar": 2025,
-  "geverifieerd": "2026-09-10",
+  "geverifieerd": "2026-12-16",
   "voorbehoud": "Dit cijfer is omstreden en rust op één studie, waarin mislukking smal is gedefinieerd als geen snelle omzet- of resultaatimpact. Noem die nuance erbij.",
   "advies": "Begin bij het proces, niet bij de techniek. Als de gegevens niet kloppen, versterkt AI alleen de rommel."
  },
@@ -370,7 +370,7 @@ export const ONDERZOEK = Object.freeze([
   "t": "Vier op de tien agent-projecten worden gestopt",
   "cijfer": "40%",
   "jaar": 2025,
-  "geverifieerd": "2026-09-10",
+  "geverifieerd": "2026-12-16",
   "voorbehoud": "Dit is een voorspelling van Gartner, geen meting: gepubliceerd op 25 juni 2025, op basis van een peiling in januari 2025 onder 3.412 deelnemers, en gericht op eind 2027. Presenteer het niet als een gemeten uitkomst.",
   "bev": "Gartner verwacht dat meer dan 40% van de agentische AI-projecten vóór eind 2027 wordt geannuleerd — door oplopende kosten, onduidelijk rendement en zwakke beheersing.",
   "bron": "Gartner, persbericht 25 juni 2025 (voorspelling tot eind 2027)",
@@ -388,10 +388,10 @@ export const ONDERZOEK = Object.freeze([
   "dim": "mensen",
   "t": "Waarde ontstaat pas bij herontwerp van werk",
   "cijfer": "6%",
-  "jaar": 2025,
-  "geverifieerd": "2026-09-10",
-  "bev": "Ongeveer 6% van de organisaties haalt substantiële waarde uit AI. Wat hen onderscheidt is niet meer techniek maar het opnieuw inrichten van werkstromen.",
-  "bron": "McKinsey, State of AI (5 november 2025)",
+  "jaar": 2026,
+  "geverifieerd": "2026-12-16",
+  "bev": "6% van de respondenten schrijft minstens 5% van de EBIT en een aanzienlijk effect aan AI toe, gelijk aan 2025. Bijna driekwart van die groep richt werkstromen fundamenteel opnieuw in.",
+  "bron": "McKinsey, The state of AI in 2026 (25 augustus 2026)",
   "advies": "Techniek naast bestaand werk leggen levert niets op. Het werk zelf moet veranderen — en dat vraagt om mensen die meebewegen."
  },
  {
@@ -705,9 +705,9 @@ export const HERKOMST = Object.freeze({
   onderzoek: Object.freeze({
     wat: 'Bevindingen uit extern onderzoek over AI-gebruik, opschaling en rendement.',
     bronnen: 'McKinsey, MIT, BCG, Gartner, RAND, Forrester en anderen.',
-    peildatum: '2026-09-10',
-    herzienUiterlijk: '2026-12-15',
-    voorbehoud: 'Niet elke kaart is een cijfer: een deel verwijst naar een instantie of een body of work en heeft geen jaartal nodig. De kaarten die wél een percentage of bedrag claimen horen gedateerd te zijn, want zonder jaar kan een klant ze niet controleren. Vier zijn opnieuw bij de bron nagelopen; de rest draagt nog de bronvermelding van het vorige portaal.'
+    peildatum: '2026-12-16',
+    herzienUiterlijk: '2027-03-01',
+    voorbehoud: 'Niet elke kaart is een cijfer: een deel verwijst naar een instantie of een body of work en heeft geen jaartal nodig. De kaarten die wél een percentage of bedrag claimen horen gedateerd te zijn, want zonder jaar kan een klant ze niet controleren. Op 16 december 2026 zijn vier kaarten opnieuw nagelopen: twee van McKinsey (bijgewerkt naar de editie van augustus 2026), Gartner (persbericht ongewijzigd) en MIT (via persberichtgeving, niet in het rapport zelf). De overige kaarten zijn niet opnieuw gecontroleerd en dragen nog de bronvermelding van het vorige portaal.'
   }),
   bronnen: Object.freeze({
     wat: 'Register van vindplaatsen achter de cijfers.',
