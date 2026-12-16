@@ -471,10 +471,8 @@ export const ONDERZOEK = Object.freeze([
   "dim": "governance",
   "t": "Toezichthouders kijken nu ook naar AI",
   "cijfer": "2026",
-  "jaar": 2026,
-  "geverifieerd": "2026-12-16",
   "bev": "DNB en het Financieel Stabiliteitscomité signaleren dat AI het cyberdreigingsbeeld verandert en weerbaarheid urgenter maakt. Uit de EU AI Act gelden sinds augustus 2026 onder meer transparantieplichten; de verplichtingen voor hoog-risicosystemen zijn uitgesteld naar 2 december 2027 en 2 augustus 2028.",
-  "bron": "DNB · Financieel Stabiliteitscomité · EU AI Act",
+  "bron": "DNB · Financieel Stabiliteitscomité · EU AI Act (2026)",
   "advies": "Zet op één A4 welke AI-tools jullie gebruiken en welke gegevens erin gaan. Dat is de eerste vraag die je bij een audit of due diligence krijgt."
  },
  {
@@ -495,7 +493,7 @@ export const ONDERZOEK = Object.freeze([
   "geverifieerd": "2026-12-16",
   "voorbehoud": "Cursus- en opleidingskosten van medewerkers vallen niet onder SLIM. De subsidie is pas zeker na toekenning.",
   "bev": "SLIM vergoedt 60% van de subsidiabele kosten voor onder meer een opleidingsplan, loopbaanadvies of een leermethode, tot € 24.999 per aanvraag van een mkb-bedrijf.",
-  "bron": "SLIM-menukaart, Uitvoering Van Beleid (SZW)",
+  "bron": "SLIM-menukaart 2025, Uitvoering Van Beleid (SZW)",
   "advies": "Kijk eerst wanneer het volgende aanvraagtijdvak opent en reken niet op de subsidie voor die is toegekend."
  },
  {
@@ -531,7 +529,7 @@ export const ONDERZOEK = Object.freeze([
   "jaar": 2023,
   "geverifieerd": "2026-12-16",
   "bev": "Goldman Sachs raamde in april 2023 dat brede toepassing van generatieve AI het mondiale bruto product over tien jaar met ongeveer 7% kan verhogen, met grote verschillen per sector. Diezelfde bank publiceerde later ook een kritisch stuk over de vraag of de investeringen zich terugverdienen.",
-  "bron": "Goldman Sachs Research",
+  "bron": "Goldman Sachs Research (april 2023)",
   "advies": "Macrocijfers rechtvaardigen geen budget. Reken je eigen zaak door met de uren die je zelf hebt geteld."
  },
  {
@@ -602,10 +600,8 @@ export const ONDERZOEK = Object.freeze([
   "dim": "security",
   "t": "AI verandert het dreigingsbeeld",
   "cijfer": "—",
-  "jaar": 2026,
-  "geverifieerd": "2026-12-16",
   "bev": "Het Financieel Stabiliteitscomité constateerde in juni 2026 dat geavanceerde AI-modellen het cyberdreigingslandschap ingrijpend veranderen en de urgentie van weerbaarheid vergroten.",
-  "bron": "DNB / FSC",
+  "bron": "DNB / FSC (juni 2026)",
   "advies": "Begin bij het saaie deel: toegangsrechten, tweestapsverificatie en een back-up die je hebt teruggezet."
  }
 ]);
