@@ -7,5 +7,5 @@
   "root_cause": "Agent health read job heartbeats only and the handoff contract had no readback, so agents looked healthy while handoffs were empty or weeks old.",
   "prevention": "Judge agents on heartbeat, handoff supply and primary metric separately; a green cron is never outcome evidence.",
   "evaluation": {"historical_replay": ["tests/brain-agent-handoff-status-20261216.test.mjs"]},
-  "evidence": {"contract_edges": 17, "production_readback_verified": false}
+  "evidence": {"contract_edges": 17, "production_readback_verified": true}
 }
