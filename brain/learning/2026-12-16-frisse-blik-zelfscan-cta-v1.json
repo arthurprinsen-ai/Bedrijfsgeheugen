@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|frisse-blik-zelfscan-cta|20261216-v1",
+  "root_cause":"Cold visitors from LinkedIn land on Frisse blik (16 sessions in 45 days) and only see a 30-minute booking CTA as the first action; none of 12 clicks went to booking or to the 3-minute self-scan, and sessions lasted at most 11 seconds.",
+  "prevention_rule":"The Frisse blik block keeps the booking CTA as the sitewide primary and shows the free self-scan as a second, lower-friction action in the same row. Judge the effect on zelfscan clicks per human session, not on raw sessions.",
+  "compiler":{"failure_class":"CONVERSION_PATH","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-frisse-blik-zelfscan-cta-20261216.test.mjs"],"shadow":["tests/brain-frisse-blik-zelfscan-cta-20261216.test.mjs"],"canary":["tests/brain-frisse-blik-zelfscan-cta-20261216.test.mjs"]},
+  "evidence":{"window":"45 days to 2026-12-16","linkedin_sessions_on_frisse_blik":16,"clicks":12,"clicks_on_booking_or_scan":0,"max_seconds":11,"measurement":"data-bg-conversion=zelfscan click events in bg_interacties"},
+  "terminal_success":false
+}
