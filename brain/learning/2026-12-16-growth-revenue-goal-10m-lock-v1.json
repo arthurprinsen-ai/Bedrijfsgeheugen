@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|growth-revenue-goal-10m-lock|20261216-v1",
+  "root_cause":"Migration 20261216070000 (PR #6480) changed the daily revenue goal; the lock line must follow in a separate PR after production readback.",
+  "prevention_rule":"Lock lines are added only after schema_migrations and the live function definition confirm the migration.",
+  "compiler":{"failure_class":"MIGRATION_LOCK_PARITY","scope":"BACKEND","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-growth-revenue-goal-10m-lock-20261216.test.mjs"],"shadow":["tests/brain-growth-revenue-goal-10m-lock-20261216.test.mjs"],"canary":["tests/brain-growth-revenue-goal-10m-lock-20261216.test.mjs"]},
+  "evidence":{"production_readback_verified":true,"schema_migrations_latest":"20261216070000","live_function_goal_eur":10000000},
+  "terminal_success":true
+}

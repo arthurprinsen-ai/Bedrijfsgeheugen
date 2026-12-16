@@ -3668,6 +3668,10 @@
     {
       "name": "bg_token_gated_generator_crons_v1",
       "version": "20261215150000"
+    },
+    {
+      "name": "growth_revenue_goal_10m_v1",
+      "version": "20261216070000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
