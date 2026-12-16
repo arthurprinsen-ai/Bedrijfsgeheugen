@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|growth-goal-agents|20261216-v1",
+  "root_cause":"Agents optimised content and SEO without a shared goal, a clean human baseline or a pointer to the stores that already hold the data; growth_outcomes held 6 rows and the data-source registry still listed the retired Buffer sync as a required source.",
+  "prevention_rule":"AGENTS.md opens with the 12-month growth goal as an ambition, the 16 December 2026 baseline, the read order of existing stores, and rules: hypothesis plus metric plus review date, human sessions only, n<30 is directional, outcomes to growth_outcomes, no fake growth, no silent reversal of recorded decisions.",
+  "compiler":{"failure_class":"AGENT_GOAL_ALIGNMENT","scope":"AGENTS","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-growth-goal-agents-20261216.test.mjs"],"shadow":["tests/brain-growth-goal-agents-20261216.test.mjs"],"canary":["tests/brain-growth-goal-agents-20261216.test.mjs"]},
+  "evidence":{"gsc_90d_clicks":2,"gsc_pairs":133,"human_multi_page_sessions_30d":47,"growth_outcomes_rows":6,"buffer_legacy_cron_deactivated":"2026-09-17 content closed loop","linkedin_metrics_scope":"reactions_only"},
+  "terminal_success":false
+}
