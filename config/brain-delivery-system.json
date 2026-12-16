@@ -149,6 +149,7 @@
     {
       "id": "website-shell-contract",
       "paths": [
+        "tools/seo-technical/",
         "tools/site-shell/",
         "tests/site-shell-",
         "tests/tabbladen.test.mjs",
@@ -527,6 +528,7 @@
         "tools/prijzen-uit-de-homepage.mjs",
         "tools/seo-growth/",
         "tools/seo-order-engine/",
+        "tools/seo-technical/",
         "tools/site-shell/",
         "tools/uniforme-schil.mjs",
         "tools/v18-",
