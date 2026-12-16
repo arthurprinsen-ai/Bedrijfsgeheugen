@@ -1,0 +1,27 @@
+{
+  "fingerprint": "powerhouse|mira|pin-receipt-hardcoded-model|20261216-v1",
+  "root_cause": "The generation receipt only accepted wan3-0 and wrote openart_model wan3-0 into the media job, so a claimed and paid candidate from any other model could not be pinned and its evidence would have named the wrong model.",
+  "prevention_rule": "A receipt must record the model that was actually used and accept only models the pre-spend gate can allow; never store a fixed model name.",
+  "compiler": {
+    "failure_class": "EVIDENCE_MODEL_MISMATCH",
+    "scope": "BACKEND",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-pin-actual-model-20261216.test.mjs"],
+    "shadow": ["tests/brain-mira-pin-actual-model-20261216.test.mjs"],
+    "canary": ["tests/brain-mira-pin-actual-model-20261216.test.mjs"]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "claimed_job": "2bc84ca6-6a84-4630-9e0a-c92ecf6f6041",
+    "openart_history_id": "yBkKFCkKOMEw3xFIRMje",
+    "model_used": "kling-3-omni",
+    "quoted_credits": 280
+  },
+  "date": "2026-12-16",
+  "maturity": "OBSERVED",
+  "owner": "powerhouse-instagram-media-router"
+}
