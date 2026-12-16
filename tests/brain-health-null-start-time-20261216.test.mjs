@@ -23,3 +23,8 @@ test('the customer agent owns real components in the team registry', () => {
   assert.match(view, /with \(security_invoker=true\)/);
   assert.match(view, /grant select on public\.powerhouse_agent_objective_registry_v1 to service_role/);
 });
+
+test('the health function stays fail-closed for browser roles', () => {
+  assert.match(sql, /revoke all on function public\.bg_gezondheid_meten\(\) from public, anon, authenticated;/);
+  assert.match(sql, /grant execute on function public\.bg_gezondheid_meten\(\) to service_role;/);
+});

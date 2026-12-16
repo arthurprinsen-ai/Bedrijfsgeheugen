@@ -52,3 +52,6 @@ begin
   return query select g.onderdeel,g.soort,g.status,g.detail from bg_gezondheid g where g.gemeten_op=v_tijd order by(g.status='ok'),g.soort,g.onderdeel;
 end
 $function$;
+
+revoke all on function public.bg_gezondheid_meten() from public, anon, authenticated;
+grant execute on function public.bg_gezondheid_meten() to service_role;
