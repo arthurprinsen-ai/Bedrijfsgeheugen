@@ -1,0 +1,39 @@
+{
+  "fingerprint": "native-brain-blog:2026-12-02:koppeling-mobiele-betalingen-voor-mkb|koppeling-mobiele-betalingen-voor-mkb|candidate-delivery|49706112546",
+  "observed_at": "2026-12-16",
+  "obligation_id": "approved-central-blog|native-brain-blog:2026-12-02:koppeling-mobiele-betalingen-voor-mkb|429da36a-ac8a-817c-a8d2-cb0e516227c7",
+  "source": {
+    "content_id": "native-brain-blog:2026-12-02:koppeling-mobiele-betalingen-voor-mkb",
+    "queue_page": "429da36a-ac8a-817c-a8d2-cb0e516227c7",
+    "source_hash": "bc3e31ca42ce72aac6dbdbf40afc71621cd245d1f50d8f54f604984e953ff3db",
+    "writer_run_id": "49706112546",
+    "source_base_sha": "ebaf2462165480dffad841ed44829610f0e0cef6",
+    "slug": "koppeling-mobiele-betalingen-voor-mkb"
+  },
+  "root_causes": [
+    "An approved queue article is only a source candidate; creation of HTML, PR, and CI do not constitute public publication."
+  ],
+  "prevention": [
+    "Preserve the exact approved source, queue page, immutable hash and producer run across the original candidate, protected BG169 release and public readback.",
+    "Keep the original queue Pending until independently verified exact production URL and release SHA, then reconcile ONE BRAIN and Heartbeat.",
+    "Never duplicate canonical or redirected pages."
+  ],
+  "evidence": {
+    "candidate_url": "https://www.bedrijfsgeheugen.nl/blog/koppeling-mobiele-betalingen-voor-mkb/",
+    "writer_source_base_sha": "ebaf2462165480dffad841ed44829610f0e0cef6",
+    "provider_readback": "NOT_YET_PROVEN"
+  },
+  "compiler": {
+    "failure_class": "GITHUB_DELIVERY",
+    "scope": "GITHUB",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-central-blog-candidate-contract-20261123.test.mjs"
+    ]
+  },
+  "current_state": "CANDIDATE_NOT_LIVE"
+}
