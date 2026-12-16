@@ -73,7 +73,7 @@ test('read-only canary returns before mutating preparatory SQL or composer',()=>
 test('provider readiness is recorded before AI/composer failures; errors propagate',()=>{
  const readiness=source.indexOf("await recordCapability(db,'salesrobot.linkedin_dm',providerStatus");
  const composer=source.indexOf('const composerResponse=await fetch(');
- const aiKey=source.indexOf("secret(db,'ANTHROPIC_API_KEY')");
+ const aiKey=source.indexOf("secret(db,'OPENAI_API_KEY')");
  assert.ok(readiness>0&&composer>readiness&&aiKey>readiness);
  assert.match(source,/if\(error\)throw new Error\('SALESROBOT_CAPABILITY_WRITE:'/);
  assert.match(source,/await recordCapability\(db,'salesrobot.campaign_outreach',providerStatus/);

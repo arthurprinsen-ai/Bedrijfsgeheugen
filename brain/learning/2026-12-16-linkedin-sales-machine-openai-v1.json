@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "powerhouse|sales|linkedin-sales-machine-provider-drift|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {"failure_class": "CONSUMER_PINNED_TO_RETIRED_AI_PROVIDER", "scope": "LINKEDIN_SALES_MACHINE", "machine_enforceable": true, "security_sensitive": false},
+  "owner": "powerhouse-linkedin-sales-machine",
+  "root_cause": "The governance use case moved to OpenAI but this consumer still required Anthropic, so every run ended in HTTP 503 AI_GOVERNANCE_UNAVAILABLE before the DM loop, even on days without a comment to write.",
+  "prevention": "When a use case changes provider, search all consumers of that use_case_id; require AI governance only when a model call is actually needed.",
+  "evaluation": {"historical_replay": ["tests/brain-linkedin-sales-machine-openai-20261216.test.mjs"]},
+  "evidence": {"production_readback_verified": false}
+}
