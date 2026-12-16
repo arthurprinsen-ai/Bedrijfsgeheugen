@@ -193,7 +193,7 @@ begin
      v_result);
   return v_result;
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.powerhouse_capture_growth_source_daily_v1(date) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.powerhouse_capture_growth_source_daily_v1(date) TO service_role;

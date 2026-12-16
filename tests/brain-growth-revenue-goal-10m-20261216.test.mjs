@@ -21,3 +21,7 @@ test('the replacement keeps the function private to the service role', () => {
 test('the replacement still reports gap and progress against the goal', () => {
   for (const key of ['unproven_gap_eur', 'goal_progress_pct', 'observed_revenue_365d_eur']) assert.ok(latest.includes(key), key);
 });
+
+test('the function body is terminated so the following REVOKE parses', () => {
+  assert.match(latest, /\$function\$\s*;\s*\n[\s\S]*REVOKE ALL ON FUNCTION/);
+});
