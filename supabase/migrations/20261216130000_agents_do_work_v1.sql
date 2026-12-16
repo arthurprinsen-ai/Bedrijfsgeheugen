@@ -75,8 +75,12 @@ select distinct on (channel_kind, feature) channel_kind, feature, value, posts,
   round(((exp(effect)-1)*100)::numeric,1) lift_pct, round(score::numeric,3) score, mode
 from s order by channel_kind, feature, score desc;
 
-revoke all on public.powerhouse_post_model_training_v1, public.powerhouse_post_model_backtest_v1, public.powerhouse_post_model_next_test_v1 from public, anon, authenticated;
-grant select on public.powerhouse_post_model_training_v1, public.powerhouse_post_model_backtest_v1, public.powerhouse_post_model_next_test_v1 to service_role;
+revoke all on public.powerhouse_post_model_training_v1 from public, anon, authenticated;
+grant select on public.powerhouse_post_model_training_v1 to service_role;
+revoke all on public.powerhouse_post_model_backtest_v1 from public, anon, authenticated;
+grant select on public.powerhouse_post_model_backtest_v1 to service_role;
+revoke all on public.powerhouse_post_model_next_test_v1 from public, anon, authenticated;
+grant select on public.powerhouse_post_model_next_test_v1 to service_role;
 
 -- 4. CRO: a proposal nobody deployed may not block the weekly cycle forever.
 update public.social_experiments set status='INSUFFICIENT_EVIDENCE', ended_at=now(), updated_at=now()

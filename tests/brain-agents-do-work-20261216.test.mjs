@@ -8,7 +8,7 @@ const orchestrator = read('supabase/functions/powerhouse-content-orchestrator/in
 
 test('post model is backtested, private and consumed by the content owner', () => {
   assert.match(sql, /then 'EXPLOIT' else 'EXPLORE'/);
-  assert.match(sql, /revoke all on [^;]*powerhouse_post_model_next_test_v1[^;]* from public, anon, authenticated/);
+  for (const view of ['training', 'backtest', 'next_test']) assert.ok(sql.includes(`revoke all on public.powerhouse_post_model_${view}_v1 from public, anon, authenticated;`));
   assert.match(orchestrator, /from\('powerhouse_post_model_next_test_v1'\)/);
   assert.match(orchestrator, /post_performance_model:postPerformanceModel,measured_next_post_test/);
   assert.match(orchestrator, /for\(const field of \['post_performance_model',/);
