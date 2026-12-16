@@ -25,3 +25,8 @@ test('view is additive, invoker-secured and service_role only', () => {
   assert.match(sql, new RegExp(`revoke all on public\\.${view} from public,anon,authenticated`));
   assert.match(sql, new RegExp(`grant select on public\\.${view} to service_role`));
 });
+
+test('migration lock row is recorded after provider readback', () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'supabase/migration-history.lock.json'), 'utf8'));
+  assert.ok(lock.applied.some((entry) => entry.version === '20261216090000'));
+});
