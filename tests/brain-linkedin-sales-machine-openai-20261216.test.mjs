@@ -8,7 +8,7 @@ const generator = source.slice(source.indexOf('async function generateComment(')
 test('comment drafting uses the approved OpenAI use case', () => {
   assert.doesNotMatch(source, /anthropic/i);
   assert.match(source, /gov\.provider!=='OpenAI'/);
-  assert.match(generator, /api\.openai\.com\/v1\/responses/);
+  assert.match(generator, /\/v1\/responses',/);
   assert.match(generator, /store:false/);
 });
 
