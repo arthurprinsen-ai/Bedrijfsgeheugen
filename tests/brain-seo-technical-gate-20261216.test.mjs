@@ -1,3 +1,4 @@
+import { auditRenderedHrefs } from '../tools/site-shell/sitewide-href-integrity.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
@@ -66,4 +67,10 @@ test('the production build runs the normalizer and the gate', async () => {
   const normalize = entry.indexOf('tools/seo-technical/normalize.mjs');
   const gate = entry.indexOf('tools/seo-technical/gate.mjs');
   assert.ok(sitemap > 0 && normalize > sitemap && gate > normalize);
+});
+
+test('the noindex demo portal is an accepted link target, other unlisted portal paths are not', () => {
+  const check = href => auditRenderedHrefs({ route: '/a', hrefs: [href], expectedCount: 1, sitemapRoutes: ['/a'] }).failures;
+  assert.deepEqual(check('/portaal/demo'), []);
+  assert.deepEqual(check('/portaal/onbekend'), ['INTERNAL_TARGET_NOT_IN_FINAL_SITEMAP:/portaal/onbekend']);
 });
