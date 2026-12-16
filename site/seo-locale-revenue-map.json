@@ -386,7 +386,7 @@
           "enterprise AI model comparison",
           "compare AI models"
         ],
-        "title": "AI Model Comparison & Selector for Business | Bedrijfsgeheugen",
+        "title": "AI Model Comparison & Selector | Bedrijfsgeheugen",
         "description": "Compare 110 AI models by business goal, quality, cost, speed, privacy, governance and data sovereignty. No technical knowledge required.",
         "h1": "AI model comparison for business"
       }
@@ -659,7 +659,7 @@
           "data sovereignty AI",
           "private AI for business"
         ],
-        "title": "Sovereign AI & Data Sovereignty for Business | Bedrijfsgeheugen",
+        "title": "Sovereign AI & Data Sovereignty | Bedrijfsgeheugen",
         "description": "Understand where AI data is processed, stored and controlled. Compare sovereign AI, EU residency and customer-controlled deployment options for business.",
         "h1": "Sovereign AI and data sovereignty"
       }
@@ -687,7 +687,7 @@
           "knowledge risk acquisition",
           "operational due diligence for SMEs"
         ],
-        "title": "Operational Due Diligence & Knowledge Risk | Bedrijfsgeheugen",
+        "title": "Operational Due Diligence: Knowledge Risk | Bedrijfsgeheugen",
         "description": "Assess knowledge, process, data and technology risks before an acquisition or investment."
       }
     },

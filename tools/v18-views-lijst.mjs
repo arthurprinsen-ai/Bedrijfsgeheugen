@@ -20,7 +20,7 @@ export const VIEWS = [
   // 'pricing' staat hier niet meer: /prijzen is een eigen pagina (prijzen.html) met
   // vier pakketten, AI-niveaus en de zelfscan. De generator mag die niet overschrijven.
   { view: 'company', bestand: 'over-ons.html', pad: '/over-ons', naam: 'Over ons',
-    titel: 'Over ons — waarom Bedrijfsgeheugen bestaat | Bedrijfsgeheugen',
+    titel: 'Over ons: waarom wij bestaan | Bedrijfsgeheugen',
     omschrijving: 'Een bedrijf hoort niet afhankelijk te zijn van wat mensen toevallig onthouden. Ons geloof, ons verhaal, onze uitgangspunten en onze visie.',
     zoekwoord: 'over bedrijfsgeheugen' },
   { view: 'cases', bestand: 'cases.html', pad: '/cases', naam: 'Cases',
@@ -44,7 +44,7 @@ export const VIEWS = [
     titel: 'Aanmelden — begin met inzicht | Bedrijfsgeheugen',
     omschrijving: 'Maak je account aan en doorloop de onboarding: bedrijfscontext, belangrijkste probleem en de bronnen die je wilt verbinden.', zoekwoord: '' },
   { view: 'start', bestand: 'start.html', pad: '/start', naam: 'Beginnen',
-    titel: 'Beginnen op het niveau dat bij je vraag past | Bedrijfsgeheugen',
+    titel: 'Beginnen op het niveau van je vraag | Bedrijfsgeheugen',
     omschrijving: 'Zelf kijken, laten onderzoeken, één koppeling oplossen of het volledige portaal bespreken: kies waar je wilt beginnen.', zoekwoord: '' }
 ];
 

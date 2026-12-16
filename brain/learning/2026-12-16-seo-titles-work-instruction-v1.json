@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|growth|seo-titles-work-instruction|20261216-v1",
+  "root_cause":"Eight remaining titles were over 60 characters, mostly in generator sources that the earlier batches did not edit. The work instruction guide had search impressions but no clicks and lacked a direct answer, a how-to section and a process description example.",
+  "prevention_rule":"Fix a long title in its generator source and add the English cache entry. After changing Dutch copy, run the full localized build with STATIC_I18N_REQUIRE_CACHE=1, because validate-cache on the committed tree misses strings derived during the build.",
+  "compiler":{"failure_class":"SEO_CONTENT_QUALITY","scope":"WEBSITE","machine_enforceable":true,"repeat_count":6,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-titles-work-instruction-20261216.test.mjs"],"shadow":["tests/brain-seo-titles-work-instruction-20261216.test.mjs"],"canary":["tests/brain-seo-titles-work-instruction-20261216.test.mjs"]},
+  "evidence":{"crawl":"314 sitemap URLs, 2026-12-16","title_over_60_before":8,"search_console_window_days":28,"search_console_clicks":0,"full_local_build":"exit 0 with required i18n cache"},
+  "terminal_success":false
+}

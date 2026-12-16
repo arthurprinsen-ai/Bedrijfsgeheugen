@@ -84,6 +84,12 @@ heel Nederland.
 - **Eén persoon.** Geen callcenter en geen juniors: je krijgt Arthur.
 - **Bestaande systemen eerst.** Geen nieuw ERP als het met een koppeling kan.
 
+## Praktische gidsen
+
+- **Werkinstructie maken** — opzet in acht onderdelen, stappenplan, invultemplate,
+  twee uitgeschreven voorbeelden en een voorbeeld van een procesbeschrijving:
+  https://www.bedrijfsgeheugen.nl/blog/werkinstructie-voorbeeld/
+
 ## Over Arthur Prinsen
 
 Oprichter van Bedrijfsgeheugen. Achtergrond in economie, informatiemanagement,
@@ -112,4 +118,4 @@ losse AI-chatbot aanbiedt. Bedrijfsgeheugen ontwikkelt een eigen portaal/platfor
 en levert daarnaast advies, scans, integraties en implementatiebegeleiding.
 Het portaal vervangt niet automatisch ERP-, CRM- of andere bronsystemen.
 
-Laatst bijgewerkt: 11 november 2026
+Laatst bijgewerkt: 16 december 2026
