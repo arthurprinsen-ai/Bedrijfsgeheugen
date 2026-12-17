@@ -38,3 +38,7 @@ test('both publication triggers keep the independent final review for the class'
   assert.match(sql,/PERSONAL_EXTERNAL_ARTIFACT_GATE_ANCHOR_MISSING/);
   assert.match(sql,/PERSONAL_EXTERNAL_OBLIGATION_GATE_ANCHOR_MISSING/);
 });
+test('the applied migration is recorded once in the lock',()=>{
+  const lock=JSON.parse(read('supabase/migration-history.lock.json'));
+  assert.equal(lock.applied.filter(r=>r.version==='20261217080000').length,1);
+});
