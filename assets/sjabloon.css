@@ -1,0 +1,22 @@
+/* Fill-in templates on the process articles. */
+.sjabloon{margin:1.5rem 0 2rem;padding:1rem;background:#fff;border:1px solid var(--lijn,#DCDFE6);border-radius:13px}
+.sjabloon-scroll{overflow-x:auto}
+.sjabloon-tabel{border-collapse:collapse;width:100%;min-width:560px}
+.sjabloon-tabel th,.sjabloon-tabel td{border:1px solid var(--lijn,#DCDFE6);padding:.25rem;text-align:left}
+.sjabloon input,.sjabloon select,.sjabloon textarea{width:100%;min-height:44px;font:400 16px/1.4 inherit;font-family:inherit;color:inherit;background:#fff;border:1px solid var(--lijn,#DCDFE6);border-radius:8px;padding:.45rem .5rem}
+.sjabloon-tabel tbody th input{min-width:220px}
+.sjabloon-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin:.9rem 0}
+.sjabloon-veld span{display:block;font-weight:600;font-size:.92rem;margin-bottom:.25rem}
+.sjabloon-knoppen{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+.sjabloon-knoppen button{min-height:44px;padding:.55rem 1rem;border:2px solid var(--blauw,#2742D6);border-radius:10px;background:#fff;color:var(--blauw,#2742D6);font:700 .92rem inherit;font-family:inherit;cursor:pointer}
+.sjabloon-knoppen button:hover,.sjabloon-knoppen button:focus-visible{background:var(--blauw,#2742D6);color:#fff}
+.sjabloon-controle{margin-top:.8rem;font-weight:600}
+.sjabloon-uitleg{margin-top:.5rem;font-size:.85rem;color:var(--grijs,#5C646E)}
+.sjabloon .sjabloon-vis{display:block;width:100%;min-width:640px;height:auto!important;max-height:none!important;aspect-ratio:960/520;margin-top:1rem;font-family:'Instrument Sans',system-ui,sans-serif}
+@media(max-width:640px){.sjabloon-raster{grid-template-columns:1fr}.sjabloon-tabel tbody th input{min-width:160px}}
+@media print{
+  body *{visibility:hidden}
+  .sjabloon,.sjabloon *{visibility:visible}
+  .sjabloon{position:absolute;left:0;top:0;width:100%;border:0}
+  .sjabloon-knoppen,.sjabloon-uitleg{display:none}
+}
