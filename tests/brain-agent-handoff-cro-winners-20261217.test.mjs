@@ -17,3 +17,8 @@ test('all 21 contracted handoffs stay listed', () => {
   const values = sql.slice(sql.indexOf('(values'), sql.indexOf(') v(producer_agent_id'));
   assert.equal((values.match(/^\s+\('/gm) || []).length, 21);
 });
+
+test('migration is recorded in the lock after production readback', () => {
+  const lock = JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  assert.ok(JSON.stringify(lock).includes('"name":"agent_handoff_cro_winners_v1","version":"20261217100000"'));
+});
