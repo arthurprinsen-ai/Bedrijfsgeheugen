@@ -20,7 +20,7 @@ test('any other frame, tier or mode is not claimable',()=>{
  assert.notEqual(call(params,'element2video').code,'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY');
 });
 test('the start frame ships with the site as a 1080x1920 JPEG',()=>{
- const b=readFileSync(new URL('..'+new URL(MIRA_START_FRAME_URL).pathname.replace(/^\//,'/'),import.meta.url));
+ const b=readFileSync(new URL('..'+new URL(MIRA_START_FRAME_URL).pathname,import.meta.url));
  const i=b.indexOf(Buffer.from([0xff,0xc0]));
  assert.deepEqual([b.readUInt16BE(i+7),b.readUInt16BE(i+5)],[1080,1920]);
 });
