@@ -15,3 +15,9 @@ Run `node tools/delivery/assert-system-map-integrity.mjs` in the **existing** Re
 
 ## Agents and learning
 On drift, upsert fingerprint `delivery|system-map|integrated-tree-drift|v1` in the existing Brain obligation; attach candidate SHA, merge_group SHA, generator exit status, tracked-path diff, Required/BRAIN/CodeQL statuses and precise next action. The existing Janitor may detect and resume, but must not create competing PRs or silently overwrite another writer. Skill acceptance requires exact-SHA green gates, protected merge and independent production verification; editing this skill does not itself prove a deployment.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

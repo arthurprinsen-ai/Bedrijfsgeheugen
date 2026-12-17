@@ -50,3 +50,8 @@ Incident: original complete BRAIN Delivery run **43607605829** failed *two histo
 
 Protected regression: `node --test tests/brain-native-841-source-lock-original-consumer-ack-20261113.test.mjs tests/brain-original-provider-853-outreach-lock-20261114.test.mjs`; run full BRAIN Delivery on the exact merged main SHA and independently verify historical provider lock + unchanged source hash + actual production sender proof. Preserve original outstanding incident #5232 and separate previous protected PR #5778 code status. Do not rewrite migrations or replay already applied history.
 
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
