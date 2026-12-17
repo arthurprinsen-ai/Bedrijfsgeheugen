@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|handoff|watch-lock-row|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "LOCK_RECONCILIATION", "scope": "PLATFORM", "machine_enforceable": true, "security_sensitive": false },
+  "owner": "supabase/migration-history.lock.json",
+  "root_cause": "A deployed migration needs its lock row before other pull requests pass lock parity.",
+  "prevention": "Read production back directly after the merge and land the lock row in the same session.",
+  "evaluation": { "historical_replay": ["tests/brain-agent-handoff-watch-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": true, "migration_version": "20261217110000" }
+}
