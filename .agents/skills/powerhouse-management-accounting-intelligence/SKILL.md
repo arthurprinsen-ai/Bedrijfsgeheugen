@@ -63,3 +63,9 @@ Dedupe altijd op sourceFingerprint; nooit dubbele roadmapitems maken.
 
 ## Productieregel
 Een portalvisual mag alleen observed, estimated, input of POTENTIAL tonen volgens de onderliggende truth class. Geen gerealiseerde besparing of bedrijfswaarde claimen zonder productie/readback en gerealiseerde outcome-evidence.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

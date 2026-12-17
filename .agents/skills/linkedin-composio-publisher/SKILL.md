@@ -541,3 +541,8 @@ De originele persoonlijke post van 18 november kreeg na geborgde originele edito
 
 In de **bestaande** `powerhouse-social-publisher` mag alleen een echte onafhankelijke `gate.http===200`, `can_publish===true`, `identity_gate_decision===PASS`, `gate.final_text_hash===textHash` de CURRENT velden `review_status=200`, `reviewed_text_hash=textHash`, `violations=[]` en een exacte review-tijd op PASS zetten. Behoud hoogstens een begrensde historische `prior_rejected_review` voor eerdere 422s, niet als actuele beslissing. Geen wijzigingen aan bron, auteur, provider/create/no-resend, oorspronkelijke consumed capability, negatieve auth- of reviewcodes, quality gate, RLS en doelgroep. Regressie `tests/brain-original-social-review-200-evidence-20261118.test.mjs`; BRAIN `brain/learning/2026-11-18-original-social-review-200-evidence-v1.json`; incident https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198.
 
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

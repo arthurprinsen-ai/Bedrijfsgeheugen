@@ -479,3 +479,9 @@ Een echte providerverbinding is ook toegestaan als **CONNECTION_ONLY**. De klant
 - Per opgeslagen koppeling kan de gebruiker **Bekijk echte synchronisatiestatus** openen. De server biedt uitsluitend read-only `GET /api/connectors/:id/health`, gekoppeld aan dezelfde ingelogde tenant en originele Supabase `connector_executions` plus de echte AFAS `connector_source_snapshots_v1`. Een bron is pas `SOURCE_RECORDS_VERIFIED` als organisatie, versie, provider, GetConnector, exacte geselecteerde kolommen/rijen/hash en tijdnabije succesvolle bron-sync met onafhankelijke readback samenvallen. Alleen sample-test of oude hash is `EVIDENCE_DUE`, niet live.
 - Aan de gebruiker toon je duidelijk **gewenste planning vs. werkelijk bewijs**. Geen 'volgende run', groen 'automatich', 'actueel' of autonomieclaim zonder eigen echte executor-uitvoering en destination readback. De nieuwe health endpoint bevat uitsluitend statusmetadata, nooit bronrijen, credentials of klantgeheimen. Een `Active` configuratie blijft onderscheiden van daadwerkelijk aangesloten provider.
 - Bestaande real-AFAS OAuth/tokenflow, tenant-/source-opslag en oorspronkelijke ONE BRAIN/Heartbeat blijven ongemoeid; geen extra scheduler of schrijver. Regresstest: `tests/brain-connector-studio-proof-monitor-v1.test.mjs`. Het productbewijs staat in `docs/changes/2026-11-22-connector-studio-editable-evidence-monitor-v1.md`. Protected CI + Netlify en daadwerkelijke geautoriseerde klant-providerreadback zijn aparte bewijshekken.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
