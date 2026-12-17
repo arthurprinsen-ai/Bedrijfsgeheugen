@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|agents|team-working-rules|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": ".agents/skills/powerhouse-agent-team/SKILL.md",
+  "root_cause": "Lessons about handoffs, parallel sessions, false red health rows and lock rows lived only in chat.",
+  "prevention": "Record them in the shared team skill that every agent reads.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-skills-agent-team-face-gate-20261216.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": false
+  }
+}

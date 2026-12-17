@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|health|running-job-migration-lock|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "supabase/migration-history.lock.json",
+  "root_cause": "A migration applied by delivery has no lock row until reconciled after readback.",
+  "prevention": "Lock-only pull request directly after readback.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-health-running-job-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": true,
+    "readback": "Production readback: migration 20261217090000 recorded and bg_gezondheid_meten contains the finished-run rule."
+  }
+}
