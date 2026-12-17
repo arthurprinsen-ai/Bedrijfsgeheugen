@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|instagram-mira|element2video-identity-drift|20261217-v1",
+  "root_cause": "element2video builds a new scene from a 928x1152 master in which Mira's face is small; identity drifted to 0.80 (16 Dec) and 0.88 (17 Dec), below the 0.90 gate, costing 280 credits per failed run. The master is not 9:16, so it could not be used directly as a start frame.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-mira-literal-start-frame-20261217.test.mjs"
+    ]
+  },
+  "prevention_rule": "Generate with Veo 3.1 image2video using the exact 9:16 crop of the canonical master as both start and end frame (240 credits). The independent face and temporal verifier is unchanged.",
+  "compiler": {
+    "failure_class": "IDENTITY_DRIFT",
+    "scope": "GENERAL",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "evaluation_note": "16 and 17 Dec element2video rejections; live proof of the new route is still open until the first natural run.",
+  "terminal_success": false,
+  "evidence": {
+    "tests": [
+      "tests/brain-mira-literal-start-frame-20261217.test.mjs"
+    ],
+    "rejections": "16 Dec 0.80 (start frame), 17 Dec 0.88 (middle frame)",
+    "production_readback": "open until the first natural run after merge"
+  }
+}
