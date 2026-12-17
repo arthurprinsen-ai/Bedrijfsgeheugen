@@ -2,7 +2,7 @@ import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
 import {reviewLinkedInDocumentBytes} from '../_shared/linkedin-document-media.mjs';
 import {reviewLinkedInImageBytes} from '../_shared/linkedin-image-independent-review.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal,personalObservationalLifeContextSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
-import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective} from '../_shared/personal-first-person-story-gate.mjs';
+import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective} from '../_shared/personal-first-person-story-gate.mjs';
 import {COMPANY_EDITORIAL_POLICY,companyEditorialViolations as companyEditorialViolations_raw} from '../_shared/company-linkedin-editorial-contract.mjs';
 const companyEditorialViolations:(...args:any[])=>any=companyEditorialViolations_raw;
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -103,7 +103,8 @@ function personalViolations(text: string, body: any, finalHash: string) {
 
   const builderMode = body.ai_native_builder_story_verified === true;
   const founderPerspectiveMode = isVerifiedPersonalFounderPerspective(body);
-  const observationalMode = !builderMode && !founderPerspectiveMode && body.observational_personal_theme_verified === true;
+  const externalPerspectiveMode = !builderMode && !founderPerspectiveMode && isVerifiedPersonalExternalSourcePerspective(body);
+  const observationalMode = !builderMode && !founderPerspectiveMode && !externalPerspectiveMode && body.observational_personal_theme_verified === true;
 
   if (builderMode) {
     require(body.ai_native_builder_policy === PERSONAL_AI_NATIVE_POLICY, 'AI_NATIVE_BUILDER_POLICY_REQUIRED', 'AI-native builder policy ontbreekt of is verouderd.');
@@ -132,6 +133,18 @@ function personalViolations(text: string, body: any, finalHash: string) {
       'Geen interne agent- of technische statuspublicatie.');
     require(!/\b(boek|koop|plan een afspraak|dm me|download|meld je aan|gratis scan|frisse blik)\b/i.test(text),
       'FOUNDER_PERSPECTIVE_SALES_PITCH_BLOCKED','Geen verkoopoproep op persoonlijk.');
+  } else if (externalPerspectiveMode) {
+    // The external source proves the outside fact only; lived-experience claims
+    // are rejected by personalFirstPersonCopyViolations above.
+    require(firstPersonSignal(text),'EXTERNAL_PERSPECTIVE_FIRST_PERSON_REQUIRED',
+      'Schrijf vanuit een eigen stelling of afweging.');
+    require(body.business_topic===true&&body.corporate_voice===false
+      &&body.company_page_interchangeable===false,'EXTERNAL_PERSPECTIVE_CHANNEL_SCOPE',
+      'Een persoonlijke stellingname is geen bedrijfsbericht.');
+    require(!publicTechnicalJargonSignal(text),'EXTERNAL_PERSPECTIVE_TECH_STATUS_BLOCKED',
+      'Geen interne agent- of technische statuspublicatie.');
+    require(!/\b(boek|koop|plan een afspraak|dm me|download|meld je aan|gratis scan|frisse blik)\b/i.test(text),
+      'EXTERNAL_PERSPECTIVE_SALES_PITCH_BLOCKED','Geen verkoopoproep op persoonlijk.');
   } else if (observationalMode) {
     require(body.public_theme_source_verified === true, 'PUBLIC_THEME_SOURCE_UNVERIFIED', 'De publieke bron voor de dagelijkse observatie is niet geverifieerd.');
     require(body.first_person_claims_present === false, 'OBSERVATIONAL_MODE_FIRST_PERSON_FORBIDDEN', 'Observerende fallback mag geen eerste-persoonsclaims bevatten.');
@@ -168,7 +181,7 @@ function personalViolations(text: string, body: any, finalHash: string) {
   }
   if (!builderMode) {
     // Preserve existing outside-builder checks for legacy personal-life mode.
-    if (!founderPerspectiveMode) {
+    if (!founderPerspectiveMode && !externalPerspectiveMode) {
       const businessBlocked = personalNonBuilderBusinessSignal(text,{observational:observationalMode});
     if (businessBlocked) out.push({ code: 'FINAL_TEXT_BUSINESS_SIGNAL_BLOCK', message: 'Uiteindelijke tekst bevat zakelijke/Bedrijfsgeheugen-signalen.' });
       if (consultantVoiceSignal(text)) out.push({ code: 'FINAL_TEXT_CONSULTANT_VOICE_BLOCK', message: 'Uiteindelijke tekst klinkt als consultant/thought-leadership of forceert een zakelijke moraal.' });
