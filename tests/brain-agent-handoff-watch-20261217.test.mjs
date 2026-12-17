@@ -19,3 +19,8 @@ test('the watch only observes and writes nothing but its health row', () => {
   const writes = [...sql.matchAll(/\b(insert into|update|delete from)\s+public\.(\w+)/g)].map((m) => m[2]);
   assert.deepEqual(writes, ['bg_gezondheid']);
 });
+
+test('migration is recorded in the lock after production readback', () => {
+  const lock = JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  assert.ok(JSON.stringify(lock).includes('"name":"powerhouse_handoff_watch_v1","version":"20261217110000"'));
+});

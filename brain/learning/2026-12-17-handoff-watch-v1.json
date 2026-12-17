@@ -17,6 +17,6 @@
     ]
   },
   "evidence": {
-    "production_readback_verified": false
+    "production_readback_verified": true
   }
 }
