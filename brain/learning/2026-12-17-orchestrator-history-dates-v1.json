@@ -1,0 +1,17 @@
+{
+  "fingerprint": "content-loop|history-window|calendar-date|v1",
+  "date": "2026-12-17",
+  "compiler": {
+    "failure_class": "driver_date_type_silently_empties_history"
+  },
+  "root_cause": "The direct database client returns SQL dates as Date objects and only recommendation rows were converted. The post history window built a string from the Date, parsed NaN and dropped every post, so the anchor and the editorial repetition checks never saw recent company posts.",
+  "prevention_rule": "Convert driver dates at the row boundary for every table whose dates are compared, and test history windows with a Date value, not only a string.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-anchor-story-rotation-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "drafts": "2026-12-17 company drafts 11:05 and 11:20 UTC reused the previous day's article after #6542 and #6544"
+  }
+}
