@@ -15,7 +15,7 @@
   --rit-papier:#FBFAF7;--rit-inkt:#14171A;--rit-blauw:#2742D6;--rit-goud:#FFE86B;
   --rit-lijn:rgba(20,23,26,.12);--rit-zacht:rgba(20,23,26,.66);
   --rit-serif:"Fraunces R","Fraunces R Fallback","Fraunces R Fallback Noto","Fraunces R Fallback Times","Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --rit-sans:"Instrument Sans R","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rit-sans:"Instrument Sans R","Instrument Sans","Instrument Sans Fallback","Instrument Sans Fallback Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
   --rit-tempo:.55s cubic-bezier(.22,.61,.36,1);
 }
 
@@ -145,7 +145,7 @@ html body section.hero-video.hero-inspiration .hero-video-actions>*:not(.hero-pr
 
 /* Hero-beeld: besluitkaart (voorbeeld) i.p.v. stockfilmpje met boog (18 nov 2026) */
 html body section.hero-video.hero-inspiration video.hero-bg-video[data-rb-vervangen]{display:none!important}
-html body .rb-besluit{background:var(--rit-papier-zacht,#F3F1EC);border:1px solid var(--rit-lijn,rgba(20,23,26,.14));border-radius:20px;padding:30px 30px 24px;color:var(--rit-inkt,#14171A);box-shadow:0 30px 60px -40px rgba(20,23,26,.35);font-family:var(--rit-sans,'Instrument Sans',system-ui,sans-serif);z-index:2}
+html body .rb-besluit{background:var(--rit-papier-zacht,#F3F1EC);border:1px solid var(--rit-lijn,rgba(20,23,26,.14));border-radius:20px;padding:30px 30px 24px;color:var(--rit-inkt,#14171A);box-shadow:0 30px 60px -40px rgba(20,23,26,.35);font-family:var(--rit-sans,'Instrument Sans','Instrument Sans Fallback','Instrument Sans Fallback Roboto',system-ui,sans-serif);z-index:2}
 html body .rb-besluit small{display:flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--rit-zacht,#5B6168);font-weight:500}
 html body .rb-besluit small i{display:block;width:8px;height:8px;border-radius:50%;background:#FFE86B;box-shadow:0 0 0 1px rgba(20,23,26,.25)}
 html body .rb-besluit h2{font-family:var(--rit-serif,'Fraunces',Georgia,serif);font-weight:400;font-size:1.65rem;line-height:1.2;letter-spacing:-.01em;margin:16px 0 20px;color:var(--rit-inkt,#14171A)}
@@ -183,7 +183,7 @@ html body section.hero-video.hero-inspiration video.hero-bg-video{position:absol
   html body section.hero-video.hero-inspiration .hero-video-content{padding-top:236px!important}
 }
 /* ---------- Adviseur-ronde (homepage) ---------- */
-html body .rb-adviseur{background:var(--rit-papier-zacht,#F3F1EC);border-top:1px solid var(--rit-lijn,rgba(20,23,26,.14));border-bottom:1px solid var(--rit-lijn,rgba(20,23,26,.14));padding:clamp(56px,8vw,104px) 5vw;font-family:var(--rit-sans,'Instrument Sans',system-ui,sans-serif);color:var(--rit-inkt,#14171A)}
+html body .rb-adviseur{background:var(--rit-papier-zacht,#F3F1EC);border-top:1px solid var(--rit-lijn,rgba(20,23,26,.14));border-bottom:1px solid var(--rit-lijn,rgba(20,23,26,.14));padding:clamp(56px,8vw,104px) 5vw;font-family:var(--rit-sans,'Instrument Sans','Instrument Sans Fallback','Instrument Sans Fallback Roboto',system-ui,sans-serif);color:var(--rit-inkt,#14171A)}
 html body .rb-adv-wrap{max-width:1100px;margin:0 auto}
 html body .rb-adviseur small{display:block;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--rit-zacht,#5B6168);font-weight:500}
 html body .rb-adviseur h2{font-family:var(--rit-serif,'Fraunces',Georgia,serif);font-weight:400;font-size:clamp(1.9rem,3.4vw,2.9rem);line-height:1.12;letter-spacing:-.02em;margin:18px 0 18px;color:var(--rit-inkt,#14171A);max-width:26ch}

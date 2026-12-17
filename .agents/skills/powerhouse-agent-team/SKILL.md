@@ -72,3 +72,13 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: registe
 
 - `powerhouse-handoff-watch-hourly-v1` writes `powerhouse-handoff-watch-v1` to `bg_gezondheid`. `fout` means a line that produced in the last 14 days stopped: repair the supply at its owner. `waarschuwing` means idle lines without a regression.
 - Never add rows to make a line green.
+
+## Stuck or blocked work (17 December 2026)
+
+Whoever finds stuck work owns getting the chain moving again, or records exactly who must act.
+
+1. Red or stale pull request: first check whether another session is on it (commit or comment under 1 hour old, or a Writer-Lease). If not, merge main into the branch (never force-push), fix the cause, rerun a failed job once.
+2. Merged migration: read production back in the same session, then land the lock row. A missing lock row turns every other pull request red.
+3. Idle handoff: repair the supply at its producer. Only real outcomes make a line producing.
+4. Needs a person (recipient permission, provider login, usage limit, sending a personal message): write the one action needed on START HIER. Never bypass a gate to get unstuck.
+5. Record what changed and what is still open on START HIER in the same session.

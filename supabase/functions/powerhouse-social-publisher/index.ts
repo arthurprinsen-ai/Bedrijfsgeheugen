@@ -1683,6 +1683,11 @@ Deno.serve(async (req) => {
     ? [...new Set(body.channels.map((value:any)=>clean(value)).filter((value:string)=>allChannels.includes(value)))]
     : [];
   const channels: string[] = requestedChannels.length ? requestedChannels as string[] : allChannels;
+  // Lease repair only: no review, no provider read and no create. The original
+  // content loop calls this because a blocked lane never reaches publish_only.
+  if (mode === 'recover_only') {
+    return json({ ok: true, runDate, authority_recovery: await recoverExpiredLinkedInPublicationAuthority(db,runDate,channels) });
+  }
   const { data: integration } = await db.from('bg_integrations').select('token').eq('integration', 'buffer').eq('status', 'actief').maybeSingle();
   const bufferToken = clean(integration?.token) || null;
 
