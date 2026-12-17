@@ -354,7 +354,19 @@ export function projectAcquisitionCtaSource(events,{status='UNAVAILABLE',at=new 
    consentIndependentlyVerified:false,providerAttributionVerified:false,paidOrderAttributionVerified:false};
 }
 
-export function projectOtherData({daily=[],experiments=[],policies=[],conversionProof=[],experimentProof=[],behavior=[],brainProof=[],socialPosts=[],socialSnapshots=[],oneLoopAssurance=undefined,outreachActions=[],outreachResearch=[],growthDaily=[],emailReplies=[],acquisitionEvents=[],learningReadiness=[],revenueFlywheel=[],runtimeHealth=[],socialApplications=[],revenueApplications=[],ga4Batches=[],ga4Coverage=[],calibrationHealth=[],predictionControl=[],failureRegistry=[],terminalBrainIncident=[],brainBackendFailures=[],readStates={},at=new Date().toISOString()}={}){
+// Agent and handoff state from the existing registry view and hourly watch. A failed read stays visible as unavailable.
+export function projectAgentTeam(agentHealth,handoffWatch){
+  const watch=Array.isArray(handoffWatch)?handoffWatch[0]:null;
+  const list=key=>Array.isArray(watch?.gegevens?.[key])?watch.gegevens[key].slice(0,40).map(value=>safeText(value,160)):[];
+  return {
+    status:Array.isArray(agentHealth)&&agentHealth.length?'LIVE':'UNAVAILABLE',
+    agents:(Array.isArray(agentHealth)?agentHealth:[]).slice(0,40).map(row=>({agent:safeText(row.agent_id,80),health:safeText(row.agent_health,40),
+      failing:Number(row.failing_components)||0,silent:Number(row.silent_components)||0,lastSignalAt:row.last_signal_at||null})),
+    handoffs:watch?{status:safeText(watch.status,40),checkedAt:watch.gemeten_op||null,producing:list('producing'),idle:list('idle'),stopped:list('stopped')}:null
+  };
+}
+
+export function projectOtherData({daily=[],experiments=[],policies=[],conversionProof=[],experimentProof=[],behavior=[],brainProof=[],socialPosts=[],socialSnapshots=[],oneLoopAssurance=undefined,outreachActions=[],outreachResearch=[],growthDaily=[],emailReplies=[],acquisitionEvents=[],learningReadiness=[],revenueFlywheel=[],runtimeHealth=[],socialApplications=[],revenueApplications=[],ga4Batches=[],ga4Coverage=[],calibrationHealth=[],predictionControl=[],failureRegistry=[],terminalBrainIncident=[],brainBackendFailures=[],readStates={},agentHealth=null,handoffWatch=null,at=new Date().toISOString()}={}){
   const dailyOk=readStates.daily==='LIVE';
   const experimentsOk=readStates.experiments==='LIVE';
   const behaviorOk=readStates.behavior==='LIVE';
@@ -425,6 +437,7 @@ export function projectOtherData({daily=[],experiments=[],policies=[],conversion
   return {
     contract:'POWERHOUSE_CRO_OTHER_DATA_V1',generatedAt:at,
     scope:'canonical',status:completeWithOneLoop?'LIVE':'PARTIAL',
+    agentTeam:projectAgentTeam(agentHealth,handoffWatch),
     oneLoop,
     outreachRecovery,
     commercialLoopStatus:brainClosure.status,
@@ -694,7 +707,14 @@ export default async function handler(request){
       'select=fingerprint,maturity,occurrence_count,last_seen_at,evidence&fingerprint=eq.'+
       encodeURIComponent('powerhouse|brain|postmerge-backend-suite-34-failures|20261102-v1')+'&limit=2')
   ];
+  const agentReads=Promise.allSettled([
+    select(base,key,'powerhouse_agent_team_health_v1',
+      'select=agent_id,agent_health,failing_components,silent_components,last_signal_at&order=agent_id.asc&limit=40'),
+    select(base,key,'bg_gezondheid',
+      'select=gemeten_op,status,gegevens&onderdeel=eq.powerhouse-handoff-watch-v1&order=gemeten_op.desc&limit=1')
+  ]);
   const responses=await Promise.allSettled([...queries,loadOneLoopAssuranceWithDiagnostics({baseUrl:base,key})]);
+  const [agentHealth,handoffWatch]=(await agentReads).map(result=>result.status==='fulfilled'?result.value:null);
   const assuranceResult=responses[queries.length];
   const oneLoopAssurance=assuranceResult?.status==='fulfilled'?assuranceResult.value:{status:'UNVERIFIED',reason:'ORIGINAL_15_LOOP_READ_FAILED'};
   const limits=[2000,150,50,1,150,5000,1,200,300,1200,2400,300,300,180,150,1000,1,1,1,200,200,30,1,2,1,1,20,1,1];
@@ -716,7 +736,7 @@ export default async function handler(request){
     learningReadiness:datasets[16],revenueFlywheel:datasets[17],runtimeHealth:datasets[18],failureRegistry:datasets[26],terminalBrainIncident:datasets[27],brainBackendFailures:datasets[28],
     socialApplications:datasets[19],revenueApplications:datasets[20],
     ga4Batches:datasets[21],ga4Coverage:datasets[22],calibrationHealth:datasets[23],predictionControl:datasets[24],
-    ga4Health:datasets[25],readStates});
+    ga4Health:datasets[25],readStates,agentHealth,handoffWatch});
   return reply(projection,projection.status==='LIVE'?200:206);
 }
 export const config={path:'/api/powerhouse-cro-other-data'};
