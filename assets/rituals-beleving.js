@@ -109,7 +109,7 @@
     '@media (max-width:760px){.rb-moment{bottom:92px}}',
     '@media print{.rb-moment,.rb-band{display:none}}',
     '.rb-band{background:#FBFAF7;color:#14171A;border-top:1px solid rgba(20,23,26,.1);text-align:center;padding:64px 24px 60px;font-family:"Instrument Sans R","Instrument Sans",system-ui,sans-serif}',
-    '.rb-band small{display:block;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,23,26,.55);margin-bottom:14px}',
+    '.rb-band small{display:block;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,23,26,.68);margin-bottom:14px}',
     '.rb-band p{font-family:"Fraunces R",Georgia,serif;font-weight:400;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.25;margin:0 auto 22px;max-width:22ch;letter-spacing:.005em}',
     '.rb-band button{background:none;border:0;padding:6px 0;font:inherit;font-size:.95rem;color:#14171A;cursor:pointer;border-bottom:1px solid #14171A;transition:box-shadow .5s ease,border-color .5s ease}',
     '.rb-band button:hover,.rb-band button:focus-visible{box-shadow:0 1px 0 #FFE86B;border-bottom-color:#FFE86B}',

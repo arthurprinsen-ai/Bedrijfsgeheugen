@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|delivery|stuck-work-without-owner-rule|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "STUCK_WORK_WITHOUT_OWNER", "scope": "AGENT_TEAM", "machine_enforceable": false, "security_sensitive": false },
+  "owner": ".agents/skills/powerhouse-agent-team/SKILL.md",
+  "root_cause": "Red pull requests and an undeployed migration stayed stuck because no shared rule said who picks them up.",
+  "prevention": "The agent team skill states that the finder unblocks the chain or records the one action a person must take.",
+  "evaluation": { "historical_replay": ["tests/brain-agent-unblock-rules-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": false }
+}

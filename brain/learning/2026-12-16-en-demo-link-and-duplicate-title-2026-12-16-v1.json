@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-16",
+ "fingerprint": "website|i18n|portal-app-link-prefixed-404|20261216-v1",
+ "maturity": "OBSERVED",
+ "compiler": {
+  "failure_class": "LOCALE_REWRITE_CREATES_MISSING_ROUTE",
+  "scope": "WEBSITE_RUNTIME",
+  "machine_enforceable": true,
+  "security_sensitive": false
+ },
+ "owner": "seo-revenue-growth",
+ "skill_targets": ["powerhouse-technical-seo", "seo-revenue-growth"],
+ "root_cause": "The language runtime excluded /portal and /klantportaal but not the signed-in /portaal/ paths, so English pages linked to a route that does not exist.",
+ "prevention": "The runtime leaves /portaal/ paths unprefixed and a lane test covers it. A red post-merge readback is read for its cause, also when it was red before the change.",
+ "hypothesis": "English visitors who open the demo reach it instead of a 404",
+ "primary_metric": "Production readback visibility check without issues",
+ "review_date": "2027-01-13",
+ "evaluation": {"historical_replay": ["tests/brain-i18n-runtime-cache-bust-v1.test.mjs"]},
+ "evidence": {"live_404_before": true, "production_readback": false}
+}

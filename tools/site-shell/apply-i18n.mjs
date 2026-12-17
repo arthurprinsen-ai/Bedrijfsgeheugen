@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const SKIP = new Set(['node_modules','.git','dist','.netlify']);
-const I18N_ASSET_VERSION = 'cms-i18n-20261118-1';
+const I18N_ASSET_VERSION = 'cms-i18n-20261216-1';
 const LINK = `<link rel="stylesheet" href="/assets/i18n.css?v=${I18N_ASSET_VERSION}" data-bg-i18n-asset>`;
 const SCRIPT = `<script src="/assets/js/i18n.js?v=${I18N_ASSET_VERSION}" defer data-bg-i18n-asset></script>`;
 
@@ -64,7 +64,8 @@ function injectMobileLanguage(html,file) {
 }
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
-    if (SKIP.has(entry.name)) continue;
+    // Dot directories hold build state such as the translation render cache.
+    if (SKIP.has(entry.name) || entry.name.startsWith('.')) continue;
     const full = path.join(dir,entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && entry.name.endsWith('.html')) patch(full);

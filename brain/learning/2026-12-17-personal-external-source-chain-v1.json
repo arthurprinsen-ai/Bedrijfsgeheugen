@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|external-source-class|end-to-end-wiring|v1",
+  "date": "2026-12-17",
+  "compiler": {"failure_class": "new_evidence_class_wired_into_producer_but_not_into_later_gates"},
+  "root_cause": "The verified external-source class (16 Dec) passed the source gate, but the editorial contract, the orchestrator final-copy check, the independent reviewer and both publication triggers did not know it. They treated it as a private-life post, so every run failed and was retried about every 20 minutes.",
+  "prevention_rule": "A new evidence class ships with every consumer of that class in the same change (source gate, copy checks, reviewer, database triggers) and a test that walks the class through to dispatch, including the blocked cases.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-external-source-chain-20261217.test.mjs", "tests/brain-personal-external-source-class-20261216.test.mjs"]},
+  "evidence": {"health": "bg_gezondheid powerhouse-content-orchestrator, 17 Dec 2026, PERSONAL_EDITORIAL_PREPUBLISH_BUSINESS_SIGNAL and PERSONAL_CONCRETE_OWN_MOMENT_REQUIRED", "migration": "supabase/migrations/20261217080000_personal_external_source_publication_gates_v1.sql"}
+}

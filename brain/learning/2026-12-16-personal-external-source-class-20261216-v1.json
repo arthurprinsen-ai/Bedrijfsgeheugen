@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|source-gate|external-source-class|owner-decision|v1",
+  "date": "2026-12-16",
+  "compiler": {"failure_class": "personal_lane_blocked_without_user_fact_for_owner_approved_external_sources"},
+  "root_cause": "The personal LinkedIn lane accepted only classes that require user-fact lineage. After the owner decided on 16 Dec 2026 that personal posts may also cover radar frictions and dated external sources, no evidence class and no producer existed, so PERSONAL_SOURCE_PROOF_REQUIRED blocked 14, 15 and 16 Dec.",
+  "prevention_rule": "Add a separate evidence class instead of loosening the user-fact classes. The class proves only the external fact (https URL, checked_at, full source text, owner standing decision in lineage), forbids lived-experience claims in copy, and never overlaps with builder or founder-perspective classes.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-external-source-class-20261216.test.mjs", "tests/brain-personal-founder-perspective-materializer-20261123.test.mjs"]},
+  "evidence": {"migration": "supabase/migrations/20261216150000_personal_external_source_class_v1.sql", "gate": "supabase/functions/_shared/personal-first-person-story-gate.mjs"}
+}

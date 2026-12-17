@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|migration|merged-not-deployed-by-integration|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "DEPLOY_NOT_STARTED",
+    "scope": "PLATFORM",
+    "machine_enforceable": false,
+    "security_sensitive": false
+  },
+  "owner": "supabase/migration-history.lock.json",
+  "root_cause": "The Supabase integration never started the production run for merge commit 137bbe8e; its check suite stayed queued, so main carried a migration that production did not have.",
+  "prevention": "After merging a migration, read production back before moving on. If the integration did not run and the preview branch still exists, differs only by that migration and has identical edge functions, merge the preview branch; this keeps the migration version.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-handoff-cro-winners-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": true,
+    "migration_version": "20261217100000",
+    "edge_functions_compared": 126,
+    "edge_functions_differing": 0
+  }
+}

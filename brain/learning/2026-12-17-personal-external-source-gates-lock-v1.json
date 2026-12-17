@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|external-source-publication-gates-migration-lock|20261217-v1",
+  "date": "2026-12-17",
+  "compiler": {"failure_class": "applied_migration_without_lock_row"},
+  "root_cause": "Migration 20261217080000 was applied by the merge of PR #6517; the lock needs its row after production readback.",
+  "prevention_rule": "Record every applied migration in supabase/migration-history.lock.json through a lock-only PR after reading production back.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-external-source-chain-20261217.test.mjs"]},
+  "evidence": {"readback": "schema_migrations contains 20261217080000; both personal identity triggers contain the external branch, 17 Dec 2026 06:37 UTC"}
+}

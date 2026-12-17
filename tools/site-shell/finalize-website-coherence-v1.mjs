@@ -15,6 +15,7 @@ function fixContactLinks(html){
   return String(html)
     .replace(/href=(["'])https:\/\/www\.bedrijfsgeheugen\.nl\/#contact\1/gi,'href=$1https://www.bedrijfsgeheugen.nl/contact$1')
     .replace(/href=(["'])\/#contact\1/gi,'href=$1/contact$1')
+    .replace(/href=(["'])\/en\/#contact\1/gi,'href=$1/en/contact$1')
     .replace(/href=(["'])#contact\1/gi,'href=$1/contact$1')
     .replace(/href=(["'])https:\/\/bedrijfsgeheugen\.nl\/#contact\1/gi,'href=$1https://www.bedrijfsgeheugen.nl/contact$1');
 }

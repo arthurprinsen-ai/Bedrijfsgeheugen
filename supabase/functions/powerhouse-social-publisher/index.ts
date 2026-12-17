@@ -6,7 +6,7 @@ import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinked
 import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
-import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
+import {isVerifiedPersonalExternalSourcePerspective,personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
 import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_shared/social-publish-claim-recovery.mjs';
 import {linkedinDispatchReadiness} from '../_shared/social-publication-schedule.mjs';
 import {isTransientPrePublishReviewFailure} from '../_shared/social-prepublish-retry.mjs';
@@ -1683,6 +1683,11 @@ Deno.serve(async (req) => {
     ? [...new Set(body.channels.map((value:any)=>clean(value)).filter((value:string)=>allChannels.includes(value)))]
     : [];
   const channels: string[] = requestedChannels.length ? requestedChannels as string[] : allChannels;
+  // Lease repair only: no review, no provider read and no create. The original
+  // content loop calls this because a blocked lane never reaches publish_only.
+  if (mode === 'recover_only') {
+    return json({ ok: true, runDate, authority_recovery: await recoverExpiredLinkedInPublicationAuthority(db,runDate,channels) });
+  }
   const { data: integration } = await db.from('bg_integrations').select('token').eq('integration', 'buffer').eq('status', 'actief').maybeSingle();
   const bufferToken = clean(integration?.token) || null;
 
@@ -1870,7 +1875,9 @@ Deno.serve(async (req) => {
         && (Array.isArray(evidence.source_lineage)
           ? evidence.source_lineage.length > 0
           : !!evidence.source_lineage);
-      if (!personalTruthMode && !observationalMode && !builderMode) {
+      // Verified external-source class (owner decision 16 Dec 2026); the independent reviewer still decides PASS.
+      const externalMode = isVerifiedPersonalExternalSourcePerspective(evidence);
+      if (!personalTruthMode && !observationalMode && !builderMode && !externalMode) {
         const blocked = { ...(row.delivery_evidence || {}), error: 'PERSONAL_SOURCE_UNVERIFIED', provider_truth_verified: false, personal_truth_verified: false, observational_personal_theme_verified: false };
         await db.from('powerhouse_channel_decisions').update({ state: 'blocked', delivery_evidence: blocked, updated_at: new Date().toISOString() }).eq('run_date', runDate).eq('channel', row.channel);
         await recordObligation(db, runDate, row.channel, 'BLOCKED', null, blocked, 'Recover a verified user-authored first-person personal story. Public news or observational fallback is forbidden.', 'PERSONAL_SOURCE_UNVERIFIED');

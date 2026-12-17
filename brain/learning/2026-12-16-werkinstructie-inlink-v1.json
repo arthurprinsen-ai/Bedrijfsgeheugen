@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|seo|werkinstructie-inlink|20261216-v1",
+  "root_cause":"The work instruction guide has the most impressions in its cluster (119, average position 86 over 90 days) but only 4 internal links, so it receives little internal authority from related pages.",
+  "prevention_rule":"Pages that already show impressions get contextual internal links with descriptive anchor text from related pages, and every changed text node gets an English cache entry.",
+  "compiler":{"failure_class":"INTERNAL_LINK_GAP","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-werkinstructie-inlink-20261216.test.mjs"],"shadow":["tests/brain-werkinstructie-inlink-20261216.test.mjs"],"canary":["tests/brain-werkinstructie-inlink-20261216.test.mjs"]},
+  "evidence":{"gsc":"powerhouse_growth_source_daily_v1 source_key windsor_gsc_pages_90d_20261216","experiment":{"hypothesis":"One more contextual internal link raises impressions and position for blog/werkinstructie-voorbeeld","metric":"search_console impressions and average position for the guide","measure_after":"2027-01-06","decision_options":["KEEP","ROLLBACK","NO_ACTION_EVIDENCE_INSUFFICIENT"]}},
+  "terminal_success":false
+}

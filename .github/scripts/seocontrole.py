@@ -82,6 +82,9 @@ EIGENAAR = {
     'ai marketing mkb': '/ai-marketing-mkb',
     'kennisborging mkb': '/product',
     'werkinstructie voorbeeld': '/blog/werkinstructie-voorbeeld/',
+    'raci matrix': '/blog/raci-matrix/',
+    'pdca cyclus': '/blog/pdca-cyclus/',
+    'ishikawa diagram': '/blog/ishikawa-diagram/',
     # cluster AI in het mkb, toegevoegd 14 augustus
     'ai adoptie mkb': '/ai-adoptie',
     'ai act compliance mkb': '/ai-act',

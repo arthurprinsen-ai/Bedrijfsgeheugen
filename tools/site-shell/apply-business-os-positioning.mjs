@@ -41,9 +41,8 @@ const COPY={
  }
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function markup(locale,page){
+function markup(locale,page,planAnchor){
  const x=COPY[locale][page],scan=locale==='en'?'/en/zelfscan':'/zelfscan',pricing=locale==='en'?'/en/prijzen':'/prijzen';
- const plans=page==='price'?'#prijzen-pakketten':pricing;
  return `<section class="bg-one-roof" data-bg-business-os-journey="v1" aria-labelledby="bgor-title">
  <span class="bgor-eyebrow">${esc(x.eyebrow)}</span>
  <h2 id="bgor-title">${esc(x.title)}</h2>
@@ -52,7 +51,7 @@ function markup(locale,page){
  <div class="bgor-actions">
   <a href="${ORIGIN+scan}" data-bg-conversion="bedrijfslek" data-bg-funnel-stage="discover">${esc(x.cta)}</a>
   <a href="${ORIGIN}/portaal-demo" data-bg-funnel-stage="consider">${esc(x.second)}</a>
-  <a href="${page==='price'?ORIGIN+pricing+'#prijzen-pakketten':ORIGIN+pricing}" data-bg-funnel-stage="decide">${esc(x.third)}</a>
+  <a href="${page==='price'?ORIGIN+pricing+planAnchor:ORIGIN+pricing}" data-bg-funnel-stage="decide">${esc(x.third)}</a>
  </div><p class="bgor-evidence">${esc(x.note)}</p>
  </section>`;
 }
@@ -63,7 +62,9 @@ export function applyBusinessOSPositioning(input,{locale='nl',page='home'}={}){
  if(original.includes('data-bg-business-os-journey="v1"'))return original;
  let html=original;
  if(!html.includes('id="bg-one-roof-style"'))html=html.replace('</head>',STYLE+'\n</head>');
- const block=markup(locale,page);
+ // The commercial pricing build replaces the source section, so link to what exists.
+ const planAnchor=!/id=["']prijzen-pakketten["']/.test(html)&&/id=["']saas["']/.test(html)?'#saas':'#prijzen-pakketten';
+ const block=markup(locale,page,planAnchor);
  // Place after the existing H1 hero and before the existing value section.
  // The original hero and the original conversion/canonical pricing stay intact.
  const spots=page==='home'

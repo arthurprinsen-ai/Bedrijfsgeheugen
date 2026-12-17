@@ -151,6 +151,7 @@
         "components/",
         "pages/",
         "site/",
+        "tools/seo-technical/",
         "tools/site-shell/"
       ],
       "tests": [

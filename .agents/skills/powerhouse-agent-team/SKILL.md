@@ -1,0 +1,84 @@
+---
+name: powerhouse-agent-team
+description: Use when working on any Powerhouse agent (revenue, sales, marketing, content, seo, cro, data_science_ml, innovation, engineering, operations, cfo, customer), on their handoffs, or when asked whether the agents work and collaborate.
+---
+
+# Powerhouse agent team
+
+## Shared goal
+Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
+
+## What an agent is
+Scheduled jobs and edge functions in Supabase. This skill steers coding agents that change them; it does not change what a cron job does. Changed behaviour needs changed code.
+
+## Duties and handoffs
+| Agent | Must deliver | Reads from | Hands to |
+|---|---|---|---|
+| seo | keyword and page opportunities, external signals | data_science_ml, engineering | content, cro, data_science_ml |
+| content | posts and blogs past the quality gate | seo, data_science_ml, cro, sales | marketing, sales |
+| marketing | published distribution and its visit outcomes | content | data_science_ml |
+| cro | at most three reversible experiments and a decision each | seo, data_science_ml | data_science_ml, content, engineering |
+| data_science_ml | resolved forecasts and calibrated priorities | marketing, cro, seo | seo, content, sales, cro |
+| sales | prepared actions, sent only with approved recipient authority, and recorded replies | content, data_science_ml | content |
+| innovation | at most one small experiment proposal per week | learnings | engineering |
+| engineering | green, safe releases | innovation, cro | seo |
+| revenue | paid orders with evidence | registry only | cfo |
+| operations | recurring work that keeps running | registry only | engineering |
+| cfo | cash and margin truth | registry only | revenue |
+| customer | portal quality and acknowledged handoffs | registry only | sales |
+
+## Before claiming an agent works
+1. `powerhouse_agent_team_health_v1`: does the job run? Heartbeat only.
+2. `powerhouse_agent_handoff_status_v1`: did output arrive in the last 7 days? Supply only.
+3. The agent's primary metric in `powerhouse_agent_objective_registry_v1` with a provider or database readback: did it move? Only this counts as working.
+
+A green cron is never evidence of an outcome. Report EMPTY, STALE and UNDATED as they are.
+
+## When a handoff is broken
+Repair the producer's existing owner first; then check that the receiver actually queries the relation. No second scheduler, queue, publisher or store.
+
+## Boundaries
+- No outreach without recipient authority, suppression and cooldown gates.
+- No invented outcomes, leads, replies or revenue; censored forecasts are not misses.
+- No private person or company data to public AI beyond the approved use cases.
+- A provider or model change is proven by a real production call, not by source-string tests.
+
+## Incidents
+INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: register it with `public.brain_observe_failure` (cause, owner, next action), repair the existing owner, verify with a real run, then close. Never report success while the incident is open.
+
+## Models and experiments
+
+- Data science owns `powerhouse_post_model_backtest_v1` and `powerhouse_post_model_next_test_v1` (views, always current). The content owner reads the next test for company and Instagram posts and records it in `generation_evidence.post_performance_model`. `EXPLORE` means the model does not beat the channel mean: treat output as a test, never as a proven rule.
+- CRO measures human sessions only (scroll, 10 seconds, a second page, a form or consent) and keeps the 150 sessions per 30 days gate. A proposal that is not deployed within 14 days is closed so it cannot block the next one.
+- Sales never sends without recipient-specific authority; bot traffic, internal dossiers and prepared drafts are not outcomes.
+
+## Measured state 2026-12-16
+- All 12 agents (revenue, operations, cfo, content, customer, engineering, cro, seo, data_science_ml, innovation, sales, marketing) exist in `powerhouse_agent_objective_registry_v1`; read the full list from `powerhouse_agent_team_health_v1` **without a row limit** (a limit hid seven agents once). On 16 Dec 2026: 10 healthy, content and customer red.
+- The intelligence fabric has 40 active domains in `powerhouse_intelligence_domain_registry_v1` (external and internal).
+- Red does not always mean broken. Classify before fixing: (1) a protective gate working as designed (outreach held by `RECIPIENT_AUTHORITY_UNVERIFIED`; never bypass, fix the data), (2) a stale reading already healed by a later successful run, (3) a truthful no-activity signal (GA4 and Search Console showed about zero visits in December 2026; that is a traffic problem, not an outage), (4) a real fault.
+- Instagram has a daily starter task since 16 Dec 2026; see `instagram-composio-publisher`.
+
+## Working rules proven on 16-17 December 2026
+
+- Read `powerhouse_agent_handoff_status_v1` at the start. Take every line that is not PRODUCING: restore supply at its owner or record why it is honestly empty.
+- Before building, list open pull requests and recent commits on the same component. Another session may be fixing it; do not ship a second fix.
+- A health row is red only on finished runs. Never turn a row green by editing the measurement without proof that the run succeeded.
+- A writing brief must ask for what its gate requires. Fix the brief, never the gate.
+- Never invent rows, outcomes, approvals or own experiences to get a green mark.
+- After a migration: read production back, then record the lock row in a lock-only pull request.
+- Never rename a migration that a preview branch already applied; open a fresh branch and pull request instead.
+
+## Handoff watch (17 December 2026)
+
+- `powerhouse-handoff-watch-hourly-v1` writes `powerhouse-handoff-watch-v1` to `bg_gezondheid`. `fout` means a line that produced in the last 14 days stopped: repair the supply at its owner. `waarschuwing` means idle lines without a regression.
+- Never add rows to make a line green.
+
+## Stuck or blocked work (17 December 2026)
+
+Whoever finds stuck work owns getting the chain moving again, or records exactly who must act.
+
+1. Red or stale pull request: first check whether another session is on it (commit or comment under 1 hour old, or a Writer-Lease). If not, merge main into the branch (never force-push), fix the cause, rerun a failed job once.
+2. Merged migration: read production back in the same session, then land the lock row. A missing lock row turns every other pull request red.
+3. Idle handoff: repair the supply at its producer. Only real outcomes make a line producing.
+4. Needs a person (recipient permission, provider login, usage limit, sending a personal message): write the one action needed on START HIER. Never bypass a gate to get unstuck.
+5. Record what changed and what is still open on START HIER in the same session.

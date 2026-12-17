@@ -3684,6 +3684,42 @@
     {
       "name": "forecast_resolution_observability_v1",
       "version": "20261216090000"
+    },
+    {
+      "name": "agent_handoff_status_v1",
+      "version": "20261216100000"
+    },
+    {
+      "name": "agents_do_work_v1",
+      "version": "20261216130000"
+    },
+    {
+      "name": "cro_cycle_within_statement_timeout_v1",
+      "version": "20261216140000"
+    },
+    {
+      "name": "personal_external_source_class_v1",
+      "version": "20261216150000"
+    },
+    {
+      "name": "agent_handoff_coverage_v1",
+      "version": "20261216170000"
+    },
+    {
+      "name": "personal_external_source_publication_gates_v1",
+      "version": "20261217080000"
+    },
+    {
+      "name": "bg_gezondheid_running_job_not_failed_v1",
+      "version": "20261217090000"
+    },
+    {
+      "name": "agent_handoff_cro_winners_v1",
+      "version": "20261217100000"
+    },
+    {
+      "name": "powerhouse_handoff_watch_v1",
+      "version": "20261217110000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",

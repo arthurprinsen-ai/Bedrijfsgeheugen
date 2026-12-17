@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "seo|technical|normalize-and-gate-every-build|20261216-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "TECHNICAL_SEO_DEFECTS_PASS_UNCHECKED_BUILD",
+    "scope": "WEBSITE_BUILD_OUTPUT",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "seo-revenue-growth",
+  "skill_targets": ["powerhouse-technical-seo", "seo-revenue-growth", "powerhouse-seo-conversion-orders"],
+  "root_cause": "No check parsed every built sitemap page, so redirecting structured-data URLs, images without dimensions, redirecting links, locale leaks, wrong og:url values and orphan pages reached production while the live audit reported zero errors.",
+  "prevention": "The build normalizes mechanical defects and fails on structural ones. SEO runs follow the powerhouse-technical-seo skill: live audit, fix at the source, build gate blocking=0, live audit after merge.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-canonical-shell-idempotency-v1.test.mjs"
+    ]
+  },
+  "evidence": {
+    "issues_before": 1604,
+    "issues_after_local_build": 0,
+    "production_readback": false
+  }
+}

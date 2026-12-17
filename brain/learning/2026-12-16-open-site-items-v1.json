@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|site|hero-weight-contrast-duplicate-articles|20261216-v1",
+  "root_cause":"The autoplaying hero video dominated the first paint, muted text colours were below WCAG AA, the article writer produced near-identical Twinfield articles and dated articles were not revisited after their deadline.",
+  "prevention_rule":"Autoplay media loads after the page with a poster. Before publishing an article, extend the existing article with the same search intent. Revisit dated articles after their deadline.",
+  "compiler":{"failure_class":"SITE_QUALITY_DEBT","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-open-site-items-20261216.test.mjs"],"shadow":["tests/brain-open-site-items-20261216.test.mjs"],"canary":["tests/brain-open-site-items-20261216.test.mjs"]},
+  "evidence":{"lighthouse_mobile_before":"score 0.74, LCP 4.7 s, 3.5 MB of which 2.9 MB hero video","axe_local":"64 findings before, 0 after on /, /prijzen, /due-diligence","search_console":"90 days to 2026-12-16: no impressions for the eight Twinfield articles","review_date":"2027-01-13","metric":"mobile LCP and Search Console clicks"},
+  "terminal_success":false
+}
