@@ -27,6 +27,7 @@ const phases = Object.freeze([
   ['checkout-restore','tools/site-shell/checkout-build-integrity.mjs','restore'],
   ['seo-apply','tools/seo-order-engine/apply.mjs'],
   ['seo-validate','tools/seo-order-engine/validate.mjs'],
+  ['blog-next-step','tools/site-shell/apply-blog-next-step.mjs'],
   ['i18n-assets','tools/site-shell/apply-i18n.mjs'],
   ['localized-routes','tools/site-shell/build-localized-routes.mjs'],
   ['commercial-pricing','tools/site-shell/apply-commercial-pricing-v1.mjs'],
