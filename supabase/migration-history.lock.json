@@ -3708,6 +3708,10 @@
     {
       "name": "personal_external_source_publication_gates_v1",
       "version": "20261217080000"
+    },
+    {
+      "name": "bg_gezondheid_running_job_not_failed_v1",
+      "version": "20261217090000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
