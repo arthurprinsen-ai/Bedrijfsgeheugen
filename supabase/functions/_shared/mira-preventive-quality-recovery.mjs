@@ -1,3 +1,4 @@
+import {MIRA_START_FRAME_URL} from './mira-canonical-face.mjs';
 // Source-led Mira: tell the original producer HOW to recover from a measured quality
 // rejection before spending more OpenArt credits. This is not an approval or a
 // publisher. Only independent exact-media verification can promote a candidate.
@@ -99,6 +100,21 @@ export function assessMiraProviderBeforeSpend({model,mode,params,masterReference
     return {...base,ok:true,code:'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY',
       evidence:'Connected OpenArt Kling 3 Omni element2video form: resolution pro, aspectRatio 9:16, generateSound false, duration 8, videoCount 1; quoted 280 credits.',
       model:'kling-3-omni',generation_mode:'element2video',
+      requires_verified_original_project_and_credit_quote:true,
+      max_quote_credits:300,
+      actual_media_verified:false,approved_for_publish:false,
+      requires_native_mp4_frame_and_temporal_verifier:true,
+      one_exclusive_source_locked_candidate_only:true};
+  }
+  // Literal-frame route (17 Dec 2026): element2video drifted (0.80, 0.88) because
+  // the master shows a small face in a 4:5 office shot. The 9:16 crop of that same
+  // master as first and last frame keeps identity; the verifier still decides.
+  if(name==='veo3-1'&&kind==='image2video'&&p.mode==='lite'&&
+     p.aspectRatio==='9:16'&&p.generateAudio===false&&
+     p.startFrameUrl===MIRA_START_FRAME_URL&&p.endFrameUrl===MIRA_START_FRAME_URL){
+    return {...base,ok:true,code:'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY',
+      evidence:'Connected OpenArt Veo 3.1 image2video form (read 17 Dec 2026): startFrame, endFrame, 1080p, 9:16, generateAudio false, duration 8, mode lite; quoted 240 credits.',
+      model:'veo3-1',generation_mode:'image2video',start_frame_url:MIRA_START_FRAME_URL,
       requires_verified_original_project_and_credit_quote:true,
       max_quote_credits:300,
       actual_media_verified:false,approved_for_publish:false,

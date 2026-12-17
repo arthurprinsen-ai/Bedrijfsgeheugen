@@ -4,6 +4,9 @@ export const MIRA_MASTER_REFERENCE_ID='Yjqu4D7v76HABNPmQPj1';
 export const MIRA_MASTER_REFERENCE_URL='https://cdn.openart.ai/openart-ai/production/2026-09/create-image/WZvuT1BzGx566fWaFo8F/image_1790665568080_41c2e10a_1790665568142_c6e526dd.jpg';
 export const MIRA_FACE_CONSISTENCY_POLICY='mira-master-two-image-face-continuity-v1';
 export const MIRA_IDENTITY_MIN_CONFIDENCE=0.90;
+// Exact 9:16 crop of the master above (crop=648:1152:262:0, scaled to 1080x1920).
+// Used as first AND last frame so identity cannot drift at those checkpoints.
+export const MIRA_START_FRAME_URL='https://www.bedrijfsgeheugen.nl/assets/mira-master-9x16-v1.jpg';
 // OpenArt element2video uses the immutable master as an identity reference for a NEW scene.
 // Keep legacy image2video for literal first-frame animation; reject free-text-only video.
 export const MIRA_ALLOWED_REFERENCE_VIDEO_MODES=Object.freeze(['image2video','element2video']);
