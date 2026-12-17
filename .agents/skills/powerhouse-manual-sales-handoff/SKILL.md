@@ -34,3 +34,9 @@ After Not relevant: write `not_relevant` and respect suppression/fatigue rules.
 - `public.bg_vandaag` = projection for Arthur Actions.
 - `supabase/functions/bg-dagoverzicht` = authenticated list/outcome/PDF endpoint.
 - `/intern/vandaag/` = mobile-first human handoff UI.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

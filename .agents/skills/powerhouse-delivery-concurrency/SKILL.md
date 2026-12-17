@@ -589,3 +589,9 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. Bewijs #6394: BG169-r
 Regressie `tests/brain-bg169-admission-race-resume-20261211.test.mjs`; learning `brain/learning/2026-12-11-bg169-admission-race-resume-v1.json`; P0 #4198. Pas bewezen na beschermde merge en een volgende natuurlijke BG169-flight die via pending → resume tot `bg169-production-evidence` komt.
 
 **PR #6402 admission learning:** Native Required run [48747602776](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/48747602776) rejected a noncanonical canary test path. Before dispatch validate every required mode using the existing `validateEvaluationContract`; preserve the original noncanonical regression suites through the canonical `tests/brain-*.test.mjs` entry point. Keep historical replay, shadow, canary and all security-sensitive gates intact. Material delivery changes require separate learning, development-ledger and `docs/changes/` or `docs/learning/` artifacts. No proof of repaired admission or LIVE until fresh native checks and original production readback.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

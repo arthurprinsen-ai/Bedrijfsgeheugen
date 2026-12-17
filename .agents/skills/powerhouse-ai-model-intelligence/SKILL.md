@@ -131,3 +131,9 @@ Required:
 - validate the final post-shell/public artifact, not only the source page;
 - never weaken fail-closed translation behavior to ship a Modelwijzer feature;
 - if the advisor copy changes after cache generation, reopen the same delivery obligation and repair the cache before production promotion.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

@@ -26,3 +26,9 @@ Fingerprint: `delivery|current-main-reconstruction|single-writer-fail-closed|202
 ## Autonomy and prevention
 Use existing Required Gate Watchdog, Repository Janitor and daily Self Evolution; no additional cron, queue, parallel writer, credential change, branch force push or production bypass. Prefer current-main reconstruction over endless rebases when drift repeatedly accumulates. A blocked request remains visible as `OWNER_HANDOFF`, with the minimum actionable evidence for the original owner.
 Regression: `tests/delivery-current-main-reconstruction.test.mjs`.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

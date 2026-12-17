@@ -376,3 +376,9 @@ Dagelijks: impressies en uniek bereik; inhoudelijke reacties; shares en opgeslag
 
 ## Bindende contentpillarstrategie — 24 november 2026
 Persoonlijk: persoonlijk ondernemerschap, thought leadership, kennisdeling, storytelling, vernieuwing, opinie, persoonlijke reflectie, onderzoek. Bedrijf: herkenning, educatie, product, onderzoek, bewijs, innovatie, conversie, kennisproducten. Formatcatalogus: tekstpost, carrousel, infographic, video, onderzoek, artikel, checklist, magazine/document. De originele `selectLinkedInEditorialStrategy` selecteert alleen expliciet bron- en provider-geschikte opties; zonder geschiktheidsbewijs blijft de keuze NULL en levert de analyse gerangschikte hypotheses. Maximaal zes recente geverifieerde kanaaleigen posts, minst gebruikte geschikte pillar/format, 80/20 geplande optimalisatie/exploratie (aanpasbaar; geen bewezen algoritme-effect), één meetbare variabele per experiment. De bestaande redactie beslist, produceert en laat onafhankelijk controleren, bestaande publisher publiceert, analist vergelijkt echte 24/48/72h, 7/30d KPI's; engineering bouwt en implementeert beschermde verbeteringen; ONE BRAIN en Heartbeat vereisen exact toegepaste volgende-artifact-receipt. Houd persoonlijke feiten/visie brongebonden, geen verkoopbridge, geen gefingeerde cases; unsupported media nooit automatisch publiceren. Geen claim dat een aanbeveling daadwerkelijk is toegepast. Publicatiedagen en bestaande veiligheidsgrenzen blijven ongewijzigd.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

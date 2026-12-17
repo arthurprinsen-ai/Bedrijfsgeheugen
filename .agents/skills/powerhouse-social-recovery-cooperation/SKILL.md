@@ -304,3 +304,9 @@ Original analyst must join provider ID to the same date, winner and content hash
 
 ## 2026-12-16 note
 The Mira face threshold is now **0.90** (owner decision 16 Dec 2026, same-person match required). Mentions of 0.940 above are history. All other first-time-right rules (exact MP4/SHA, temporal proof, one claim per day, no duplicate publication) stay as written.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
