@@ -4,10 +4,10 @@
   "set_by": "Arthur",
   "applies_to": "all growth agents",
   "targets": {
-    "human_visitors_12m": 100000,
+    "human_visitors_per_month_at_month_12": 100000,
     "revenue_eur_12m": 10000000,
     "deadline": "2027-12-16",
-    "interpretation": "human_visitors_12m counts cumulative human visitors (no robots, no internal traffic) over the 12 months; if Arthur means 100000 per month, update this field first.",
+    "interpretation": "Arthur confirmed on 2026-12-16: 100000 human visitors PER MONTH (no robots, no internal traffic), reached in the 12th month at the latest. The earlier cumulative reading is withdrawn.",
     "status": "UNPROVEN_TARGET",
     "note": "A target, not a forecast. Nothing may be reported as achieved without provider or database readback."
   },
