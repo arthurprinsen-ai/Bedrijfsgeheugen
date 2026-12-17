@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|delivery|merged-migration-not-applied-rollback|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "supabase/migrations",
+  "root_cause": "The provider check suite for the merge commit stayed queued; the migration was not applied and main kept a migration without lock row.",
+  "prevention": "After a migration merge, confirm within 15 minutes that the provider run started; if not, roll back instead of leaving main red.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-handoff-cro-winners-rollback-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": true,
+    "readback": "Latest applied migration stayed 20261217090000."
+  }
+}
