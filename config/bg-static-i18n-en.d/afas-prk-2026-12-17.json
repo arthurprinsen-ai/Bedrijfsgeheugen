@@ -1,0 +1,17 @@
+{
+  "AFAS PRK-koppeling voor kinderopvang: indiensttreding, VOG en uitdiensttreding": "AFAS PRK integration for childcare: onboarding, VOG and offboarding",
+  "In de kinderopvang is een nieuwe medewerker pas inzetbaar als de inschrijving in het Personenregister Kinderopvang (PRK) aan je organisatie is gekoppeld. De houder doet die koppeling en heeft daarvoor eHerkenning van minimaal niveau 3 nodig, met een machtiging voor het register. Gaat iemand uit dienst, dan moet je die persoon ook weer ontkoppelen.": "In Dutch childcare, a new employee's registration in the Childcare Persons Register (PRK) is only complete once it is linked to your organisation. The licence holder makes that link and needs eHerkenning level 3 or higher, with an authorisation for the register. When someone leaves, you also have to unlink that person.",
+  "Werk je met AFAS, dan kan de indienstmelding het startpunt zijn. We leggen vooraf vast:": "If you work with AFAS, the new-hire notification can be the starting point. We agree up front on:",
+  "welke gegevens uit AFAS nodig zijn, zoals burgerservicenummer en geboortedatum, en wie ze mag inzien": "which AFAS data is needed, such as citizen service number and date of birth, and who may see it",
+  "wie de koppeling in het register uitvoert en waar de uitkomst in het personeelsdossier komt te staan": "who makes the link in the register and where the result is recorded in the employee file",
+  "welke taak ontstaat als de inschrijving, de VOG of de identiteitscontrole nog ontbreekt": "which task is created when the registration, the VOG or the identity check is still missing",
+  "dat bij uitdiensttreding automatisch een ontkoppelactie klaarstaat": "that an unlinking task is ready automatically when someone leaves",
+  "Er bestaan kant-en-klare PRK-koppelingen voor AFAS. We kijken eerst of zo'n oplossing past voordat we maatwerk voorstellen.": "Off-the-shelf PRK integrations for AFAS exist. We first check whether one of them fits before proposing custom work.",
+  "Bronnen:": "Sources:",
+  "DUO over koppelen in het personenregister": "DUO on linking in the persons register",
+  "Ondernemersplein over inschrijven": "Ondernemersplein on registration",
+  "Kun je AFAS koppelen aan het Personenregister Kinderopvang?": "Can you connect AFAS to the Childcare Persons Register?",
+  "Ja, daar bestaan kant-en-klare koppelingen voor en het kan als maatwerkproces. De indienstmelding in AFAS is dan het startpunt en de uitkomst komt terug in het personeelsdossier. De houder blijft verantwoordelijk voor koppelen en ontkoppelen.": "Yes, off-the-shelf integrations exist and it can also be built as a custom process. The new-hire notification in AFAS is then the starting point and the result is written back to the employee file. The licence holder remains responsible for linking and unlinking.",
+  "Welke VOG is nodig voor inschrijving in het PRK?": "Which VOG is needed to register in the PRK?",
+  "De medewerker schrijft zich in met DigiD en een geldige VOG die bij de inschrijving niet ouder is dan 2 maanden. Stapt iemand die al in het register staat over binnen de kinderopvang, dan is geen nieuwe VOG nodig; de nieuwe werkgever moet wel opnieuw koppelen.": "The employee registers with DigiD and a valid VOG (certificate of conduct) that is no older than 2 months at registration. If someone already in the register moves within childcare, no new VOG is needed; the new employer does have to link them again."
+}
