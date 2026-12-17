@@ -9,6 +9,7 @@ import {assessOfficialBlogDateTruth} from '../_shared/blog-official-date-truth.m
 const loadContentFeedback:(...args:any[])=>any=loadContentFeedback_raw;
 import {reopenRejectedBlog,persistRepairedBlog,includeOwnedBlogRepair,persistBlogRepairFailure,normalizeBlogQualityReview} from '../_shared/blog-quality-recovery.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
+import {ledgerStoryRecentlyUsed} from '../_shared/company-ledger-story-rotation.mjs';
 import {PERSONAL_FIRST_PERSON_STORY_CONTRACT,personalFirstPersonSourceViolations,personalFirstPersonCopyViolations,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective} from '../_shared/personal-first-person-story-gate.mjs';
 import {buildVerifiedFounderReserve as buildVerifiedFounderReserve_raw,isStalePersonalSource,personalSourceEventTypes} from '../_shared/personal-founder-source-reserve.mjs';
 import {normalizeRecommendationEvidence} from '../_shared/recommendation-evidence-normalization.mjs';
@@ -1015,7 +1016,14 @@ Deno.serve(async (req) => {
     if(pending.channel==='linkedin_company'&&personalEntrepreneurProblemSources.length){
       const recentJoined=(recentCompanyPosts||[]).join(' ').toLowerCase();
       // topic_key is a slug (offertes-zonder-opvolging): compare the readable phrase and its long words with the recent posts.
-      const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w));};
+      // The personal page posts from the same ledger, so its recent stories count too.
+      const {data:personalStories,error:personalStoryError}=await db.from('powerhouse_content_artifacts')
+        .select('run_date,body').eq('channel','linkedin_personal').in('status',['published','content_ready'])
+        .order('run_date',{ascending:false}).limit(7);
+      if(personalStoryError)throw new Error('COMPANY_STORY_HISTORY_UNAVAILABLE:'+personalStoryError.message);
+      const recentStories=[...(recentCompanyPosts||[]),...(personalStories||[]).map((p:any)=>clean(p.body))];
+      const storyUsed=(slug:string)=>ledgerStoryRecentlyUsed(personalEntrepreneurProblemSources.find((x:any)=>x.topic_key===slug)?.problem_summary,recentStories);
+      const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w))||storyUsed(slug);};
       companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||null;
     }
     const companyRecommendationView=companyLedgerAnchor&&recommendation?{

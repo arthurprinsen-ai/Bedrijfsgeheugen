@@ -148,3 +148,9 @@ Fingerprint: `powerhouse|commercial|independent-email-lane-within-single-schedul
 - De fallback gaat nooit voorbij recipient approval, consent/opt-out, suppressie, contactdruk, cooldown, message quality, persoonsbewijs of idempotency.
 - `prepared`, `dispatched` en SMTP/Gmail-providerclaim blijven afzonderlijk; alleen echte Gmail-ID plus onafhankelijke SENT-readback bewijst een verzending. Geen onterecht groene dag bij nul geschikte kandidaten.
 - Canonieke migration: `supabase/migrations/20261009135700_commercial_email_lane_fault_isolation_4198.sql`; regressie: `tests/brain-email-lane-fault-isolation-v1.test.mjs`; ouder-P0: #4198.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
