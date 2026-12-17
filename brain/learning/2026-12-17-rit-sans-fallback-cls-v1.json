@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|growth|rit-sans-fallback-cls|20261217-v1",
+  "root_cause": "--rit-sans had no size-matched fallback: a CSS custom property is not rewritten by the font fallback build step. Until the web font arrived, body text used system-ui, which is wider; the blog author line wrapped to two lines and the swap moved the page by 24 px (tablet CLS 0.11-0.25 on a different blog route per CI run). The same-origin preload of 15 Dec cannot help on the local CI candidate, where self-hosted font URLs resolve to production and are aborted.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-website-rit-sans-fallback-cls-20261217.test.mjs"
+    ]
+  },
+  "prevention_rule": "A font stack defined in a CSS custom property names its size-matched fallbacks before system-ui. Reproduce a CLS flake with delayed web fonts before choosing a fix.",
+  "compiler": {
+    "failure_class": "LAYOUT_SHIFT",
+    "scope": "GENERAL",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "evaluation_note": "Local replay at 768 px with fonts.gstatic.com delayed 900 ms: CLS 0.108-0.253 on four blog routes before, 0.000-0.001 after. Same result with fonts blocked.",
+  "terminal_success": false,
+  "evidence": {
+    "tests": [
+      "tests/brain-website-rit-sans-fallback-cls-20261217.test.mjs"
+    ],
+    "ci_run": "50014193663 website / browser",
+    "production_readback": "open until the change is deployed"
+  }
+}
