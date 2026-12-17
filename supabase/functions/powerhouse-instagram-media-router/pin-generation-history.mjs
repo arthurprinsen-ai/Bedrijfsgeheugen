@@ -6,7 +6,8 @@ export const MIRA_ORIGINAL_GENERATION_RECEIPT_CONTRACT='mira-original-openart-cl
 export const MIRA_ORIGINAL_MASTER_ID='Yjqu4D7v76HABNPmQPj1';
 export const MIRA_ORIGINAL_MASTER_URL='https://cdn.openart.ai/openart-ai/production/2026-09/create-image/WZvuT1BzGx566fWaFo8F/image_1790665568080_41c2e10a_1790665568142_c6e526dd.jpg';
 // Models that the pre-spend gate may allow as a claimed test candidate; the receipt records the real one.
-export const MIRA_PINNABLE_MODELS=Object.freeze(['wan3-0','kling-3-omni']);
+export const MIRA_PINNABLE_MODELS=Object.freeze(['wan3-0','kling-3-omni','veo3-1']);
+const PIN_MODE=Object.freeze({'wan3-0':'element2video','kling-3-omni':'element2video','veo3-1':'image2video'});
 export const MIRA_ORIGINAL_PROJECT_ID='rUF5anXD47gVokckYjf9';
 
 export function assessMiraOriginalGenerationReceipt({runDate,localDate,job,ob,winner,lineage,resolved,input,postType}={}){
@@ -51,7 +52,7 @@ export function assessMiraOriginalGenerationReceipt({runDate,localDate,job,ob,wi
     clean(body.openart_project_id)!==MIRA_ORIGINAL_PROJECT_ID||
     clean(body.openart_reference_id)!==MIRA_ORIGINAL_MASTER_ID||
     clean(body.openart_reference_url)!==MIRA_ORIGINAL_MASTER_URL||
-    !MIRA_PINNABLE_MODELS.includes(clean(body.model))||clean(body.mode)!=='element2video')
+    !MIRA_PINNABLE_MODELS.includes(clean(body.model))||clean(body.mode)!==PIN_MODE[clean(body.model)])
   return refusal('ORIGINAL_PROJECT_MASTER_MODEL_MISMATCH');
  const quoted=Number(body.quoted_credits);
  if(!Number.isFinite(quoted)||quoted<=0||quoted>640||
