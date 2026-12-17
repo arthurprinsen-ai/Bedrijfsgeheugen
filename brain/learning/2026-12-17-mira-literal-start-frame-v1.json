@@ -15,5 +15,12 @@
     "security_sensitive": false
   },
   "evaluation_note": "16 and 17 Dec element2video rejections; live proof of the new route is still open until the first natural run.",
-  "terminal_success": false
+  "terminal_success": false,
+  "evidence": {
+    "tests": [
+      "tests/brain-mira-literal-start-frame-20261217.test.mjs"
+    ],
+    "rejections": "16 Dec 0.80 (start frame), 17 Dec 0.88 (middle frame)",
+    "production_readback": "open until the first natural run after merge"
+  }
 }
