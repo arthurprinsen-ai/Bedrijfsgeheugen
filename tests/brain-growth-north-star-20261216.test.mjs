@@ -6,7 +6,9 @@ const star = JSON.parse(readFileSync('config/growth-north-star-v1.json', 'utf8')
 const ROLES = ['seo_technical', 'seo_content', 'content', 'online_marketing', 'marketing', 'cro', 'sales', 'data_science_ml', 'innovation'];
 
 test('targets are the ones Arthur set and are never presented as achieved', () => {
-  assert.equal(star.targets.human_visitors_12m, 100000);
+  assert.equal(star.targets.human_visitors_per_month_at_month_12, 100000);
+  assert.equal(star.targets.human_visitors_12m, undefined);
+  assert.match(star.targets.interpretation, /PER MONTH/);
   assert.equal(star.targets.revenue_eur_12m, 10000000);
   assert.equal(star.targets.deadline, '2027-12-16');
   assert.match(star.targets.status, /UNPROVEN/);
