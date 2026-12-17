@@ -89,6 +89,12 @@ heel Nederland.
 - **Werkinstructie maken** — opzet in acht onderdelen, stappenplan, invultemplate,
   twee uitgeschreven voorbeelden en een voorbeeld van een procesbeschrijving:
   https://www.bedrijfsgeheugen.nl/blog/werkinstructie-voorbeeld/
+- **RACI-matrix** — uitleg, voorbeeld en invulbaar sjabloon met controle en CSV-download:
+  https://www.bedrijfsgeheugen.nl/blog/raci-matrix/
+- **PDCA-cyclus** — de vier stappen met voorbeeld en invulbaar formulier:
+  https://www.bedrijfsgeheugen.nl/blog/pdca-cyclus/
+- **Ishikawa-diagram** — visgraat met zes hoofdoorzaken, voorbeeld en sjabloon dat meetekent:
+  https://www.bedrijfsgeheugen.nl/blog/ishikawa-diagram/
 
 ## Over Arthur Prinsen
 

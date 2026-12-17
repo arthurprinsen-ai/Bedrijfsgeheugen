@@ -1,0 +1,40 @@
+{
+  "fingerprint": "seo|content|process-templates-with-fillable-tools|20261217-v1",
+  "root_cause": "Three high-demand process terms (raci matrix, pdca cyclus, ishikawa diagram) had no canonical page. During the build, page-specific link/script tags outside <main> were dropped, a global svg rule shrank the generated diagram to 23px, and paragraphs merged by build transforms were missing from the English cache although the committed-source cache check passed.",
+  "prevention_rule": "Keep page-specific assets inside <main>, set explicit height and aspect-ratio on generated SVG, and verify new pages with a full build using STATIC_I18N_REQUIRE_CACHE=1 plus a browser check in NL and EN.",
+  "compiler": {
+    "failure_class": "SEO_PAGE_BUILD_DRIFT",
+    "scope": "WEBSITE",
+    "machine_enforceable": true,
+    "repeat_count": 0,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-process-templates-20261217.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-process-templates-20261217.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-process-templates-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "demand_nl_monthly": {
+      "pdca cyclus": 6600,
+      "raci matrix": 6600,
+      "ishikawa diagram": 2900
+    },
+    "baseline_clicks": 0,
+    "metric": "Search Console impressions, average position and clicks for the three URLs",
+    "hypothesis": "A dedicated page with a fillable template per term earns impressions and first clicks within four weeks.",
+    "review_date": "2027-01-14",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "terminal_success": false
+}
