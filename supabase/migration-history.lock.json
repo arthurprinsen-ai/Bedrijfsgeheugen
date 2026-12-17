@@ -3704,6 +3704,10 @@
     {
       "name": "agent_handoff_coverage_v1",
       "version": "20261216170000"
+    },
+    {
+      "name": "personal_external_source_publication_gates_v1",
+      "version": "20261217080000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
