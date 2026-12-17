@@ -12,8 +12,9 @@ const questions = [
 
 test('the AFAS page answers the childcare PRK intent with official sources', () => {
   assert.ok(page.includes('id="prk-koppeling"'));
-  assert.ok(page.includes('https://duo.nl/zakelijk/kinderopvang/personenregister-kinderopvang/koppelen.jsp'));
-  assert.ok(page.includes('https://ondernemersplein.overheid.nl/inschrijven-in-het-personenregister-kinderopvang'));
+  const links = new Set([...page.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
+  assert.ok(links.has('https://duo.nl/zakelijk/kinderopvang/personenregister-kinderopvang/koppelen.jsp'));
+  assert.ok(links.has('https://ondernemersplein.overheid.nl/inschrijven-in-het-personenregister-kinderopvang'));
 });
 
 test('visible FAQ, structured data and English copy stay in step', () => {
