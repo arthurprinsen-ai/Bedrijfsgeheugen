@@ -13,3 +13,9 @@ Only the existing authorized Recovery Supervisor owns write, lease/CAS, bounded 
 A candidate merge and production completion demand independent exact-head Required, BRAIN, CodeQL, native protected merge receipt, merged-main SHA, and applicable production readback. Do not require a Netlify deployment for a proven governance-only change; preserve the release applicability contract.
 
 Regression: `node --test tests/required-check-reconciliation.test.mjs`. Update one canonical incident/Brain learning record, not duplicate closure claims.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

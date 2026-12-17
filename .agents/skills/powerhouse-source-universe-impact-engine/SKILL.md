@@ -139,3 +139,9 @@ Do not claim LIVE from source or CI. Required: protected merge → Supabase migr
 - Internal signals may only be projected from a source observation whose evidence explicitly resolves to the same tenant (`tenant_id`, `organisatie_id` or the same key inside `scope`). If that identity is absent or different, fail closed with `TENANT_SOURCE_OBSERVATION_SCOPE_REQUIRED`.
 - Relation generation may automatically create only `SHARED_DOMAIN` and `COMPANY_DEPENDENCY` relations from bounded evidence.
 - **Correlation is not causality.** Automatic relation logic must keep `causality_claimed=false`; a `CAUSAL_HYPOTHESIS` needs separate explicit evidence and may not be inferred from co-occurrence, timing, shared domain or shared company exposure alone.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
