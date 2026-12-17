@@ -360,3 +360,9 @@ Een draaiende commerciële scheduler en live Edge Function vormen nog geen geslo
 
 - Bouw elke Gmail-aanroep met `connected_account_id` en `user_id` van dezelfde connectie (`_shared/composio-gmail-request.mjs`).
 - Meld de reply-ingest pas hersteld na een natuurlijke run met status `ok` en `eligible>0`; `eligible=0` raakt Gmail niet.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
