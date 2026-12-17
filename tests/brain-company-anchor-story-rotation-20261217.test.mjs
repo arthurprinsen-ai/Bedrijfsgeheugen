@@ -30,3 +30,11 @@ test('told stories are removed from the list the model sees, and an untold one i
   assert.match(orchestrator, /personalEntrepreneurProblemSources=personalEntrepreneurProblemSources\.filter\(\(x:any\)=>!storyUsed\(x\.topic_key\)\)/);
   assert.match(orchestrator, /!topicUsed\(x\.topic_key\)\)\|\|personalEntrepreneurProblemSources\[0\]\|\|null/);
 });
+
+test('artifact history dates become calendar days before the history window reads them', () => {
+  const orchestrator = readFileSync('supabase/functions/powerhouse-content-orchestrator/index.ts', 'utf8');
+  const normalizer = orchestrator.match(/function normalizeRowJson\(table:string,row:any\)\{[\s\S]*?\n\}/)[0].replace('(table:string,row:any)', '(table,row)');
+  const normalizeRow = new Function('const DB_JSON_COLUMNS=new Set();' + normalizer + ';return normalizeRowJson;')();
+  assert.equal(normalizeRow('powerhouse_content_artifacts', { run_date: new Date('2026-12-16') }).run_date, '2026-12-16');
+  assert.match(orchestrator, /d\.run_date instanceof Date\?d\.run_date\.toISOString\(\)\.slice\(0,10\)/);
+});
