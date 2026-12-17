@@ -1,0 +1,28 @@
+{
+  "fingerprint": "powerhouse|growth|north-star-visitors-per-month|20261216-v1",
+  "root_cause": "The north star stored 100000 visitors as a cumulative 12 month total, an assumption made when the target was set. Arthur confirmed on 2026-12-16 that he means 100000 visitors per month.",
+  "prevention_rule": "An ambiguous target is stored with its interpretation and corrected in config first when the owner clarifies; agents read the field name, which now states the unit.",
+  "compiler": {
+    "failure_class": "TARGET_MISINTERPRETATION",
+    "scope": "CONFIG",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-growth-north-star-monthly-20261216.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-growth-north-star-monthly-20261216.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-growth-north-star-20261216.test.mjs"
+    ]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "owner_statement": "Arthur answered 'Per maand' on 2026-12-16 to the question whether 100000 visitors is cumulative or per month",
+    "config": "config/growth-north-star-v1.json targets.human_visitors_per_month_at_month_12"
+  }
+}
