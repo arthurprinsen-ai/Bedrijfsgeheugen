@@ -77,3 +77,9 @@ Oorspronkelijke beschermde terminalrelease PR #5821 bevat echte volledige PR-era
 Deze zelfde oorspronkelijke terminale skill vereist vanaf nu bij iedere verandering aan BRAIN-flight-opzoeking: update **alle** afhankelijke trigger- en runtime-executietests naar de werkelijke originele PR-created bounded, volledig gepagineerde API + index; toets ook een echte run buiten de eerste 100, onvolledige/stale provider, mismatch van PR+HEAD, de onbetrouwbare main-oorsprong, failure/skipped/cancelled/in_progress; houd afwezig bewijs rood. De vier concrete tests zijn `brain-terminal-brain-gate-trigger-parity-v1`, `brain-terminal-descendant-evidence-recovery-v1`, `brain-terminal-gate-trigger-awareness-v1` en `brain-terminal-runtime-authority-v1`. Geen dummy-success, verwijderde negatieve test, tweede scheduler, verzwakte consent/CodeQL/Required of verzonnen originele agent-ACK.
 
 Eerst exact-head Required en CodeQL, vervolgens **volledige exacte** BRAIN-verificatie op de volgende beschermde kandidaat en terminale productie-/learning-readback. Historische roodblijvende PR #5821 wordt niet herschreven of groen verklaard uit een latere commit. P0 #4198 behoudt de 14 open innovatie-intakes en oorspronkelijke agentverantwoordelijkheid totdat echt werk is bewezen.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

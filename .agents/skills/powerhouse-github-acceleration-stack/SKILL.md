@@ -54,3 +54,9 @@ De bestaande vijfminuten-watchdog blijft enige eigenaar van Required-/CodeQL-obs
 
 Fingerprint: `delivery|brain|first-failure-only-learning-blindspot|20261022-v1`.
 On a failing Unified BRAIN backend lane, use the existing uploaded `delivery-failure-clusters-backend.json` from `brain-delivery-failure-backend` before proposing new fixes. Every `not ok` must be represented; check `coverage_complete` against TAP `# fail`, and use case fingerprints to group probable shared causes across runs. Labels like `MISSING_EXECUTABLE_SQL_SOURCE` are **unproven candidates** until source/readback validates the cause. Preflight the canonical `public.brain_failure_registry`, compare existing owner scopes, and repair through that owner rather than opening duplicate PRs. A grouped error is never a closed test. Maintain independent Required, CodeQL, complete BRAIN 0-fail, SQL preview parity and tenant acceptance. No new scheduler, register, queue, or skipped tests.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

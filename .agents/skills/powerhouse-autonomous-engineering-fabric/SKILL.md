@@ -109,3 +109,9 @@ Gebruik de versioned INNOVATION_METHOD_FAMILIES en originalInnovationMethodPlan 
 
 ### Agent KPI contract (24 November)
 Every existing specialist receives common independent-outcome, on-time-delivery and next-natural-run applied-learning rates plus role-specific KPIs in the original `brain/self-improvement/all-agent-innovation-duties.mjs` projection. Existing Heartbeat and ONE BRAIN must supply actual independently observed numerator/denominator, closed 7/28d window, exact source/owner and timestamp; establish comparable baseline and evidence-based target before selecting interventions. Missing or incomplete measurement is UNKNOWN/null, not zero or green. No new metric store, scheduler or writer. Definitions are not measured results; `kpiMeasuredCoverage=0` in the assignment-only projection. The existing daily snapshot and admin proof consume these definitions. Regression: tests/brain-all-agent-innovation-duty-20261030.test.mjs.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
