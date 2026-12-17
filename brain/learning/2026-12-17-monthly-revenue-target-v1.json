@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|growth|monthly-revenue-target-not-stored|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "TARGET_NOT_PERSISTED",
+    "scope": "GROWTH",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "owner": "config/growth-north-star-v1.json",
+  "root_cause": "The monthly revenue target was given in a chat and was not in the shared north-star config that the growth agents read.",
+  "prevention_rule": "Every target the owner sets is stored in config/growth-north-star-v1.json with a test.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-growth-north-star-monthly-20261216.test.mjs"
+    ]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "production_readback_verified": false
+  }
+}

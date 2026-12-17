@@ -146,8 +146,9 @@ function normalizeJsonValue(value:any){
 }
 function normalizeRowJson(table:string,row:any){
  if(!row||typeof row!=='object'||Array.isArray(row))return row;
- // postgres@3.4.7 returns a selected SQL date as a Date. Preserve its stored calendar day before source gates inspect it.
- if(table==='powerhouse_content_recommendations'&&row.run_date instanceof Date){
+ // postgres@3.4.7 returns a selected SQL date as a Date. Preserve its stored calendar day before source gates and history windows inspect it.
+ // Artifacts need it too: limited to recommendations, the post history window parsed NaN and was always empty.
+ if((table==='powerhouse_content_recommendations'||table==='powerhouse_content_artifacts')&&row.run_date instanceof Date){
    row.run_date=Number.isFinite(row.run_date.getTime())?row.run_date.toISOString().slice(0,10):null;
  }
  const prefix=table+'.';
@@ -863,7 +864,7 @@ Deno.serve(async (req) => {
         throw new Error('PERSONAL_EDITORIAL_HISTORY_UNAVAILABLE:'+(historyError||decisionError)?.message);
       const actualPublishedDates=new Set((publishedDecisions||[])
         .filter((d:any)=>/^urn:li:(?:share|ugcPost):[0-9]+$/i.test(clean(d.delivery_ref)))
-        .map((d:any)=>clean(d.run_date)));
+        .map((d:any)=>d.run_date instanceof Date?d.run_date.toISOString().slice(0,10):clean(d.run_date)));
       const current=Date.parse(runDate+'T00:00:00Z');
       recentPersonalPosts=(publishedHistory||[])
         .filter((p:any)=>{
@@ -1024,7 +1025,10 @@ Deno.serve(async (req) => {
       const recentStories=[...(recentCompanyPosts||[]),...(personalStories||[]).map((p:any)=>clean(p.body))];
       const storyUsed=(slug:string)=>ledgerStoryRecentlyUsed(personalEntrepreneurProblemSources.find((x:any)=>x.topic_key===slug)?.problem_summary,recentStories);
       const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w))||storyUsed(slug);};
-      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||null;
+      // Drop told stories from the model's list as well, or it picks the top one again on its own.
+      // Without a fresh slug the best untold story still gets an explicit anchor.
+      personalEntrepreneurProblemSources=personalEntrepreneurProblemSources.filter((x:any)=>!storyUsed(x.topic_key));
+      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||personalEntrepreneurProblemSources[0]||null;
     }
     const companyRecommendationView=companyLedgerAnchor&&recommendation?{
       ...recommendation,

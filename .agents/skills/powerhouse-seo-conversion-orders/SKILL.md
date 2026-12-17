@@ -689,3 +689,9 @@ Regressie: `tests/brain-original-seo-heartbeat-cro-consumer-20261113.test.mjs`. 
 ## Technical SEO is part of every run
 
 Always apply `.agents/skills/powerhouse-technical-seo/SKILL.md`: live audit, fix at the source, build gate `blocking=0`, live audit again after merge.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

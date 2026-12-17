@@ -82,3 +82,9 @@ Verplicht voor iedere huidige en toekomstige chat, agent, skill en workflow die 
 9. iedere materiële wijziging schrijft skill + Brain learning + ledger + menselijke documentatie + System Map terug in dezelfde lineage.
 
 Chats mogen deze flow niet reduceren tot advies of losse mock-up. Als de gebruiker vraagt om opslaan, portalvorming, PDF of workshopscan-personalisatie, behandelt de chat dit als één bestaande Powerhouse capability en werkt hij binnen deze canonieke lineage door tot terminale verificatie.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

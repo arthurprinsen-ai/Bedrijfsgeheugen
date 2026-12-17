@@ -118,3 +118,9 @@ Inventory entries are repository source modules, including helper directories/fi
 Prevention: source additions/deletions/changes must fail the check until refreshed; refresh must be idempotent. Protected release and exact production/readback remain required. Unknown evidence stays unknown.
 
 Browser freshness: the live portal served unversioned module imports with Cache-Control max-age=604800. The existing build now versions the entry and local JS import graph (plus styles) using a normalized source-content fingerprint. Real portal source changes invalidate entry/import URLs; repeated builds keep the same fingerprint. This operates only on the built artifact, not a second runtime/store/scheduler. Source checks normalize the generated query marker. Preview/production readback must confirm the fingerprint in entry and imported modules.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

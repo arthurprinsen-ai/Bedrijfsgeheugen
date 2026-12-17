@@ -6,8 +6,9 @@
   "targets": {
     "human_visitors_per_month_at_month_12": 100000,
     "revenue_eur_12m": 10000000,
+    "revenue_eur_per_month_at_month_12": 1000000,
     "deadline": "2027-12-16",
-    "interpretation": "Arthur confirmed on 2026-12-16: 100000 human visitors PER MONTH (no robots, no internal traffic), reached in the 12th month at the latest. The earlier cumulative reading is withdrawn.",
+    "interpretation": "Arthur confirmed on 2026-12-16: 100000 human visitors PER MONTH (no robots, no internal traffic), reached in the 12th month at the latest. The earlier cumulative reading is withdrawn. Arthur added on 2026-12-17: EUR 1000000 revenue PER MONTH, next to the 12-month revenue target.",
     "status": "UNPROVEN_TARGET",
     "note": "A target, not a forecast. Nothing may be reported as achieved without provider or database readback."
   },

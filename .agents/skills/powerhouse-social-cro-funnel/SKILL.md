@@ -478,3 +478,9 @@ Original orchestrator consumes only the sanitized `personal_exact_copy_observati
 
 ## 24 November — historical regression versus current native source
 Protected #6145 restored four social SQL blobs; native Mira 20261124063700 subsequently applied. Historical 896 regression must pin its original ordered population and four exact SQL blobs, not assert that the live provider total never increases. The separate current source parity gate remains mandatory; current lock must remain unique and ordered, and any recorded Mira entry must have its exact native name and immutable Git blob. No historical SQL change or fabricated applied state. Original reliability successor https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6147 owns the lock; this PR changes no lock or database. Keep the original content generator, owner and independent provider/learning proof.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

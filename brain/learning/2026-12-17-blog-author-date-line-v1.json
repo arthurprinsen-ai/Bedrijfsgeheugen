@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "blog-author-date-line-20261217",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "FONT_SWAP_LAYOUT_SHIFT", "scope": "BLOG", "machine_enforceable": true, "security_sensitive": false },
+  "owner": "assets/rituals-belevenis.css",
+  "root_cause": "After the fallback font fix one blog page still shifted on tablet (CLS 0.101): the author line sits at the wrapping boundary and metric matching is not exact.",
+  "prevention": "The author date has its own line, so the line count does not depend on font width.",
+  "evaluation": { "historical_replay": ["tests/brain-blog-author-date-line-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": false }
+}

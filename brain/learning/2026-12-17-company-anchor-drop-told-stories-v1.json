@@ -1,0 +1,17 @@
+{
+  "fingerprint": "content-loop|company-anchor|drop-told-stories|v1",
+  "date": "2026-12-17",
+  "compiler": {
+    "failure_class": "excluded_choice_still_offered_to_model"
+  },
+  "root_cause": "After the first fix the anchor skipped the repeated source, but the model still received it in the source list and, without an anchor, wrote about it again.",
+  "prevention_rule": "A source excluded from selection must also be removed from the model input; verify on the next real draft, not only in a unit test.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-anchor-story-rotation-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "draft": "2026-12-17 11:05 UTC company draft after #6542 still used the Onguard article"
+  }
+}
