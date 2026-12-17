@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "agent-skills-collaboration-batch2-20261217",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "AGENT_WORKS_IN_ISOLATION", "scope": "AGENT_TEAM", "machine_enforceable": true, "security_sensitive": false },
+  "owner": ".agents/skills",
+  "root_cause": "The first batch covered 30 skills because one change may hold at most 40 files.",
+  "prevention": "A test fails when any agent skill misses the team rules.",
+  "evaluation": { "historical_replay": ["tests/brain-agent-skills-collaboration-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": false }
+}
