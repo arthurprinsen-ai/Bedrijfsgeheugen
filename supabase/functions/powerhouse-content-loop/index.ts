@@ -569,6 +569,11 @@ Deno.serve(async (req) => {
     // external-create mode; independent editorial and provider-auth preflight
     // can run up to 12h early. Source generation/router always ran above,
     // so a fixable condition never disables the original daily executor.
+    // A lane blocked on an expired, unconsumed claim is not content_ready, so it
+    // would never reach publish_only. The publisher's own guards decide; this
+    // runs before preparation so a restored lane continues in the same tick.
+    stepResults.push(await invoke(url,expected,'powerhouse-social-publisher',
+      {runDate,mode:'recover_only',channels:['linkedin_personal','linkedin_company']}));
     const prepublishChannels=['linkedin_personal','linkedin_company','instagram_company'];
     // A published/ACKed channel is a READBACK obligation, not another
     // candidate for preparation or create. Do not report a successful,

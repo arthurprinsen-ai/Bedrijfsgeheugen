@@ -1,0 +1,17 @@
+{
+  "fingerprint": "content-loop|blocked-claim-recovery|reachable|v1",
+  "date": "2026-12-17",
+  "compiler": {
+    "failure_class": "recovery_step_unreachable_from_its_only_caller"
+  },
+  "root_cause": "The publisher repairs an expired unconsumed claim only in a full or publish_only run. The content loop sends publish_only only for content_ready lanes, so a blocked company post never reached the repair.",
+  "prevention_rule": "For every recovery function, test that a scheduled caller reaches it from the exact blocked state it repairs.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-claim-recovery-reachable-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "decision": "powerhouse_channel_decisions 2026-12-17 linkedin_company blocked DAILY_CHANNEL_PUBLICATION_ALREADY_CLAIMED, unchanged from 07:20 to 07:33 UTC with no open uniqueness reservation"
+  }
+}
