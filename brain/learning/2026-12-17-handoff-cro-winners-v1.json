@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|handoff|cro-winners-measured-on-open-queue|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "public.powerhouse_agent_handoff_status_v1",
+  "root_cause": "The measured view filtered to undecided experiments, so a count of decided rows was structurally zero and the line stayed EMPTY.",
+  "prevention": "Before wiring a handoff to a view, read its filter and prove the measured condition can ever be true.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-handoff-cro-winners-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": false
+  }
+}
