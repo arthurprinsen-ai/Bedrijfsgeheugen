@@ -331,6 +331,16 @@ function render(container,data){
     field('Onafhankelijk gemeten postkwaliteit',editorialQuality?.actualPostQualityMeasured?'Bewijs beschikbaar':'Nog niet bewezen')+
     field('Aantoonbare impact op aanvragen/orders',editorialQuality?.customerOrdersIndependentlyAttributed?'Onafhankelijk geattribueerd':'Nog niet bewezen')+'</div>'+
     '<p class="od-foot">Regressie tegen generieke AI-openingen en interne statuscijfers; na publicatie afzonderlijk provider-ID, leeftijdsgelijke views/reacties, website- en leadbron, betaling en volgende natuurlijke leerbeslissing controleren. Een code-release of extra view is geen bewezen commerciële winst. Incident: '+esc(editorialQuality?.incident||'https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4439')+'.</p></section>';
+  const team=source.agentTeam||{};
+  const handoffs=team.handoffs;
+  const agentTeamCard='<section class="od-card" data-powerhouse-agent-team><h3>Agents en overdrachten</h3>'+
+    (team.status==='LIVE'?'<div class="od-scroll"><table><thead><tr><th>Agent</th><th>Status</th><th>Fout</th><th>Stil</th><th>Laatste signaal</th></tr></thead><tbody>'+
+    team.agents.map(row=>'<tr><td>'+esc(row.agent)+'</td><td>'+badge(row.health)+'</td><td>'+fmt(row.failing)+'</td><td>'+fmt(row.silent)+'</td><td>'+esc(moment(row.lastSignalAt))+'</td></tr>').join('')+
+    '</tbody></table></div>':'<p>Agentstatus niet beschikbaar.</p>')+
+    (handoffs?'<p>Overdrachtenwacht: '+badge(handoffs.status)+' · gecontroleerd '+esc(moment(handoffs.checkedAt))+'</p><div class="od-grid">'+
+    field('Levert',fmt(handoffs.producing.length))+field('Ligt stil',fmt(handoffs.idle.length))+field('Weggevallen',fmt(handoffs.stopped.length))+'</div>'+
+    (handoffs.idle.length?'<details><summary>Stilliggende overdrachten</summary><p>'+handoffs.idle.map(esc).join('<br>')+'</p></details>':''):'<p>Overdrachtenwacht niet beschikbaar.</p>')+
+    '</section>';
   container.innerHTML='<section class="cro-od" aria-labelledby="croOtherDataTitle">'+
     '<style>'+css+'</style>'+
     '<div class="od-actions"><button type="button" data-cro-reload>Bronnen vernieuwen</button><a href="https://www.bedrijfsgeheugen.nl/portal-v2/?page=powerhouse-control-center" data-open-page="powerhouse-control-center">Powerhouse Control Center</a></div>'+
@@ -347,6 +357,7 @@ function render(container,data){
     recoveryAuditCard+
     compoundCard+
     innovationCard+
+    agentTeamCard+
     '<section class="od-card"><h3>Powerhouse · één canonieke lus (15 controleketens)</h3>'+
     '<p>Deze read-only status komt rechtstreeks uit dezelfde bestaande ONE BRAIN/Heartbeat-controlebron als het Powerhouse Control Center. CRO en omzet gebruiken deze gedeelde waarheid; een RED betekent geen afgeronde commerciële cyclus.</p>'+
     '<p>Oorspronkelijke 15-lussenbron: '+badge(source.oneLoop?.status)+

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "portal-agent-status-20261217",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "AGENT_STATE_NOT_VISIBLE", "scope": "PORTAL", "machine_enforceable": true, "security_sensitive": false },
+  "owner": "netlify/functions/powerhouse-cro-other-data.mjs",
+  "root_cause": "Agent health and the handoff watch were only visible in the database, so a stopped handoff went unnoticed by the owner.",
+  "prevention": "The owner-only portal data page shows agent health and the handoff watch; a failed read shows as unavailable.",
+  "evaluation": { "historical_replay": ["tests/brain-portal-agent-status-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": false }
+}
