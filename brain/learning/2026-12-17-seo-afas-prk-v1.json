@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|seo|afas-prk-intent-unanswered|20261217-v1",
+  "root_cause":"The AFAS integration page was shown for childcare persons register, VOG and identity check queries but did not answer them.",
+  "prevention_rule":"Answer observed queries on the owner page with facts from the official source, and keep visible FAQ, structured data and English copy identical.",
+  "compiler":{"failure_class":"SEO_INTENT_GAP","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-seo-afas-prk-20261217.test.mjs"],"shadow":["tests/brain-seo-afas-prk-20261217.test.mjs"],"canary":["tests/brain-seo-afas-prk-20261217.test.mjs"]},
+  "evidence":{"search_console":"90 days to 2026-12-17: PRK AFAS queries around position 52 (13 and 8 impressions), VOG API AFAS around 67 (11), AFAS identity check around 60 to 66, 0 clicks","duo":"https://duo.nl/zakelijk/kinderopvang/personenregister-kinderopvang/koppelen.jsp","ondernemersplein":"https://ondernemersplein.overheid.nl/inschrijven-in-het-personenregister-kinderopvang","review_date":"2027-01-14","metric":"Search Console position and clicks for the PRK, VOG and identity check queries on /afas-koppeling"},
+  "terminal_success":false
+}
