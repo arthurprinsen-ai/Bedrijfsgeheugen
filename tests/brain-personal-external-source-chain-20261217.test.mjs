@@ -42,3 +42,8 @@ test('the applied migration is recorded once in the lock',()=>{
   const lock=JSON.parse(read('supabase/migration-history.lock.json'));
   assert.equal(lock.applied.filter(r=>r.version==='20261217080000').length,1);
 });
+test('the publisher precheck accepts only the verified external class',()=>{
+  const publisher=read('supabase/functions/powerhouse-social-publisher/index.ts');
+  assert.match(publisher,/const externalMode = isVerifiedPersonalExternalSourcePerspective\(evidence\);/);
+  assert.match(publisher,/!builderMode && !externalMode\)/);
+});
