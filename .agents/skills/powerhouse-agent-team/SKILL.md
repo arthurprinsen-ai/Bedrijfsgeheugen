@@ -57,3 +57,13 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: registe
 - The intelligence fabric has 40 active domains in `powerhouse_intelligence_domain_registry_v1` (external and internal).
 - Red does not always mean broken. Classify before fixing: (1) a protective gate working as designed (outreach held by `RECIPIENT_AUTHORITY_UNVERIFIED`; never bypass, fix the data), (2) a stale reading already healed by a later successful run, (3) a truthful no-activity signal (GA4 and Search Console showed about zero visits in December 2026; that is a traffic problem, not an outage), (4) a real fault.
 - Instagram has a daily starter task since 16 Dec 2026; see `instagram-composio-publisher`.
+
+## Working rules proven on 16-17 December 2026
+
+- Read `powerhouse_agent_handoff_status_v1` at the start. Take every line that is not PRODUCING: restore supply at its owner or record why it is honestly empty.
+- Before building, list open pull requests and recent commits on the same component. Another session may be fixing it; do not ship a second fix.
+- A health row is red only on finished runs. Never turn a row green by editing the measurement without proof that the run succeeded.
+- A writing brief must ask for what its gate requires. Fix the brief, never the gate.
+- Never invent rows, outcomes, approvals or own experiences to get a green mark.
+- After a migration: read production back, then record the lock row in a lock-only pull request.
+- Never rename a migration that a preview branch already applied; open a fresh branch and pull request instead.

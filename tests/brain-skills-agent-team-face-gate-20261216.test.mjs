@@ -31,3 +31,8 @@ test('the agent team and recovery skills keep the incident protocol marker',asyn
     assert.match(s,/agents-skills-register-and-self-fix-v1/,n);
   }
 });
+
+test('agent team skill keeps the working rules on honest green and lock rows', () => {
+  const skill = fs.readFileSync(new URL('../.agents/skills/powerhouse-agent-team/SKILL.md', import.meta.url), 'utf8');
+  for (const word of [/powerhouse_agent_handoff_status_v1/, /lock row/i, /never invent/i]) assert.match(skill, word);
+});
