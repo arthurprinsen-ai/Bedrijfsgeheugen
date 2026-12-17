@@ -11,7 +11,9 @@ test('visitor target is a monthly rate and the cumulative reading is withdrawn',
   assert.match(star.targets.interpretation, /withdrawn/);
 });
 
-test('target stays unproven and revenue target is unchanged', () => {
+test('revenue also has a monthly target and both stay unproven', () => {
   assert.match(star.targets.status, /UNPROVEN/);
   assert.equal(star.targets.revenue_eur_12m, 10000000);
+  assert.equal(star.targets.revenue_eur_per_month_at_month_12, 1000000);
+  assert.match(star.targets.interpretation, /1000000 revenue PER MONTH/);
 });
