@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|cro|blog-next-step-only-at-bottom|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONVERSION_PATH_TOO_LATE",
+    "scope": "WEBSITE",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "owner": "tools/site-shell/apply-blog-next-step.mjs",
+  "root_cause": "Blog articles offered a next step only far below the article, so readers arriving from search rarely reached it.",
+  "prevention_rule": "Every blog article carries a next step right after its intro, added by the build so new articles get it too.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-next-step-20261217.test.mjs"
+    ]
+  },
+  "terminal_success": false,
+  "evidence": {
+    "review_date": "2027-01-07",
+    "production_readback_verified": false
+  }
+}
