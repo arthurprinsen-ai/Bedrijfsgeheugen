@@ -100,3 +100,9 @@ De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `t
 - The blog author model undershoots: request a target well above the 900 word gate and measure every attempt.
 - Every producer of public HTML must ship the English translation cache in the same candidate (production build requires it).
 - A green preview is not a read-through: check the rendered article for raw source markup and SEO self-talk, and register every new writer output in the writer path policy.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
