@@ -15,7 +15,7 @@
   --rit-papier:#FBFAF7;--rit-inkt:#14171A;--rit-blauw:#2742D6;--rit-goud:#FFE86B;
   --rit-lijn:rgba(20,23,26,.12);--rit-zacht:rgba(20,23,26,.66);
   --rit-serif:"Fraunces R","Fraunces R Fallback","Fraunces R Fallback Noto","Fraunces R Fallback Times","Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --rit-sans:"Instrument Sans R","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rit-sans:"Instrument Sans R","Instrument Sans","Instrument Sans Fallback","Instrument Sans Fallback Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
   --rit-tempo:.55s cubic-bezier(.22,.61,.36,1);
 }
 
@@ -229,3 +229,5 @@ html body .v18-case-scenes{max-width:760px}
 html body .v18-case-scene{padding:34px 0!important;border-top:1px solid var(--rit-lijn)!important;background:transparent!important;box-shadow:none!important}
 html body .v18-case-scene:first-child{border-top:0!important}
 html body .v18-case-scene>b{display:block!important;font:500 11px/1 var(--rit-sans)!important;letter-spacing:.22em!important;text-transform:uppercase!important;color:var(--rit-zacht)!important;margin:0 0 14px!important}
+/* The author line must not change line count when the web font swaps in (tablet CLS). */
+.bg-order-author time{display:block}

@@ -1,0 +1,8 @@
+{
+  "fingerprint": "blog-author-line-cls-20261217",
+  "root_cause": "The --rit-sans custom property had no metric-matched fallback, because the fallback tool only rewrites font and font-family declarations. The author line on blog pages sits at the wrapping boundary, so it changed line count when the web font loaded and moved the article by 24px (tablet CLS 0.144-0.146).",
+  "prevention": "Font stacks held in CSS custom properties list the metric-matched fallbacks themselves, and the author date is forced onto its own line.",
+  "evaluation": {
+    "historical_replay": "Built the blog branch of PR 6523 and measured with delayed fonts: before 0.146 on a failing route, after at most 0.054 across 63 blog pages on phone, tablet and desktop."
+  }
+}
