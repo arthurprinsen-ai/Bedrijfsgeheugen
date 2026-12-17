@@ -13,3 +13,8 @@ test('a run that never finishes and a failed run both stay red', () => {
   assert.match(sql, /when r\.vastgelopen then 'fout'/);
   assert.match(sql, /when r\.laatste_status<>'succeeded' then 'fout'/);
 });
+
+test('migration lock row is recorded after provider readback', () => {
+  const lock = JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  assert.ok(lock.applied.some((entry) => entry.version === '20261217090000'));
+});
