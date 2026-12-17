@@ -2250,6 +2250,10 @@ Deno.serve(async (req) => {
         rejected_recommendation_ids:rejectedRecommendationIds,provider_create_success:false,
         provider_publication_ack_verified:false,possible_provider_side_effect:false,
         publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:false}};
+      // Nothing reached the provider: release the unused lease so the next original draft is not refused as already claimed.
+      const {error:releaseError}=await db.from('powerhouse_social_publish_capabilities_v1')
+        .update({revoked_at:new Date().toISOString()}).eq('capability_id',capability.capabilityId).is('consumed_at',null).is('revoked_at',null);
+      if(releaseError)console.warn('UNUSED_LEASE_RELEASE_FAILED',clean(releaseError.message).slice(0,120));
       await db.from('powerhouse_channel_decisions').update({state:'blocked',delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel).eq('state','dispatching');
       await recordObligation(db,runDate,row.channel,'BLOCKED',null,evidence,'Generate genuinely new content from a different angle/source. Never publish exact or near-duplicate historical content.',message);
       results.push({channel:row.channel,status:'blocked_duplicate',reason:message});
