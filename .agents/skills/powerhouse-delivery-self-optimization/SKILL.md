@@ -986,3 +986,9 @@ De originele test `tests/brain-portal-safe-browser-module-vendor-20261121.test.m
 ## Bounded original BRAIN provider-history retry — 2026-11-24
 
 - On interrupted GitHub paginated JSON reads or transient incomplete/invalid history, the original terminal owner retries at most three complete read-only requests, each bounded to 30 seconds, with 2/4-second backoff. This applies to both the original dispatch guard and final exact-head gate. Never dispatch from partial or untrusted history; cap, invalid identity and invalid cutoff remain immediate fail-closed. Reuse existing exact verification; no extra writer or scheduler. Retain the historical error, require full original history and successful source-bound exact BRAIN before LIVE_BEWEZEN.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
