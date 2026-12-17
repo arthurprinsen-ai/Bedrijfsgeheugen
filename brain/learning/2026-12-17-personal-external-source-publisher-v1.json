@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|external-source-class|publisher-precheck|v1",
+  "date": "2026-12-17",
+  "compiler": {"failure_class": "new_evidence_class_wired_into_producer_but_not_into_later_gates"},
+  "root_cause": "After PR #6517 the post was generated, but the social publisher had its own source precheck that knew only truth, observational and builder modes and blocked it with PERSONAL_SOURCE_UNVERIFIED.",
+  "prevention_rule": "Search every consumer of the sibling class flags across all edge functions and database functions before declaring a new class wired; then confirm with a live dispatch.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-external-source-chain-20261217.test.mjs"]},
+  "evidence": {"obligation": "content_publication_obligations 2026-12-17 linkedin_personal BLOCKED PERSONAL_SOURCE_UNVERIFIED at about 07:00 UTC"}
+}
