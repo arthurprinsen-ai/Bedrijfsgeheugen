@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|health|running-job-false-red|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK", "scope": "AGENT_TEAM", "machine_enforceable": true, "security_sensitive": false },
+  "owner": "bg_gezondheid_meten",
+  "root_cause": "The health check judged the latest cron run even while it was still running.",
+  "prevention": "Judge finished runs and keep stuck runs red.",
+  "evaluation": { "historical_replay": ["tests/brain-health-running-job-20261217.test.mjs"] },
+  "evidence": { "production_readback_verified": false }
+}
