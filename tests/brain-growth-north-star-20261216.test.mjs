@@ -10,6 +10,7 @@ test('targets are the ones Arthur set and are never presented as achieved', () =
   assert.equal(star.targets.human_visitors_12m, undefined);
   assert.match(star.targets.interpretation, /PER MONTH/);
   assert.equal(star.targets.revenue_eur_12m, 10000000);
+  assert.equal(star.targets.revenue_eur_per_month_at_month_12, 1000000);
   assert.equal(star.targets.deadline, '2027-12-16');
   assert.match(star.targets.status, /UNPROVEN/);
 });
