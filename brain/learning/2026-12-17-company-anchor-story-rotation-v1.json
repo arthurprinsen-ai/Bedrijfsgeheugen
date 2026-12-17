@@ -1,0 +1,17 @@
+{
+  "fingerprint": "content-loop|company-anchor|story-rotation|v1",
+  "date": "2026-12-17",
+  "compiler": {
+    "failure_class": "used_source_check_matches_label_not_content"
+  },
+  "root_cause": "The company anchor skipped a ledger topic only when the topic slug appeared in a recent post. Posts say 'factuur', not 'debiteuren', so the same article was chosen again and the global duplicate guard refused every draft. The refused draft also kept its unused lease, so the next run reported an already-claimed day instead of the duplicate.",
+  "prevention_rule": "Judge whether a source was used on its content, across both LinkedIn pages, and release an unused lease when a check refuses the post before the provider.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-anchor-story-rotation-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "measured": "2026-12-17: the debiteuren excerpt shared 7 long words with the 16 Dec company post; every other company topic shared at most 3 with any recent post"
+  }
+}
