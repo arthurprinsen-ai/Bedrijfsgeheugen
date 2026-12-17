@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js) -->
+<script>
+function bgLoadGoogleAnalytics(){
+  if(document.querySelector('script[data-bg-ga]'))return;
+  var s=document.createElement('script');s.async=true;s.dataset.bgGa='1';
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-912L0PB68G';document.head.appendChild(s);
+}
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);try{if(arguments[0]==='consent'&&arguments[1]==='update'&&arguments[2]&&arguments[2].analytics_storage==='granted'){bgLoadGoogleAnalytics();}}catch(e){}}
+  // Consent Mode v2 — standaard geen toestemming; analytics uit tot de bezoeker kiest
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try{ if(localStorage.getItem('bg_consent')==='granted'){ bgLoadGoogleAnalytics(); gtag('consent','update',{analytics_storage:'granted'}); } }catch(e){}
+  gtag('js', new Date());
+  gtag('config', 'G-912L0PB68G');
+</script><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nmbrs koppeling voor HR en salaris in vijf stappen</title>
+<meta name="description" content="Ontdek hoe een Nmbrs koppeling je HR- en salarisprocessen automatiseert. Praktische uitleg, voordelen en implementatietips voor bedrijven.">
+<link rel="canonical" href="https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/">
+<meta name="bg-zoekwoord" content="nmbrs koppeling">
+<meta name="theme-color" content="#2742D6">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nmbrs koppeling voor HR en salaris in vijf stappen">
+<meta property="og:description" content="Ontdek hoe een Nmbrs koppeling je HR- en salarisprocessen automatiseert. Praktische uitleg, voordelen en implementatietips voor bedrijven.">
+<meta property="og:url" content="https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/">
+<script>document.documentElement.classList.add('js')</script>
+
+
+
+
+<style>
+:root{--papier:#FBFAF7;--inkt:#14171A;--blauw:#2742D6;--oranje:#FF4F17;--oranje-t:#C2410C;--geel:#FFE86B;--lijn:#DCDFE6;--grijs:#5C646E}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--papier);color:var(--inkt);line-height:1.65;font-size:16.5px;padding-bottom:92px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.015em;line-height:1.12}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1.5rem}
+@keyframes pulsdot{0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.5)}50%{box-shadow:0 0 0 6px rgba(46,204,113,0)}}
+@media(prefers-reduced-motion:reduce){.tb-status i{animation:none}}
+@media(max-width:640px){.tb-icons a{width:34px;height:34px}.tb-icons svg{width:16px;height:16px}}
+.btn{display:inline-block;border:2px solid var(--inkt);border-radius:10px;padding:.65rem 1.3rem;font-weight:700;text-decoration:none;color:var(--inkt);font-size:.95rem}
+.btn.blauw{background:var(--blauw);border-color:var(--blauw);color:#fff}
+.btn.oranje{background:var(--oranje);border-color:var(--oranje);color:var(--inkt)}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.25rem;color:var(--inkt);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:.55rem}
+.logo b{color:var(--blauw)}
+.logo svg{width:26px;height:26px;transform:rotate(-5deg);flex-shrink:0}
+/* ── artikel ── */
+.kruimel{padding:1.6rem 0 0;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--grijs)}
+.kruimel a{color:var(--grijs);text-decoration:none}
+.kruimel a:hover{color:var(--blauw)}
+.artikelkop{padding:1.4rem 0 1.6rem}
+.eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#C2410C;display:block;margin-bottom:1rem}
+.artikelkop h1{font-size:clamp(2rem,4.6vw,3rem);font-weight:800;max-width:20em}
+.artikelmeta{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--grijs);margin-top:1.1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.artikel{max-width:44rem}
+.artikel p{margin:1.1rem 0;color:#2A2E33}
+.artikel .lead{font-size:1.15rem;color:#3C424A}
+.artikel h2{font-size:clamp(1.5rem,3vw,1.85rem);font-weight:800;margin:2.6rem 0 .5rem}
+.artikel h3{font-size:1.2rem;font-weight:700;margin:1.8rem 0 .3rem}
+.artikel a{color:var(--blauw);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.artikel ul,.artikel ol{margin:1rem 0 1.2rem 1.3rem;color:#2A2E33}
+.artikel li{margin-bottom:.5rem}
+.artikel strong{font-weight:700;color:var(--inkt)}
+.callout{background:#fff;border:2px solid var(--inkt);border-radius:14px;padding:1.3rem 1.5rem;margin:1.8rem 0}
+.callout p{margin:.3rem 0}
+.stap{list-style:none;margin:1.4rem 0;padding:0;counter-reset:s}
+.stap>li{counter-increment:s;position:relative;padding:0 0 1.1rem 3rem;margin:0}
+.stap>li::before{content:counter(s);position:absolute;left:0;top:-.1rem;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--blauw);color:#fff;font-family:'Bricolage Grotesque';font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.stap>li strong{display:block;margin-bottom:.15rem}
+.cta-blok{background:var(--inkt);color:#fff;border-radius:18px;padding:2.4rem;margin:3rem 0}
+.cta-blok h2{color:#fff;font-size:1.6rem;margin:0 0 .6rem;max-width:18em}
+.cta-blok p{color:#C8CBD2;max-width:34em;margin:0 0 1.4rem}
+.cta-blok .knoppen{display:flex;gap:.8rem;flex-wrap:wrap}
+.cta-blok .btn{background:#fff}
+.faq{margin:1.4rem 0 0}
+.faq details{border-bottom:1px solid var(--lijn);padding:1rem 0}
+.faq summary{font-family:'Bricolage Grotesque';font-weight:700;font-size:1.1rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--blauw);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:.7rem 0 0;color:#2A2E33}
+.xfooter{background:var(--inkt);color:#C8CBD2;padding:3.5rem 0 1.5rem;margin-top:4rem;font-size:.92rem}
+.fgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;gap:2.5rem}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+.flogo{font-family:'Bricolage Grotesque';font-weight:800;font-size:1.35rem;color:#fff}
+.flogo b{color:#8FA3FF}
+.fkol.merk p{margin-top:.9rem;font-size:.9rem;color:#9AA1AB;max-width:26em}
+.fkol h4{color:#fff;font-size:.95rem;margin-bottom:.9rem;font-family:'Bricolage Grotesque'}
+.fkol a{display:block;color:#C8CBD2;text-decoration:none;padding:.22rem 0}
+.fkol a:hover{color:var(--geel)}
+.fklein{display:block;margin-top:.9rem;font-size:.78rem;color:#7E8590}
+.fonder{border-top:1px solid rgba(255,255,255,.14);margin-top:2.5rem;padding-top:1.3rem;font-size:.8rem;color:#7E8590}
+
+.tabelwrap{overflow-x:auto;margin:1.6rem 0;border:1px solid var(--lijn);border-radius:10px}
+.artikel table{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+.artikel th,.artikel td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--lijn);vertical-align:top}
+.artikel th{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--grijs);background:#F4F3EF}
+.artikel tr:last-child td{border-bottom:none}
+.faq-blok{margin-top:2.6rem;border-top:2px solid var(--inkt);padding-top:1.6rem}
+.faq-blok h2{margin-top:0}
+.faq-item{border-bottom:1px solid var(--lijn);padding:1rem 0}
+.faq-item h3{font-size:1.05rem;margin-bottom:.4rem}
+.faq-item p{margin:0}
+.slot-cta{margin-top:2.6rem;background:var(--inkt);color:#fff;padding:1.8rem;border-radius:14px}
+.slot-cta h2{color:#fff;margin-top:0;font-size:1.4rem}
+.slot-cta p{color:#D8DBE0}
+.slot-cta .knoppen{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem}
+.slot-cta a{display:inline-block;padding:.75rem 1.2rem;border-radius:999px;font-weight:600;text-decoration:none;font-size:.92rem}
+.slot-cta a.primair{background:var(--oranje);color:#fff;border:none}
+.slot-cta a.secundair{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+</style>
+
+
+<script>
+(function(){
+  function loadGoat(){if(document.querySelector('script[data-bg-goat]'))return;var s=document.createElement('script');s.async=true;s.dataset.bgGoat='1';s.dataset.goatcounter='https://bedrijfsgeheugen.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);}
+  window.addEventListener('load',function(){setTimeout(loadGoat,5000);},{once:true});
+})();
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"headline": "Nmbrs koppeling voor HR en salaris in vijf stappen", "description": "Ontdek hoe een Nmbrs koppeling je HR- en salarisprocessen automatiseert. Praktische uitleg, voordelen en implementatietips voor bedrijven.", "url": "https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "nl-NL", "author": {"@type": "Person", "name": "Arthur Prinsen"}, "@type": "BlogPosting"}, {"mainEntity": [{"@type": "Question", "name": "Kan ik Nmbrs koppelen als mijn accountant de salarissen verwerkt?", "acceptedAnswer": {"@type": "Answer", "text": "Bespreek met je accountant wie de administratie beheert en de toegang kan verlenen. Spreek ook af tot wanneer je wijzigingen aanlevert en hoe je bevestiging krijgt dat ze in de juiste periode zijn verwerkt."}}, {"@type": "Question", "name": "Moeten wijzigingen direct worden doorgestuurd?", "acceptedAnswer": {"@type": "Answer", "text": "Voor een maandelijkse loonrun kan een vaste overdracht na goedkeuring voldoende zijn. Kies het moment zo dat je nog tijd hebt om afgewezen regels te herstellen vóór de salarisadministrateur de periode afsluit."}}, {"@type": "Question", "name": "Wat doe ik met uren uit een afgesloten maand?", "acceptedAnswer": {"@type": "Answer", "text": "Bewaar de oorspronkelijke werkdatum en leg de correctie voor aan de salarisadministrateur. Die bepaalt hoe de eerdere periode wordt gecorrigeerd. Controleer daarna of de uren bij de volgende overdracht buiten de gewone maandtelling blijven."}}, {"@type": "Question", "name": "Kan ik ook de loonjournaalpost naar Exact Online sturen?", "acceptedAnswer": {"@type": "Answer", "text": "Controleer of je boekhoudkoppeling de loonjournaalpost uit Nmbrs ondersteunt. Koppel de looncomponenten aan de juiste grootboekrekeningen en kostenplaatsen. Vergelijk bij de eerste boeking de bedragen per rekening met de journaalpost uit de salarisadministratie."}}], "@type": "FAQPage"}, {"itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.bedrijfsgeheugen.nl/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.bedrijfsgeheugen.nl/blog/"}, {"@type": "ListItem", "position": 3, "name": "Nmbrs koppeling voor HR en salaris in vijf stappen", "item": "https://www.bedrijfsgeheugen.nl/blog/nmbrs-koppeling/"}], "@type": "BreadcrumbList"}]}</script>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/stijl.css">
+
+<meta property="og:image" content="https://www.bedrijfsgeheugen.nl/assets/merk/banner-li-bedrijf.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/kop.css?v=0466dd43">
+<style id="bg-cluster-stijl">
+.bg-cluster{max-width:1120px;margin:2rem auto;padding:1rem 1.15rem;background:#fff;
+ border:1px solid #DCDFE6;border-radius:13px;font-family:'Instrument Sans',system-ui,sans-serif}
+.bg-cluster b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:.95rem;letter-spacing:-.02em;margin-bottom:.5rem}
+.bg-cluster ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.bg-cluster li{font-size:.88rem;line-height:1.5;color:#5C646E}
+.bg-cluster a{color:#2742D6;font-weight:600;text-decoration:none}
+.bg-cluster a:hover{text-decoration:underline}
+@media(max-width:820px){.bg-cluster{margin:1.5rem 1rem}}
+</style>
+</head>
+<body data-content-id="blog:nmbrs-koppeling">
+<div class="bgtop"><div class="bgtop-in">
+  <span class="bgtop-punten"><span>Vaste prijs, geen uurtje-factuurtje</span><span>In twee weken draaiend</span><span>Voor het Nederlandse mkb</span></span>
+  <span class="bgtop-re">Voor ondernemers, directies en investeerders</span>
+</div></div>
+<nav class="bgkop" id="bgkop"><div class="bgkop-in">
+<a class="bgkop-logo" href="/" aria-label="Bedrijfsgeheugen.nl — naar de homepage"><img src="/assets/merk/logo-merk.png" alt="" width="34" height="34"><span><span class="bgkop-woord">Bedrijfs<b>geheugen</b></span><span class="bgkop-payoff">Aanpakken zonder aanmodderen.</span></span></a>
+<div class="bgkop-links"><div class="bgkop-groep"><button class="bgkop-trig" type="button" aria-expanded="false">Oplossingen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-paneel"><a href="/systemen-koppelen"><b>Systemen koppelen</b><span>Twee pakketten laten praten, zonder overtypen</span></a><a href="/ai-adoptie"><b>AI &amp; governance</b><span>Verantwoord aan de slag, met afspraken die gelden</span></a><a href="/ai-marketing-mkb"><b>AI-marketing</b><span>Zichtbaar blijven zonder er elke week tijd in te steken</span></a><a href="/due-diligence"><b>Due diligence &amp; exit</b><span>Wat weet dit bedrijf, en wat als de eigenaar wegloopt</span></a></div></div><div class="bgkop-groep"><button class="bgkop-trig" type="button" aria-expanded="false">Koppelingen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-paneel"><a href="/afas-koppeling"><b>AFAS-koppeling</b><span>Aanvragen, orders en uren automatisch in AFAS</span></a><a href="/exact-online-koppeling"><b>Exact Online</b><span>Webshop, CRM of urenregistratie naar je boekhouding</span></a><a href="/twinfield-koppeling"><b>Twinfield</b><span>Facturen en uren zonder handmatig inboeken</span></a><a href="/webshop-koppeling"><b>Webshop koppelen</b><span>Shopify of WooCommerce naar je administratie</span></a><a href="/api-koppeling-laten-maken"><b>API-koppeling laten maken</b><span>Twee pakketten die allebei een API hebben</span></a></div></div><div class="bgkop-groep"><button class="bgkop-trig" type="button" aria-expanded="false">Het bedrijfsgeheugen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-paneel"><a href="/bedrijfsgeheugen"><b>Wat is een bedrijfsgeheugen?</b><span>Waar het over gaat, in gewone taal</span></a><a href="/product"><b>Het portaal</b><span>Waar alles doorheen loopt en zichtbaar blijft</span></a><a href="/frisse-blik"><b>Frisse blik</b><span>In 30 minuten zien waar de grootste kansen liggen</span></a><a href="/zelfscan"><b>Zelfscan</b><span>Zeven vragen over waar kennis bij jou weglekt</span></a><a href="/ai-scan"><b>AI-scan</b><span>Waar levert AI bij jou echt iets op</span></a><a href="/afmaakindex"><b>De Afmaakindex</b><span>Wat draait er nog van vorig jaar</span></a><a href="/monitor"><b>Bedrijfsgeheugen-index</b><span>Meet in tien minuten wat overtypen je kost</span></a><a href="/benchmark"><b>Benchmark</b><span>Hoe je scoort naast vergelijkbare bedrijven</span></a><a href="/hoe-het-werkt"><b>Hoe het werkt</b><span>Een handeling per keer, vaste prijs, geen traject</span></a></div></div><div class="bgkop-groep"><button class="bgkop-trig" type="button" aria-expanded="false">Kennis<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-paneel"><a href="/blog/"><b>Blog</b><span>Wat we tegenkomen, uitgelegd zonder jargon</span></a><a href="/ai-act"><b>AI Act</b><span>Wat er nu geldt voor bedrijven van 3 tot 250 man</span></a><a href="/data-soevereiniteit"><b>Data-soevereiniteit</b><span>Waar gaan je gegevens heen bij ChatGPT en Copilot</span></a><a href="/ai-in-bi"><b>AI in business intelligence</b><span>Wat werkt op je cijfers, en wat niet</span></a><a href="/ai-in-data-engineering"><b>AI in data engineering</b><span>Wat zin heeft en waar de grens ligt</span></a><a href="/monitor"><b>Bedrijfsgeheugen-index</b><span>Meet in tien minuten wat het bij jou kost</span></a><a href="/ai-capability-model"><b>AI-capabilitymodel</b><span>De 86 capabilities, plus een scan in negen vragen</span></a><a href="/begrippen"><b>Begrippenlijst</b><span>De termen, in gewone taal</span></a></div></div><a href="/over-ons">Over ons</a></div>
+<a class="bgkop-cta" href="/frisse-blik">Plan een Frisse blik &rarr;</a>
+<button class="bgkop-knop" id="bgkopKnop" aria-label="Menu openen" aria-expanded="false" aria-controls="bgkopMob"><span></span><span></span><span></span></button>
+</div>
+<div class="bgkop-mob" id="bgkopMob" hidden><button class="bgkop-macc" type="button" aria-expanded="false" aria-haspopup="true">Oplossingen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-mpaneel" hidden><a href="/systemen-koppelen">Systemen koppelen</a><a href="/ai-adoptie">AI &amp; governance</a><a href="/ai-marketing-mkb">AI-marketing</a><a href="/due-diligence">Due diligence &amp; exit</a></div><button class="bgkop-macc" type="button" aria-expanded="false" aria-haspopup="true">Koppelingen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-mpaneel" hidden><a href="/afas-koppeling">AFAS-koppeling</a><a href="/exact-online-koppeling">Exact Online</a><a href="/twinfield-koppeling">Twinfield</a><a href="/webshop-koppeling">Webshop koppelen</a><a href="/api-koppeling-laten-maken">API-koppeling laten maken</a></div><button class="bgkop-macc" type="button" aria-expanded="false" aria-haspopup="true">Kennis<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-mpaneel" hidden><a href="/blog/">Blog</a><a href="/ai-act">AI Act</a><a href="/data-soevereiniteit">Data-soevereiniteit</a><a href="/ai-in-bi">AI in business intelligence</a><a href="/ai-in-data-engineering">AI in data engineering</a><a href="/monitor">Bedrijfsgeheugen-index</a><a href="/ai-capability-model">AI-capabilitymodel</a><a href="/begrippen">Begrippenlijst</a></div><button class="bgkop-macc" type="button" aria-expanded="false" aria-haspopup="true">Het bedrijfsgeheugen<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div class="bgkop-mpaneel" hidden><a href="/bedrijfsgeheugen">Wat is een bedrijfsgeheugen?</a><a href="/product">Het portaal</a><a href="/frisse-blik">Frisse blik</a><a href="/zelfscan">Zelfscan</a><a href="/ai-scan">AI-scan</a><a href="/afmaakindex">De Afmaakindex</a><a href="/monitor">Bedrijfsgeheugen-index</a><a href="/benchmark">Benchmark</a><a href="/hoe-het-werkt">Hoe het werkt</a></div><a href="/expertises">Alle expertises</a><a href="/over-ons">Over ons</a><a class="bgkop-mcta" href="/frisse-blik">Plan een Frisse blik &rarr;</a></div>
+<script src="/assets/js/menu.js?v=198c58e3" defer></script></nav>
+
+<main>
+<div class="wrap">
+<nav class="bgkruim" aria-label="Kruimelpad"><a href="/">Home</a><span aria-hidden="true">&rsaquo;</span><a href="/blog/">Blog</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">Nmbrs koppeling voor HR en salaris in vijf stappen</span></nav>
+<div class="voortgang" id="vg"></div>
+<article class="artikel"><div class="artikelkop"><span class="eyebrow">Kennisborging · Bedrijfscontinuïteit</span><h1>Nmbrs koppeling voor HR en salaris in vijf stappen</h1><div class="artikelmeta"><span>16-12-2026</span> · <span>Arthur Prinsen</span></div></div>
+    <p class="lead">Met een Nmbrs koppeling stuur je goedgekeurde wijzigingen uit je HR- of urenpakket naar de salarisadministratie in Nmbrs. Leg per gegeven vast welk pakket de bron is, koppel de juiste medewerker en controleer vóór de loonrun of de wijziging één keer in de juiste periode staat.</p>
+<p>Stel dat een medewerker vanaf 1 april op vrijdag vrij is. HR heeft het contract aangepast van 40 naar 32 uur. De planner heeft de vrijdagen al vrijgemaakt. Toch rekent de salarisadministrateur in april nog met 40 uur. Waar ging het mis? Als de koppeling alleen gewerkte uren doorgeeft, komt een wijziging van de contracturen nooit mee. Dat verschil wil je bij de inrichting al ontdekken.</p>
+<h2>Welke gegevens geeft een Nmbrs koppeling door?</h2>
+<p>Dat hangt af van de combinatie van pakketten en de rechten die je instelt. Vraag de leverancier om per veld te laten zien wat de koppeling kan lezen en schrijven. Een koppeling die medewerkers uit Nmbrs ophaalt voor de planning kan bijvoorbeeld prima namen tonen, terwijl je er geen uren mee kunt terugsturen.</p>
+<p>Teken voor je eigen situatie de route van één wijziging. In het voorbeeld hieronder beheert HR de contracten, keurt de teamleider de extra uren goed en controleert de salarisadministrateur het resultaat in Nmbrs.</p>
+<figure style="margin:2em 0"><svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 360 144" width="100%" height="auto" style="max-width:720px;font:15px sans-serif"><title>Wie beheert welk gegeven?</title><g transform="translate(0 0)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">HR-pakket</text><text x="131" y="27" fill="currentColor">32 contracturen per week</text></g><g transform="translate(0 48)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">Urenpakket</text><text x="131" y="27" fill="currentColor">4 extra uren in april</text></g><g transform="translate(0 96)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">Nmbrs</text><text x="131" y="27" fill="currentColor">Controle op de loonstrook</text></g></svg><figcaption>De 32 uur gelden elke week. De 4 extra uren geef je eenmalig door voor april.</figcaption></figure>
+<p>Geef elk veld één eigenaar. Kan een medewerker in twee pakketten een adres wijzigen? Spreek dan af waar de medewerker dat doet en hoe de andere administratie de wijziging ontvangt. Zo voorkom je dat een oude waarde de volgende nacht terugkomt. Bekijk ook hoe je <a href="/blog/dubbele-invoer-voorkomen-systemen-koppelen/">dubbele invoer voorkomt bij gekoppelde systemen</a>.</p>
+<h2>Wanneer volstaat een standaardkoppeling?</h2>
+<p>Pak de laatste afgesloten loonperiode erbij. Kies een gewone wijziging en een uitzondering die je toen veel tijd kostte. Vraag de leverancier beide met fictieve gegevens voor te doen. Laat bijvoorbeeld zien hoe een teamleider vier extra uren goedkeurt en er later één intrekt. Waar ziet de salarisadministrateur dat er drie overblijven?</p>
+<p>Ondersteunt de standaardkoppeling beide situaties en kun je afgewezen regels terugvinden? Dan kun je daarmee beginnen. Komt een uitzondering maar eens per jaar voor, dan kan een handmatige controle met een vaste verantwoordelijke volstaan. Ontbreekt elke week een belangrijke stap, onderzoek dan of je via de API van Nmbrs dat specifieke gegeven kunt uitwisselen. Laat vooraf controleren welke bewerkingen beschikbaar zijn voor jouw administratie.</p>
+<p>Reken ook de controle mee. Stel dat je per maand 60 regels overtypt en per regel 2 minuten nodig hebt. Dat kost 120 minuten. Ben je na het koppelen 20 minuten kwijt aan controle en vragen 5 afwijkingen elk 6 minuten, dan kost de nieuwe werkwijze 50 minuten. Het verschil is 70 minuten per maand. Meet dit met je eigen aantallen voordat je over maatwerk beslist.</p>
+<h2>Hoe richt je de koppeling in vijf stappen in?</h2>
+<ol>
+<li><strong>Kies één soort wijziging.</strong> Begin bijvoorbeeld met goedgekeurde extra uren voor één team. Noteer wanneer de teamleider de uren uiterlijk goedkeurt en wie op de afsluitdag controleert of alle regels binnen zijn.</li>
+<li><strong>Koppel de medewerker aan de juiste administratie.</strong> Leg vast welk personeelsnummer uit het urenpakket bij welke medewerker en welk dienstverband in Nmbrs hoort. Test met twee medewerkers met dezelfde achternaam. Laat een onbekend nummer apart zetten voor controle.</li>
+<li><strong>Vertaal de urensoorten.</strong> Laat de salarisadministrateur bepalen welke looncode hoort bij gewone extra uren en welke bij uren met toeslag. Controleer ook de eenheid. Een uur en een kwartier schrijf je als 1,25 uur in een veld voor decimale uren. Met 1,15 uur boek je slechts 69 minuten.</li>
+<li><strong>Beperk de toegang.</strong> Geef de koppeling alleen toegang tot de benodigde administratie en velden. Voor het doorgeven van uren heeft de planner geen bankrekeningnummers of salarisbedragen nodig. Leg vast wie toegang kan intrekken als je van leverancier wisselt.</li>
+<li><strong>Draai een proef.</strong> Gebruik een testomgeving en vergelijk de uitkomst met je eigen berekening. Bied dezelfde regel nog eens aan. Controleer of vier extra uren ook na die tweede poging vier uur blijven. Spreek af wie de eerste echte verwerking vrijgeeft.</li>
+</ol>
+<h2>Hoe vind je een fout vóór de loonrun?</h2>
+<p>Vergelijk het aantal goedgekeurde regels én de uren per medewerker, periode en looncode. Een kloppend totaal kan twee fouten verbergen. In dit rekenvoorbeeld zijn twee uur bij de verkeerde collega terechtgekomen.</p>
+<figure style="margin:2em 0"><svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 360 144" width="100%" height="auto" style="max-width:720px;font:15px sans-serif"><title>Goedgekeurde uren vergeleken met ontvangen uren</title><g transform="translate(0 0)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">Medewerker</text><text x="131" y="27" fill="currentColor">Akkoord → in Nmbrs</text></g><g transform="translate(0 48)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">A</text><text x="131" y="27" fill="currentColor">6 uur → 4 uur</text></g><g transform="translate(0 96)"><rect width="360" height="42" rx="9" fill="currentColor" opacity=".07"/><text x="10" y="27" fill="currentColor" font-weight="bold">B</text><text x="131" y="27" fill="currentColor">2 uur → 4 uur</text></g></svg><figcaption>Aan beide kanten staat 8 uur. Alleen de vergelijking per persoon laat zien wie 2 uur mist.</figcaption></figure>
+<p>Houd de betreffende regels tegen en zoek de oorspronkelijke boeking op. Controleer eerst of Nmbrs die al heeft verwerkt. Een melding dat de verbinding wegviel zegt alleen dat de verzender geen antwoord kreeg. Stuur je de hele periode opnieuw, dan loop je kans dat de overige medewerkers hun uren dubbel krijgen.</p>
+<p>Laat de salarisadministrateur de correctie controleren op de conceptloonstrook. Noteer daarna de oorzaak, de aangepaste instelling en de uitkomst van de controle. Gebruik hiervoor een verwijzing naar de afgeschermde boeking. Een kopie van de loonstrook hoort niet in een algemene handleiding.</p>
+<h2>Wat moet je vervanger weten over de koppeling?</h2>
+<p>Laat een collega de volgende proef uitvoeren met alleen je instructie. Kan die zonder hulp de afgewezen regels vinden, bepalen welke correctie nodig is en aanwijzen wie de loonrun mag vrijgeven? Vul precies de stap aan waar je collega vastloopt.</p>
+<p>Gebruik dit <a href="/blog/werkinstructie-voorbeeld/">voorbeeld van een werkinstructie</a> voor de maandafsluiting. Zet bovenaan wie de afspraken bijwerkt zodra er een nieuwe urensoort bijkomt. Zo maak je <a href="/blog/kennis-borgen-in-je-bedrijf/">kennis over uitzonderingen overdraagbaar</a>, ook als degene die de koppeling heeft ingericht vertrekt.</p>
+<h2>Veelgestelde vragen over de Nmbrs koppeling</h2>
+<h3>Kan ik Nmbrs koppelen als mijn accountant de salarissen verwerkt?</h3><p>Bespreek met je accountant wie de administratie beheert en de toegang kan verlenen. Spreek ook af tot wanneer je wijzigingen aanlevert en hoe je bevestiging krijgt dat ze in de juiste periode zijn verwerkt.</p>
+<h3>Moeten wijzigingen direct worden doorgestuurd?</h3><p>Voor een maandelijkse loonrun kan een vaste overdracht na goedkeuring voldoende zijn. Kies het moment zo dat je nog tijd hebt om afgewezen regels te herstellen vóór de salarisadministrateur de periode afsluit.</p>
+<h3>Wat doe ik met uren uit een afgesloten maand?</h3><p>Bewaar de oorspronkelijke werkdatum en leg de correctie voor aan de salarisadministrateur. Die bepaalt hoe de eerdere periode wordt gecorrigeerd. Controleer daarna of de uren bij de volgende overdracht buiten de gewone maandtelling blijven.</p>
+<h3>Kan ik ook de loonjournaalpost naar Exact Online sturen?</h3><p>Controleer of je boekhoudkoppeling de loonjournaalpost uit Nmbrs ondersteunt. Koppel de looncomponenten aan de juiste grootboekrekeningen en kostenplaatsen. Vergelijk bij de eerste boeking de bedragen per rekening met de journaalpost uit de salarisadministratie.</p>
+<p>Waar typ je elke maand nog gegevens over? Doe de <a href="/zelfscan">gratis zelfscan</a> en kies één terugkerende handeling om als eerste aan te pakken.</p>
+</article></div>
+</main>
+
+<script>
+(function(){var j=document.querySelectorAll('.jr');var y=new Date().getFullYear();j.forEach(function(e){e.textContent=y});})();
+</script>
+<!-- Cookiebanner (AVG/GDPR) — toestemming voor Google Analytics -->
+<style>
+#bgCookie{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:99999;max-width:660px;margin:0 auto;background:#fff;color:#16213e;border:1px solid #e4e4ec;border-radius:14px;box-shadow:0 12px 44px rgba(0,0,0,.20);padding:1.15rem 1.25rem;font:400 .92rem/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;display:none}
+#bgCookie.bgShow{display:block}
+#bgCookie h4{margin:0 0 .45rem;font-size:1.02rem;font-weight:700}
+#bgCookie p{margin:0}
+#bgCookie a{color:var(--blauw,#1a56db);text-decoration:underline}
+#bgCookie .bgBtns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.95rem}
+#bgCookie button{flex:1 1 auto;min-width:140px;padding:.72rem 1rem;border-radius:9px;border:1.5px solid var(--blauw,#1a56db);font-weight:700;cursor:pointer;font-size:.92rem;font-family:inherit}
+#bgCookie .bgAccept{background:var(--blauw,#1a56db);color:#fff}
+#bgCookie .bgDeny{background:#fff;color:var(--blauw,#1a56db)}
+#bgCookie button:focus-visible{outline:3px solid rgba(26,86,219,.4);outline-offset:2px}
+@media(max-width:520px){#bgCookie .bgBtns{flex-direction:column-reverse}}
+</style>
+<div id="bgCookie" role="dialog" aria-label="Cookiemelding" aria-describedby="bgCookieTxt">
+  <h4>🍪 Cookies &amp; privacy</h4>
+  <p id="bgCookieTxt">Bedrijfsgeheugen gebruikt noodzakelijke cookies voor een goede werking van de site. Met jouw toestemming gebruiken we ook analytische cookies (Google Analytics) om te meten hoe de site wordt gebruikt en die te verbeteren. Je keuze wordt onthouden en je kunt 'm altijd wijzigen. Meer weten? Zie onze <a href="/privacy">privacyverklaring</a>.</p>
+  <div class="bgBtns">
+    <button type="button" class="bgDeny" id="bgCookieDeny">Alleen noodzakelijk</button>
+    <button type="button" class="bgAccept" id="bgCookieAccept">Accepteren</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='bg_consent';
+  function applyConsent(state){try{if(typeof gtag==='function'){gtag('consent','update',{analytics_storage:(state==='granted'?'granted':'denied'),ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}}
+  function el(){return document.getElementById('bgCookie');}
+  function show(){var b=el();if(b)b.classList.add('bgShow');}
+  function hide(){var b=el();if(b)b.classList.remove('bgShow');}
+  function choose(state){try{localStorage.setItem(KEY,state);localStorage.setItem(KEY+'_ts',new Date().toISOString());}catch(e){}applyConsent(state);hide();}
+  window.bgOpenCookies=function(){show();};
+  document.addEventListener('DOMContentLoaded',function(){
+    var a=document.getElementById('bgCookieAccept'),d=document.getElementById('bgCookieDeny');
+    if(a)a.addEventListener('click',function(){choose('granted');});
+    if(d)d.addEventListener('click',function(){choose('denied');});
+    var stored=null;try{stored=localStorage.getItem(KEY);}catch(e){}
+    if(stored!=='granted'&&stored!=='denied'){show();}
+  });
+})();
+</script>
+<script src="/assets/stijl.js" defer></script>
+<footer class="bgvoet"><div class="bgvoet-in">
+  <div class="bgvoet-net">
+    <div>
+      <span class="bgvoet-merk">Bedrijfs<b>geheugen</b>.nl</span>
+      <p class="bgvoet-over">Systemen koppelen, kennis borgen en AI die past.<br>Voor mkb-bedrijven van 3 tot 250 medewerkers.</p>
+    </div>
+    <div class="bgvoet-kolom">
+      <span class="bgvoet-kop">Oplossingen</span>
+      <a href="/systemen-koppelen">Systemen koppelen</a>
+      <a href="/ai-adoptie">AI &amp; governance</a>
+      <a href="/ai-marketing-mkb">AI-marketing</a>
+      <a href="/workshops">AI-workshops</a>
+      <a href="/due-diligence">Due diligence &amp; exit</a>
+      <a href="/expertises">Alle expertises</a>
+    </div>
+    <div class="bgvoet-kolom">
+      <span class="bgvoet-kop">Koppelingen</span>
+      <a href="/afas-koppeling">AFAS-koppeling</a>
+      <a href="/exact-online-koppeling">Exact Online</a>
+      <a href="/twinfield-koppeling">Twinfield</a>
+      <a href="/webshop-koppeling">Webshop koppelen</a>
+      <a href="/api-koppeling-laten-maken">API-koppeling laten maken</a>
+    </div>
+    <div class="bgvoet-kolom">
+      <span class="bgvoet-kop">Kennis</span>
+      <a href="/blog/">Blog</a>
+      <a href="/ai-act">AI Act</a>
+      <a href="/data-soevereiniteit">Data-soevereiniteit</a>
+      <a href="/ai-in-bi">AI in business intelligence</a>
+      <a href="/ai-in-data-engineering">AI in data engineering</a>
+      <a href="/monitor">Bedrijfsgeheugen-index</a>
+      <a href="/benchmark">Benchmark</a>
+      <a href="/begrippen">Begrippenlijst</a>
+    </div>
+    <div class="bgvoet-kolom">
+      <span class="bgvoet-kop">Het bedrijfsgeheugen</span>
+      <a href="/bedrijfsgeheugen">Wat is een bedrijfsgeheugen?</a>
+      <a href="/product">Het portaal</a>
+      <a href="/frisse-blik">Frisse blik</a>
+      <a href="/zelfscan">Zelfscan</a>
+      <a href="/ai-scan">AI-scan</a>
+      <a href="/afmaakindex">De Afmaakindex</a>
+      <a href="/monitor">Bedrijfsgeheugen-index</a>
+      <a href="/hoe-het-werkt">Hoe het werkt</a>
+      <a href="/wijzigingen">Wijzigingen</a>
+    </div>
+    <div class="bgvoet-kolom">
+      <span class="bgvoet-kop">Over ons</span>
+      <a href="/over-ons">Ons verhaal</a>
+      <a href="/voor-mkb">Voor het mkb</a>
+      <a href="/investeerders-ma">Investeerders &amp; M&amp;A</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <div class="bgvoet-cta">
+      <b>Plan een Frisse blik</b>
+      <p>In 30 minuten bekijken we samen waar de grootste kansen liggen.</p>
+      <a class="bgvoet-knop" href="/frisse-blik">Plan een Frisse blik &rarr;</a>
+    </div>
+  </div>
+  <div class="bgvoet-onder">
+    <span class="bgvoet-links"><span>&copy; 2026 Bedrijfsgeheugen.nl</span><a href="/privacy">Privacyverklaring</a><a href="/contact">Contact</a></span>
+    <span class="bgvoet-links"><a href="mailto:arthur@bedrijfsgeheugen.nl">arthur@bedrijfsgeheugen.nl</a><a href="tel:+31627483345">06 2748 3345</a></span>
+  </div>
+</div></footer>
+</body>
+</html>

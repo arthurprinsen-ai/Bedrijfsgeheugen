@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-16",
+  "fingerprint": "weekblog|candidate-emission|nmbrs-koppeling|49837931999|1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CI",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "root_cause": "Historical Weekblog emission produced run-specific candidates without an open-slug check and omitted required integration closure artifacts.",
+  "prevention": "Use one stable publication obligation per slug, check complete open-PR inventory before generation and publication, compile the validated material scope plus three closure records, and retain independent protected release and Notion production reconciliation.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-weekblog-single-obligation-20261213.test.mjs"
+    ]
+  },
+  "evidence": {
+    "state": "CANDIDATE_NOT_RELEASED",
+    "base_sha": "d6fbdda35e9168adae82a14820afac9b88dc936d",
+    "slug": "nmbrs-koppeling",
+    "source_page_id": "3cdda36a-ac8a-813b-82cb-c3d209704534",
+    "source_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/49837931999",
+    "run_attempt": 1,
+    "material_sha256": {
+      "blog/index.html": "65bd46ba5151c110b4ac4f889f05e15dd95759044680d5837c62b2588d7cca77",
+      "blog/kennis-borgen-in-je-bedrijf/index.html": "d72e056b2acd1bcf5dd3dc382f62a5df9b2938cfa353c61b2e858fdb29f4776b",
+      "blog/nmbrs-koppeling/index.html": "7b689962c5d4bf2d07b9c846d43be4e759254e736d5c1e4a2bf7d5e50a3a770e",
+      "blog/rss.xml": "4e9611ca388f66921be9a0f83ecf49536e6203804403285530240d1de1f75eea",
+      "sitemap.xml": "99abd172cb0c7bcbf042547695663e2336759902e9d27b881688f5ef3c81134c"
+    },
+    "existing_open_obligation_count": 0,
+    "production_readback_verified": false,
+    "writer_authority_changed": false,
+    "historical_candidates": [
+      6267,
+      6319,
+      6342,
+      6390,
+      6412
+    ]
+  }
+}
