@@ -1024,7 +1024,10 @@ Deno.serve(async (req) => {
       const recentStories=[...(recentCompanyPosts||[]),...(personalStories||[]).map((p:any)=>clean(p.body))];
       const storyUsed=(slug:string)=>ledgerStoryRecentlyUsed(personalEntrepreneurProblemSources.find((x:any)=>x.topic_key===slug)?.problem_summary,recentStories);
       const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w))||storyUsed(slug);};
-      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||null;
+      // Drop told stories from the model's list as well, or it picks the top one again on its own.
+      // Without a fresh slug the best untold story still gets an explicit anchor.
+      personalEntrepreneurProblemSources=personalEntrepreneurProblemSources.filter((x:any)=>!storyUsed(x.topic_key));
+      companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||personalEntrepreneurProblemSources[0]||null;
     }
     const companyRecommendationView=companyLedgerAnchor&&recommendation?{
       ...recommendation,
