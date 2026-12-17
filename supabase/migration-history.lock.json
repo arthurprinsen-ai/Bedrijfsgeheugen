@@ -3716,6 +3716,10 @@
     {
       "name": "agent_handoff_cro_winners_v1",
       "version": "20261217100000"
+    },
+    {
+      "name": "powerhouse_handoff_watch_v1",
+      "version": "20261217110000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
