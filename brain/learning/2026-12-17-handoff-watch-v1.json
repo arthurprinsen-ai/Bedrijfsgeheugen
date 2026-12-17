@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "powerhouse|handoff|no-continuous-watch|20261217-v1",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "CONTRACT_WITHOUT_EVIDENCE_READBACK",
+    "scope": "AGENT_TEAM",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "public.powerhouse_handoff_watch_v1",
+  "root_cause": "Handoff states were only visible when someone queried the status view; a line could stop producing without any signal.",
+  "prevention": "An hourly database job records the handoff states and reports a failure when a line that produced recently stops.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-handoff-watch-20261217.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": false
+  }
+}

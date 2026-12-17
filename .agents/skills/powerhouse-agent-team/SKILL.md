@@ -67,3 +67,8 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: registe
 - Never invent rows, outcomes, approvals or own experiences to get a green mark.
 - After a migration: read production back, then record the lock row in a lock-only pull request.
 - Never rename a migration that a preview branch already applied; open a fresh branch and pull request instead.
+
+## Handoff watch (17 December 2026)
+
+- `powerhouse-handoff-watch-hourly-v1` writes `powerhouse-handoff-watch-v1` to `bg_gezondheid`. `fout` means a line that produced in the last 14 days stopped: repair the supply at its owner. `waarschuwing` means idle lines without a regression.
+- Never add rows to make a line green.
