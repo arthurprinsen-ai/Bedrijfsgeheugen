@@ -763,3 +763,9 @@ Measured best face scores against master `Yjqu4D7v76HABNPmQPj1` (never invent a 
 Daily starter: before 16 Dec 2026 nothing started the chain on its own. Scheduled task "Instagram-reel van de dag via de keten" (07:17 Europe/Amsterdam) now runs: read job (stop if claim or post exists) -> `generation_preflight` -> `claim_generation` -> one generation -> `pin_generation` -> `submit_asset` -> existing publisher lane. On rejection: no regeneration that day, record score and model. Success is only claimed with a read-back provider ID. No Make, no Buffer, no posting outside the chain.
 
 Diagnose first: measure the score of the real output before changing a gate or a model; a pass or fail is judged on the same measurement that the router uses.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

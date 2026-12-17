@@ -242,3 +242,9 @@ Do not size containers of webfont text in `ch` or `ex`: both follow the font tha
 ## Scheduled gates follow UI contracts (2026-11-30)
 
 The mobile menu has one button that opens and closes it. When a UI contract changes, update the scheduled cross-browser sweep too: it does not run on every pull request, so a stale expectation stays red unnoticed.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.

@@ -89,3 +89,9 @@ De post-merge originele `Canonical brand shell live readback` run #43299724834 o
 - The already-loaded mobile CSS must fail closed for `#bgSharedMobileNav[aria-hidden="true"]` (invisible, non-interactive). Do not add another mobile menu or alter the canonical navigation route catalog.
 - Keep the original 390px phone `main h1` hit-test, 279-route live sweep, CLS≤0.100, mobile interaction, and source/Netlify exact-SHA assertions. Historical negative: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/43378918503 on `/en/zelfscan`.
 - Canonical ONE BRAIN historical/shadow/canary replay: `tests/brain-website-mobile-nav-hidden-overlay-20261113.test.mjs`; production proof requires same original workflow after protected merge.
+
+## Working together (17 December 2026)
+
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
