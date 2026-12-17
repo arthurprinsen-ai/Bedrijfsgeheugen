@@ -24,3 +24,9 @@ test('the orchestrator uses it for the company anchor and the publisher releases
   assert.match(publisher, /UNUSED_LEASE_RELEASE_FAILED/);
   assert.match(publisher, /is\('consumed_at',null\)\.is\('revoked_at',null\);/);
 });
+
+test('told stories are removed from the list the model sees, and an untold one is always anchored', () => {
+  const orchestrator = readFileSync('supabase/functions/powerhouse-content-orchestrator/index.ts', 'utf8');
+  assert.match(orchestrator, /personalEntrepreneurProblemSources=personalEntrepreneurProblemSources\.filter\(\(x:any\)=>!storyUsed\(x\.topic_key\)\)/);
+  assert.match(orchestrator, /!topicUsed\(x\.topic_key\)\)\|\|personalEntrepreneurProblemSources\[0\]\|\|null/);
+});
