@@ -82,3 +82,8 @@ Whoever finds stuck work owns getting the chain moving again, or records exactly
 3. Idle handoff: repair the supply at its producer. Only real outcomes make a line producing.
 4. Needs a person (recipient permission, provider login, usage limit, sending a personal message): write the one action needed on START HIER. Never bypass a gate to get unstuck.
 5. Record what changed and what is still open on START HIER in the same session.
+
+## Opportunity channel advice (18 December 2026)
+
+- `powerhouse-seo-opportunity-resolver` reads dated Tavily signals and DataForSEO demand and advises blog, LinkedIn post or page update per signal (`external_signal_advice` in the `seo-opportunity-intelligence` observation). It writes at most one `suggested` row per day into `powerhouse_content_recommendations` (`seo_external_signal_post` or `seo_first_mover_intent_gap`).
+- content: pick up `suggested` rows through the orchestrator; never skip its source gates. marketing: distribute what content publishes. data_science_ml: compare advice with later clicks. A row nobody accepts within 14 days is a broken handoff: repair the consumer, do not add rows.
