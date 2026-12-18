@@ -1,0 +1,30 @@
+{
+  "fingerprint": "seo|opportunity|tavily-dataforseo-blog-or-post-advice|20261218-v1",
+  "date": "2026-12-18",
+  "compiler": {
+    "failure_class": "external_signal_never_corroborated_blog_and_no_post_channel"
+  },
+  "root_cause": "The opportunity resolver only admitted a blog when an allowed Tavily signal matched a keyword at 50% overlap, almost never happened (10 of 141 signals allowed in 7 days), and it had no post outcome.",
+  "prevention_rule": "Every resolver run advises blog, post or page update per dated external signal and hands one suggested row to the existing recommendation table; the orchestrator gates stay in force.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-external-signal-channel-advice-20261218.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "more evidence-led topics reach content",
+    "metric": "accepted or done external-signal recommendations in 14 days",
+    "review_date": "2027-01-01"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-seo-external-signal-channel-advice-20261218.test.mjs"
+    ],
+    "local_run": "6 new tests plus 4 existing resolver suites passed (31); 88 tests referencing the team skill or resolver passed",
+    "production_readback": "NOT_YET_PROVEN: needs merge, Supabase GitHub Integration deploy and a real resolver run with external_signal_advice in the seo-opportunity-intelligence observation"
+  }
+}

@@ -3,6 +3,7 @@ import owners from './intent-owners.json' with { type: 'json' };
 import {planOriginalSeoKeywordCacheProjection} from './keyword-cache-bridge.mjs';
 import { decideSeoBlogCandidate } from './blog-decision.mjs';
 import { selectOriginalSeoMoneyHandoffs,reconcileOriginalSeoMoneyHandoffs,SEO_MONEY_OWNER_HANDOFF } from './money-page-handoff.mjs';
+import {adviseExternalSignalChannels,externalSignalRecommendationRows,EXTERNAL_SIGNAL_OPPORTUNITY} from './external-signal-opportunities.mjs';
 import {verifyOriginalSeoDeliveryLink,sameOriginalSeoDeliveryLink,SEO_ORIGINAL_DELIVERY_CRO_LINK} from './original-delivery-crosslink.mjs';
 
 const CONTRACT='powerhouse-seo-opportunity-resolver-v1';
@@ -107,7 +108,7 @@ Deno.serve(async(req:Request)=>{
         .order('publication_date',{ascending:false})
         .limit(150),
       db.from('bg_externe_signalen')
-        .select('onderwerp,titel,vertrouwen,gepubliceerd_op,toegestaan')
+        .select('url,onderwerp,titel,vertrouwen,gepubliceerd_op,opgehaald_op,toegestaan')
         .eq('toegestaan',true)
         .gte('gepubliceerd_op',new Date(Date.now()-60*86400000).toISOString())
         .order('gepubliceerd_op',{ascending:false})
@@ -130,6 +131,7 @@ Deno.serve(async(req:Request)=>{
       topic:row.onderwerp,title:row.titel,trust:num(row.vertrouwen),
       allowed:row.toegestaan===true,published_at:row.gepubliceerd_op
     }));
+    const externalAdvice=adviseExternalSignalChannels({signals:externalResult.data||[],keywords:kwResult.data||[],blogSlugs:existingBlogSlugs,owners:(owners as any).pages||[],asOf:observedAt});
 
     const latestByKeyword=new Map<string,any>();
     for(const row of kwResult.data||[]){
@@ -282,6 +284,17 @@ Deno.serve(async(req:Request)=>{
       }
     }
 
+    // Tavily + DataForSEO channel advice: blog or post, never published here.
+    let externalSignalRecommendations=0;
+    if(!hasDailyBlogReservation||externalAdvice.some(a=>a.channel==='linkedin_company')){
+      for(const row of externalSignalRecommendationRows(externalAdvice.filter(a=>a.channel!=='blog'||!hasDailyBlogReservation),{runDate})){
+        const {data:ins,error:extError}=await db.from('powerhouse_content_recommendations')
+          .upsert({...row,updated_at:observedAt},{onConflict:'dedupe_key',ignoreDuplicates:true}).select('dedupe_key');
+        if(extError)throw new Error('SEO_EXTERNAL_SIGNAL_RECOMMENDATION_WRITE:'+extError.message);
+        externalSignalRecommendations+=(ins||[]).length;
+      }
+    }
+
     // Same canonical recommendation table; website is NOT a social/blog publisher.
     // Never reset an existing accepted/done receipt to suggested on repeat cron.
     for(const handoff of originalSeoMoneyHandoffs){
@@ -297,7 +310,7 @@ Deno.serve(async(req:Request)=>{
       p_dedupe_key:'seo-opportunity-resolver:'+runDate,
       p_external_event_id:'seo-opportunity-resolver:'+runDate,
       p_observed_at:observedAt,
-      p_evidence:{contract:CONTRACT,run_date:runDate,recommendations,forecasts_written:forecastsWritten,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action}))}
+      p_evidence:{contract:CONTRACT,run_date:runDate,recommendations,forecasts_written:forecastsWritten,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,external_signal_contract:EXTERNAL_SIGNAL_OPPORTUNITY,external_signal_advice:externalAdvice.map(a=>({channel:a.channel,reason:a.reason,keyword:a.keyword,topic:a.topic,source_url:a.source_url})),external_signal_recommendations_written:externalSignalRecommendations,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action}))}
     });
     if(sourceObservationError)throw new Error('SEO_SOURCE_OBSERVATION_WRITE:'+sourceObservationError.message);
     // SAME original #105 resolver: bind already-deployed website changes back
