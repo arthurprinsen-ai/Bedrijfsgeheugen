@@ -38,4 +38,4 @@ jobs:
         env:
           ALL: ${{ inputs.alles }}
         run: |
-          if [ "$ALL" = "true" ]; then node tools/seo/indexnow-submit.mjs --all; else node tools/seo/indexnow-submit.mjs; fi
+          if [ "$ALL" = "true" ]; then node scripts/brain/indexnow-submit.mjs --all; else node scripts/brain/indexnow-submit.mjs; fi

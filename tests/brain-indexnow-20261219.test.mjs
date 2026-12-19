@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { KEY, KEY_LOCATION, HOST, sitemapUrls, urlsForChangedPaths, buildPayload, MAX_URLS } from '../tools/seo/indexnow-submit.mjs';
+import { KEY, KEY_LOCATION, HOST, sitemapUrls, urlsForChangedPaths, buildPayload, MAX_URLS } from '../scripts/brain/indexnow-submit.mjs';
 
 const sitemap = sitemapUrls(readFileSync('sitemap.xml', 'utf8'));
 
