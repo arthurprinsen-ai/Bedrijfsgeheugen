@@ -3720,6 +3720,10 @@
     {
       "name": "powerhouse_handoff_watch_v1",
       "version": "20261217110000"
+    },
+    {
+      "name": "personal_source_cross_channel_unique_v2",
+      "version": "20261219100000"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
