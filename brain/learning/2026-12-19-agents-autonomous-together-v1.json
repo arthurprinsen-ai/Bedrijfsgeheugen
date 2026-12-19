@@ -1,0 +1,17 @@
+{
+  "fingerprint": "agents|autonomy|operate-together|v1",
+  "date": "2026-12-19",
+  "compiler": {
+    "failure_class": "agent_waits_for_human"
+  },
+  "root_cause": "Autonomy was written down in several places but not as one rule tied to the shared commercial goal, so runs could still end in a question or wait on another agent.",
+  "prevention_rule": "One autonomy and cooperation rule in the agent-team skill and AGENTS.md: decide and build yourself, fix stuck work at its owner, read and write handoffs each run, deliver through existing gates.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agents-autonomous-together-20261219.test.mjs"
+    ]
+  },
+  "evidence": {
+    "decision": "Arthur, 2026-12-19"
+  }
+}
