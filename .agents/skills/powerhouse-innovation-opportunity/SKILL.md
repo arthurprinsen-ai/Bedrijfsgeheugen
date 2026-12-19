@@ -22,3 +22,8 @@ No new scheduler or publisher. No check, gate or threshold lowered. No `human_ap
 
 ## Report (max 6 lines, Dutch)
 Closed candidates, the improvement shipped (with link and proof), opportunity counts with real value, what is open.
+
+## Team rules
+- Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
+- Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
+- A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
