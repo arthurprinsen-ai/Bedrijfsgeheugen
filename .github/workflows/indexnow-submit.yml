@@ -1,0 +1,41 @@
+name: IndexNow submit
+
+# After a verified production release, tell Bing (IndexNow) which sitemap pages changed.
+# Read-only: no repository writes. Manual run with "alles" submits the first 200 sitemap URLs.
+on:
+  workflow_run:
+    workflows: ['Production Release Readback']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      alles:
+        description: 'Submit all sitemap URLs instead of only the changed pages'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-submit
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Submit changed pages to IndexNow
+        env:
+          ALL: ${{ inputs.alles }}
+        run: |
+          if [ "$ALL" = "true" ]; then node tools/seo/indexnow-submit.mjs --all; else node tools/seo/indexnow-submit.mjs; fi
