@@ -1,3 +1,4 @@
+import {nullableRank} from './serp.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CONTRACT='powerhouse-dataforseo-intelligence-v1';
@@ -47,7 +48,7 @@ Deno.serve(async(req:Request)=>{
       const searchVolume=n(info.search_volume);
       const competition=n(info.competition);
       const cpc=n(info.cpc);
-      const position=n(serp.rank_absolute);
+      const position=nullableRank(serp.rank_absolute);
       const rankUrl=clean(serp.url)||null;
       const volumeScore=searchVolume===null?0:Math.min(60,Math.log10(Math.max(1,searchVolume)+1)*18);
       const rankOpportunity=position===null?20:position<=3?5:position<=10?15:position<=30?30:40;
@@ -92,7 +93,7 @@ Deno.serve(async(req:Request)=>{
       p_observed_at:observedAt,
       p_evidence:{
         contract:CONTRACT,authority:'powerhouse-dataforseo-intelligence',provider:'dataforseo',
-        target:'bedrijfsgeheugen.nl',producer_run:true,items:items.length,stored,
+        target:'bedrijfsgeheugen.nl',producer_run:true,task_id:clean(task.id)||null,task_cost_usd:typeof task.cost==="number"&&Number.isFinite(task.cost)&&task.cost>=0?task.cost:null,items:items.length,stored,
         item_evidence:evidence,no_data_returned:items.length===0
       }
     });

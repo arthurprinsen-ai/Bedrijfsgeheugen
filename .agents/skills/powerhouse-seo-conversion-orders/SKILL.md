@@ -695,3 +695,8 @@ Always apply `.agents/skills/powerhouse-technical-seo/SKILL.md`: live audit, fix
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## #4198 — SERP en integratiepagina’s
+
+Gebruik de bestaande resolver. Ontbrekende posities blijven null. Bewaar provider-taak en kosten per run. Plan diepte 10/30/100 alleen offline, maximaal 20 unieke sleutels en USD 1 totaal. Geen automatische retry of extra betaalde call. Vereis eerst onafhankelijke vrijgave, actueel tarief en duurzame atomaire budgetreservering.
+Controleer Exact Online op de exacte deploy met HTTP, canonical, sitemap en GSC-inspectie. Laat alleen de bestaande eigenaar indexering aanvragen. Behoud op Twinfield de bankroute en Frisse Blik. Draag commerciële zoekintentie met bronrevisie over naar #4900. Controleer consumer-ACK, opvolgende toepassing en rijpe bedrijfsuitkomsten apart van impressies.

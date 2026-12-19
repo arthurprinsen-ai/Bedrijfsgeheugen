@@ -92,4 +92,4 @@ export function runGrowthDecisionCycle(signals,{now=Date.now(),limit=10}={}) {
     note:"Advisory only: existing Heartbeat executes gated actions and independent readback."};
 }
 
-export {CRO_EXPERIMENT_CONTRACT,CRO_SURFACES,designCroExperiment,evaluateCroExperiment,projectCroLearning,diagnoseCroMeasurementGap} from './cro-experiment-cycle.mjs';
+export {CRO_EXPERIMENT_CONTRACT,CRO_SURFACES,designCroExperiment,evaluateCroExperiment,projectCroLearning,diagnoseCroMeasurementGap,assessCroExperimentFeasibility} from './cro-experiment-cycle.mjs';

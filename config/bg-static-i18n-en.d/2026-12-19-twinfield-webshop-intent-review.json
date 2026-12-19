@@ -1,0 +1,5 @@
+{
+  "Hoe komen bestellingen uit Shopify, PrestaShop of Magento in Twinfield?": "How do orders from Shopify, PrestaShop or Magento reach Twinfield?",
+  "Neem één bestelling als proef. Sluit de betaling na aftrek van transactiekosten aan op de uitbetaling? Controleer bij een gedeeltelijke retour ook de creditboeking en de btw.": "Test a single order. Does the payment less transaction fees match the payout? For a partial return, check the credit entry and VAT too.",
+  "Waar zie je een mislukte boeking en hoe voorkom je dat dezelfde order bij een nieuwe poging dubbel wordt geboekt?": "Where can you find a failed entry and how do you prevent a retry from posting the same order twice?"
+}
