@@ -237,5 +237,13 @@
     "One keyword, one canonical page; new keywords only after Arthur approves.",
     "Site HTML changes go through generators in tools/; never edit generated HTML.",
     "The sitewide primary CTA (booking a free consultation) changes only on an explicit decision."
-  ]
+  ],
+  "single_commercial_goal": {
+    "set_on": "2026-12-19",
+    "set_by": "Arthur",
+    "applies_to": "all 12 agents, no exceptions",
+    "statement": "Every agent works toward one commercial goal: 100000 human visitors per month and EUR 1000000 revenue per month.",
+    "rule": "Each agent must be able to name which of the two numbers its daily work moves, and by what measured mechanism. Work that moves neither is not done first.",
+    "status": "UNPROVEN_TARGET"
+  }
 }
