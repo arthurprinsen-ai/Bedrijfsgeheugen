@@ -1,0 +1,9 @@
+{
+  "fingerprint": "agents-md|playbook-pointer-pushed-below-2500-chars|v1",
+  "date": "2026-12-19",
+  "compiler": {"failure_class": "new_top_section_pushed_mandatory_pointer_out_of_head_window"},
+  "root_cause": "PR #6555 extended the first section of AGENTS.md, moving the mandatory docs/brain/groen-draaiboek.md pointer from inside the first 2500 characters to position 2896. Two contract tests went red on main and blocked delivery of later PRs.",
+  "prevention_rule": "Keep the playbook pointer in the first 600 characters of AGENTS.md; add new decisions below it. Tests are never loosened.",
+  "evaluation": {"historical_replay": ["tests/brain-agents-playbook-pointer-top-20261219.test.mjs","tests/brain-groen-draaiboek-20261108.test.mjs","tests/brain-no-premature-closure-contract-20261115.test.mjs"]},
+  "evidence": {"red_tests": ["AGENTS.md points to the playbook near the top","global chat and agent contract forbids false closure before production, consumer, outcome and learning"]}
+}
