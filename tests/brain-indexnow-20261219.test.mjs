@@ -26,10 +26,15 @@ test('the payload follows the IndexNow format and is capped', () => {
   assert.ok(urlsForChangedPaths(sitemap.map((u) => new URL(u).pathname.replace(/\/$/, '') + '.html'), sitemap).length <= MAX_URLS);
 });
 
-test('the workflow runs after a successful release readback and writes nothing', () => {
-  const wf = readFileSync('.github/workflows/indexnow-submit.yml', 'utf8');
-  assert.match(wf, /workflows: \['Production Release Readback'\]/);
-  assert.match(wf, /workflow_run.conclusion == 'success'/);
-  assert.match(wf, /permissions:\s*\n\s*contents: read/);
-  assert.doesNotMatch(wf, /contents: write|pull-requests: write/);
+test('the submit step is non-blocking, runs only after a successful readback and adds no workflow file', () => {
+  const wf = readFileSync('.github/workflows/production-release-readback.yml', 'utf8');
+  const i = wf.indexOf('Notify IndexNow');
+  assert.ok(i > 0);
+  const step = wf.slice(i, wf.indexOf('- name: Explain production readback failure'));
+  assert.match(step, /if: success\(\)/);
+  assert.match(step, /continue-on-error: true/);
+  assert.match(step, /scripts\/brain\/indexnow-submit\.mjs/);
+  assert.match(wf, /permissions:\s*\n\s*contents: read\s*\n\s*pull-requests: read/);
+  assert.doesNotMatch(wf, /contents: write/);
+  assert.equal(existsSync('.github/workflows/indexnow-submit.yml'), false);
 });
