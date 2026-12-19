@@ -1,0 +1,17 @@
+{
+  "fingerprint": "agents|goal|single-commercial-goal|v1",
+  "date": "2026-12-19",
+  "compiler": {
+    "failure_class": "agents_without_shared_goal"
+  },
+  "root_cause": "Agents had separate duties and the goal was phrased as a 12-month ambition, so daily work was not tied to one commercial number.",
+  "prevention_rule": "Every agent names the goal number (visitors or monthly revenue) its daily work moves; the single goal lives in config/growth-north-star-v1.json, AGENTS.md and the agent-team skill.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-single-commercial-goal-20261219.test.mjs"
+    ]
+  },
+  "evidence": {
+    "decision": "Arthur, 2026-12-19: all agents share 100000 visitors per month and EUR 1 mln revenue per month"
+  }
+}
