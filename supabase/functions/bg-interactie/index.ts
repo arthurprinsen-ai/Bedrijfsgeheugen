@@ -3,6 +3,7 @@
 // Niet opgeslagen: IP-adres, user-agent, cookies, querystrings, ingevulde formulierwaarden.
 // v2: herkomst per sessie (utm-bron / -medium / -campagne of verwijzend domein), nooit persoonsgegevens.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isScannerClickBurst } from '../_shared/scanner-click-burst.mjs';
 
 const ORIGINS = /^https:\/\/(?:www\.)?bedrijfsgeheugen\.nl$|^https:\/\/(?:deploy-preview-\d+--|main--)?bedrijfsgeheugen\.netlify\.app$/i;
 const GEBEURTENISSEN = new Set(['pagina','klik','scroll','formulier_start','formulier_verzonden','tijd_op_pagina','zichtbaar','sectie_zichtbaar','formulier_fout','formulier_verlaten','whatsapp_klik','frustratie_klik','popup_getoond','popup_gesloten','popup_conversie','experiment_blootstelling','pagina_verlaten']);
@@ -39,7 +40,8 @@ Deno.serve(async (req: Request) => {
   if (raw.length > MAX_BYTES) return new Response('TOO_LARGE', { status: 413, headers: cors(origin) });
   let body: any; try { body = JSON.parse(raw); } catch { return new Response('JSON', { status: 400, headers: cors(origin) }); }
   const ua = req.headers.get('user-agent') || '';
-  const robot = !ua || ROBOT.test(ua);
+  // v3: a burst of clicks on several different elements within ~1.5 s is a link scanner, not a person (behavioural, no user agent stored).
+  const robot = !ua || ROBOT.test(ua) || isScannerClickBurst(Array.isArray(body?.events) ? body.events : [body]);
   const apparaat = /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|android|iphone/i.test(ua) ? 'mobiel' : 'desktop';
   const sessie = tekst(body?.sessie, 64);
   const toestemming = typeof body?.toestemming === 'boolean' ? body.toestemming : null;
