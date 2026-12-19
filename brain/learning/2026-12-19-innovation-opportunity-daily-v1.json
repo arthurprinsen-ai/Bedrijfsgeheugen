@@ -1,0 +1,17 @@
+{
+  "fingerprint": "agents|innovation-opportunity|daily-execution|v1",
+  "date": "2026-12-19",
+  "compiler": {
+    "failure_class": "proposal_without_execution"
+  },
+  "root_cause": "Innovation was only asked for one small proposal per week. None of the 15 candidates created since 2026-10-08 was implemented or closed, and 1650 open opportunities carry expected revenue 0.",
+  "prevention_rule": "Every agent duty names an executed outcome and its proof, not only a proposal. A candidate stays open only with a named next action.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-innovation-opportunity-daily-20261219.test.mjs"
+    ]
+  },
+  "evidence": {
+    "measured": "2026-12-19 powerhouse_optimization_candidate_v1: 15 rows, all status candidate; powerhouse_opportunities: 1650 open, expected revenue 0"
+  }
+}

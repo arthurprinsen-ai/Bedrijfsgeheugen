@@ -20,7 +20,7 @@ Scheduled jobs and edge functions in Supabase. This skill steers coding agents t
 | cro | at most three reversible experiments and a decision each | seo, data_science_ml | data_science_ml, content, engineering |
 | data_science_ml | resolved forecasts and calibrated priorities | marketing, cro, seo | seo, content, sales, cro |
 | sales | prepared actions, sent only with approved recipient authority, and recorded replies | content, data_science_ml | content |
-| innovation | at most one small experiment proposal per week | learnings | engineering |
+| innovation | one implemented, differentiating improvement per day plus up to 3 closed backlog candidates (see `powerhouse-innovation-opportunity`) | learnings, seo signals | engineering |
 | engineering | green, safe releases | innovation, cro | seo |
 | revenue | paid orders with evidence | registry only | cfo |
 | operations | recurring work that keeps running | registry only | engineering |
