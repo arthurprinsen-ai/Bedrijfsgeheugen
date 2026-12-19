@@ -1,0 +1,24 @@
+---
+name: powerhouse-innovation-opportunity
+description: Use when running or changing the innovation or opportunity agent, picking a daily improvement for CI/CD, engineering, posts, blog or website, or closing open innovation candidates.
+---
+
+# Innovation and opportunity agent (daily)
+
+## Why this exists
+Measured 2026-12-19: innovation only had a weekly "small proposal" line, and none of the 15 rows in `powerhouse_optimization_candidate_v1` (oldest 2026-10-08) was ever implemented or closed. `powerhouse_opportunities` holds 1650 open rows, all with expected revenue 0. Proposals without execution and rows without value are not an outcome.
+
+## Daily loop (one run, one of each at most)
+1. **Existing state first.** Read Notion START HIER, `powerhouse-agent-team`, open PRs and the last 7 days of commits. Never repeat or collide with another agent's work. Respect the shared limit of 3 site changes per day.
+2. **Close backlog (max 3 per run).** Take the oldest rows of `powerhouse_optimization_candidate_v1`. For each: find the merged PR or production evidence in its notes and the repo. Proven fixed -> record a closing note in `docs/changes` and `brain/learning` with the evidence. Not fixed and still valuable -> implement it as the day's improvement. Obsolete -> say why. Never mark anything closed without evidence.
+3. **Implement one differentiating improvement.** Choose one area: CI/CD, engineering, posts, blog or website. Test: "does a Dutch SME consultancy competitor have this?" If yes, skip it. Source ideas from Tavily and DataForSEO signals plus our own measured failures, with the source named. Smaller than 1 day of work, reversible, behind the existing gates.
+4. **Opportunity triage.** Rank `powerhouse_opportunities` by evidence, not by invented value. Report how many have expected revenue above 0. Hand the best 3 with a named owner agent to `powerhouse_content_recommendations` or sales only through existing producers. Do not invent probabilities or euro values.
+5. **Measure and learn.** Every improvement states hypothesis, baseline, metric and a review date at least 14 days out; decision KEEP, ROLLBACK or NO_ACTION_EVIDENCE_INSUFFICIENT. Judge expired ones first and let the result steer today's choice. Fewer than 30 observations is no conclusion.
+6. **Deliver.** Branch and PR with the closure set (`brain/learning`, `docs/changes`, `docs/development-ledger-events`, `tests/brain-*`) and the PR fields from the delivery skill. Merge only on green required checks on the exact head. Read production back before saying live.
+7. **Record.** Update START HIER: what was closed, what was built, evidence, what is open.
+
+## Boundaries
+No new scheduler or publisher. No check, gate or threshold lowered. No `human_approved`. No outreach without recipient authority. No invented outcomes. No private person or company data to public AI beyond approved use. Publishing goes through the existing chain, never via Make. Everything built is in English; the report to Arthur is in Dutch.
+
+## Report (max 6 lines, Dutch)
+Closed candidates, the improvement shipped (with link and proof), opportunity counts with real value, what is open.
