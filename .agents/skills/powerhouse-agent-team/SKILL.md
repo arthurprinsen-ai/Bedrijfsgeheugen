@@ -8,6 +8,8 @@ description: Use when working on any Powerhouse agent (revenue, sales, marketing
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
 
+**One commercial goal for all 12 agents (Arthur, 2026-12-19): 100,000 human visitors per month and EUR 1,000,000 revenue per month.** Every agent states which of the two numbers its daily work moves and through which measured mechanism; work that moves neither goes last. Still a target: nothing is reported as achieved without provider or database readback.
+
 ## What an agent is
 Scheduled jobs and edge functions in Supabase. This skill steers coding agents that change them; it does not change what a cron job does. Changed behaviour needs changed code.
 
