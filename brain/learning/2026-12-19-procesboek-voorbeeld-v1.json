@@ -1,0 +1,30 @@
+{
+  "fingerprint": "seo|new-keyword|procesboek-voorbeeld-page|20261219-v1",
+  "date": "2026-12-19",
+  "compiler": {
+    "failure_class": "no_page_for_high_volume_informational_keyword"
+  },
+  "root_cause": "The site had no page for a keyword with about 9,900 searches a month that fits the process documentation topic; existing clusters total only a few hundred visits a month.",
+  "prevention_rule": "Agents research new keywords with real DataForSEO volume, build one page per keyword from the existing generator and measure it with a review date.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-procesboek-voorbeeld-20261219.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "a dedicated procesboek voorbeeld page earns impressions in Search Console",
+    "metric": "Search Console impressions, clicks and human sessions on /procesboek-voorbeeld",
+    "review_date": "2027-01-02",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-procesboek-voorbeeld-20261219.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live page check"
+  }
+}
