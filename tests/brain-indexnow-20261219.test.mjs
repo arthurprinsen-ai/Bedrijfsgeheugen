@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { KEY, KEY_LOCATION, HOST, sitemapUrls, urlsForChangedPaths, buildPayload, MAX_URLS } from '../scripts/brain/indexnow-submit.mjs';
+import { KEY, KEY_LOCATION, HOST, sitemapUrls, urlsForChangedPaths, buildPayload, safeUrl, MAX_URLS } from '../scripts/brain/indexnow-submit.mjs';
 
 const sitemap = sitemapUrls(readFileSync('sitemap.xml', 'utf8'));
 
@@ -37,4 +37,16 @@ test('the submit step is non-blocking, runs only after a successful readback and
   assert.match(wf, /permissions:\s*\n\s*contents: read\s*\n\s*pull-requests: read/);
   assert.doesNotMatch(wf, /contents: write/);
   assert.equal(existsSync('.github/workflows/indexnow-submit.yml'), false);
+});
+
+test('payload only carries URLs on our own host with plain path characters', () => {
+  const payload = buildPayload([
+    'https://www.bedrijfsgeheugen.nl/blog/x/',
+    'https://evil.example/blog/x/',
+    'https://www.bedrijfsgeheugen.nl/a b',
+    'https://www.bedrijfsgeheugen.nl/../etc',
+    'https://www.bedrijfsgeheugen.nl/a?x=1',
+  ]);
+  assert.deepEqual(payload.urlList, ['https://www.bedrijfsgeheugen.nl/blog/x/']);
+  assert.equal(safeUrl('https://www.bedrijfsgeheugen.nl/'), 'https://www.bedrijfsgeheugen.nl/');
 });

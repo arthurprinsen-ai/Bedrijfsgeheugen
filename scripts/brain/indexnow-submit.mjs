@@ -29,8 +29,27 @@ export function urlsForChangedPaths(changedPaths, sitemap) {
   return [...out].slice(0, MAX_URLS);
 }
 
+// Rebuilds a URL from a fixed character set, so nothing read from a file reaches the request as-is.
+// Anything outside the set (or a foreign host) is dropped instead of being repaired.
+const SAFE_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./';
+export function safeUrl(candidate) {
+  const prefix = `https://${HOST}`;
+  const text = String(candidate);
+  if (!text.startsWith(prefix + '/')) return null;
+  const path = text.slice(prefix.length);
+  if (path.length > 200 || path.includes('..') || path.includes('//')) return null;
+  let rebuilt = '';
+  for (const ch of path) {
+    const at = SAFE_CHARS.indexOf(ch);
+    if (at < 0) return null;
+    rebuilt += SAFE_CHARS[at];
+  }
+  return prefix + rebuilt;
+}
+
 export function buildPayload(urlList) {
-  return { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList };
+  const urls = [...new Set(urlList.map(safeUrl).filter(Boolean))].slice(0, MAX_URLS);
+  return { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList: urls };
 }
 
 async function main() {
@@ -45,9 +64,10 @@ async function main() {
   }
   if (!urls.length) { console.log('INDEXNOW_NOTHING_TO_SUBMIT'); return; }
   const payload = buildPayload(urls);
+  if (!payload.urlList.length) { console.log('INDEXNOW_NOTHING_TO_SUBMIT'); return; }
   if (dry) { console.log(JSON.stringify(payload)); return; }
   const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(payload) });
-  console.log(`INDEXNOW_STATUS ${res.status} urls=${urls.length}`);
+  console.log(`INDEXNOW_STATUS ${res.status} urls=${payload.urlList.length}`);
   // 200 accepted, 202 accepted pending key validation; anything else is a real failure.
   if (![200, 202].includes(res.status)) { process.exitCode = 1; }
 }
