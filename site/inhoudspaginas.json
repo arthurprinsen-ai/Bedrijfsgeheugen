@@ -51,6 +51,7 @@
       { "kop": "Formats om kennis vast te leggen", "tekst": "Werkinstructies, overdrachtsdocumenten en procesbeschrijvingen die kort genoeg zijn dat ze ook echt worden bijgehouden. Voorbeelden staan in de kennisbank." }
     ],
     "cta": { "tekst": "Doe de gratis zelfscan", "href": "/zelfscan" },
+    "cta2": { "tekst": "Bekijk het procesboek voorbeeld", "href": "/procesboek-voorbeeld" },
     "slot": "Mis je een format? Laat het weten, dan maken we het en zetten we het erbij."
   },
   {
@@ -144,5 +145,26 @@
     "slot": "Ook in het Engels: The Gap, No. 04.",
     "cta": {"tekst": "Download De Kloof No. 04 (Nederlandstalige PDF, invulbaar)", "href": "/portal-v2/reports/de-kloof-no04-2026-q4.pdf"},
     "cta2": {"tekst": "Download The Gap No. 04 (Engelstalige PDF, invulbaar)", "href": "/portal-v2/reports/the-gap-no04-2026-q4.pdf"}
+  },
+  {
+    "bestand": "procesboek-voorbeeld.html",
+    "pad": "/procesboek-voorbeeld",
+    "titel": "Procesboek voorbeeld en sjabloon | Bedrijfsgeheugen",
+    "omschrijving": "Een ingevuld procesboek voorbeeld voor het mkb: wat erin hoort, een uitgewerkt proces, de velden van het sjabloon en hoe je het actueel houdt.",
+    "kicker": "PROCESBOEK",
+    "h1": "Procesboek voorbeeld: zo leg je processen vast.",
+    "intro": "Een procesboek helpt alleen als iemand die het proces niet kent het kan uitvoeren. Hieronder staat wat erin hoort, een ingevuld voorbeeld en de velden van het sjabloon, zodat je vandaag met het eerste proces kunt beginnen.",
+    "blokken": [
+      {"kop": "Wat een procesboek is", "tekst": "Een procesboek beschrijft hoe het werk in je bedrijf loopt: per proces één pagina met het doel, de eigenaar, de stappen, de systemen en wat er mis kan gaan. Het is een gebruiksdocument, geen beleidsstuk. Wie het proces niet kent, moet het kunnen volgen."},
+      {"kop": "Procesboek, procesbeschrijving en werkinstructie", "tekst": "Een procesbeschrijving legt uit wat er gebeurt en wie waarvoor verantwoordelijk is. Een werkinstructie laat per handeling zien hoe je het doet, tot op schermniveau. Het procesboek is de verzameling van alle procesbeschrijvingen, met de werkinstructies eronder."},
+      {"kop": "Een ingevuld voorbeeld: inkoopfactuur goedkeuren", "tekst": "Doel: elke inkoopfactuur is binnen vijf werkdagen gecontroleerd, goedgekeurd en geboekt. Eigenaar: de financieel medewerker, met een collega als vervanger. Start: de factuur komt binnen per e-mail of via het inkoopportaal. Stappen: controleer leverancier en bedrag tegen de inkooporder, stuur de factuur door naar de budgethouder, de budgethouder keurt goed of af binnen drie werkdagen, boek de factuur in de boekhouding en betaal in de eerstvolgende betaalronde. Uitzonderingen: geen inkooporder bekend, bedrag wijkt af of de leverancier is nieuw. Dit is een voorbeeld ter illustratie; pas het aan op je eigen werkwijze."},
+      {"kop": "De velden van het sjabloon", "tekst": "Elk proces heeft dezelfde velden: naam, doel, eigenaar en vervanger, wanneer het begint en eindigt, de stappen in volgorde, de systemen en documenten die erbij horen, de uitzonderingen, hoe je merkt dat het goed gaat en de datum waarop het voor het laatst is gecontroleerd. Kopieer deze velden in een document of spreadsheet en vul ze per proces in."},
+      {"kop": "Zo bouw je het in zes stappen", "tekst": "Kies eerst de vijf processen waar het vaakst iets misgaat of waar één persoon alles van weet. Laat degene die het werk doet het opschrijven, niet iemand daarbuiten. Houd het bij één pagina per proces. Laat een collega het proces uitvoeren aan de hand van de tekst en pas aan waar die vastloopt. Wijs per proces een eigenaar aan. Plan ten slotte een vaste controle, bijvoorbeeld elk kwartaal."},
+      {"kop": "Waarom procesboeken verouderen", "tekst": "Procesboeken verouderen meestal niet omdat ze slecht zijn geschreven, maar omdat niemand ze bijhoudt. Het systeem verandert, de werkwijze schuift op en het document blijft staan. Wat helpt: een eigenaar per proces, een controledatum op elke pagina en een vaste plek waar medewerkers een afwijking kunnen melden."},
+      {"kop": "Wanneer een document niet genoeg is", "tekst": "Staat de kennis vooral in hoofden, dan loopt een procesboek altijd achter op de praktijk. Bedrijfsgeheugen legt vast wat er in je systemen en gesprekken gebeurt en maakt zichtbaar waar de werkwijze afwijkt van het papier. Een gratis Frisse blik van 30 minuten laat zien waar je bedrijf het meeste van die kennis kwijtraakt."}
+    ],
+    "slot": "Mis je een proces in dit voorbeeld? Laat het weten, dan vullen we het aan.",
+    "cta": {"tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik"},
+    "cta2": {"tekst": "Of doe eerst de gratis zelfscan", "href": "/zelfscan"}
   }
 ]
