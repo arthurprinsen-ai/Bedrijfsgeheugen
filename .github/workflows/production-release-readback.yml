@@ -422,6 +422,13 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+      - name: Notify IndexNow of changed pages (non-blocking, read-only)
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then node scripts/brain/indexnow-submit.mjs --all; else node scripts/brain/indexnow-submit.mjs; fi
       - name: Explain production readback failure
         if: failure()
         run: echo "::error::Production release readback failed for ${{ github.sha }}; inspect the failed step and uploaded readback learning artifact before retrying or promoting."

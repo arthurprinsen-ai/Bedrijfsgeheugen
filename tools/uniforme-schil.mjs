@@ -18,7 +18,7 @@ const OVERSLAAN = new Set([
   'index.html', 'index-oud.html', 'prijzen.html', 'cases.html', 'partners.html',
   'onderzoeken.html', 'templates.html', 'security.html', 'juridisch.html',
   'help.html', 'changelog.html', 'de-kloof.html', 'klantportaal.html', 'klantportaal-demo.html',
-  'klant-login.html', 'afmaakindex.html', 'procesboek-voorbeeld.html'
+  'klant-login.html', 'afmaakindex.html', 'procesboek-voorbeeld.html', 'swimlane-diagram.html', 'draaiboek-voorbeeld.html'
 ]);
 const MAPPEN = ['.', 'blog'];
 

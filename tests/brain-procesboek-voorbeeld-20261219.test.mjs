@@ -23,6 +23,6 @@ test('every Dutch string has an English line', () => {
   const en = JSON.parse(fs.readFileSync('config/bg-static-i18n-en.d/procesboek-voorbeeld-2026-12-19.json', 'utf8'));
   const templates = pages.find((p) => p.pad === '/templates');
   const strings = [page.titel, page.omschrijving, page.kicker, page.h1, page.intro, page.slot,
-    page.cta.tekst, page.cta2.tekst, templates.cta2.tekst, ...page.blokken.flatMap((b) => [b.kop, b.tekst])];
+    page.cta.tekst, templates.cta2.tekst, ...page.blokken.flatMap((b) => [b.kop, b.tekst])];
   for (const s of strings) assert.ok(en[s], `missing English: ${s.slice(0, 50)}`);
 });

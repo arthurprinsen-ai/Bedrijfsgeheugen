@@ -165,6 +165,46 @@
     ],
     "slot": "Mis je een proces in dit voorbeeld? Laat het weten, dan vullen we het aan.",
     "cta": {"tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik"},
-    "cta2": {"tekst": "Of doe eerst de gratis zelfscan", "href": "/zelfscan"}
+    "cta2": {"tekst": "Bekijk ook het swimlane diagram", "href": "/swimlane-diagram"}
+  },
+  {
+    "bestand": "swimlane-diagram.html",
+    "pad": "/swimlane-diagram",
+    "titel": "Swimlane diagram maken: uitleg en voorbeeld | Bedrijfsgeheugen",
+    "omschrijving": "Wat een swimlane diagram is, een uitgewerkt voorbeeld in banen, hoe je er zelf een maakt en wanneer een schema niet genoeg is.",
+    "kicker": "SWIMLANE DIAGRAM",
+    "h1": "Swimlane diagram: zo maak je het.",
+    "intro": "Een swimlane diagram laat zien wie in een proces wat doet en waar het werk van de ene persoon naar de andere gaat. Hieronder staat wat het is, een uitgewerkt voorbeeld en hoe je er vandaag zelf een tekent.",
+    "blokken": [
+      { "kop": "Wat een swimlane diagram is", "tekst": "Een swimlane diagram is een processchema met banen. Elke baan is een persoon, afdeling of systeem. De stappen staan in de baan van degene die ze uitvoert, en pijlen laten zien waar het werk wordt overgedragen. Zo zie je meteen wie waarop wacht." },
+      { "kop": "Een uitgewerkt voorbeeld: inkoopfactuur goedkeuren", "tekst": "Banen: leverancier, financieel medewerker, budgethouder, boekhouding. Leverancier: stuurt de factuur. Financieel medewerker: controleert leverancier en bedrag tegen de inkooporder en stuurt de factuur door. Budgethouder: keurt goed of af binnen drie werkdagen. Boekhouding: boekt de factuur en betaalt in de eerstvolgende betaalronde. De overdrachten tussen de banen zijn de plekken waar het werk blijft liggen. Dit is een voorbeeld ter illustratie; pas het aan op je eigen werkwijze." },
+      { "kop": "Zo maak je er zelf een", "tekst": "Schrijf eerst het doel en het begin en einde van het proces op. Zet de betrokkenen onder elkaar als banen. Teken de stappen in volgorde in de baan van wie ze uitvoert en verbind ze met pijlen. Laat een collega die het proces uitvoert controleren of het klopt. Bewaar het schema bij de procesbeschrijving, met een eigenaar en een controledatum." },
+      { "kop": "Welk gereedschap je gebruikt", "tekst": "Je hebt geen speciale software nodig. Een tabel in een document of spreadsheet met een kolom per baan werkt voor de meeste processen. Een tekenprogramma voor processchema's is handig zodra je schema's wilt delen of vaak wilt aanpassen." },
+      { "kop": "Waar swimlane diagrammen tekortschieten", "tekst": "Een schema laat zien hoe het proces bedoeld is, niet hoe het echt loopt. Als medewerkers in de praktijk een andere route nemen, via e-mail, een Excel-bestand of een telefoontje, klopt het schema niet meer. Daarom veroudert het snel als niemand het bijhoudt." },
+      { "kop": "Van schema naar werkelijkheid", "tekst": "Bedrijfsgeheugen legt vast wat er in je systemen en gesprekken gebeurt en maakt zichtbaar waar de werkwijze afwijkt van het schema. Een gratis Frisse blik van 30 minuten laat zien waar jouw processen het meest afwijken van de tekening." }
+    ],
+    "cta": { "tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik" },
+    "cta2": { "tekst": "Bekijk ook het draaiboek voorbeeld", "href": "/draaiboek-voorbeeld" },
+    "slot": "Mis je een stap of baan in dit voorbeeld? Laat het weten, dan vullen we het aan."
+  },
+  {
+    "bestand": "draaiboek-voorbeeld.html",
+    "pad": "/draaiboek-voorbeeld",
+    "titel": "Draaiboek voorbeeld en sjabloon | Bedrijfsgeheugen",
+    "omschrijving": "Wat een draaiboek is, een uitgewerkt voorbeeld, hoe je er zelf een maakt en waarom het na de eerste keer vaak verouderd is.",
+    "kicker": "DRAAIBOEK VOORBEELD",
+    "h1": "Draaiboek voorbeeld: zo bouw je het.",
+    "intro": "Een draaiboek beschrijft wie wanneer wat doet, zodat een activiteit ook verloopt als de bedenker er niet bij is. Hieronder staat wat erin hoort, een uitgewerkt voorbeeld en hoe je het houdbaar maakt.",
+    "blokken": [
+      { "kop": "Wat een draaiboek is", "tekst": "Een draaiboek is een tijdlijn met taken voor een activiteit die je meer dan eens doet of die veel mensen raakt, zoals een klantevenement, een verhuizing of een systeemwissel. Het verschilt van een procesbeschrijving doordat het om één gebeurtenis gaat met een begin- en eindmoment, en vaak met een vaste volgorde en tijdstippen." },
+      { "kop": "Een uitgewerkt voorbeeld: klantmiddag organiseren", "tekst": "Zes weken vooraf: datum en zaal vastleggen, eigenaar is de eventcoördinator. Vier weken vooraf: uitnodigingen versturen en sprekers bevestigen. Twee weken vooraf: catering, techniek en routebeschrijving regelen. Een dag vooraf: zaal controleren, naamkaarten en presentaties klaarzetten. Op de dag zelf: opbouw om 12.00 uur, ontvangst om 13.30 uur, programma om 14.00 uur, afsluiting om 17.00 uur. Daarna: binnen drie dagen bedanken en de opbrengst vastleggen. Dit is een voorbeeld ter illustratie; pas het aan op je eigen activiteit." },
+      { "kop": "Wat er in een draaiboek hoort", "tekst": "Doel en datum van de activiteit, een eigenaar en een vervanger, de taken in volgorde met een tijdstip of deadline, wie elke taak uitvoert, de benodigde spullen en contactpersonen, wat er gebeurt als iets misgaat en een plek om na afloop op te schrijven wat beter kon." },
+      { "kop": "Zo maak je het in vijf stappen", "tekst": "Schrijf het doel en de einddatum op. Loop terug vanaf de einddatum en noteer wat wanneer klaar moet zijn. Wijs bij elke taak één uitvoerder aan. Laat iemand die er niet bij betrokken is het lezen en vragen stellen. Evalueer na afloop en verwerk de verbeteringen direct in het draaiboek." },
+      { "kop": "Waarom een draaiboek veroudert", "tekst": "Een draaiboek wordt vaak één keer gemaakt en daarna in een map gezet. Bij de volgende keer zijn de contactpersonen, prijzen en systemen veranderd en weet niemand meer wat er echt is gedaan. Wat helpt: de evaluatie meteen verwerken, een controledatum erop zetten en één plek voor alle versies." },
+      { "kop": "Wanneer een document niet genoeg is", "tekst": "Zit de kennis over hoe het echt ging in het hoofd van één organisator, dan helpt een nieuw draaiboek maar half. Bedrijfsgeheugen legt vast wat er in je systemen en gesprekken gebeurt, zodat zichtbaar wordt waar de uitvoering afwijkt van het plan. Een gratis Frisse blik van 30 minuten laat zien waar je bedrijf de meeste kennis kwijtraakt." }
+    ],
+    "cta": { "tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik" },
+    "cta2": { "tekst": "Of lees eerst het procesboek voorbeeld", "href": "/procesboek-voorbeeld" },
+    "slot": "Mis je een stap in dit voorbeeld? Laat het weten, dan vullen we het aan."
   }
 ]
