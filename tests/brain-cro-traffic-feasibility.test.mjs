@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessCroExperimentFeasibility, designCroExperiment } from './cro-experiment-cycle.mjs';
-import { heartbeatGrowthTick } from './heartbeat-adapter.mjs';
+import { assessCroExperimentFeasibility, designCroExperiment } from '../tools/growth-intelligence/cro-experiment-cycle.mjs';
+import { heartbeatGrowthTick } from '../tools/growth-intelligence/heartbeat-adapter.mjs';
 
 const now=Date.parse('2026-12-19T17:00:00Z');
 const canonical='https://www.bedrijfsgeheugen.nl/prijzen';
