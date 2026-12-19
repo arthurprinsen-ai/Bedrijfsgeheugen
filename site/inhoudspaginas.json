@@ -184,7 +184,27 @@
       { "kop": "Van schema naar werkelijkheid", "tekst": "Bedrijfsgeheugen legt vast wat er in je systemen en gesprekken gebeurt en maakt zichtbaar waar de werkwijze afwijkt van het schema. Een gratis Frisse blik van 30 minuten laat zien waar jouw processen het meest afwijken van de tekening." }
     ],
     "cta": { "tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik" },
-    "cta2": { "tekst": "Of lees eerst het procesboek voorbeeld", "href": "/procesboek-voorbeeld" },
+    "cta2": { "tekst": "Bekijk ook het draaiboek voorbeeld", "href": "/draaiboek-voorbeeld" },
     "slot": "Mis je een stap of baan in dit voorbeeld? Laat het weten, dan vullen we het aan."
+  },
+  {
+    "bestand": "draaiboek-voorbeeld.html",
+    "pad": "/draaiboek-voorbeeld",
+    "titel": "Draaiboek voorbeeld en sjabloon | Bedrijfsgeheugen",
+    "omschrijving": "Wat een draaiboek is, een uitgewerkt voorbeeld, hoe je er zelf een maakt en waarom het na de eerste keer vaak verouderd is.",
+    "kicker": "DRAAIBOEK VOORBEELD",
+    "h1": "Draaiboek voorbeeld: zo bouw je het.",
+    "intro": "Een draaiboek beschrijft wie wanneer wat doet, zodat een activiteit ook verloopt als de bedenker er niet bij is. Hieronder staat wat erin hoort, een uitgewerkt voorbeeld en hoe je het houdbaar maakt.",
+    "blokken": [
+      { "kop": "Wat een draaiboek is", "tekst": "Een draaiboek is een tijdlijn met taken voor een activiteit die je meer dan eens doet of die veel mensen raakt, zoals een klantevenement, een verhuizing of een systeemwissel. Het verschilt van een procesbeschrijving doordat het om één gebeurtenis gaat met een begin- en eindmoment, en vaak met een vaste volgorde en tijdstippen." },
+      { "kop": "Een uitgewerkt voorbeeld: klantmiddag organiseren", "tekst": "Zes weken vooraf: datum en zaal vastleggen, eigenaar is de eventcoördinator. Vier weken vooraf: uitnodigingen versturen en sprekers bevestigen. Twee weken vooraf: catering, techniek en routebeschrijving regelen. Een dag vooraf: zaal controleren, naamkaarten en presentaties klaarzetten. Op de dag zelf: opbouw om 12.00 uur, ontvangst om 13.30 uur, programma om 14.00 uur, afsluiting om 17.00 uur. Daarna: binnen drie dagen bedanken en de opbrengst vastleggen. Dit is een voorbeeld ter illustratie; pas het aan op je eigen activiteit." },
+      { "kop": "Wat er in een draaiboek hoort", "tekst": "Doel en datum van de activiteit, een eigenaar en een vervanger, de taken in volgorde met een tijdstip of deadline, wie elke taak uitvoert, de benodigde spullen en contactpersonen, wat er gebeurt als iets misgaat en een plek om na afloop op te schrijven wat beter kon." },
+      { "kop": "Zo maak je het in vijf stappen", "tekst": "Schrijf het doel en de einddatum op. Loop terug vanaf de einddatum en noteer wat wanneer klaar moet zijn. Wijs bij elke taak één uitvoerder aan. Laat iemand die er niet bij betrokken is het lezen en vragen stellen. Evalueer na afloop en verwerk de verbeteringen direct in het draaiboek." },
+      { "kop": "Waarom een draaiboek veroudert", "tekst": "Een draaiboek wordt vaak één keer gemaakt en daarna in een map gezet. Bij de volgende keer zijn de contactpersonen, prijzen en systemen veranderd en weet niemand meer wat er echt is gedaan. Wat helpt: de evaluatie meteen verwerken, een controledatum erop zetten en één plek voor alle versies." },
+      { "kop": "Wanneer een document niet genoeg is", "tekst": "Zit de kennis over hoe het echt ging in het hoofd van één organisator, dan helpt een nieuw draaiboek maar half. Bedrijfsgeheugen legt vast wat er in je systemen en gesprekken gebeurt, zodat zichtbaar wordt waar de uitvoering afwijkt van het plan. Een gratis Frisse blik van 30 minuten laat zien waar je bedrijf de meeste kennis kwijtraakt." }
+    ],
+    "cta": { "tekst": "Plan een gratis Frisse blik van 30 minuten", "href": "/frisse-blik" },
+    "cta2": { "tekst": "Of lees eerst het procesboek voorbeeld", "href": "/procesboek-voorbeeld" },
+    "slot": "Mis je een stap in dit voorbeeld? Laat het weten, dan vullen we het aan."
   }
 ]
