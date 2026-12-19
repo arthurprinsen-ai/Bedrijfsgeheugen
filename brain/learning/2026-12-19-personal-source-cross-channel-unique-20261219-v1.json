@@ -1,0 +1,9 @@
+{
+  "fingerprint": "linkedin-personal|source-already-used-by-company|cross-channel-uniqueness|v1",
+  "date": "2026-12-19",
+  "compiler": {"failure_class": "producer_picks_source_blocked_by_global_story_uniqueness"},
+  "root_cause": "The 2026-12-19 personal post was blocked (NO_UNIQUE_VERIFIED_PERSONAL_SOURCE): the producer only checked earlier personal recommendations, so it picked the Canoniek article the company page had published on 2026-12-18. The global story-uniqueness gate rejected it and no runner-up existed, so no personal post went out.",
+  "prevention_rule": "The producer must check sources and topics against recent artifacts of every channel and always create a runner-up on a different topic.",
+  "evaluation": {"historical_replay": ["tests/brain-personal-source-cross-channel-unique-20261219.test.mjs"]},
+  "evidence": {"decision": "powerhouse_channel_decisions 2026-12-19 linkedin_personal hold NO_UNIQUE_VERIFIED_PERSONAL_SOURCE", "manual_post": "urn:li:share:7539970641274277888"}
+}
