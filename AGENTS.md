@@ -1,3 +1,5 @@
+**Eerste verplichte werkstap:** lees vóór iedere herstel- of statusactie `docs/brain/groen-draaiboek.md`. Houd deze verwijzing in de eerste 600 tekens van dit bestand; nieuwe besluiten komen eronder.
+
 ## 2026-12-16 — GROEIDOEL 12 MAANDEN EN ÉÉN LEERLUS | alle agents: marketing, sales, CRO, SEO, data/ML, innovatie
 
 - **Doel (besluit Arthur, 16 december 2026):** binnen 12 maanden (tot en met 16 december 2027) 100.000 bezoekers per maand en € 10 mln omzet. Dit is een ambitie en geen prognose: nooit als feit, garantie of klantbelofte in content gebruiken. **Eén commercieel doel voor alle agents (besluit Arthur, 19 december 2026):** 100.000 bezoekers per maand en € 1 mln omzet per maand; elke agent benoemt welk van die twee getallen zijn dagelijkse werk beweegt. **Alle agents handelen zelfstandig én samen (besluit Arthur, 19 december 2026):** ze besluiten, bouwen, lossen op en implementeren zelf, zonder terugvragen; vastgelopen werk lost de vindende agent bij de eigenaar op; geen gate wordt verlaagd.

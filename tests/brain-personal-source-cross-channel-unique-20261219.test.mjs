@@ -28,3 +28,8 @@ test('class, gates and Sunday rule are unchanged',()=>{
 test('a generic social host never blocks every post',()=>{
   for(const h of ['linkedin','instagram','youtube'])assert.ok(sql.includes(`'${h}'`),h);
 });
+
+test('migration is recorded in the lock after production readback', () => {
+  const lock = JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json', import.meta.url), 'utf8'));
+  assert.ok(lock.applied.some((m) => m.name === 'personal_source_cross_channel_unique_v2' && m.version === '20261219100000'));
+});

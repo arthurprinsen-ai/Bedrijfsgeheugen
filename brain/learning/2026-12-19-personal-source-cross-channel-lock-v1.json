@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-19",
+  "fingerprint": "powerhouse|personal-source|cross-channel-lock-row|20261219-v1",
+  "maturity": "OBSERVED",
+  "compiler": { "failure_class": "LOCK_RECONCILIATION", "scope": "PLATFORM", "machine_enforceable": true, "security_sensitive": false },
+  "owner": "supabase/migration-history.lock.json",
+  "root_cause": "A deployed migration needs its lock row before other pull requests pass lock parity; until then every open pull request fails the preflight.",
+  "prevention": "Read production back directly after the merge and land the lock row in the same session, stacked on any pending recovery pull request.",
+  "evaluation": { "historical_replay": ["tests/brain-personal-source-cross-channel-unique-20261219.test.mjs"] },
+  "evidence": { "production_readback_verified": true, "migration_version": "20261219100000" }
+}
