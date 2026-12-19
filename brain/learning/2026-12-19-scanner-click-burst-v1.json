@@ -1,0 +1,9 @@
+{
+  "fingerprint":"powerhouse|measurement|scanner-click-burst|20261219-v1",
+  "root_cause":"After each LinkedIn company post a link scanner opened the tracked link and clicked 4 to 5 different elements within one second. The visits were not flagged as robots because no user agent matched, so 9 of 13 sessions counted as human between 16 and 19 December were not people.",
+  "prevention_rule":"The ingest also flags a batch as robot when 4 or more clicks on 3 or more different elements fall within 1.5 seconds. The rule uses timing only and stores no user agent or personal data.",
+  "compiler":{"failure_class":"MEASUREMENT_CONTAMINATION","scope":"WEBSITE","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "evaluation":{"historical_replay":["tests/brain-scanner-click-burst-20261219.test.mjs"],"shadow":["tests/brain-scanner-click-burst-20261219.test.mjs"],"canary":["tests/brain-scanner-click-burst-20261219.test.mjs"]},
+  "evidence":{"ledger":"powerhouse_growth_source_daily_v1 source_key first_party_human_baseline_corrected_20261219","experiment":{"hypothesis":"After deployment the post-publish sessions at 08:05 are flagged is_robot=true and the human baseline stays near its corrected level","metric":"bg_interacties sessions with is_robot=false in the 10 minutes after each company post","measure_after":"2026-12-22","decision_options":["KEEP","ROLLBACK","NO_ACTION_EVIDENCE_INSUFFICIENT"]}},
+  "terminal_success":false
+}
