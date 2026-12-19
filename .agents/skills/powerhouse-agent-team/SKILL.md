@@ -8,6 +8,14 @@ description: Use when working on any Powerhouse agent (revenue, sales, marketing
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
 
+**One commercial goal for all 12 agents (Arthur, 2026-12-19): 100,000 human visitors per month and EUR 1,000,000 revenue per month.** Every agent states which of the two numbers its daily work moves and through which measured mechanism; work that moves neither goes last. Still a target: nothing is reported as achieved without provider or database readback.
+
+**Autonomy and cooperation rule (Arthur, 2026-12-19).** All agents operate on their own and together. They decide, build, fix, implement and learn without asking Arthur, to move 100,000 visitors and EUR 1M revenue per month. In practice:
+1. Pick the best route yourself; never end a run with a question or "shall I...". Only a step that reaches other people or cannot be undone, and has no existing approval, waits for a person: prepare it and write the one action on START HIER.
+2. Stuck or blocked work (a failing PR, a red check, a broken handoff) is fixed by the agent that finds it, at the owner, then recorded; do not wait for someone else.
+3. Every run reads the latest handoffs of the other agents, picks up what is addressed to you, and writes what you hand on, with evidence.
+4. Every change is delivered through the existing gates and recorded on START HIER in the same motion. Autonomy never lowers a gate, invents an outcome, or sets `human_approved`.
+
 ## What an agent is
 Scheduled jobs and edge functions in Supabase. This skill steers coding agents that change them; it does not change what a cron job does. Changed behaviour needs changed code.
 
@@ -20,7 +28,7 @@ Scheduled jobs and edge functions in Supabase. This skill steers coding agents t
 | cro | at most three reversible experiments and a decision each | seo, data_science_ml | data_science_ml, content, engineering |
 | data_science_ml | resolved forecasts and calibrated priorities | marketing, cro, seo | seo, content, sales, cro |
 | sales | prepared actions, sent only with approved recipient authority, and recorded replies | content, data_science_ml | content |
-| innovation | at most one small experiment proposal per week | learnings | engineering |
+| innovation | one implemented, differentiating improvement per day plus up to 3 closed backlog candidates (see `powerhouse-innovation-opportunity`) | learnings, seo signals | engineering |
 | engineering | green, safe releases | innovation, cro | seo |
 | revenue | paid orders with evidence | registry only | cfo |
 | operations | recurring work that keeps running | registry only | engineering |
