@@ -624,7 +624,9 @@ Deno.serve(async (req) => {
       db.from('powerhouse_content_recommendations').select('recommendation_id,run_date,topic_key,target_channel,recommendation_type,priority,reason,evidence,status').eq('run_date',runDate).order('priority',{ascending:false}).limit(50),
       db.from('bg_schrijfregels').select('regel_id,onderwerp,regel,vertrouwen,status').eq('status','actief').order('vertrouwen',{ascending:false}).order('bijgewerkt_op',{ascending:false}).limit(30),
       db.from('brain_ai_governance_registry').select('model_id,provider,approved,lifecycle_status').eq('tenant_id','canonical').eq('use_case_id','supabase-bg-native-content-generate-v4').maybeSingle(),
-      db.from('powerhouse_channel_decisions').select('channel,decision,state,priority,delivery_ref,delivery_evidence').eq('run_date',runDate),
+      db.from('powerhouse_channel_decisions').select(recoverPersonal
+        ? 'channel,decision,state,priority,delivery_ref,delivery_evidence,xmin'
+        : 'channel,decision,state,priority,delivery_ref,delivery_evidence').eq('run_date',runDate),
       db.from('content_publication_obligations').select('channel,evidence,status,last_error,external_id').eq('tenant_id','canonical').eq('publication_date',runDate),
       (!channelScope || channelScope==='instagram_company')
         ? db.from('powerhouse_media_proof_evidence_v1').select('exact_media_retrievable,exact_media_sha256,identity_gate_result,media_url,proof_lineage,fingerprint').eq('publication_date',runDate).eq('channel','instagram').order('updated_at',{ascending:false}).limit(1).maybeSingle()
@@ -742,10 +744,15 @@ Deno.serve(async (req) => {
           personal_truth_verified:personalSource.evidence?.personal_truth_verified===true},
         source_recommendation_ids:[personalSource.recommendation_id],updated_at:new Date().toISOString()
       };
+        // Compare the tuple version from the same read as the reviewed evidence.
+        // Any concurrent change, including an evidence-only update, invalidates the claim.
+        const version=String(previous.xmin??'');
+        if(!/^[1-9][0-9]{0,9}$/.test(version))return json({ok:false,error:'PERSONAL_VERSION_MISSING'},409);
         const claim=await db.from('powerhouse_channel_decisions').update(decisionRow)
           .eq('run_date',runDate).eq('channel','linkedin_personal').eq('state','blocked')
           .eq('decision','hold').eq('delivery_ref',null)
-          .eq('delivery_evidence',JSON.stringify(previous.delivery_evidence)).select('channel');
+          .eq('xmin',version).select('channel');
+        if(claim.error)return json({ok:false,error:'PERSONAL_CLAIM_WRITE_ERROR'},500);
         if(claim.error||claim.data?.length!==1)return json({ok:false,error:'PERSONAL_RECOVERY_CONFLICT'},409);
         return json({ok:true,runDate,personal_source_ready:true,generated:false,reason:'PERSONAL_PLANNING_COMPLETE'});
       }

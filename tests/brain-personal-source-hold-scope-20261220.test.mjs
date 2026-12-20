@@ -33,11 +33,25 @@ test('same canonical decision logic, scoped compare-and-set, no publication',()=
   const start=src.indexOf('const decisionRow=');
   const claim=src.slice(start,src.indexOf("for (const channel of (channelScope ? [] : CHANNELS))",start));
   for(const token of ["eq('channel','linkedin_personal')","eq('state','blocked')","eq('decision','hold')",
-    "eq('delivery_ref',null)","eq('delivery_evidence',JSON.stringify(previous.delivery_evidence))",
+    "eq('delivery_ref',null)","eq('xmin',version)","String(previous.xmin??'')","PERSONAL_VERSION_MISSING",
     'claim.data?.length!==1','PERSONAL_PLANNING_COMPLETE'])assert.ok(claim.includes(token),token);
   assert.doesNotMatch(claim,/publisher|fetch\(|\.insert\(|\.upsert\(/);
   assert.ok(src.includes("for (const channel of (channelScope ? [] : CHANNELS))"));
   assert.ok(src.includes("shouldPreserveExisting(previous,channel,personalSource,consumedCapabilityChannels,priorPersonalObligation)"));
   assert.ok(src.includes("plannedDecision(channel,[personalSource],personalSource,instagramProof)"));
   assert.ok(src.includes("!isVerifiedPersonalExternalSourcePerspective(personalSource.evidence)"));
+});
+
+test('personal hold uses the exact PostgreSQL version from the evidence read',()=>{
+  assert.match(src,/delivery_ref,delivery_evidence,xmin'/);
+  assert.match(src,/\.eq\('xmin',version\)\.select\('channel'\)/);
+  assert.ok(src.indexOf('PERSONAL_VERSION_MISSING')<src.indexOf('const claim=await db.from(\'powerhouse_channel_decisions\')'));
+  const check=src.slice(src.indexOf('const version=String(previous.xmin'),src.indexOf('const claim=await db.from(\'powerhouse_channel_decisions\')'));
+  const version=Function('previous','json',check+';return version;');
+  for(const xmin of [undefined,null,'0','',-1,'32x'])assert.equal(version({xmin},v=>v).error,'PERSONAL_VERSION_MISSING');
+  assert.equal(version({xmin:5241527},v=>v),'5241527');
+});
+test('scoped supplier SQL has an independently confirmed migration identity',()=>{
+  const lock=JSON.parse(read('supabase/migration-history.lock.json'));
+  assert.deepEqual(lock.applied.filter(row=>row.version==='20261220105000'),[{version:'20261220105000',name:'personal_source_hold_scope'}]);
 });
