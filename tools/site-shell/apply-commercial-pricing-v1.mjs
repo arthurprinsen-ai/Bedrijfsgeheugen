@@ -277,7 +277,9 @@ async function apply(path,locale='nl'){
  const start=html.search(/<main\b[^>]*>/i), end=html.search(/<\/main>/i);
  if(start<0||end<0)throw new Error('Pricing page missing main: '+path);
  const openEnd=html.indexOf('>',start)+1;
- html=html.slice(0,openEnd)+'\n'+(locale==='en'?englishPage():page())+'\n'+html.slice(end);
+ const deploy=process.env.CONTEXT==='production'&&process.env.BG_PRICING_RUNTIME==='enabled'&&
+   /^[a-zA-Z0-9_-]{3,128}$/.test(process.env.DEPLOY_ID||'')?process.env.DEPLOY_ID:'';
+ html=html.slice(0,openEnd)+'\n'+(locale==='en'?englishPage():page()+'\n<script type="module" src="/assets/pricing-advice.mjs" data-pricing-deploy="'+deploy+'"></script>')+'\n'+html.slice(end);
  await writeFile(path,html,'utf8');
  console.log('commercial pricing applied',path);
 }

@@ -1,0 +1,107 @@
+{
+  "fingerprint": "delivery|predictive-lane-capacity|ghost-aware-fast-ci|20261022-v1",
+  "root_cause": "The existing writer lacks a live independent admission issuer. CRO proposal traffic alone does not demonstrate exposure or a mature outcome. The production evaluator compares baseline and during-period results without holdout. The commercial pricing build replaces the original tabs with anchors.",
+  "prevention_rule": "Require separate signed admission and current provider evidence before reservation and CAS. Reconcile uncertain intents without retry. Keep growth proposals inactive until verified consent, production readback and original admin activation. Keep controlled_only outside ACTIVE and COMPLETE, prohibit legacy advice and learning, and read back stable assignments before a visible hero exposure. Never edit a previously applied migration. Verify the upgraded catalog from the previous release as well as the CI result.",
+  "compiler": {
+    "failure_class": "WRITER_ADMISSION_UNPROVEN",
+    "scope": "DELIVERY",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-reviewed-execution.test.mjs",
+      "tests/brain-growth-reviewed.test.mjs",
+      "tests/brain-pricing-controlled-only.test.mjs",
+      "tests/brain-reviewed-supervisor.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-reviewed-execution.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-growth-reviewed.test.mjs"
+    ]
+  },
+  "evidence": {
+    "writer": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4661#issuecomment-7727258031",
+    "growth": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198#issuecomment-7870668016",
+    "status": "REVIEW_ONLY",
+    "production_verified": false,
+    "production_observation": {
+      "source": "User-supplied read-only SQL observation, 2026-12-20, PR #6563",
+      "function": "intern.bg_experimenten_beoordelen()",
+      "selector": "ACTIVE with meetpunt and onderdeel",
+      "comparison": "basislijn versus tijdens",
+      "holdout_used": false
+    },
+    "local_replay": {
+      "database": "isolated PostgreSQL (PGlite), synthetic rows",
+      "browser": "Chromium, built NL pricing, 390x844 and 1440x900, synthetic treatment and holdout",
+      "visitor_assignments": 0,
+      "activation": false
+    },
+    "preview_upgrade": {
+      "source": "Owner read-only pg_catalog observation on b8ca06a",
+      "missing": [
+        "cro_controlled_proposal_only",
+        "bg_keep_controlled_scope"
+      ],
+      "restored_version": "20261219180000",
+      "restored_from": "b04f880f0",
+      "new_version": "20261220091500",
+      "provider_readback_verified": false
+    },
+    "review_migrations": {
+      "source": "71dd4430157ea1d4b948b5104b763d84af1b1050",
+      "lock": "20261220101500",
+      "proposals": [
+        {
+          "from_version": "20261219180000",
+          "filename": "20261220110000_cro_consent_receipt_proposal_floor_v1.sql",
+          "sha256": "e75a161272d51c3fef819ac094b3053599c1ab337beb3eb0ca2e0095bcbd5a78"
+        },
+        {
+          "from_version": "20261220000100",
+          "filename": "20261220110100_reviewed_reservation.sql",
+          "sha256": "2b8e486cddeb8c506196c24cdaad4e42c0b4fb06bf69bdf65c10850bcdd76654"
+        },
+        {
+          "from_version": "20261220091500",
+          "filename": "20261220110200_cro_controlled_proposal_guard.sql",
+          "sha256": "7cd04bdadc498625d26317631f0c3aeb254a688b2dee12f72ba3726e63b14840"
+        }
+      ]
+    },
+    "review_only": {
+      "observer_registered": true,
+      "observer": "Require exact-head human review unless a separately signed independent App assessment is explicitly pinned for this manifest and obligation without any human duty. Preserve all prior gates.",
+      "server": "bg-experimentcyclus must explicitly request 50/50 from the original RPC and verify consent and persisted arm before exposure.",
+      "consumer_reuse": "synthetic only",
+      "activation": false,
+      "renumbered_preview_verified": false
+    },
+    "runtime_review": {
+      "migration": "20261220120000",
+      "protected_default": "disabled",
+      "isolated_subjects": 100,
+      "booking_source": "calendly",
+      "replay": "replayPricingRuntime",
+      "provider_verified": false,
+      "production_assignments": 0,
+      "next_run_reuse": "isolated only"
+    },
+    "independent_observer": {
+      "source": "#4661 issuecomment-7892967623",
+      "app_id": 6315754,
+      "slug": "bedrijfsgeheugen-review-4661",
+      "installation_id": 195345752,
+      "repository_id": 1303700955,
+      "bot_id": 371556927,
+      "bot_public_readback": true,
+      "protected_installation_proof": false,
+      "authorization": false,
+      "scope": "manual recovery only, separate from BG169"
+    }
+  }
+}

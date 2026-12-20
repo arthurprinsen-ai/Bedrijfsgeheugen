@@ -595,3 +595,9 @@ Regressie `tests/brain-bg169-admission-race-resume-20261211.test.mjs`; learning 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+For #4661, require the independent read-only App pins, exact-head independent review and current four provider checks on every reviewed-execution admission. Keep MAIN_SYNC, the original writer, release fence and separate signatures. A successful observation grants no authority. Compare proposal SQL hashes and provider history before renumbering. Never modify production history.
+
+Default to the existing human route. Only an external policy pinned to one obligation and manifest digest can allow the independent signed App assessment when no human duty applies. Require a fresh challenge, pinned bot, installation and third Ed25519 public key. Preserve every native, security, owner and protected approval. Unknown requirements block App mode. Never submit a GitHub approval on behalf of the reviewer.
+
+#4661 installation evidence is recorded in comment 7892967623. Match App 6315754 (bedrijfsgeheugen-review-4661), installation 195345752, bot 371556927 and sole repository 1303700955 against fresh signed GET projections. Only the external reviewer handles App authentication. Require separate policy, admission, review and provider keys. Missing, stale or mismatched evidence stops before mutation. Keep the existing protected job and original lease. BG169 remains separate and V2 cannot carry workflows or migrations.

@@ -29,3 +29,5 @@ Inspect the complete generated diff (inventories, counts, provenance hash); neve
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+For #4661, record the exact GitHub review decision, requests, checks and live base before drawing conclusions. A clean PR and the read-only installation 195345752 grant no approval. Never apply the patch-only writer-patch-approval environment as a universal BG169 requirement. Preserve all applicable review, security and release gates and disclose incomplete protection readback.

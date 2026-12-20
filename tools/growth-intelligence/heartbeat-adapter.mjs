@@ -1,8 +1,9 @@
+import {controlledOnly} from './cro-experiment-cycle.mjs';
 /**
  * Adapter contract for the EXISTING Powerhouse Brain/Heartbeat.
  * Feed only consent-aware, aggregated metrics; no credentials and no outbound actions.
  */
-import {runGrowthDecisionCycle, evaluateExperiment, CRO_EXPERIMENT_CONTRACT, evaluateCroExperiment, projectCroLearning, diagnoseCroMeasurementGap} from "./decision-core.mjs";
+import {runGrowthDecisionCycle, evaluateExperiment, CRO_EXPERIMENT_CONTRACT, evaluateCroExperiment, projectCroLearning, diagnoseCroMeasurementGap, CRO_SURFACES, assessCroExperimentFeasibility} from "./decision-core.mjs";
 const ACCEPTED = Object.freeze({
  ga4:["page_dropoff","scan_abandonment","cta_underperformance"],
  search_console:["search_opportunity"],
@@ -31,12 +32,12 @@ export function heartbeatGrowthTick(input,{now=Date.now()}={}){
  const {accepted,quarantined}=ingestSignals(input.events??[],{now});
  const decisions=runGrowthDecisionCycle(accepted,{now});
  const experiments=(input.experiments??[]).map(e=>({
-  id:e.id,...(e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
+  id:e.id,...(controlledOnly(e)?evaluateExperiment(e):e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
     ? evaluateCroExperiment(e.croDesign,e.observed||{})
     : evaluateExperiment(e))
  }));
  const croLearningProposals=(input.experiments??[]).flatMap((e,i)=>
-   e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
+   !controlledOnly(e)&&e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
      ? [projectCroLearning(e.croDesign,experiments[i])]
      : []);
  const croDataGaps=(input.croMeasurementSnapshots??[]).map(diagnoseCroMeasurementGap);
@@ -46,13 +47,24 @@ export function heartbeatGrowthTick(input,{now=Date.now()}={}){
    existingOwner:'powerhouse-commercial-learning-v1',noProviderSideEffect:true,
    brainWritebackVerified:false
  }]:[];
- const croOpportunities=decisions.proposals.filter(p=>p.agent==='cro').map(p=>({
-   opportunityId:p.id,owner:'cro',signalId:p.signalId,evidenceSource:p.source,
-   requiredAction:'PREREGISTER_CONTEXTUAL_EXPERIMENT',status:'PROPOSED_NOT_EXECUTED',
-   eligibleSurfaces:['whatsapp_prompt','progressive_form','contextual_help','exit_intent',
-     'interactive_qualifier','roi_calculator','scan_followup','cta_copy'],
-   nextStep:'VERIFY_BASELINE_AND_PRETREATMENT_ASSIGNMENT'
- }));
+ const croSnapshots=Array.isArray(input.croFeasibilitySnapshots)?input.croFeasibilitySnapshots:[];
+ const croOpportunities=decisions.proposals.filter(p=>p.agent==='cro').map(p=>{
+   const signal=accepted.find(s=>s.id===p.signalId&&s.source===p.source);
+   const matches=croSnapshots.filter(s=>s && signal?.tenantId && signal?.pageCanonical &&
+     s.signalId===p.signalId&&s.signalEvidenceSource===p.source&&
+     s.tenantId===signal.tenantId&&s.pageCanonical===signal.pageCanonical);
+   // One source, one page, one evidence-backed decision; ambiguous alleged receipts
+   // are not selected by array ordering. Missing data becomes owned recovery work.
+   const feasibility=assessCroExperimentFeasibility(matches.length===1?matches[0]:{
+     tenantId:signal?.tenantId,pageCanonical:signal?.pageCanonical
+   },{now});
+   const requiredAction=feasibility.status==='DESIGN_FEASIBLE'?'PREREGISTER_CONTEXTUAL_EXPERIMENT':
+     feasibility.status==='TRAFFIC_REPAIR_REQUIRED'?'PREPARE_CRO_TRAFFIC_REPAIR':'PREPARE_CRO_MEASUREMENT_REPAIR';
+   return {opportunityId:p.id,owner:'cro',signalId:p.signalId,evidenceSource:p.source,
+     requiredAction,status:'PROPOSED_NOT_EXECUTED',eligibleSurfaces:CRO_SURFACES,
+     nextStep:feasibility.nextAction,feasibility,existingOwner:'powerhouse-commercial-learning-v1'};
+ });
+ const croByOpportunity=new Map(croOpportunities.map(o=>[o.opportunityId,o]));
  return {
   schemaVersion:1,generatedAt:now,
   decisionId:`growth-tick:${input.cycleId??now}`,
@@ -64,11 +76,14 @@ export function heartbeatGrowthTick(input,{now=Date.now()}={}){
   croDataGaps,
   croCommercialProof,
   croRecoveryProposals,
-  actions:decisions.proposals.map(p=>({
-   id:`action:${p.id}`,owner:p.agent,kind:"DESIGN_EXPERIMENT",
-   status:"PROPOSED",requiresExistingApprovalAndReadback:true,
-   evidenceSource:p.source,learningKey:p.learningKey
-  })),
+  actions:decisions.proposals.map(p=>{
+   const cro=croByOpportunity.get(p.id);
+   const kind=cro && cro.requiredAction!=='PREREGISTER_CONTEXTUAL_EXPERIMENT'?cro.requiredAction:'DESIGN_EXPERIMENT';
+   return {id:`action:${p.id}`,owner:p.agent,kind,
+     status:"PROPOSED",requiresExistingApprovalAndReadback:true,
+     evidenceSource:p.source,learningKey:p.learningKey,
+     ...(cro?{nextAction:cro.nextStep,existingOwner:cro.existingOwner,noProviderSideEffect:true}: {})};
+  }),
   publishReady:false,
   revenueVerified:false
  };

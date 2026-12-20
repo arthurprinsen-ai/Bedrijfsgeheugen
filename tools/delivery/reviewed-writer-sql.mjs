@@ -1,3 +1,4 @@
+import {reviewedStatements} from "./reviewed-statements.mjs";
 // Exact, static SQL surface for the existing writer. Reviewed prewrite calls
 // remain opt-in for a separately authorized consumer, not the v1 entrypoint.
 const legacy = [
@@ -18,7 +19,7 @@ const readback = `select i.repository,i.generation,i.revision,i.holder,i.pr_numb
  where i.repository=$1 and i.generation=$2 and r.state='prewrite_pending'`;
 const normalize = sql => sql.trim().replace(/\s+/g,' ');
 const base = new Map(legacy.map(sql=>[normalize(sql),sql]));
-const reviewed = new Map([prewrite,readback,readback+' and r.valid_until>clock_timestamp()'].map(sql=>[normalize(sql),sql]));
+const reviewed = new Map([...reviewedStatements,prewrite,readback,readback+' and r.valid_until>clock_timestamp()'].map(sql=>[normalize(sql),sql]));
 // Accept the existing recovery caller's exact comma spelling, mapped to the
 // same static statement. No general punctuation normalization or SQL widening.
 reviewed.set(normalize(readback.replace('i.obligation,\n i.commit_sha','i.obligation,i.commit_sha')),readback);

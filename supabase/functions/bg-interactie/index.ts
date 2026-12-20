@@ -2,6 +2,7 @@
 // Ontvangt een batch gebeurtenissen (sendBeacon, text/plain), valideert streng en schrijft naar public.bg_interacties.
 // Niet opgeslagen: IP-adres, user-agent, cookies, querystrings, ingevulde formulierwaarden.
 // v2: herkomst per sessie (utm-bron / -medium / -campagne of verwijzend domein), nooit persoonsgegevens.
+import { pricingIngress } from '../bg-experimentcyclus/controlled-pricing.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isScannerClickBurst } from '../_shared/scanner-click-burst.mjs';
 
@@ -42,6 +43,21 @@ Deno.serve(async (req: Request) => {
   const ua = req.headers.get('user-agent') || '';
   // v3: a burst of clicks on several different elements within ~1.5 s is a link scanner, not a person (behavioural, no user agent stored).
   const robot = !ua || ROBOT.test(ua) || isScannerClickBurst(Array.isArray(body?.events) ? body.events : [body]);
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(TELEMETRY_DB_TIMEOUT_MS) }) },
+  });
+
+  if (body?.pricing === 'controlled-v1') {
+    const headers = cors(origin);
+    const policy = Deno.env.get('BG_PRICING_POLICY');
+    if (!policy || Deno.env.get('BG_PRICING_RUNTIME') !== 'enabled' ||
+        origin !== 'https://www.bedrijfsgeheugen.nl' || robot ||
+        (body.action !== 'withdraw' && (req.headers.get('sec-gpc') === '1' || req.headers.get('dnt') === '1')))
+      return new Response(null, { status: 403, headers });
+    try { return Response.json(await pricingIngress(db, policy, body), { headers }); }
+    catch { return new Response(null, { status: 409, headers }); }
+  }
   const apparaat = /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|android|iphone/i.test(ua) ? 'mobiel' : 'desktop';
   const sessie = tekst(body?.sessie, 64);
   const toestemming = typeof body?.toestemming === 'boolean' ? body.toestemming : null;
@@ -63,11 +79,6 @@ Deno.serve(async (req: Request) => {
     });
   if (!rijen.length) return new Response(JSON.stringify({ ok: true, opgeslagen: 0, bevestigd: 0 }), { status: 200, headers: { ...cors(origin), 'content-type': 'application/json' } });
   if (Date.now() < degradedUntil) return degradedResponse(origin, 'DATA_API_CIRCUIT_OPEN');
-
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(TELEMETRY_DB_TIMEOUT_MS) }) },
-  });
 
   try {
     const { data, error } = await db.from('bg_interacties').upsert(rijen, { onConflict: 'event_uid', ignoreDuplicates: true }).select('event_uid');

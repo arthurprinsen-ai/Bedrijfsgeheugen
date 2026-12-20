@@ -484,3 +484,12 @@ Protected #6145 restored four social SQL blobs; native Mira 20261124063700 subse
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## #4900 — adviesgesprek op /prijzen
+
+Gebruik de bestaande experimentcyclus en één experiment tegelijk. Vergelijk zichtbare hero en bestaande advieslink op mobiel en desktop met de exacte deploy. Stop bij afwijking, ontbrekende consent, botverkeer of onvoldoende unieke sessies. Leg vooraf steekproef, beslisvenster en rollback vast. Alleen de oorspronkelijke beheerder activeert na productiebewijs. Bewaar één stabiele toewijzing vóór vertoning, met aparte exposure per arm. Houd bij intrekking de extra CTA buiten beeld.
+Tel per arm unieke toegewezen personen met een gevalideerde adviesklik gedeeld door alle toegewezen personen. Koppel boeking, gekwalificeerde lead, offerte, order en betaling aan afzonderlijke providerbewijzen. Houd onrijpe uitkomsten open. Vereis een consumer-ACK op dezelfde revisie en een latere run die de learning-ID aantoonbaar gebruikt.
+
+For /prijzen controlled_only, use bg-experimentcyclus with the original protected consent owner. Verify the canonical fixed 50/50 assignment before exposure. Require both mature arms, confirmed business outcomes, consumer ACK and matching later use before reporting reuse. Keep activation closed without authority. Never promote from clicks, preview or before/after evidence.
+
+Follow the existing meting.js page ACK through bg-interactie and bg_pricing_runtime_v1. Only a protected, independently verified subject and consent binding permits the original assignment RPC. Keep BG_PRICING_RUNTIME off without release evidence. Revoke on withdrawal. Require independent observation verification and reconcile Calendly receipts by session, canonical and horizon. Verify the persisted report, next-day decision and consumer readback in bg-experimentcyclus. Never infer payment or promotion from a booking.

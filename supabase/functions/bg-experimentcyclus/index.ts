@@ -8,6 +8,8 @@
 // Besluiten neemt Arthur in /intern/meetoverzicht. Bewijs: public.bg_bewijs.
 import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { runPricingCycle } from './controlled-pricing.mjs';
+import { MIN_RECEIPT_SESSIONS, selectReceiptSessionPages, proposalFitsReceiptFloor } from './eligible-pages.mjs';
 
 const BRON = 'bg-experimentcyclus';
 const USE_CASE = 'supabase-bg-experimentcyclus-v1';
@@ -21,6 +23,14 @@ Deno.serve(async (req: Request) => {
   const poort = async (actie: string, voorstel: unknown = null) => { const { data, error } = await db.rpc('bg_experimentcyclus_poort', { p_actie: actie, p_voorstel: voorstel }); if (error) throw new Error(`${actie}: ${error.message}`); return data as any; };
   try {
     const beoordeeld = await poort('beoordelen');
+    const policy = Deno.env.get('BG_PRICING_POLICY');
+    if (policy && Deno.env.get('BG_PRICING_RUNTIME') === 'enabled') {
+      try {
+        const report = await runPricingCycle(db, policy);
+        await bewijs(false, { controlled_evidence: report, activation_allowed: false }, 'VALIDATION');
+        return json({ activation_allowed: false, improvement_verified: false });
+      } catch { return json({ activation_allowed: false, error: 'CONTROLLED_PROOF_REQUIRED' }, 409); }
+    }
     const d = await poort('data');
     // The shared register also contains content-distribution experiments owned by
     // other agents. They must not permanently block the original CRO experiment owner.
@@ -38,8 +48,11 @@ Deno.serve(async (req: Request) => {
       // a typed, truthful recovery obligation instead of another green no-op.
       const planned = lopend.filter(e => e.status === 'PLANNED');
       const active = lopend.filter(e => e.status === 'ACTIVE');
+      const controlled = planned.filter(e => e.comparison_scope?.evaluation === 'controlled_only');
+      const evidence = { status: 'INSUFFICIENT_EVIDENCE', promotionAllowed: false };
       const r = {
         ok: false, beoordeeld, voorstel: null,
+        ...(controlled.length ? { controlled_evidence: evidence, activation_allowed: false } : {}),
         reason_code: 'EXPERIMENT_EXECUTION_UNVERIFIED',
         cycle_status: planned.length ? 'PROPOSED_NOT_DEPLOYED' : 'ACTIVE_OUTCOME_UNVERIFIED',
         active_count: active.length, pending_count: planned.length,
@@ -64,14 +77,34 @@ Deno.serve(async (req: Request) => {
       return json(r);
     }
 
+    // Global visits are not enough: only one page with sufficient consented,
+    // receipt-backed tab sessions may reach the existing paid proposal model.
+    // This is a coarse necessary floor, NEVER proof of subject assignment or power.
+    const receiptProof = await poort('eligible_pages');
+    const eligibility = selectReceiptSessionPages(receiptProof, d.meet?.paginas);
+    if (eligibility.status !== 'COARSE_FLOOR_MET') {
+      const r = { ok: false, beoordeeld, voorstel: null,
+        reason_code: eligibility.reason, cycle_status: eligibility.status,
+        maximum_observed_receipt_sessions: eligibility.maximumObservedSessions,
+        required_page_receipt_sessions: MIN_RECEIPT_SESSIONS,
+        improvement_verified: false, paid_proposal_called: false,
+        next_owner: 'original-growth-cro-agent',
+        next_action: 'REPAIR_CONSENTED_MEASUREMENT_AND_QUALIFIED_TRAFFIC_THEN_PREDECLARE_POWERED_COHORT' };
+      await bewijs(false, r, 'VALIDATION');
+      return json(r);
+    }
+
     const { data: gov } = await db.from('brain_ai_governance_registry').select('model_id,lifecycle_status,approved,provider').eq('tenant_id', 'canonical').eq('use_case_id', USE_CASE).maybeSingle();
     if (!gov || gov.lifecycle_status !== 'ACTIVE' || gov.approved !== true || gov.provider !== 'OpenAI') { const r = { ok: false, error: 'AI_USE_CASE_NOT_APPROVED' }; await bewijs(false, r, 'POLICY'); return json(r, 403); }
     const ak = (((await db.rpc('bg_geheim', { p_naam: 'OPENAI_API_KEY' })).data as string) || '').trim();
     if (!ak) { const r = { ok: false, error: 'CONFIG_UNAVAILABLE' }; await bewijs(false, r, 'AUTH'); return json(r, 503); }
 
-    const paginas = (d.meet?.paginas || []).slice(0, 25);
-    const knoppen = (d.meet?.knoppen || []).slice(0, 40);
-    const context = { periode_dagen: 30, totaal: d.meet?.totaal, paginas, knoppen, formulieren: d.meet?.formulieren || [], trechter_totaal: d.cyclus?.trechter_totaal, trechter: (d.cyclus?.trechter || []).slice(0, 30), eerdere_lessen: d.cyclus?.lessen || [], eerdere_experimenten: eigen.slice(0, 10).map((e: any) => ({ hypothese: e.hypothese, pagina: e.pagina, besluit: e.besluit, status: e.status })) };
+    const paginas = eligibility.pages;
+    const pageScope = new Set(paginas.map((p: any) => p.pad));
+    const knoppen = (d.meet?.knoppen || []).filter((p: any) => pageScope.has(p.pad)).slice(0, 40);
+    const formulieren = (d.meet?.formulieren || []).filter((p: any) => pageScope.has(p.pad));
+    const context = { periode_dagen: 30, consented_receipt_floor_days: 28, minimum_receipt_sessions: MIN_RECEIPT_SESSIONS,
+      receipt_sessions_are_not_assignments: true, totaal: d.meet?.totaal, paginas, knoppen, formulieren, trechter_totaal: d.cyclus?.trechter_totaal, trechter: (d.cyclus?.trechter || []).slice(0, 30), eerdere_lessen: d.cyclus?.lessen || [], eerdere_experimenten: eigen.slice(0, 10).map((e: any) => ({ hypothese: e.hypothese, pagina: e.pagina, besluit: e.besluit, status: e.status })) };
     const schema = { type: 'object', properties: { hypothese: { type: 'string', description: 'Eén toetsbare zin in het Nederlands: als we X veranderen op pagina Y, dan stijgt meetpunt Z, omdat …' }, onderdeel: { type: 'string', enum: ['site', 'seo', 'content'] }, pagina: { type: 'string', description: 'Pad van een pagina uit de cijfers, bv. /prijzen' }, controle: { type: 'string', description: 'Wat er nu staat' }, variant: { type: 'string', description: 'Precies wat er verandert, concreet genoeg om in te voeren' }, meetpunt: { type: 'string', description: 'klik:<knoptekst>, klik_doel:<pad of extern:domein>, scroll:<25|50|75|90|100>, formulier, lead, gesprek, offerte of order' }, min_steekproef: { type: 'integer' }, looptijd_dagen: { type: 'integer' }, onderbouwing: { type: 'string', description: 'Waarom dit het grootste lek is, met de cijfers uit de context' } }, required: ['hypothese', 'onderdeel', 'pagina', 'controle', 'variant', 'meetpunt', 'min_steekproef', 'looptijd_dagen', 'onderbouwing'] };
     const ai = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
@@ -101,6 +134,13 @@ Deno.serve(async (req: Request) => {
       || schema.required.some((field: string) => !(field in v))
       || !paginas.some((p: any) => p.pad === v.pagina))
       throw new Error('VOORSTEL_ONBEKENDE_PAGINA_OR_SCHEMA');
+    if (!proposalFitsReceiptFloor(v, eligibility)) {
+      const r = { ok: false, beoordeeld, voorstel: null, reason_code: 'PROPOSED_SAMPLE_EXCEEDS_OBSERVED_RECEIPT_FLOOR',
+        cycle_status: 'INSUFFICIENT_PROPOSED_SAMPLE', improvement_verified: false,
+        next_owner: 'original-growth-cro-agent', next_action: 'REMEASURE_ELIGIBLE_VOLUME_AND_PREDECLARE_FEASIBLE_SAMPLE' };
+      await bewijs(false, r, 'VALIDATION');
+      return json(r);
+    }
     // "BUTTON" is a captured instrumentation label, not verified live DOM copy.
     // Never turn it into an executable website change without original-site proof.
     if (/\bBUTTON\b/i.test(String(v.controle || '') + ' ' + String(v.variant || ''))) {

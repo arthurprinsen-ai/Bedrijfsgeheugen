@@ -1,3 +1,4 @@
+import {controlledOnly} from './cro-experiment-cycle.mjs';
 /**
  * Powerhouse Growth Intelligence: deterministic, consent-aware decision kernel.
  * This is a library called by the EXISTING Brain/Heartbeat, never a scheduler.
@@ -66,6 +67,7 @@ export function decideExecution(proposal, action, evidence={}) {
   return {allowed:true,reason:"SAFE_TO_HAND_OFF"};
 }
 export function evaluateExperiment(experiment) {
+  if(controlledOnly(experiment))return {status:'BLOCKED',reason:'CONTROLLED_EVALUATOR_REQUIRED',releaseAllowed:false};
   if(!experiment || !experiment.id || !experiment.primaryMetric) throw new Error("INVALID_EXPERIMENT");
   if(experiment.sampleRatioMismatch===true) return {status:"INVALID",reason:"SAMPLE_RATIO_MISMATCH"};
   if(experiment.guardrailRegression===true) return {status:"STOP",reason:"GUARDRAIL_REGRESSION"};
@@ -92,4 +94,4 @@ export function runGrowthDecisionCycle(signals,{now=Date.now(),limit=10}={}) {
     note:"Advisory only: existing Heartbeat executes gated actions and independent readback."};
 }
 
-export {CRO_EXPERIMENT_CONTRACT,CRO_SURFACES,designCroExperiment,evaluateCroExperiment,projectCroLearning,diagnoseCroMeasurementGap} from './cro-experiment-cycle.mjs';
+export {CRO_EXPERIMENT_CONTRACT,CRO_SURFACES,designCroExperiment,evaluateCroExperiment,projectCroLearning,diagnoseCroMeasurementGap,assessCroExperimentFeasibility} from './cro-experiment-cycle.mjs';
