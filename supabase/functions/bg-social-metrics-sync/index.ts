@@ -550,9 +550,11 @@ async function linkedin(db:any,apiKey:string,slotStart:string){
       analytics[extra.state]=(analytics[extra.state]||0)+1;
       const total=numeric(reaction?.paging?.total);
       const metrics:any={...extra.metrics};
+      if(!Object.keys(metrics).length){
+        if(total===null)throw new Error('LINKEDIN_REACTION_TOTAL_UNAVAILABLE');
+      }
       if(total!==null)metrics.reactions=total;
       const keys=Object.keys(metrics).sort();
-      if(!keys.length)throw new Error('LINKEDIN_REACTION_TOTAL_UNAVAILABLE');
       metrics.metric_scope=keys.length===1&&keys[0]==='reactions'?'reactions_only':keys.join('_');
       metrics.views_unavailable=true;
       await snapshot(db,post.tenant_id,post.post_id,'linkedin',urn,slotStart,metrics,'OBSERVED_PARTIAL_SCOPE');
