@@ -52,7 +52,7 @@ test('hidden CTA and receipt failure remove treatment',async()=>{
  await assert.rejects(observeAdvicePlacement(ctx,s),/timeout/);assert.equal(s.calls.at(-1),'remove');
 });
 test('new proposals lock the existing slot and never label historical data as randomized',()=>{
- const sql=readFileSync('supabase/migrations/20261219180000_cro_consent_receipt_proposal_floor_v1.sql','utf8');
+ const sql=readFileSync('supabase/migrations/20261220110000_cro_consent_receipt_proposal_floor_v1.sql','utf8');
  assert.match(sql,/pg_advisory_xact_lock[\s\S]*CRO_SLOT_BUSY[\s\S]*CRO_RECEIPT_FLOOR_UNPROVEN[\s\S]*insert into public.social_experiments/);
  assert.match(sql,/prospective_sticky_holdout_v1/);
  assert.doesNotMatch(sql,/zelfde pagina vóór vs tijdens/);

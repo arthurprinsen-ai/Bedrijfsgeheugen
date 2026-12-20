@@ -8,6 +8,7 @@
 // Besluiten neemt Arthur in /intern/meetoverzicht. Bewijs: public.bg_bewijs.
 import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { controlledAgent } from './controlled-pricing.mjs';
 import { MIN_RECEIPT_SESSIONS, selectReceiptSessionPages, proposalFitsReceiptFloor } from './eligible-pages.mjs';
 
 const BRON = 'bg-experimentcyclus';
@@ -39,8 +40,12 @@ Deno.serve(async (req: Request) => {
       // a typed, truthful recovery obligation instead of another green no-op.
       const planned = lopend.filter(e => e.status === 'PLANNED');
       const active = lopend.filter(e => e.status === 'ACTIVE');
+      const controlled = planned.filter(e => e.comparison_scope?.evaluation === 'controlled_only');
+      const evidence = controlled.length === 1 && lopend.length === 1
+        ? await controlledAgent(db).review(controlled[0].experiment_id || controlled[0].id) : null;
       const r = {
         ok: false, beoordeeld, voorstel: null,
+        ...(controlled.length ? { controlled_evidence: evidence, activation_allowed: false } : {}),
         reason_code: 'EXPERIMENT_EXECUTION_UNVERIFIED',
         cycle_status: planned.length ? 'PROPOSED_NOT_DEPLOYED' : 'ACTIVE_OUTCOME_UNVERIFIED',
         active_count: active.length, pending_count: planned.length,

@@ -700,3 +700,5 @@ Always apply `.agents/skills/powerhouse-technical-seo/SKILL.md`: live audit, fix
 
 Gebruik de bestaande resolver. Ontbrekende posities blijven null. Bewaar provider-taak en kosten per run. Plan diepte 10/30/100 alleen offline, maximaal 20 unieke sleutels en USD 1 totaal. Geen automatische retry of extra betaalde call. Vereis eerst onafhankelijke vrijgave, actueel tarief en duurzame atomaire budgetreservering.
 Controleer Exact Online op de exacte deploy met HTTP, canonical, sitemap en GSC-inspectie. Laat alleen de bestaande eigenaar indexering aanvragen. Behoud op Twinfield de bankroute en Frisse Blik. Draag commerciële zoekintentie met bronrevisie over naar #4900. Controleer consumer-ACK, opvolgende toepassing en rijpe bedrijfsuitkomsten apart van impressies.
+
+For /prijzen controlled_only, use bg-experimentcyclus with the original protected consent owner. Verify the canonical fixed 50/50 assignment before exposure. Require both mature arms, confirmed business outcomes, consumer ACK and matching later use before reporting reuse. Keep activation closed without authority. Never promote from clicks, preview or before/after evidence.

@@ -11,8 +11,8 @@ import {heartbeatGrowthTick} from '../tools/growth-intelligence/heartbeat-adapte
 import {CRO_EXPERIMENT_CONTRACT,designCroExperiment,evaluateCroExperiment,projectCroLearning,summarizeAdviceCohort} from '../tools/growth-intelligence/cro-experiment-cycle.mjs';
 
 const read=p=>readFileSync(p,'utf8');
-const sql=read('supabase/migrations/20261219180000_cro_consent_receipt_proposal_floor_v1.sql');
-const upgrade=read('supabase/migrations/20261220091500_cro_controlled_proposal_guard.sql');
+const sql=read('supabase/migrations/20261220110000_cro_consent_receipt_proposal_floor_v1.sql');
+const upgrade=read('supabase/migrations/20261220110200_cro_controlled_proposal_guard.sql');
 const guard=upgrade.replace(/^--.*$/gm,'');
 test('b04f880f0 remains immutable and only the later transaction installs the guard',()=>{
   assert.equal(createHash('sha256').update(sql).digest('hex'),'e75a161272d51c3fef819ac094b3053599c1ab337beb3eb0ca2e0095bcbd5a78');
@@ -222,4 +222,91 @@ test('wrong DOM, privacy, rollback, lost receipts and missing policy fail closed
     const h=await mountPricingAdvice(f.w,f.owner);await f.run();
     assert.equal(h.exposureVerified,false);assert.equal(f.calls.at(-1),'remove');
   }
+});
+
+import {fixedArm,pricingOwner,reviewControlled,controlledAgent} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
+test('three immutable SQL proposals retain content and order across review renumbering',()=>{
+ const {proposals,lock}=JSON.parse(read('brain/learning/2026-12-19-reviewed-writer-growth.json')).evidence.review_migrations;
+ let previous=lock;
+ assert.equal(proposals.length,3);
+ for(const {filename,sha256} of proposals){
+   assert.ok(filename.slice(0,14)>previous);
+   previous=filename.slice(0,14);
+   assert.equal(createHash('sha256').update(readFileSync('supabase/migrations/'+filename)).digest('hex'),sha256);
+ }
+});
+const plan={...policy,allocationTreatment:.5,preregistered:true,requiredPerArm:50,
+ evaluation:'controlled_only',productionVerified:true,consentReconciled:true,registryCount:100};
+test('original server RPC binds sticky 50/50 assignment, consent and exposure before click',async()=>{
+ assert.equal(controlledAgent({}).pricing,null);
+ const key={...scope,subjectId:'server-subject'};
+ const c={...key,consent:false,consentId:'consent-1',policy:plan,adminActivated:true,rollback:false,
+   productionVerified:true,eligible:true,human:true,activeExperimentCount:1,activeUntil:3*day};
+ let row,calls=0;
+ const receipts=new Map();
+ const authority={current:async()=>({...c}),readExposure:async()=>receipts.get('exposure:row-1'),
+   recordOnce:async(kind,event,id)=>{
+     if(!receipts.has(id))receipts.set(id,{...event,persisted:true,readbackVerified:true,
+       exposureId:'exp-1',exposedAt:day+2,receiptId:'click-1',trustedClick:true});
+     return receipts.get(id);
+   }};
+ const db={rpc:async(name,p)=>{
+   calls++;
+   assert.equal(name,'powerhouse_assign_experiment_v1');
+   row??={experiment_key:p.p_experiment_key,subject_key:p.p_subject_key,assignment_id:'row-1',
+    state:'assigned',assignment_arm:p.p_assignment_arm,model_version:p.p_model_version,
+    assigned_at:new Date(day+2).toISOString(),measurement_horizon_end:p.p_measurement_horizon_end,
+    eligibility_snapshot:p.p_eligibility_snapshot};
+   return {data:row};
+ },from(name){assert.equal(name,'powerhouse_experiment_assignments');return this},
+ select(){return this},eq(){return this},single:async()=>({data:row})};
+ const bridge=pricingOwner(db,authority,()=>day+2);
+ await assert.rejects(bridge.enroll(key));
+ c.consent=true;
+ await assert.rejects(bridge.readAssignment(key));
+ assert.equal(calls,0);
+ const a=await bridge.enroll(key);
+ assert.deepEqual(await bridge.readAssignment(key),a);
+ assert.equal(a.arm,await fixedArm(key.experimentId,key.subjectId));
+ const event={...key,assignmentId:a.assignmentId,arm:a.arm,target:adviceTarget};
+ const click={...event,exposureId:'exp-1'};
+ await assert.rejects(bridge.recordAdviceClickOnce(click));
+ await bridge.recordExposureOnce(event);
+ await bridge.recordExposureOnce(event);
+ await bridge.recordAdviceClickOnce(click);
+ assert.equal(receipts.size,2);
+ assert.equal(calls,1);
+ for(const drift of [{rollback:true},{consent:false},{consentId:'new'},{adminActivated:false},
+   {productionVerified:false},{activeExperimentCount:2},{policy:{...plan,allocationTreatment:.8}}]){
+   const before={...c};Object.assign(c,drift);
+   await assert.rejects(bridge.recordExposureOnce(event));
+   Object.assign(c,before);
+ }
+ row.assignment_arm=a.arm==='holdout'?'treatment':'holdout';
+ await assert.rejects(bridge.readAssignment(key));
+});
+test('only mature, reconciled, balanced outcomes with verified ACK and later use show reuse',async()=>{
+ const rows=cohort();
+ let n=0;
+ for(const r of rows){
+   do{r.subjectId='visitor-'+n++}while(await fixedArm(scope.experimentId,r.subjectId)!==r.arm);
+   r.consentCurrent=true;
+   if(r.exposure)r.exposure.subjectId=r.subjectId;
+   r.outcomes=[{...scope,assignmentId:r.assignmentId,subjectId:r.subjectId,arm:r.arm,at:day+4,
+     receiptId:'receipt-'+n,providerReceiptId:'order-'+n,kind:'paidOrders',providerConfirmed:true,readbackVerified:true}];
+ }
+ const base={...scope,consumer:'original-growth-cro-agent',readbackVerified:true};
+ const owner={readCohort:async()=>({rows,policy:plan,runId:'first'}),
+   readConsumerReceipt:async fingerprint=>({...base,runId:'first',nextRunId:'second',acknowledged:true,fingerprint}),
+   readNextRun:async()=>null};
+ const run=()=>reviewControlled(scope.experimentId,owner,3*day);
+ const first=await run();
+ assert.equal(first.status,'DESCRIPTIVE_REVIEW_ONLY');
+ owner.readNextRun=async()=>({...base,runId:'second',previousRunId:'first',usedFingerprint:first.fingerprint});
+ assert.equal((await run()).reuseVerified,true);
+ rows[0].consentCurrent=false;
+ assert.equal((await run()).status,'INSUFFICIENT_EVIDENCE');
+ rows[0].consentCurrent=true;
+ rows[0].outcomes[0].providerConfirmed=false;
+ assert.equal((await run()).status,'INSUFFICIENT_EVIDENCE');
 });

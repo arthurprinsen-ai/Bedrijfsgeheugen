@@ -50,6 +50,35 @@
       "restored_from": "b04f880f0",
       "new_version": "20261220091500",
       "provider_readback_verified": false
+    },
+    "review_migrations": {
+      "source": "71dd4430157ea1d4b948b5104b763d84af1b1050",
+      "lock": "20261220101500",
+      "proposals": [
+        {
+          "from_version": "20261219180000",
+          "filename": "20261220110000_cro_consent_receipt_proposal_floor_v1.sql",
+          "sha256": "e75a161272d51c3fef819ac094b3053599c1ab337beb3eb0ca2e0095bcbd5a78"
+        },
+        {
+          "from_version": "20261220000100",
+          "filename": "20261220110100_reviewed_reservation.sql",
+          "sha256": "2b8e486cddeb8c506196c24cdaad4e42c0b4fb06bf69bdf65c10850bcdd76654"
+        },
+        {
+          "from_version": "20261220091500",
+          "filename": "20261220110200_cro_controlled_proposal_guard.sql",
+          "sha256": "7cd04bdadc498625d26317631f0c3aeb254a688b2dee12f72ba3726e63b14840"
+        }
+      ]
+    },
+    "review_only": {
+      "observer_registered": false,
+      "observer": "Require exact-head human approval, independent pinned App and four live Actions checks before every mutation.",
+      "server": "bg-experimentcyclus must explicitly request 50/50 from the original RPC and verify consent and persisted arm before exposure.",
+      "consumer_reuse": "synthetic only",
+      "activation": false,
+      "renumbered_preview_verified": false
     }
   }
 }

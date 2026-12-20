@@ -1,3 +1,4 @@
+import {controlledAgent} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,7 +29,7 @@ test('proposal floor rejects insufficient duration, wrong page and arbitrary sam
  for(const v of [{pagina:'/product'},{min_steekproef:49},{min_steekproef:501},{min_steekproef:100},{looptijd_dagen:7},{looptijd_dagen:61}])assert.equal(proposalFitsReceiptFloor({...validProposal,...v},s),false);
 });
 const edge=readFileSync(new URL('../supabase/functions/bg-experimentcyclus/index.ts',import.meta.url),'utf8');
-const sql=readFileSync(new URL('../supabase/migrations/20261219180000_cro_consent_receipt_proposal_floor_v1.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261220110000_cro_consent_receipt_proposal_floor_v1.sql',import.meta.url),'utf8');
 test('SQL adds read-only branch with exact source lock and preserves proposal-only original path',()=>{
  assert.match(sql,/15fed100e19aeb5a8b7338925bfd4009/);assert.equal((sql.match(/\$function\$/g)||[]).length,2);
  const start=sql.indexOf("elsif p_actie = 'eligible_pages' then"),end=sql.indexOf("elsif p_actie = 'voorstellen' then");assert.ok(start>0&&end>start);
@@ -57,7 +58,7 @@ async function runWorker({receipt=proof(4,[],Date.now()),proposal=validProposal,
  },from:()=>{calls.push(['GOVERNANCE']);const chain={select:()=>chain,eq:()=>chain,maybeSingle:async()=>({data:{model_id:'stub',lifecycle_status:'ACTIVE',approved:true,provider:'OpenAI'}})};return chain;}};
  const fakeFetch=async(_url,req)=>{calls.push(['OFFLINE_PROVIDER_STUB']);providerContext=JSON.parse(JSON.parse(req.body).messages[1].content);return new Response(JSON.stringify({choices:[{message:{tool_calls:[{type:'function',function:{name:'voorstel',arguments:JSON.stringify(proposal)}}]}}]}));};
  const Deno={env:{get:()=> 'OFFLINE_STUB'},serve:f=>{handler=f;}};
- new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor);
+ new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor','controlledAgent',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor,controlledAgent);
  const response=await handler(new Request('https://example.invalid/mock',{method:'POST'}));return {status:response.status,body:await response.json(),calls,providerContext};
 }
 test('actual scheduled handler stops before model secret/provider for inadequate consented volume',async()=>{
@@ -77,4 +78,10 @@ test('eligible synthetic page produces a proposal only; context scoped to origin
 test('synthetic model proposal that exceeds plausible planning floor is not inserted',async()=>{
  const r=await runWorker({receipt:proof(140,[row('/prijzen',140)],Date.now()),proposal:{...validProposal,min_steekproef:100}});
  assert.equal(r.body.reason_code,'PROPOSED_SAMPLE_EXCEEDS_OBSERVED_RECEIPT_FLOOR');assert.ok(!r.calls.some(c=>c[1]==='voorstellen'));
+});
+
+test('controlled proposal stays closed in original server agent without owner receipts',async()=>{
+ const {body}=await runWorker({lopend:[{id:'bgx-review',onderdeel:'site',status:'PLANNED',comparison_scope:{evaluation:'controlled_only'}}]});
+ assert.equal(body.activation_allowed,false);
+ assert.equal(body.controlled_evidence.status,'INSUFFICIENT_EVIDENCE');
 });

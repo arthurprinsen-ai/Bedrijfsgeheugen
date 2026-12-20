@@ -595,3 +595,5 @@ Regressie `tests/brain-bg169-admission-race-resume-20261211.test.mjs`; learning 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+For #4661, require the independent read-only App pins, exact-head human review and current four provider checks on every reviewed-execution admission. Keep MAIN_SYNC, the original writer, release fence and separate signatures. A successful observation grants no authority. Compare proposal SQL hashes and provider history before renumbering. Never modify production history.

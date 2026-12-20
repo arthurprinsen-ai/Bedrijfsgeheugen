@@ -1,3 +1,4 @@
+import {observerScope,verifyObserver} from './reviewed-observer.mjs';
 import {execFileSync} from 'node:child_process';
 import {createGitHubWriterAdapter} from './writer-real-adapters.mjs';
 import {preflightReviewedWriterHandoff} from './writer-authorized-runner.mjs';
@@ -28,7 +29,7 @@ export function checkAdmission({bytes,signature,key,expected,now=Date.now()}){
 }
 
 export async function executeReviewedV2({cwd,manifestBytes,policyBytes,holder,githubToken,
- authorizedPgQuery,readProviderReceipt,policy,admission}){
+ authorizedPgQuery,readProviderReceipt,observerHost,policy,admission}){
  const m=JSON.parse(manifestBytes);
  requireProof(policy?.owner&&policy.obligation===m.obligation&&policy.manifestSha256===hash(manifestBytes)&&
    Array.isArray(policy.paths)&&policy.paths.length>0&&Array.isArray(m.candidatePaths)&&
@@ -47,14 +48,17 @@ export async function executeReviewedV2({cwd,manifestBytes,policyBytes,holder,gi
  const proof=await preflightReviewedWriterHandoff({owner,repo,githubToken,manifest:m,manifestBytes,
    policy:approved,policyBytes,invocationSha:env.GITHUB_SHA,checkoutSha});
  const github=createGitHubWriterAdapter({owner,repo,token:githubToken});
- const expected=Object.freeze({owner:policy.owner,holder,obligation:m.obligation,branch:m.branch,
+ const expected=Object.freeze({...observerScope(policy.observer),owner:policy.owner,holder,obligation:m.obligation,branch:m.branch,
    head:m.expectedHead,base:m.expectedBase,main:proof.executionMainSha,prNumber:m.prNumber,
    manifestSha256:hash(manifestBytes)});
+ requireProof(positive(Number(env.GITHUB_ACTOR_ID))&&expected.reviewerId!==Number(env.GITHUB_ACTOR_ID)&&
+   expected.reviewerId!==Number(env.GITHUB_REPOSITORY_OWNER_ID),'INDEPENDENT_REVIEW_REQUIRED');
  const signed={bytes:admission.bytes,signature:admission.signature,key:policy.approverKey,expected};
  const digest=checkAdmission(signed);
  requireProof(!policy.providerKey.equals(policy.approverKey),'SEPARATE_PROVIDER_KEY_REQUIRED');
  const provider=createReceiptReader(policy.providerKey,readProviderReceipt);
  const live=async()=>{
+   await verifyObserver(expected,observerHost);
    const r=await provider.readAdmission(expected,digest);
    requireProof(r?.repository===repository&&r.appId===5916428&&r.exclusiveWriterVerified===true&&
      r.nativeBypassDenied===true&&r.providerEnforced===true&&r.activeGrantCount===0&&
