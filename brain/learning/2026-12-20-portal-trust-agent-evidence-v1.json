@@ -12,10 +12,7 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "portal-v2/tests/powerhouse-live-control-center-v1.test.mjs",
-      "tests/brain-portal-ai-passport-model-binding-v1.test.mjs",
-      "tests/portal-private-trust-surfaces-v1.test.mjs",
-      "tests/portal-ai-model-choice.test.mjs",
+      "tests/brain-portal-evidence-status-truth-20261031.test.mjs",
       "tests/brain-security-entrepreneur-compass-v1.test.mjs"
     ]
   },
@@ -36,7 +33,9 @@
       "tests/brain-portal-ai-passport-model-binding-v1.test.mjs",
       "tests/portal-private-trust-surfaces-v1.test.mjs",
       "tests/portal-ai-model-choice.test.mjs",
-      "tests/brain-security-entrepreneur-compass-v1.test.mjs"
+      "tests/brain-security-entrepreneur-compass-v1.test.mjs",
+      "tests/brain-portal-evidence-status-truth-20261031.test.mjs",
+      "portal-v2/tests/compliance-engine.test.mjs"
     ],
     "production_readback": "NOT_YET_PROVEN"
   }

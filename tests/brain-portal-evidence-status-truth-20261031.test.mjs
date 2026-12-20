@@ -57,3 +57,9 @@ test('Live Command Center separates recorded activity from recent terminal evide
  }
  assert.equal(liveObservation(event,now,true).proven,false);
 });
+
+// Exercise both portal engines during the canonical learning replay.
+await import('../portal-v2/tests/powerhouse-live-control-center-v1.test.mjs');
+await import('../portal-v2/tests/compliance-engine.test.mjs');
+await import('./portal-private-trust-surfaces-v1.test.mjs');
+await import('./portal-ai-model-choice.test.mjs');
