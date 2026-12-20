@@ -10,6 +10,7 @@ export const HISTORICAL = Object.freeze([
   "tests/brain-commercial-applied-provider-lock-20261110.test.mjs",
   "tests/brain-cro-production-migration-lock-20261029.test.mjs",
   "tests/brain-linkedin-tags-lock-close-20261105.test.mjs",
+  "tests/brain-migration-parity-report-20261220.test.mjs",
   "tests/brain-original-native-871-source-lock-20261115.test.mjs",
   "tests/brain-original-native-872-source-lock-20261115.test.mjs",
   "tests/brain-original-native-873-company-os-source-lock-20261115.test.mjs",
