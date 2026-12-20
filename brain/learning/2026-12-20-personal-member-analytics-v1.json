@@ -1,0 +1,24 @@
+{
+  "fingerprint": "linkedin|personal-member-analytics|exact-lifetime-totals|20261220-v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "LINKEDIN_MEMBER_ANALYTICS_SCOPE_REQUIRED"
+  },
+  "root_cause": "Only reactions read and no verified member analytics grant.",
+  "prevention_rule": "Bind the original verified member, exact URN, lifetime metric and granted scope. Preserve partial observations. Never impute zero.",
+  "skill_targets": [
+    "personal-linkedin-life-only",
+    "powerhouse-social-recovery-cooperation"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-member-analytics-20261220.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-personal-member-analytics-20261220.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

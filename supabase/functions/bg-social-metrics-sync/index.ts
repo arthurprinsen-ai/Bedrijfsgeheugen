@@ -1,3 +1,4 @@
+import { memberTotals } from './member-analytics.mjs';
 import { verifiedEditorialRegistrySelection } from '../_shared/linkedin-editorial-registry-proof.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifiedCompanyPostBatch, companyCampaignCandidate, confirmedCompanyCampaign } from '../_shared/verified-company-publication-registry.mjs';
@@ -66,7 +67,7 @@ async function verifiedBoundAccount(db:any,apiKey:string,toolkit:'instagram'|'li
   const matched=active.filter((a:any)=>clean(a?.id||a?.connected_account_id)===id
     &&clean(a?.user_id)===userId&&!a?.is_disabled);
   if(matched.length!==1)throw new Error(toolkit.toUpperCase()+'_VERIFIED_ACCOUNT_NOT_ACTIVE');
-  return matched[0];
+  return toolkit==='linkedin'?{...matched[0],scopes:proof.granted_scopes,author:proof.personal_author_urn}:matched[0];
 }
 async function snapshot(db:any,tenantId:string,postId:string,platform:string,providerId:string,slotStart:string,metrics:any,quality:string){
   const now=new Date().toISOString();
@@ -532,24 +533,33 @@ async function instagram(db:any,apiKey:string,slotStart:string){
 async function linkedin(db:any,apiKey:string,slotStart:string){
   const chosen=await verifiedBoundAccount(db,apiKey,'linkedin');
   const {data:posts,error}=await db.from('social_posts')
-    .select('tenant_id,post_id,external_post_id,published_at')
+    .select('tenant_id,post_id,external_post_id,published_at,channel_kind')
     .eq('tenant_id','canonical').eq('platform','linkedin').ilike('post_id','linkedin-personal%')
     .not('published_at','is',null).order('published_at',{ascending:false}).limit(8);
   if(error)throw new Error('LINKEDIN_CANONICAL_POST_READ:'+error.message);
+  const analytics:Record<string,number>={};
   let observed=0;const failures:string[]=[];
   for(const post of posts||[]){
     const urn=clean(post.external_post_id);
     if(!/^urn:li:(share|ugcPost):\d+$/.test(urn))continue;
     try{
-      const result=await execute(apiKey,chosen,'LINKEDIN_LIST_REACTIONS',{entity:urn,count:100,start:0});
-      const total=numeric(result?.paging?.total);
-      if(total===null)throw new Error('LINKEDIN_REACTION_TOTAL_UNAVAILABLE');
-      await snapshot(db,post.tenant_id,post.post_id,'linkedin',urn,slotStart,
-        {reactions:total,metric_scope:'reactions_only',views_unavailable:true},'OBSERVED_PARTIAL_SCOPE');
+      const [reaction,extra]=await Promise.all([
+        execute(apiKey,chosen,'LINKEDIN_LIST_REACTIONS',{entity:urn,count:100,start:0}).catch(()=>null),
+        memberTotals(chosen,post,(body:any)=>request(apiKey,'/tools/execute/proxy',{method:'POST',body:JSON.stringify(body)}))
+      ]);
+      analytics[extra.state]=(analytics[extra.state]||0)+1;
+      const total=numeric(reaction?.paging?.total);
+      const metrics:any={...extra.metrics};
+      if(total!==null)metrics.reactions=total;
+      const keys=Object.keys(metrics).sort();
+      if(!keys.length)throw new Error('LINKEDIN_REACTION_TOTAL_UNAVAILABLE');
+      metrics.metric_scope=keys.length===1&&keys[0]==='reactions'?'reactions_only':keys.join('_');
+      metrics.views_unavailable=true;
+      await snapshot(db,post.tenant_id,post.post_id,'linkedin',urn,slotStart,metrics,'OBSERVED_PARTIAL_SCOPE');
       observed++;
     }catch(e){failures.push(clean((e as Error).message).slice(0,130));}
   }
-  return {status:observed>0?'PARTIAL_SCOPE_OBSERVED':'UNAVAILABLE',posts_examined:(posts||[]).length,snapshots:observed,unsupported:'post_impressions_and_company_analytics',failures:failures.slice(0,8)};
+  return {status:observed>0?'PARTIAL_SCOPE_OBSERVED':'UNAVAILABLE',posts_examined:(posts||[]).length,snapshots:observed,member_analytics:analytics,unsupported:'company_analytics',failures:failures.slice(0,8)};
 }
 Deno.serve(async(req:Request)=>{
   if(req.method!=='POST')return json({ok:false,error:'METHOD_NOT_ALLOWED'},405);
