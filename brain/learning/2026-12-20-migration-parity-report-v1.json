@@ -1,0 +1,30 @@
+{
+  "fingerprint": "engineering|migration-parity|repeatable-provider-git-lock-report|20261220-v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "migration_drift_found_only_when_prs_turn_red"
+  },
+  "root_cause": "Migration identities were checked per pull request only. A full comparison of provider, Git files and lock was never repeatable, so drift (applied without lock row, name mismatch) surfaced as red PRs on unrelated work. Candidate supabase-production-schema-out-of-band-drift-v1 had no repeatable comparison.",
+  "prevention_rule": "Run tools/delivery/migration-parity-report.mjs against a fresh provider readback before and after any migration work; an empty provider answer is never proof; provider identity wins; fix through the named existing owner, never by replaying SQL.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-delivery-self-optimization"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-parity-report-20261220.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A repeatable three-way parity report names migration drift before it turns other pull requests red",
+    "baseline": "2026-12-20 provider 931 versions, Git 931, lock 931, latest 20261219100000, 0 findings",
+    "metric": "Number of pull requests or main runs red because of migration lock or identity drift, per 14 days, plus number of drift findings the report names first",
+    "review_date": "2027-01-04",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "No drift today, so no effect is claimed. Fewer than 30 observations is no conclusion."
+  },
+  "evidence": {
+    "tests": ["tests/brain-migration-parity-report-20261220.test.mjs"],
+    "production_readback": "Provider read 2026-12-20 via SQL on supabase_migrations.schema_migrations: 931 rows, equal to Git and lock. Merge and deploy: NOT_YET_PROVEN"
+  }
+}
