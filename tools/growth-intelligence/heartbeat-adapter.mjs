@@ -1,3 +1,4 @@
+import {controlledOnly} from './cro-experiment-cycle.mjs';
 /**
  * Adapter contract for the EXISTING Powerhouse Brain/Heartbeat.
  * Feed only consent-aware, aggregated metrics; no credentials and no outbound actions.
@@ -31,12 +32,12 @@ export function heartbeatGrowthTick(input,{now=Date.now()}={}){
  const {accepted,quarantined}=ingestSignals(input.events??[],{now});
  const decisions=runGrowthDecisionCycle(accepted,{now});
  const experiments=(input.experiments??[]).map(e=>({
-  id:e.id,...(e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
+  id:e.id,...(controlledOnly(e)?evaluateExperiment(e):e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
     ? evaluateCroExperiment(e.croDesign,e.observed||{})
     : evaluateExperiment(e))
  }));
  const croLearningProposals=(input.experiments??[]).flatMap((e,i)=>
-   e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
+   !controlledOnly(e)&&e.croDesign?.contract===CRO_EXPERIMENT_CONTRACT
      ? [projectCroLearning(e.croDesign,experiments[i])]
      : []);
  const croDataGaps=(input.croMeasurementSnapshots??[]).map(diagnoseCroMeasurementGap);

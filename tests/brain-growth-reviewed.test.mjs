@@ -29,9 +29,9 @@ const ctx={tenantId:'tenant',experimentId:'exp',subjectId:'subject',deployId:'de
 function fixture(arm){
  const calls=[];
  return {calls,stillEligible:()=>true,visibleAdviceLink:()=>true,heroHasAnchors:()=>true,
- assignOnce:key=>{calls.push('assign');return {...key,arm,assignmentId:'assignment',persisted:true}},
+ readAssignment:key=>{calls.push('read');return {...key,arm,assignmentId:'assignment',persisted:true,readbackVerified:true}},
  ensureHeroAdvice:()=>calls.push('show'),removeHeroAdvice:()=>calls.push('remove'),
- visibleInViewport:()=>true,recordExposureOnce:e=>{calls.push('record');return {...e,exposureId:'receipt'}}};
+ visibleInViewport:()=>true,recordExposureOnce:e=>{calls.push('record');return {...e,exposureId:'receipt',persisted:true}}};
 }
 test('consent, authority, bot and rollback gates precede assignment',async()=>{
  for(const delta of [{consent:false},{human:false},{productionVerified:false},{adminActivated:false},{rollback:true},{activeExperimentCount:2}]){
@@ -41,13 +41,13 @@ test('consent, authority, bot and rollback gates precede assignment',async()=>{
 test('assignment before visible exposure, unchanged holdout',async()=>{
  for(const arm of ['holdout','treatment']){
  const s=fixture(arm);assert.equal((await observeAdvicePlacement(ctx,s)).exposureVerified,true);
- assert.deepEqual(s.calls,arm==='holdout'?['assign','record']:['assign','show','record']);
+ assert.deepEqual(s.calls,arm==='holdout'?['read','record']:['read','show','record']);
  }
 });
 test('hidden CTA and receipt failure remove treatment',async()=>{
  const s=fixture('treatment');s.visibleInViewport=()=>false;
  assert.equal((await observeAdvicePlacement(ctx,s)).exposureVerified,false);
- assert.deepEqual(s.calls,['assign','show','remove']);
+ assert.deepEqual(s.calls,['read','show','remove']);
  s.visibleInViewport=()=>true;s.recordExposureOnce=()=>{throw Error('timeout')};
  await assert.rejects(observeAdvicePlacement(ctx,s),/timeout/);assert.equal(s.calls.at(-1),'remove');
 });
