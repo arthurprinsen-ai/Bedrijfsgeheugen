@@ -566,6 +566,9 @@ Deno.serve(async (req) => {
   const channelScope = clean(request.channel);
   const allowedChannelScopes = new Set(['linkedin_personal','linkedin_company','instagram_company','blog']);
   if(channelScope && !allowedChannelScopes.has(channelScope)) return json({ok:false,error:'UNKNOWN_CHANNEL_SCOPE'},400);
+  const recoverPersonal = request.recoverPersonalSource === true;
+  if (recoverPersonal && (channelScope !== 'linkedin_personal' || runDate !== localDate()))
+    return json({ok:false,error:'INVALID_PERSONAL_RECOVERY_SCOPE'},400);
   let blogQualityReview:any=null;
   try{blogQualityReview=normalizeBlogQualityReview(request.qualityReview,runDate,channelScope);}catch{return json({ok:false,error:'BLOG_QUALITY_REVIEW_INVALID'},400);}
   let stage = 'materialize-source-backed-candidates';
@@ -576,6 +579,12 @@ Deno.serve(async (req) => {
   try {
     // The unscoped bootstrap alone owns materialization; scoped workers share
     // its persisted Brain decisions instead of racing on global state.
+    if(recoverPersonal){
+      const source=await db.rpc('powerhouse_materialize_source_backed_channel_candidates_v2',
+        {p_date:runDate,p_channel:'linkedin_personal'});
+      if(source.error || !source.data?.linkedin_personal_verified_external_source_recommendation_id)
+        return json({ok:false,error:'PERSONAL_RECOVERY_SOURCE_UNAVAILABLE'},409);
+    }
     if(!channelScope){
       const sourceBackedMaterialization=await db.rpc('powerhouse_materialize_source_backed_channel_candidates_v2',{p_date:runDate});
       if(sourceBackedMaterialization.error) throw new Error('SOURCE_BACKED_CHANNEL_MATERIALIZATION_FAILED:'+sourceBackedMaterialization.error.message);
@@ -707,7 +716,13 @@ Deno.serve(async (req) => {
     const existingByChannel = new Map(existing.map((r:any) => [r.channel,r]));
 
     stage = 'reconcile-decisions';
-    for (const channel of (channelScope ? [] : CHANNELS)) {
+    if (recoverPersonal && (!personalSource || !isVerifiedPersonalExternalSourcePerspective(personalSource.evidence)
+        || priorPersonal?.state!=='blocked' || priorPersonal?.decision!=='hold' || priorPersonal?.delivery_ref
+        || priorPersonal?.delivery_evidence?.capability_reason!=='PERSONAL_TRUTH_SOURCE_UNVERIFIED'
+        || priorPersonalObligation?.status!=='PLANNED' || priorPersonalObligation?.external_id
+        || consumedCapabilityChannels.has('linkedin_personal')))
+      return json({ok:false,error:'PERSONAL_HOLD_CHANGED'},409);
+    for (const channel of (recoverPersonal ? ['linkedin_personal'] : channelScope ? [] : CHANNELS)) {
       const previous:any = existingByChannel.get(channel);
       const currentObligation=obligations.find((item:any)=>clean(item.channel)===(channel==='instagram_company'?'instagram':channel))||null;
       // Only an exact pre-provider 422 can reopen this original company claim.
@@ -718,7 +733,10 @@ Deno.serve(async (req) => {
           recommendations:recs.filter((r:any)=>recommendationEligible(r,'linkedin_company')),
           consumedCapability:consumedCapabilityChannels.has(channel),now:new Date().toISOString()})
         :null;
-      if (!companyRegeneration?.eligible && shouldPreserveExisting(previous,channel,personalSource,consumedCapabilityChannels,currentObligation)) continue;
+      if (!companyRegeneration?.eligible && shouldPreserveExisting(previous,channel,personalSource,consumedCapabilityChannels,currentObligation)) {
+        if(recoverPersonal)return json({ok:false,error:'PERSONAL_PRESERVE_EXISTING'},409);
+        continue;
+      }
       const recoverableDuplicate=Boolean(companyRegeneration?.eligible)||recoverableUniquenessDenial(previous)
         || recoverableObligationUniquenessDenial(previous,currentObligation,consumedCapabilityChannels.has(channel));
       const priorRejected=Array.isArray(previous?.delivery_evidence?.rejected_recommendation_ids)
@@ -758,9 +776,20 @@ Deno.serve(async (req) => {
           selected_alternative_recommendation_id:companyRegeneration.selectedAlternativeRecommendationId,
           editor_reapproval_required:true,provider_publication_proven:false
         }:null };
-      const {error} = await db.from('powerhouse_channel_decisions').upsert({ run_date:runDate,channel,decision:decision.decision,state:decision.state,priority:decision.priority,
+      const decisionRow={ run_date:runDate,channel,decision:decision.decision,state:decision.state,priority:decision.priority,
         confidence:decision.confidence,topic_key:decision.topic_key,rationale:decision.rationale,scheduled_for:amsterdamScheduledFor(runDate,Number(hour)),delivery_ref:stale?null:previous?.delivery_ref||null,
-        delivery_evidence:evidence,source_recommendation_ids:recs.map((r:any)=>r.recommendation_id),updated_at:new Date().toISOString() });
+        delivery_evidence:evidence,source_recommendation_ids:recoverPersonal?[personalSource.recommendation_id]:recs.map((r:any)=>r.recommendation_id),updated_at:new Date().toISOString() };
+      if(recoverPersonal){
+        if(channel!=='linkedin_personal'||decisionRow.decision!=='publish'||decisionRow.state!=='decided')
+          return json({ok:false,error:'PERSONAL_RECOVERY_NOT_READY'},409);
+        const claim=await db.from('powerhouse_channel_decisions').update(decisionRow)
+          .eq('run_date',runDate).eq('channel','linkedin_personal').eq('state','blocked')
+          .eq('decision','hold').eq('delivery_ref',null)
+          .eq('delivery_evidence',JSON.stringify(previous.delivery_evidence)).select('channel');
+        if(claim.error||claim.data?.length!==1)return json({ok:false,error:'PERSONAL_RECOVERY_CONFLICT'},409);
+        return json({ok:true,runDate,personal_source_ready:true,generated:false,reason:'PERSONAL_PLANNING_COMPLETE'});
+      }
+      const {error} = await db.from('powerhouse_channel_decisions').upsert(decisionRow);
       if (error) throw new Error(`DECISION_WRITE:${channel}`);
     }
 
