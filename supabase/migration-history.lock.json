@@ -3724,8 +3724,12 @@
     {
       "name": "personal_source_cross_channel_unique_v2",
       "version": "20261219100000"
+    },
+    {
+      "version": "20261220101500",
+      "name": "personal_sunday_external"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-07T16:51:22.516521Z"
+  "captured_at": "2026-12-20T09:42:11.500679Z"
 }

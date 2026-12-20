@@ -72,3 +72,12 @@ test('migration is in the lock after production readback',()=>{
   const lock=JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json',import.meta.url),'utf8'));
   assert.ok(JSON.stringify(lock).includes('"20261216150000"'));
 });
+
+test('Sunday external source migration has one matching production record and SQL source',()=>{
+  const lock=JSON.parse(fs.readFileSync(new URL('../supabase/migration-history.lock.json',import.meta.url),'utf8'));
+  const version='20261220101500', name='personal_sunday_external';
+  assert.deepEqual(lock.applied.filter(row=>row.version===version),[{version,name}]);
+  const source=fs.readFileSync(new URL('../supabase/migrations/'+version+'_'+name+'.sql',import.meta.url),'utf8');
+  assert.match(source,/powerhouse_materialize_source_backed_channel_candidates_v2/);
+  assert.match(source,/p_date >= DATE ''2026-12-20''/);
+});
