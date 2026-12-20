@@ -24,7 +24,7 @@ export function observerScope(p,scope,keys=[]){
     positive(p.reviewerId)&&p.reviewerId!==236997948&&positive(p.writerUserId)&&p.reviewerId!==p.writerUserId&&
     ![5916428,15368,p.writerAppId].includes(p.appId)&&
     typeof p.slug==='string'&&/^[a-z0-9-]+$/.test(p.slug));
-  return Object.freeze({reviewMode,...(reviewKeyDigest?{reviewKeyDigest}:{}),observerAppId:p.appId,observerSlug:p.slug,observerInstallation:p.installationId,
+  return Object.freeze({reviewMode,...(p.botId?{observerBotId:p.botId}:{}),...(reviewKeyDigest?{reviewKeyDigest}:{}),observerAppId:p.appId,observerSlug:p.slug,observerInstallation:p.installationId,
     writerAppId:p.writerAppId,writerUserId:p.writerUserId,reviewerId:p.reviewerId});
 }
 const narrow=p=>p&&Object.keys(p).length===4&&
@@ -41,12 +41,17 @@ export async function verifyObserver(e,host,reviewKey){
   const read=path=>host.installationGet(i.id,path);
   const repos=await read('/installation/repositories');
   need(repos.total_count===1&&repos.repositories.length===1&&same(repos.repositories[0]));
+  if(e.observerBotId){
+    const login=e.observerSlug+'[bot]';
+    const bot=await read('/users/'+encodeURIComponent(login));
+    need(bot.type==='Bot'&&bot.login===login&&bot.id===e.observerBotId&&bot.id!==e.writerUserId);
+  }
   const path=root+'/pulls/'+e.prNumber;
   async function current(){
     const pr=await read(path);
     need(pr.number===e.prNumber&&pr.state==='open'&&pr.draft===false&&same(pr.head.repo)&&same(pr.base.repo)&&
       pr.head.sha===e.head&&pr.head.ref===e.branch&&pr.base.ref==='main'&&pr.base.sha===e.main&&
-      positive(pr.user.id)&&pr.user.id!==e.reviewerId&&
+      positive(pr.user.id)&&pr.user.id!==e.reviewerId&&pr.user.id!==e.observerBotId&&
       (await read(root+'/git/ref/heads/main')).object.sha===e.main);
   }
   await current();
@@ -57,8 +62,11 @@ export async function verifyObserver(e,host,reviewKey){
     need(!last&&reviewKey?.type==='public'&&reviewKey.asymmetricKeyType==='ed25519'&&
       createHash('sha256').update(reviewKey.export({type:'spki',format:'der'})).digest('hex')===e.reviewKeyDigest);
     const login=e.observerSlug+'[bot]';
-    const bot=await read('/users/'+encodeURIComponent(login));
-    need(bot.type==='Bot'&&bot.login===login&&bot.id===e.reviewerId&&![e.owner,e.holder].includes(login));
+    if(!e.observerBotId){
+      const bot=await read('/users/'+encodeURIComponent(login));
+      need(bot.type==='Bot'&&bot.login===login&&bot.id===e.reviewerId);
+    }else need(e.observerBotId===e.reviewerId);
+    need(![e.owner,e.holder].includes(login));
     // Detached assessment only. This read-only App cannot submit a GitHub approval.
     const expected={...e,repository:repo,purpose:'reviewed-v2-app-assessment',challenge:randomUUID()};
     const {bytes,signature}=await host.readAssessment({...expected});

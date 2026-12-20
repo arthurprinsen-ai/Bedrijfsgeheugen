@@ -67,7 +67,11 @@ export function prepareReviewedUnion({cwd,manifest,manifestBytes,preflight,decla
   const actual=tree(cwd,sha);
   if(changed(actual,result).length)throw Error('UNION_TREE_READBACK_MISMATCH');
   // Two exact ordered parents are verified after object creation; no ref is moved.
-  const commit=git(cwd,['commit-tree',sha,'-p',head,'-p',main,'-m','Reviewed writer union candidate (not published)']).toString().trim();
+  // A fresh hosted runner has no configured Git author. Only identify the
+  // existing Actions writer, never the independent reviewer or a human.
+  const identity=process.env.GITHUB_JOB==='authorized-patch-handoff'
+    ?['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com']:[];
+  const commit=git(cwd,[...identity,'commit-tree',sha,'-p',head,'-p',main,'-m','Reviewed writer union candidate (not published)']).toString().trim();
   const parents=git(cwd,['show','-s','--format=%P',commit]).toString().trim().split(' ');
   if(!eqPaths(parents,[head,main])||git(cwd,['show','-s','--format=%T',commit]).toString().trim()!==sha)throw Error('UNION_COMMIT_READBACK_MISMATCH');
   return Object.freeze({state:'PREPARED_NOT_PUBLISHED',head,main,commit,tree:sha,scope:Object.freeze(delta),manifestSha256:preflight.manifestSha256,writeAuthorized:false});

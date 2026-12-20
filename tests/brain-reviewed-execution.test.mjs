@@ -124,3 +124,16 @@ test('externally scoped read-only App assessment cannot substitute for protected
  await assert.rejects(run({},[{state:'CHANGES_REQUESTED'}]));
  await assert.rejects(run({},[],privateKey));
 });
+
+import {verifyEnvelope} from '../tools/delivery/reviewed-supervisor.mjs';
+test('independent host must sign exact challenge, method, installation, SHA and purpose within one minute',()=>{
+ const scope={purpose:'reviewed-v2-github-read',repository,main:expected.main,head:expected.head,
+   method:'GET',path:'/app',challenge:'offline-challenge',installationId:195345752};
+ const receipt=signed({...scope,issued:100,expires:200,status:200});
+ assert.equal(verifyEnvelope(receipt,publicKey,scope,150).status,200);
+ for(const changed of [{method:'POST'},{challenge:'old'},{path:'/different'},{head:expected.main},
+   {purpose:'reviewed-v2-policy'},{installationId:1}])
+   assert.throws(()=>verifyEnvelope(receipt,publicKey,{...scope,...changed},150));
+ for(const now of [99,200])assert.throws(()=>verifyEnvelope(receipt,publicKey,scope,now));
+ assert.throws(()=>verifyEnvelope({...receipt,bytes:receipt.bytes+' '},publicKey,scope,150));
+});

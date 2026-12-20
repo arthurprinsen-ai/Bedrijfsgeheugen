@@ -9,8 +9,7 @@ export function authorizedPgQuery(sql, params) {
   if (!process.env.DATABASE_URL || !statements.has(sql) || !Array.isArray(params)) throw Error('UNAUTHORIZED_SQL');
   return executeBoundQuery(bindWriterSql(sql,params));
 }
-// Deliberately not invoked by the production entrypoint. Existing protected
-// review consumer must first obtain independent native provider authority.
+// V2 only, after independently verified policy, admission and native provider proof.
 export function authorizedReviewedPgQuery(sql,params) {
   if (!process.env.DATABASE_URL) throw Error('UNAUTHORIZED_SQL');
   return executeBoundQuery(bindWriterSql(sql,params,{reviewedConsumer:true}));

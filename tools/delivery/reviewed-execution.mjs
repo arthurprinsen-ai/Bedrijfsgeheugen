@@ -29,11 +29,13 @@ export function checkAdmission({bytes,signature,key,expected,now=Date.now()}){
 }
 
 export async function executeReviewedV2({cwd,manifestBytes,policyBytes,holder,githubToken,
- authorizedPgQuery,readProviderReceipt,observerHost,policy,admission}){
+ authorizedPgQuery,readProviderReceipt,observerHost,policy,admission,guard}){
  const m=JSON.parse(manifestBytes);
  requireProof(policy?.owner&&policy.obligation===m.obligation&&policy.manifestSha256===hash(manifestBytes)&&
    Array.isArray(policy.paths)&&policy.paths.length>0&&Array.isArray(m.candidatePaths)&&
    JSON.stringify([...policy.paths].sort())===JSON.stringify([...m.candidatePaths].sort()),'PROTECTED_POLICY_REQUIRED');
+ requireProof(typeof guard==='function','PROTECTED_POLICY_REQUIRED');
+ guard();
  const env=process.env;
  requireProof(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY===repository&&
    env.GITHUB_REF==='refs/heads/main'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&
@@ -65,6 +67,7 @@ export async function executeReviewedV2({cwd,manifestBytes,policyBytes,holder,gi
      r.approvalsVerified===true&&r.admissionDigest===digest&&r.mutationAuthority===true&&
      Object.entries(expected).every(([k,v])=>r[k]===v),'PROVIDER_ADMISSION_UNPROVEN');
    checkAdmission(signed);
+   guard();
  };
  const transport=createNativeReviewedTransport({cwd,github,githubToken});
  let generation,revision;
@@ -90,6 +93,7 @@ export async function executeReviewedV2({cwd,manifestBytes,policyBytes,holder,gi
          .then(r=>requireProof(r.state==='EXCLUSIVE_PREWRITE_PENDING'&&r.intentDigest===request.intentDigest&&
            r.mutationAuthority===true&&r.providerEnforced===true&&r.appId===5916428&&
            r.activeGrantCount===0&&r.nativeBypassDenied===true,'PENDING_CHANGED'));
+       guard();
        return transport.pushExact(request);
      };
      return publishReviewedUnion({...args,transport:{...transport,pushExact}});
