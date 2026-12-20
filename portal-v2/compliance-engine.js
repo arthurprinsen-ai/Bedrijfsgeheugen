@@ -61,9 +61,11 @@ function geldigeDatum(value) {
 }
 
 function bewijsIsGeldig(item, nu) {
-  if (!item || item.verified === false) return false;
-  const geldigTot = geldigeDatum(item.validUntil ?? item.geldigTot);
-  if (geldigTot && geldigTot < nu) return false;
+  if (!item || item.verified !== true) return false;
+  const einde = item.validUntil ?? item.geldigTot;
+  const begin = item.validFrom ?? item.geldigVanaf;
+  if (einde != null && (!geldigeDatum(einde) || geldigeDatum(einde) <= nu)) return false;
+  if (begin != null && (!geldigeDatum(begin) || geldigeDatum(begin) > nu)) return false;
   return true;
 }
 
