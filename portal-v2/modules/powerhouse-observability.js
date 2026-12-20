@@ -1,5 +1,6 @@
 import { mapRuntimeProjection } from '../runtime-evidence.js';
 import { classifyPowerhouseTone as tone } from './powerhouse-status-tone.mjs';
+import { liveObservation } from './powerhouse-status-tone.mjs';
 import { deriveReleaseStatus } from '../../tools/netlify/release-status.mjs';
 import { ensureIdentityWidget } from '../portal-state.js';
 import { agentIntelligenceMarkup } from './agent-intelligence-analytics.js';
@@ -222,20 +223,20 @@ function liveView(events,observability,refreshError=''){
     ['Agents / workflows',/agent|worker|workflow|automation|autonom|orchestrat/i]
   ];
   const latest=events.slice().sort((a,b)=>timeMs(b.occurredAt)-timeMs(a.occurredAt));
-  const proof=event=>/verified|proven|delivered|confirmed|fulfilled/i.test(String(event?.status||''))&&timeMs(event?.occurredAt)&&now-timeMs(event.occurredAt)<=7200000;
+  const time=observability.updatedAt||latest[0]?.occurredAt;
+  const outdated=!liveObservation({occurredAt:time},now).fresh;
+  const readEvent=e=>liveObservation(e,now,Boolean(refreshError)||outdated);
   const blocks=groups.map(([label,re])=>{
     const list=latest.filter(e=>re.test([e.source,e.layer,e.title,e.rawType,e.detail].join(' ')));
-    const last=list[0],fresh=last&&timeMs(last.occurredAt)&&now-timeMs(last.occurredAt)<=7200000;
-    const lastTone=!last?'neutral':!fresh?'warn':tone(last.status,last.severity);
-    const desc=!last?'Geen onafhankelijke observatie in deze projectie':!fresh?'Waarneming ouder dan twee uur':proof(last)?'Recent terminal bewijs geregistreerd':'Recente activiteit; terminal resultaat niet bewezen';
+    const last=list[0],{fresh,proven,tone:lastTone}=readEvent(last);
+    const desc=!last?'Geen waarneming beschikbaar':refreshError?'Vernieuwen mislukt. Je ziet de vorige meting.':!fresh?'Geen geldige waarneming uit de afgelopen twee uur':proven?'De bron meldt een bevestigd resultaat':'Activiteit geregistreerd. De uitvoering is nog niet bevestigd.';
     return `<article class="poc-panel"><div class="poc-panelhead"><h4>${esc(label)}</h4><span class="poc-badge ${lastTone}">${esc(!last?'Onbekend':!fresh?'Niet actueel':last.status||'Waargenomen')}</span></div><p class="poc-note">${esc(desc)}</p><p><b>${esc(last?.title||'Geen event')}</b></p><small>${esc(fmtTime(last?.occurredAt))} · ${esc(last?.source||'—')}</small></article>`;
   }).join('');
   const blockers=latest.filter(e=>isError(e)||tone(e.status,e.severity)==='warn').slice(0,15);
   const recent=latest.filter(e=>isDelivery(e)||/email|linkedin|instagram|social|lead|commercial|heartbeat|agent/i.test([e.layer,e.source,e.title].join(' '))).slice(0,40);
-  const eventLine=e=>`<article class="poc-error"><div>${statusBadge(e)}<b>${esc(e.title||e.rawType||'Activiteit')}</b></div><p>${esc(e.detail||e.subjectId||'Geen nadere oorzaak of actie vastgelegd.')}</p><small>${esc(fmtTime(e.occurredAt))} · ${esc(e.actor||'Onbekend')} · ${esc(e.source||'Onbekend')}${e.referenceUrl?` · <a href="${esc(e.referenceUrl)}" target="_blank" rel="noopener noreferrer">Open bronbewijs ↗</a>`:''}</small></article>`;
-  const time=observability.updatedAt||latest[0]?.occurredAt;
-  const outdated=!timeMs(time)||now-timeMs(time)>7200000;
-  return `${oneLoopAssuranceView(observability.oneLoopAssurance)}<section class="poc-panel"><div class="poc-panelhead"><h4>POWERHOUSE ∞ · Live Command Center</h4><span class="poc-badge ${refreshError||outdated?'bad':'good'}">${refreshError?'Vernieuwen mislukt':outdated?'Geen actueel bewijs':'Recente waarnemingen'}</span></div><p class="poc-note">Dit overzicht toont waargenomen feiten uit de beveiligde Brain-projectie, geen fictieve percentages of gesimuleerde activiteit. Provider- en productiestatus zijn pas geverifieerd als daarvoor een recent terminal bewijsrecord bestaat. Laatste observatie: ${esc(fmtTime(time))}.</p></section>
+  const eventLine=e=>`<article class="poc-error"><div><span class="poc-badge ${readEvent(e).tone}">${esc(e.status||e.severity||'onbekend')}</span><b>${esc(e.title||e.rawType||'Activiteit')}</b></div><p>${esc(e.detail||e.subjectId||'Geen nadere oorzaak of actie vastgelegd.')}</p><small>${esc(fmtTime(e.occurredAt))} · ${esc(e.actor||'Onbekend')} · ${esc(e.source||'Onbekend')}${e.referenceUrl?` · <a href="${esc(e.referenceUrl)}" target="_blank" rel="noopener noreferrer">Open bronbewijs ↗</a>`:''}</small></article>`;
+
+  return `${oneLoopAssuranceView(observability.oneLoopAssurance)}<section class="poc-panel"><div class="poc-panelhead"><h4>POWERHOUSE ∞ · Live Command Center</h4><span class="poc-badge ${refreshError||outdated?'bad':'good'}">${refreshError?'Vernieuwen mislukt':outdated?'Geen actueel bewijs':'Recente waarnemingen'}</span></div><p class="poc-note">De kaarten tonen de laatste melding per onderdeel. Controleer bij een bevestigde stap ook het bronbewijs. Een geslaagde bouw bewijst bijvoorbeeld nog geen publicatie. Laatste observatie: ${esc(fmtTime(time))}.</p></section>
   <div class="poc-grid3">${blocks}</div>
   <div class="poc-grid2"><section class="poc-panel"><h4>Blokkades en herstel</h4>${blockers.length?blockers.map(eventLine).join(''):empty('Geen blokkades geregistreerd in deze selectie; dit bewijst niet dat alle externe systemen probleemloos draaien.')}</section>
   <section class="poc-panel"><h4>Actuele werkstroom en bewijslinks</h4>${recent.length?recent.map(eventLine).join(''):empty('Geen actuele uitvoering in de canonieke projectie. Er worden geen werkzaamheden gesuggereerd.')}</section></div>`;

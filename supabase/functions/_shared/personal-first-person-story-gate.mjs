@@ -12,11 +12,12 @@ const userFactOrigin=/\b(?:current-chat:user-fact|chat-history:user-fact|user-su
 const unwantedStoryFamily=/(?:legacy-approved:2026-09-13:printer-vs-haast|verified-chat-bat-2026-09-27|manual-linkedin-personal-2026-09-24-car|rotating-personal-source:2026-09-29|unused-personal-source:2026-10-02)/iu;
 const clean=value=>String(value??'').trim();
 
-export function isPersonalPublicationDay(runDate){
+export function isPersonalPublicationDay(runDate,verifiedExternal=false){
  const date=clean(runDate);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
  const d=new Date(date+'T12:00:00Z');
- return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===date&&d.getUTCDay()!==0;
+ return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===date&&
+   (d.getUTCDay()!==0 || (verifiedExternal===true && date>='2026-12-20'));
 }
 /**
  * Directly user-owned perspective: never infer lived client experience or
@@ -82,7 +83,7 @@ export function personalFirstPersonSourceViolations(evidence={},runDate){
  const builder=e.ai_native_builder_story_verified===true;
  const perspective=isVerifiedPersonalFounderPerspective(e);
  const external=!builder&&!perspective&&isVerifiedPersonalExternalSourcePerspective(e);
- if(!isPersonalPublicationDay(runDate))fail('PERSONAL_SUNDAY_OR_INVALID_DATE');
+ if(!isPersonalPublicationDay(runDate,external))fail('PERSONAL_SUNDAY_OR_INVALID_DATE');
  if(builder) {
    // First-person technology leadership is permitted ONLY for an independently
    // verified Arthur build event, never a synthetic case, company ad or news.
