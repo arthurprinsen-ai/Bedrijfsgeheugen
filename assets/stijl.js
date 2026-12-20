@@ -53,6 +53,7 @@
   function choose(state){
     try{localStorage.setItem(KEY,state);localStorage.setItem(KEY+'_ts',new Date().toISOString());}catch(e){}
     applyConsent(state);
+    if(state!=='granted'&&typeof window.dispatchEvent==='function'&&typeof window.Event==='function')window.dispatchEvent(new window.Event('bg-pricing-withdraw'));
     hide();
   }
   window.bgOpenCookies=function(){show();};

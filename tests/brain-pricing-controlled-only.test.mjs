@@ -310,3 +310,109 @@ test('only mature, reconciled, balanced outcomes with verified ACK and later use
  rows[0].outcomes[0].providerConfirmed=false;
  assert.equal((await run()).status,'INSUFFICIENT_EVIDENCE');
 });
+
+import {stripTypeScriptTypes} from 'node:module';
+import {isScannerClickBurst} from '../supabase/functions/_shared/scanner-click-burst.mjs';
+import {connectPricing} from '../assets/pricing-advice.mjs';
+import {pricingIngress,runPricingCycle} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
+test('disabled or unconsented runtime makes no calls, public operations cannot submit outcomes or ACK',async()=>{
+ const {w}=fixture();
+ w.fetch=()=>assert.fail();
+ await connectPricing(w,'',{});
+ w.navigator.globalPrivacyControl=true;
+ await connectPricing(w,'deploy',{page:crypto.randomUUID(),session:crypto.randomUUID()});
+ for(const action of ['consume','ack','cohort','booking','context'])
+   await assert.rejects(pricingIngress({},'policy',{action}));
+});
+
+// Invoke with a fresh isolated PostgreSQL-compatible PGlite instance, like replayControlledGuard.
+export async function replayPricingRuntime(pg){
+ const query=async(q,args=[])=>(await pg.query(q,args)).rows;
+ const original=read('supabase/migrations/20260915165700_powerhouse_market_truth_learning_v1.sql');
+ await pg.exec(`
+ CREATE SCHEMA intern; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+ CREATE TABLE public.powerhouse_sales_actions(action_id uuid primary key);
+ CREATE TABLE public.social_experiments(experiment_id text,tenant_id text,pagina text,voorgesteld_door text,comparison_scope jsonb,status text,onderdeel text);
+ CREATE TABLE public.bg_interacties(event_uid text,sessie text,pad text,gebied text,gebeurtenis text,toestemming boolean,is_robot boolean,ontvangen_op timestamptz);
+ CREATE TABLE public.growth_outcomes(outcome_id text,attribution_root_key text,stage text,source text,canonical text,occurred_at timestamptz);
+ CREATE TABLE public.bg_uitkomst_bronnen_gezien(outcome_id text,bron text,bron_id text);
+ INSERT INTO public.social_experiments VALUES('exp','bedrijfsgeheugen','/prijzen','bg-experimentcyclus','{"evaluation":"controlled_only"}','PLANNED','site');
+ `+original.slice(0,original.indexOf('create index'))+
+ original.slice(original.indexOf('create or replace function public.powerhouse_assign_experiment_v1'),original.indexOf('create or replace function public.powerhouse_link_experiment_action_v1')));
+ await pg.exec(read('supabase/migrations/20261220120000_controlled_pricing_runtime.sql'));
+ const db={rpc:async(name,p)=>{
+   assert.equal(name,'bg_pricing_runtime_v1');
+   const [r]=await query('select public.bg_pricing_runtime_v1($1,$2,$3) as data',[p.p_policy,p.p_action,p.p_input]);
+   return r;
+ }};
+ let handler;
+ const env={BG_PRICING_POLICY:'policy'};
+ const edge=stripTypeScriptTypes(read('supabase/functions/bg-interactie/index.ts')).replace(/^import .*?;\s*$/gm,'');
+ new Function('Deno','createClient','isScannerClickBurst','pricingIngress',edge)(
+   {env:{get:k=>env[k]},serve:f=>{handler=f}},()=>db,isScannerClickBurst,pricingIngress);
+ const post=(url,opts,origin='https://www.bedrijfsgeheugen.nl')=>handler(new Request(url,{...opts,
+   headers:{origin,'user-agent':'Mozilla/5.0','content-type':'text/plain'}}));
+ const opts={method:'POST',body:JSON.stringify({pricing:'controlled-v1',action:'open'})};
+ assert.equal((await post('https://example.invalid',opts)).status,403);
+ env.BG_PRICING_RUNTIME='enabled';
+ assert.equal((await post('https://example.invalid',opts,'https://evil.invalid')).status,403);
+ const start=Date.now()-60000;
+ const spec={evaluation:'controlled_only',minimumPerArm:50,requiredPerArm:50,preregistered:true,
+   primaryMetric:'advice_click_per_assigned',allocationTreatment:.5,enrollmentStart:start,enrollmentEnd:start+3600000,horizonMs:day};
+ const first={session:crypto.randomUUID(),page:crypto.randomUUID(),deploy:'deploy',consent:true,action:'open'};
+ const ingress=body=>pricingIngress(db,'policy',body);
+ await assert.rejects(ingress(first));
+ await query("insert into intern.pricing_authority values('policy','exp','deploy',$1,'approval','production',now()-interval '1 hour',now()+interval '10 days')",[spec]);
+ await assert.rejects(ingress(first));
+ let n=0;
+ for(let i=0;i<100;i++){
+   const input=i?{...first,session:crypto.randomUUID(),page:crypto.randomUUID()}:first;
+   const arm=i%2?'treatment':'holdout';
+   let subject;
+   do{subject='sub-'+n++}while(await fixedArm('exp',subject)!==arm);
+   await query("insert into intern.pricing_consent values('policy',$1,$2,$3,now()-interval '1 minute',now()+interval '9 days')",[subject,'consent-'+i,input.session]);
+   await query("insert into public.bg_interacties values($1,$2,'/prijzen','site','pagina',true,false,now())",[input.page,input.session]);
+   if(i<2){
+     const f=fixture(arm);
+     f.w.fetch=post;
+     const h=await connectPricing(f.w,'deploy',input);
+     await f.run();assert.equal(h?.exposureVerified,true);h.stop();
+   }
+   const a=await ingress(input);
+   assert.equal(a.arm,arm);
+   if(i<2){
+     const event={...input,assignmentId:a.assignmentId,action:'exposure'};
+     const e=await ingress(event);
+     assert.equal((await ingress(event)).exposureId,e.exposureId);
+     await assert.rejects(ingress({...event,action:'adviceClicks',exposureId:crypto.randomUUID()}));
+     const click={...event,action:'adviceClicks',exposureId:e.exposureId};
+     assert.equal((await ingress(click)).receiptId,(await ingress(click)).receiptId);
+     await query("insert into public.growth_outcomes values($1,$2,'appointment','calendly','https://www.bedrijfsgeheugen.nl/prijzen',now())",['outcome-'+i,input.session]);
+     await query("insert into public.bg_uitkomst_bronnen_gezien values($1,'calendly',$2)",['outcome-'+i,'provider-'+i]);
+   }
+ }
+ await assert.rejects(runPricingCycle(db,'policy'));
+ // Advance isolated history two days while preserving all relative windows.
+ await query("update intern.pricing_authority set plan=$1,approved_at=approved_at-interval '2 days',complete_through=now()",
+   [{...spec,enrollmentStart:start-2*day,enrollmentEnd:spec.enrollmentEnd-2*day}]);
+ await pg.exec(`update intern.pricing_consent set verified_at=verified_at-interval '2 days';
+ update public.powerhouse_experiment_assignments set assigned_at=assigned_at-interval '2 days',
+ measurement_horizon_end=measurement_horizon_end-interval '2 days',
+ eligibility_snapshot=jsonb_set(eligibility_snapshot,'{started}',to_jsonb((eligibility_snapshot->>'started')::bigint-172800000));
+ update intern.pricing_observation set observed_at=observed_at-interval '2 days';
+ update public.growth_outcomes set occurred_at=occurred_at-interval '2 days';`);
+ await assert.rejects(runPricingCycle(db,'policy'));
+ await pg.exec('update intern.pricing_observation set verified_ref=receipt::text');
+ const review=await runPricingCycle(db,'policy');
+ assert.equal(review.status,'DESCRIPTIVE_REVIEW_ONLY');
+ assert.equal(review.arms.holdout.bookings,1);
+ assert.equal(review.arms.treatment.adviceClicks,1);
+ assert.equal((await runPricingCycle(db,'policy')).reuseVerified,false);
+ await pg.exec("update intern.pricing_consumption set acknowledged_at=now()-interval '1 day'");
+ assert.equal((await runPricingCycle(db,'policy')).reuseVerified,true);
+ await ingress({...first,action:'withdraw',consent:false});
+ await assert.rejects(ingress(first));
+ await assert.rejects(runPricingCycle(db,'policy'));
+ await pg.exec('update intern.pricing_authority set revoked_at=now()');
+ await assert.rejects(ingress(first));
+}

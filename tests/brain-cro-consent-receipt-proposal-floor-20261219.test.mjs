@@ -1,4 +1,4 @@
-import {controlledAgent} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
+import {runPricingCycle} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -58,7 +58,7 @@ async function runWorker({receipt=proof(4,[],Date.now()),proposal=validProposal,
  },from:()=>{calls.push(['GOVERNANCE']);const chain={select:()=>chain,eq:()=>chain,maybeSingle:async()=>({data:{model_id:'stub',lifecycle_status:'ACTIVE',approved:true,provider:'OpenAI'}})};return chain;}};
  const fakeFetch=async(_url,req)=>{calls.push(['OFFLINE_PROVIDER_STUB']);providerContext=JSON.parse(JSON.parse(req.body).messages[1].content);return new Response(JSON.stringify({choices:[{message:{tool_calls:[{type:'function',function:{name:'voorstel',arguments:JSON.stringify(proposal)}}]}}]}));};
  const Deno={env:{get:()=> 'OFFLINE_STUB'},serve:f=>{handler=f;}};
- new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor','controlledAgent',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor,controlledAgent);
+ new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor','runPricingCycle',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor,runPricingCycle);
  const response=await handler(new Request('https://example.invalid/mock',{method:'POST'}));return {status:response.status,body:await response.json(),calls,providerContext};
 }
 test('actual scheduled handler stops before model secret/provider for inadequate consented volume',async()=>{

@@ -32,7 +32,12 @@ function inView(w,node){
   return x>=0&&y>=0&&x<w.innerWidth&&y<w.innerHeight&&node.contains(w.document.elementFromPoint(x,y));
 }
 function isAdvice(a){
-  return a?.getAttribute('href')===adviceTarget&&a.dataset.bgConversion==='adviesgesprek';
+  if(a?.dataset.bgConversion!=='adviesgesprek')return false;
+  const href=a.getAttribute('href');
+  if(href===adviceTarget)return true;
+  if(!href?.startsWith(adviceTarget+'?'))return false;
+  const params=new URL(href).searchParams;
+  return params.get('utm_term')==='/prijzen'&&[...params.keys()].every(k=>/^utm_(source|medium|content|term|campaign)$/.test(k));
 }
 function pricingDom(w){
   const root=w.document.querySelector('main [data-bg-commercial-pricing-v1]');
@@ -159,5 +164,57 @@ export async function mountPricingAdvice(w,owner){
   }catch{return denied('READBACK_UNAVAILABLE')}
 }
 
-// Intentionally no visitor-facing authority. The released entrypoint stays off.
-if(typeof window!=='undefined')void mountPricingAdvice(window,null);
+const endpoint='https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/bg-interactie';
+export async function connectPricing(w,deploy,{session,page}={}){
+  if(!id(deploy)||!pricingConsent(w)||!pricingDom(w)||!id(session)||!id(page))return;
+  let ctx,withdrawn=false;
+  async function send(action,event={},signal){
+    if(action!=='withdraw'&&(withdrawn||!pricingConsent(w)))throw Error('CONSENT_REQUIRED');
+    const res=await w.fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+      signal,keepalive:action==='withdraw'||action==='adviceClicks',
+      headers:{'content-type':'text/plain'},body:JSON.stringify({pricing:'controlled-v1',action,
+        session,page,deploy,consent:action!=='withdraw',assignmentId:event.assignmentId,exposureId:event.exposureId})});
+    if(!res.ok)throw Error('UNVERIFIED');
+    return res.json();
+  }
+  function withdraw(){
+    if(withdrawn)return;
+    withdrawn=true;ctx=null;
+    void send('withdraw').catch(()=>{});
+  }
+  w.addEventListener('bg-pricing-withdraw',withdraw,{once:true});
+  w.addEventListener('storage',()=>{if(!pricingConsent(w))withdraw()});
+  try{
+    ctx=await send('open');
+    if(withdrawn||!pricingConsent(w)||ctx.deployId!==deploy)return;
+    const owner={
+      current:()=>withdrawn?null:ctx,
+      subscribe(check){
+        let busy=false;
+        const timer=w.setInterval(async()=>{
+          if(busy||withdrawn)return;
+          if(!pricingConsent(w)){withdraw();check();return}
+          busy=true;
+          try{
+            const r=await send('read');
+            ctx=ctx&&r.assignmentId===ctx.assignmentId&&r.arm===ctx.arm?r:null;
+          }catch{ctx=null}
+          finally{busy=false;check()}
+        },10000);
+        return ()=>w.clearInterval(timer);
+      },
+      async readAssignment(scope,{signal}){
+        const r=await send('read',{},signal);
+        if(!ctx||ctx.assignmentId!==r.assignmentId||ctx.arm!==r.arm)throw Error('ASSIGNMENT_DRIFT');
+        return r;
+      },
+      recordExposureOnce:(event,{signal})=>send('exposure',event,signal),
+      recordAdviceClickOnce:event=>send('adviceClicks',event)
+    };
+    return await mountPricingAdvice(w,owner);
+  }catch{return}
+}
+if(typeof window!=='undefined'){
+  const deploy=window.document.querySelector('script[src="/assets/pricing-advice.mjs"]')?.dataset.pricingDeploy;
+  if(deploy)window.addEventListener('bg-pricing-page',e=>void connectPricing(window,deploy,e.detail),{once:true});
+}

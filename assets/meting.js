@@ -50,6 +50,11 @@
       .then(function(res){if(!res.ok)throw new Error('HTTP_'+res.status);return res.json();})
       .then(function(ack){
         if(!ack||ack.ok!==true||ack.bevestigd!==batch.length||ack.degraded)throw new Error('NO_DATABASE_ACK');
+        if(toestemming()&&location.pathname==='/prijzen'&&typeof window.CustomEvent==='function'&&document.querySelector('script[data-pricing-deploy]:not([data-pricing-deploy=""])')){
+          batch.forEach(function(ev){if(ev.gebeurtenis==='pagina'&&ev.pad==='/prijzen'){
+            window.dispatchEvent(new window.CustomEvent('bg-pricing-page',{detail:{session:sid,page:ev.event_uid}}));
+          }});
+        }
         var ids={};batch.forEach(function(ev){ids[ev.event_uid]=true;});
         wacht=wacht.filter(function(ev){return !ids[ev.event_uid];});
         poging=0;bewaar();

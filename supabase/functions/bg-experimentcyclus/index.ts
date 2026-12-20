@@ -8,7 +8,7 @@
 // Besluiten neemt Arthur in /intern/meetoverzicht. Bewijs: public.bg_bewijs.
 import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { controlledAgent } from './controlled-pricing.mjs';
+import { runPricingCycle } from './controlled-pricing.mjs';
 import { MIN_RECEIPT_SESSIONS, selectReceiptSessionPages, proposalFitsReceiptFloor } from './eligible-pages.mjs';
 
 const BRON = 'bg-experimentcyclus';
@@ -23,6 +23,14 @@ Deno.serve(async (req: Request) => {
   const poort = async (actie: string, voorstel: unknown = null) => { const { data, error } = await db.rpc('bg_experimentcyclus_poort', { p_actie: actie, p_voorstel: voorstel }); if (error) throw new Error(`${actie}: ${error.message}`); return data as any; };
   try {
     const beoordeeld = await poort('beoordelen');
+    const policy = Deno.env.get('BG_PRICING_POLICY');
+    if (policy && Deno.env.get('BG_PRICING_RUNTIME') === 'enabled') {
+      try {
+        const report = await runPricingCycle(db, policy);
+        await bewijs(false, { controlled_evidence: report, activation_allowed: false }, 'VALIDATION');
+        return json({ activation_allowed: false, improvement_verified: false });
+      } catch { return json({ activation_allowed: false, error: 'CONTROLLED_PROOF_REQUIRED' }, 409); }
+    }
     const d = await poort('data');
     // The shared register also contains content-distribution experiments owned by
     // other agents. They must not permanently block the original CRO experiment owner.
@@ -41,8 +49,7 @@ Deno.serve(async (req: Request) => {
       const planned = lopend.filter(e => e.status === 'PLANNED');
       const active = lopend.filter(e => e.status === 'ACTIVE');
       const controlled = planned.filter(e => e.comparison_scope?.evaluation === 'controlled_only');
-      const evidence = controlled.length === 1 && lopend.length === 1
-        ? await controlledAgent(db).review(controlled[0].experiment_id || controlled[0].id) : null;
+      const evidence = { status: 'INSUFFICIENT_EVIDENCE', promotionAllowed: false };
       const r = {
         ok: false, beoordeeld, voorstel: null,
         ...(controlled.length ? { controlled_evidence: evidence, activation_allowed: false } : {}),

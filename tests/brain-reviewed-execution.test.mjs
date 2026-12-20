@@ -87,3 +87,40 @@ test('independent observer requires protected pins and current exact GitHub read
    (d,path,n)=>{if(n>7)d[pr].head.sha=e.main}
  ])await assert.rejects(run(change),/OBSERVER/);
 });
+
+test('externally scoped read-only App assessment cannot substitute for protected approvals',async()=>{
+ const {createHash}=await import('node:crypto');
+ const keys=[publicKey,generateKeyPairSync('ed25519').publicKey];
+ const pair=generateKeyPairSync('ed25519');
+ const scope={obligation:'review-1',manifestSha256:'c'.repeat(64)};
+ const pins={appId:111,installationId:222,slug:'observer',writerAppId:15368,writerUserId:333,reviewerId:444,
+   reviewMode:'app',allowAppReview:true,humanRequired:false,...scope,reviewKey:pair.publicKey,
+   reviewKeyDigest:createHash('sha256').update(pair.publicKey.export({type:'spki',format:'der'})).digest('hex')};
+ for(const drift of [{humanRequired:true},{humanRequired:undefined},{allowAppReview:false},{reviewKey:publicKey},
+   {obligation:'other'},{reviewKeyDigest:''},{manifestSha256:'a'.repeat(64)}])
+   assert.throws(()=>observerScope({...pins,...drift},scope,keys));
+ const e={...expected,...scope,...observerScope(pins,scope,keys),branch:'candidate',prNumber:17};
+ const repo={id:1303700955,full_name:repository,owner:{id:236997948}};
+ const run=(change={},state=[],signer=pair.privateKey)=>verifyObserver(e,{
+   appGet:async path=>path==='/app'?{id:111,slug:'observer',permissions:registration.permissions}:
+     {id:222,app_id:111,account:repo.owner,repository_selection:'selected',suspended_at:null,permissions:registration.permissions},
+   installationGet:async(id,path)=>{
+     if(path==='/installation/repositories')return {total_count:1,repositories:[repo]};
+     if(path.includes('/reviews?'))return state;
+     if(path.startsWith('/users/'))return {type:'Bot',login:'observer[bot]',id:444};
+     if(path.includes('/git/ref/'))return {object:{sha:e.main}};
+     if(path.includes('/check-runs?'))return {total_count:4,check_runs:['test','hygiene / admission','CodeQL javascript-typescript','CodeQL python']
+       .map(name=>({name,app:{id:15368},status:'completed',conclusion:'success',head_sha:e.head}))};
+     return {number:17,state:'open',draft:false,user:{id:555},head:{repo,ref:e.branch,sha:e.head},base:{repo,ref:'main',sha:e.main}};
+   },
+   readAssessment:async request=>{
+     const bytes=JSON.stringify({...request,issued:Date.now(),expires:Date.now()+5000,decision:'APPROVED',...change});
+     return {bytes,signature:sign(null,Buffer.from(bytes),signer).toString('base64')};
+   }
+ },pins.reviewKey);
+ await run();
+ for(const drift of [{challenge:'old'},{head:'other'},{expires:1},{decision:'REJECTED'},{reviewerId:333},{manifestSha256:'wrong'}])
+   await assert.rejects(run(drift));
+ await assert.rejects(run({},[{state:'CHANGES_REQUESTED'}]));
+ await assert.rejects(run({},[],privateKey));
+});

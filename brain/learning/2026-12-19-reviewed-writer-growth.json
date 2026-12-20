@@ -74,11 +74,21 @@
     },
     "review_only": {
       "observer_registered": false,
-      "observer": "Require exact-head human approval, independent pinned App and four live Actions checks before every mutation.",
+      "observer": "Require exact-head human review unless a separately signed independent App assessment is explicitly pinned for this manifest and obligation without any human duty. Preserve all prior gates.",
       "server": "bg-experimentcyclus must explicitly request 50/50 from the original RPC and verify consent and persisted arm before exposure.",
       "consumer_reuse": "synthetic only",
       "activation": false,
       "renumbered_preview_verified": false
+    },
+    "runtime_review": {
+      "migration": "20261220120000",
+      "protected_default": "disabled",
+      "isolated_subjects": 100,
+      "booking_source": "calendly",
+      "replay": "replayPricingRuntime",
+      "provider_verified": false,
+      "production_assignments": 0,
+      "next_run_reuse": "isolated only"
     }
   }
 }

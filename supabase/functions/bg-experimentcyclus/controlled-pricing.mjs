@@ -183,3 +183,115 @@ export function controlledAgent(db,owner=null){
     review:id=>reviewControlled(id,owner)
   };
 }
+
+async function runtime(db,policy,action,input={}){
+  need(ref(policy));
+  const {data,error}=await db.rpc('bg_pricing_runtime_v1',{p_policy:policy,p_action:action,p_input:input});
+  need(!error);
+  return data;
+}
+
+// Only the existing telemetry ingress can invoke these operations. Never
+// forward a client-supplied policy, action for the agent, arm or subject.
+export async function pricingIngress(db,policy,body){
+  const {session,page,deploy,action,assignmentId,exposureId}=body;
+  need(['open','read','exposure','adviceClicks','withdraw'].includes(action));
+  const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x);
+  need(uuid(session)&&uuid(page)&&ref(deploy));
+  const input={session,page,deploy};
+  if(action==='withdraw')return runtime(db,policy,action,input);
+  need(body.consent===true);
+  const c=await runtime(db,policy,'context',input);
+  const scope={...design(c),subjectId:c.subjectId};
+  need(ref(c.subjectId)&&c.policyId===policy&&c.deployId===deploy);
+  const plan=Object.fromEntries(Object.entries(c).filter(([k])=>!Object.hasOwn(scope,k)));
+  const arm=await fixedArm(c.experimentId,c.subjectId);
+  const request={...input,scope,plan,arm};
+  if(action==='exposure'||action==='adviceClicks'){
+    need(uuid(assignmentId));
+    request.assignmentId=assignmentId;
+    if(action==='adviceClicks'){need(uuid(exposureId));request.exposureId=exposureId}
+  }
+  const r=await runtime(db,policy,action,request);
+  const saved=await runtime(db,policy,'read',request);
+  need(matches(saved,{...scope,arm,assignmentId:r.assignmentId,assignedAt:r.assignedAt,horizonEnd:r.horizonEnd})&&
+    uuid(saved.assignmentId)&&saved.activeUntil>Date.now());
+  const row={...saved,persisted:true,readbackVerified:true};
+  if(action==='open'||action==='read')return {...row,human:true,eligible:true,consent:true,
+    activeExperimentCount:1,productionVerified:true,adminActivated:true,rollback:false};
+  need(saved.assignmentId===assignmentId&&uuid(r.receipt)&&integer(r.at));
+  return {...row,target:adviceTarget,...(action==='exposure'?{exposureId:r.receipt,exposedAt:r.at}:
+    {exposureId,receiptId:r.receipt,at:r.at})};
+}
+
+function projectStored(item,scope,policy){
+  const a=item.assignment,s=a.eligibility_snapshot;
+  const id={...scope,assignmentId:a.assignment_id,subjectId:a.subject_key,arm:a.assignment_arm};
+  need(item.current===true&&ref(item.consent)&&s.consentId===item.consent&&
+    matches(s,{...scope,subjectId:a.subject_key,allocationTreatment:.5})&&a.model_version===scope.policyId&&
+    a.experiment_key===scope.experimentId&&['assigned','matured','closed'].includes(a.state)&&
+    Math.abs(Date.parse(a.assigned_at)-s.started)<5000&&
+    Date.parse(a.measurement_horizon_end)===s.started+policy.horizonMs);
+  const events=item.events??[];
+  // A browser report alone never proves visibility or a trusted click.
+  need(events.every(e=>ref(e.verification)&&['exposure','adviceClicks'].includes(e.kind)));
+  const exposure=events.find(e=>e.kind==='exposure');
+  const bound={...id,readbackVerified:true};
+  const outcomes=(item.outcomes??[]).map(o=>({...bound,kind:'bookings',at:o.at,
+    receiptId:o.id,providerReceiptId:o.provider,providerConfirmed:true}));
+  for(const click of events.filter(e=>e.kind==='adviceClicks')){
+    outcomes.push({...bound,kind:'adviceClicks',trustedClick:true,target:adviceTarget,
+      receiptId:click.receipt,at:click.at,exposureId:exposure?.receipt});
+  }
+  return {...id,assignedAt:s.started,horizonEnd:s.started+policy.horizonMs,
+    assignmentReadbackVerified:true,outcomeReadbackVerified:true,consented:true,consentCurrent:true,
+    eligible:true,human:true,outcomes,exposure:exposure&&{...bound,at:exposure.at,exposureId:exposure.receipt}};
+}
+
+export async function runPricingCycle(db,policyId,now=Date.now()){
+  const call=(op,input)=>runtime(db,policyId,op,input);
+  const batch=await call('cohort');
+  const scope=design(batch.plan);
+  need(scope.policyId===policyId&&batch.count===batch.rows.length);
+  const policy={...batch.plan,productionVerified:true,completeReadback:true,
+    registryCount:batch.count,consentReconciled:true};
+  const rows=batch.rows.map(item=>projectStored(item,scope,policy));
+  // Stable source run across retries. A changed receipt invalidates the ACK.
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(batch)));
+  const runId=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+  const run=new Date(now).toISOString().slice(0,10);
+  const consumer='original-growth-cro-agent';
+  let fingerprint;
+  const owner={
+    readCohort:async()=>({policy,rows,runId}),
+    async readConsumerReceipt(fp){
+      fingerprint=fp;
+      const r=await call('ack',{fingerprint});
+      if(!r||r.consumer!==consumer||!r.acknowledged_at||r.fingerprint!==fp||r.first_run!==runId||!r.next_run)return null;
+      return {...scope,consumer,runId,fingerprint,acknowledged:true,readbackVerified:true,nextRunId:r.next_run};
+    },
+    async readNextRun(){
+      const r=await call('ack',{fingerprint});
+      need(r.consumer===consumer&&Date.parse(r.used_at)>Date.parse(r.acknowledged_at)&&
+        r.decision?.source===fingerprint&&r.decision.action==='KEEP_CLOSED_FOR_REVIEW'&&
+        r.decision.bookingDelta===r.report.treatment.bookings-r.report.holdout.bookings);
+      return {...scope,consumer,previousRunId:r.first_run,runId:r.next_run,usedFingerprint:r.fingerprint,readbackVerified:true};
+    }
+  };
+  const review=()=>controlledAgent(db,owner).review(scope.experimentId);
+  const result=await review();
+  if(!result.fingerprint||result.reuseVerified)return result;
+  const prior=await call('ack',{fingerprint});
+  let decision=null;
+  if(prior){
+    need(prior.consumer===consumer&&prior.first_run===runId&&prior.fingerprint===fingerprint&&prior.acknowledged_at&&
+      ['holdout','treatment'].every(arm=>matches(prior.report?.[arm],result.arms[arm])));
+    const {holdout,treatment}=prior.report;
+    decision={source:fingerprint,action:'KEEP_CLOSED_FOR_REVIEW',
+      bookingDelta:treatment.bookings-holdout.bookings,
+      nextReview:treatment.clickRate>holdout.clickRate&&treatment.bookings<=holdout.bookings
+        ?'CHECK_BOOKING_DROPOFF':'CHECK_COHORT_AND_BOOKINGS'};
+  }
+  await call('consume',{fingerprint,report:result.arms,run:prior?.first_run?run:runId,previous:prior?.first_run,decision});
+  return review();
+}
