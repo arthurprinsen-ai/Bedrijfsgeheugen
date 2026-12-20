@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|publication-recovery|linkedin_personal|sunday-migration-lock|20261220-v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "migration_lock_after_production"
+  },
+  "root_cause": "The applied Sunday source migration from #6566 is newer than the last verified production snapshot.",
+  "prevention_rule": "Compare all production versions and names, append the verified row once, retain tests and never replay applied SQL.",
+  "skill_targets": [
+    "personal-linkedin-life-only",
+    "powerhouse-social-recovery-cooperation"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-external-source-class-20261216.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-personal-external-source-class-20261216.test.mjs"
+    ],
+    "production_readback": "# Sunday external source production readback\n\n- Fingerprint: `powerhouse|publication-recovery|linkedin_personal|sunday-migration-lock|20261220-v1`\n- Source: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6566 under #4198, production commit eb7d8123ee4e8ef60d30937a201580fcf777a872.\n- The 931 existing version and name pairs match production. The only additional applied migration is 20261220101500 personal_sunday_external. The production selector matches preview. Orchestrator version 1245 and publisher version 1449 include the Sunday source class.\n- Append one identity after readback. Do not replay the SQL. Regression: `tests/brain-personal-external-source-class-20261216.test.mjs`.\n- Keep the existing daily source planning pass before scoped generation. Scoped generation alone returned NO_PENDING_ARTIFACT. A deployment never counts as delivery. Check the original personal provider receipt, company receipt and subsequent observations independently.\n"
+  }
+}
