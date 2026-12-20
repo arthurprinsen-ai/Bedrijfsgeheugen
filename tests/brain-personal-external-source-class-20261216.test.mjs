@@ -32,10 +32,19 @@ test('class fails closed without any one of its proofs',()=>{
     assert.ok(personalFirstPersonSourceViolations(e,day).length>0);
   }
 });
-test('Sunday and generated-artifact lineage stay blocked',()=>{
-  assert.ok(personalFirstPersonSourceViolations(base(),'2026-12-20').includes('PERSONAL_SUNDAY_OR_INVALID_DATE'));
+test('Sunday permits only verified external perspective from Dec 20, generated lineage stays blocked',()=>{
+  for(const date of ['2026-12-20','2026-12-27','2027-01-03']){
+    assert.deepEqual(personalFirstPersonSourceViolations(base(),date),[]);
+    for(const override of [{source_lineage:[]},{own_experience_claims_allowed:true},{ai_native_builder_story_verified:true},{external_source_url:''}]){
+      assert.ok(personalFirstPersonSourceViolations({...base(),...override},date).length);
+    }
+    assert.ok(personalFirstPersonCopyViolations('Ik sprak gisteren met ondernemers over hun factuurfouten.',base(),date).length);
+  }
+  for(const date of ['2026-12-13','2026-12-32','2027-02-29','']){
+    assert.ok(personalFirstPersonSourceViolations(base(),date).includes('PERSONAL_SUNDAY_OR_INVALID_DATE'));
+  }
   const e=base();e.source_lineage.push('powerhouse_content_artifacts:x');
-  assert.ok(personalFirstPersonSourceViolations(e,day).includes('PERSONAL_GENERATED_OR_PUBLIC_ARTICLE_SOURCE_FORBIDDEN'));
+  assert.ok(personalFirstPersonSourceViolations(e,"2026-12-20").includes('PERSONAL_GENERATED_OR_PUBLIC_ARTICLE_SOURCE_FORBIDDEN'));
 });
 test('a standing decision alone never unlocks a user-fact claim class',()=>{
   const e=base();e.personal_external_perspective_verified=false;
