@@ -1,0 +1,42 @@
+{
+  "fingerprint": "portal|trust-agent-evidence|20261220-v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "portal_activity_mistaken_for_execution"
+  },
+  "root_cause": "Activity timestamps and positive substrings were treated as proof. Fixed answers hid the actual registration.",
+  "prevention_rule": "Resolve explicit predecessor links only. Separate activity, execution and supplier review dates. Preserve unknown data.",
+  "skill_targets": [
+    "portal-living-interface",
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-evidence-status-truth-20261031.test.mjs",
+      "tests/brain-security-entrepreneur-compass-v1.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Separate evidence timestamps reduce false execution confirmations.",
+    "baseline": "UNVERIFIED matched verified and pending records could refresh the evidence label.",
+    "metric": "Fraction of confirmed executions lacking supporting evidence in reviewed portal events",
+    "review_date": "2027-01-04",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "portal-v2/tests/powerhouse-live-control-center-v1.test.mjs",
+      "tests/brain-portal-ai-passport-model-binding-v1.test.mjs",
+      "tests/portal-private-trust-surfaces-v1.test.mjs",
+      "tests/portal-ai-model-choice.test.mjs",
+      "tests/brain-security-entrepreneur-compass-v1.test.mjs",
+      "tests/brain-portal-evidence-status-truth-20261031.test.mjs",
+      "portal-v2/tests/compliance-engine.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

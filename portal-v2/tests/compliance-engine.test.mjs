@@ -148,3 +148,10 @@ test('de route komt op het scherm en tekent niets zonder gegevens', () => {
   assert.match(pageVisual('agentstatus', state), /Route door het Powerhouse/);
   assert.equal(pageVisual('agentstatus', {}), '');
 });
+
+test('Command Center vereist bevestigd bewijs binnen de opgegeven geldigheidsduur',()=>{
+ for(const item of [{},{verified:false},{verified:true,validUntil:'onbekend'},{verified:true,validUntil:NU},{verified:true,validFrom:'2027-01-01'},{verified:true,geldigVanaf:'ongeldig'}]){
+  assert.equal(beoordeelControl(control({evidence:[item]}),{nu:NU}).status,STATUS.EVIDENCE_MISSING);
+ }
+ assert.equal(beoordeelControl(control({evidence:[{verified:true,geldigVanaf:NU,geldigTot:'2026-10-01'}]}),{nu:NU}).status,STATUS.VERIFIED);
+});
