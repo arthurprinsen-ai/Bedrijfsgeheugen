@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|publication-recovery|linkedin_personal|scoped-claim-version|20261220-v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "personal_source_hold_conflict"
+  },
+  "root_cause": "A conditional claim using client-serialized JSON updated zero rows despite an unchanged blocked decision.",
+  "prevention_rule": "# Personal source hold version check\n\nFingerprint: powerhouse|publication-recovery|linkedin_personal|scoped-claim-version|20261220-v1\n\nUnder #4198 and #6570, request 68785 selected verified external recommendations but the guarded claim updated zero rows. No provider dispatch. The unchanged blocked decision matched the database read with its exact tuple version. Use that version from the same statement as the evidence to reject concurrent changes, including evidence-only edits. Keep the existing authority, original state, channel, day, provider and publication controls. An unavailable version fails closed.\n\nProvider readback confirmed version 20261220105000 personal_source_hold_scope in production, following 932 unchanged identities. Append only the new row. No SQL replay. Regression: tests/brain-personal-source-hold-scope-20261220.test.mjs. Verify deployed code, the original day and eventual receipt before claiming delivery.\n",
+  "skill_targets": [
+    "personal-linkedin-life-only",
+    "powerhouse-social-recovery-cooperation"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-source-hold-scope-20261220.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-personal-source-hold-scope-20261220.test.mjs"
+    ],
+    "production_readback": "933 verified provider migration identities. Claim change pending."
+  }
+}

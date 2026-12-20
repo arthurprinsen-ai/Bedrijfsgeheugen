@@ -3728,8 +3728,12 @@
     {
       "version": "20261220101500",
       "name": "personal_sunday_external"
+    },
+    {
+      "version": "20261220105000",
+      "name": "personal_source_hold_scope"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-20T09:42:11.500679Z"
+  "captured_at": "2026-12-20T14:21:20.727294Z"
 }
