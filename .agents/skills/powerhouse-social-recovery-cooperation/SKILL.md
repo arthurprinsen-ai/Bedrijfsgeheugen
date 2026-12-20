@@ -316,3 +316,13 @@ The Mira face threshold is now **0.90** (owner decision 16 Dec 2026, same-person
 Arthur requested Sunday publishing via the existing verified external business perspective. Before interpreting PERSONAL_TRUTH_SOURCE_UNVERIFIED, compare the Amsterdam calendar date with the deployed SQL source selector and both deployed source gates (orchestrator and publisher). Keep the scheduler active. Until all three accept the same Sunday class, record calendar disagreement under the existing personal obligation. A planned slot, candidate or successful workflow is insufficient.
 
 On Sundays use only independently sourced business evidence under the external perspective contract. Never recast third-party reporting as Arthur's experience. Retain source provenance, identity, exact-copy approval, both channels' story history and same-day side-effect checks. On collision select a different eligible event. On ambiguity reconcile first. Resume only the open local day through its existing owner after verified deployment. Verify the provider ID and the correct author independently, then record outcomes at 24h, 72h and 7d. Do not backfill expired dates or repeat a confirmed company post.
+
+## Personal source recovery under #4198
+
+Fingerprint: powerhouse|publication-recovery|linkedin_personal|scoped-source-hold|20261220-v1
+
+After #6566 the personal generation worker found no pending artifact because the original blocked decision predated the Sunday change. An all-channel manual restart exceeds the scope of one post.
+
+For a current Sunday with an unconsumed blocked personal source hold, the authenticated original orchestrator accepts recoverPersonalSource=true only with channel=linkedin_personal and the current Amsterdam runDate. The existing supplier shares the same verified selection logic. Its personal path skips general supply and checks receipts, artifacts and vetoes before selection. Compare the exact prior decision and evidence before changing the personal hold. Planning exits before generation. The original daily entrypoint remains unchanged for existing callers.
+
+Run tests/brain-personal-source-hold-scope-20261220.test.mjs, check preview, then independently verify SQL and function deployment. Use the existing personal worker for generation only after planning succeeds. Verify the unchanged approved text and provider identity through the original review and delivery route. Never retry an uncertain create. Confirm the company receipt stays unchanged. Record production migration identity only after provider readback.
