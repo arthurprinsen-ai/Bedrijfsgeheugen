@@ -382,3 +382,9 @@ Persoonlijk: persoonlijk ondernemerschap, thought leadership, kennisdeling, stor
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Sunday personal LinkedIn delivery from 20 December 2026
+
+Arthur requested Sunday publishing via the existing verified external business perspective. Before interpreting PERSONAL_TRUTH_SOURCE_UNVERIFIED, compare the Amsterdam calendar date with the deployed SQL source selector and both deployed source gates (orchestrator and publisher). Keep the scheduler active. Until all three accept the same Sunday class, record calendar disagreement under the existing personal obligation. A planned slot, candidate or successful workflow is insufficient.
+
+On Sundays use only independently sourced business evidence under the external perspective contract. Never recast third-party reporting as Arthur's experience. Retain source provenance, identity, exact-copy approval, both channels' story history and same-day side-effect checks. On collision select a different eligible event. On ambiguity reconcile first. Resume only the open local day through its existing owner after verified deployment. Verify the provider ID and the correct author independently, then record outcomes at 24h, 72h and 7d. Do not backfill expired dates or repeat a confirmed company post.

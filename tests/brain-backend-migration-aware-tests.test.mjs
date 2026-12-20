@@ -14,6 +14,7 @@ test('every existing backend test runs once in its intended population; historic
   const {history,candidate}=partitionBackendTests([...inventory,...extra]);
   assert.deepEqual(history,[...HISTORICAL].sort());
   assert.deepEqual(candidate,extra);
+  assert.ok(history.includes('tests/brain-migration-parity-report-20261220.test.mjs'));
   assert.ok(history.includes('tests/brain-provider-808-migration-lock-source-close-20261105.test.mjs'));
   assert.ok(history.includes('tests/supabase-migration-history-integrity.test.mjs'));
   assert.equal(new Set([...history,...candidate]).size,inventory.length);

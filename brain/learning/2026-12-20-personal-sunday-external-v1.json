@@ -1,0 +1,35 @@
+{
+  "fingerprint": "powerhouse|publication-recovery|linkedin_personal|personal_source_proof_required|v1",
+  "date": "2026-12-20",
+  "compiler": {
+    "failure_class": "personal_calendar_source_mismatch"
+  },
+  "root_cause": "Personal Sunday scheduled despite source selection and two runtime date vetoes.",
+  "prevention_rule": "## Sunday personal LinkedIn delivery from 20 December 2026\n\nArthur requested Sunday publishing via the existing verified external business perspective. Before interpreting PERSONAL_TRUTH_SOURCE_UNVERIFIED, compare the Amsterdam calendar date with the deployed SQL source selector and both deployed source gates (orchestrator and publisher). Keep the scheduler active. Until all three accept the same Sunday class, record calendar disagreement under the existing personal obligation. A planned slot, candidate or successful workflow is insufficient.\n\nOn Sundays use only independently sourced business evidence under the external perspective contract. Never recast third-party reporting as Arthur's experience. Retain source provenance, identity, exact-copy approval, both channels' story history and same-day side-effect checks. On collision select a different eligible event. On ambiguity reconcile first. Resume only the open local day through its existing owner after verified deployment. Verify the provider ID and the correct author independently, then record outcomes at 24h, 72h and 7d. Do not backfill expired dates or repeat a confirmed company post.",
+  "skill_targets": [
+    "personal-linkedin-life-only",
+    "powerhouse-social-recovery-cooperation"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-external-source-class-20261216.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Allowing verified external perspectives on scheduled Sundays reduces unfilled slots without duplication",
+    "baseline": "2026-12-20 0 confirmed personal posts at 10:10 CET",
+    "metric": "Unique verified personal Sunday posts per scheduled Sunday and duplicate count",
+    "review_date": "2027-01-17",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-personal-external-source-class-20261216.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
