@@ -38,15 +38,20 @@ function renderModelContext(data,state,saveStatus,activation){
  '<div class="trust-list">'+(arr(activation?.checks).map(c=>'<p><b>'+esc(c.label)+'</b> · '+esc(c.status||'UNKNOWN')+' · '+esc(c.detail||'')+'</p>').join('')||'<p>Actuele aansluitcontrole niet beschikbaar.</p>')+'</div>'+
  '<h4>AI-routes in het beveiligde register</h4><div class="trust-list">'+
  (arr(data?.aiRoutes).map(r=>'<details><summary><span><b>'+esc(r.name||r.useCaseId||'AI-toepassing')+'</b><small>'+esc(r.provider)+' · '+esc(r.modelId||'Model onbekend')+'</small></span><span class="trust-status warn">Geregistreerd; uitvoering niet bewezen</span></summary><div class="trust-detail">'+
- [['Doel',r.purpose],['Gegevens',arr(r.dataCategories).join(', ')],['Verwerking',r.processingScope],['Training',r.trainingUse],['Bewaren',r.retentionPolicy],['Doorgifte',r.crossBorderTransfer],['Subverwerkers',arr(r.subprocessors).join(', ')],['Beoordeeld',r.lastReviewedAt],['Herbeoordeling',r.nextReviewAt]].map(([label,value])=>'<p><b>'+label+':</b> '+esc(value||'Onbekend')+'</p>').join('')+evidenceLinks(r.evidenceUrls)+'</div></details>').join('')||'<p>Geen geregistreerde AI-routes beschikbaar; actief model niet bewezen.</p>')+
- '</div><p><b>Datapaspoort bronmoment:</b> '+esc(data?.generatedAt||'Onbekend')+' · <b>Brein / Powerhouse bronmoment:</b> '+esc(runtime.observability?.updatedAt||'Onbekend')+'</p>'+
- '<p>Het paspoort leest dezelfde klantstaat en beveiligde snapshots. De bestaande Heartbeat vernieuwt de provider-evidence; ontbrekend bewijs blijft onbekend.</p></section>';
+ [['Doel',r.purpose],['Gegevens',arr(r.dataCategories).join(', ')],['Verwerking',r.processingScope],['Training',r.trainingUse],['Bewaren',r.retentionPolicy],['Doorgifte',r.crossBorderTransfer],['Subverwerkers',arr(r.subprocessors).join(', ')],['Beoordeeld',r.lastReviewedAt],['Herbeoordeling',r.nextReviewAt]].map(([label,value])=>'<p><b>'+label+':</b> '+esc(registerValue(value))+'</p>').join('')+evidenceLinks(r.evidenceUrls)+'</div></details>').join('')||'<p>Geen geregistreerde AI-routes beschikbaar; actief model niet bewezen.</p>')+
+ '</div><p><b>Datapaspoort bronmoment:</b> '+esc(data?.generatedAt||'Onbekend')+' · <b>Laatste update bedrijfsgegevens:</b> '+esc(runtime.observability?.updatedAt||'Onbekend')+'</p>'+
+ '<p>De datum van het overzicht zegt wanneer het is samengesteld. Controleer per AI-route wanneer de leverancier is beoordeeld en wanneer een nieuwe beoordeling nodig is.</p></section>';
 }
 
+function registerValue(value){
+ if(value===true)return 'Ja';
+ if(value===false)return 'Nee';
+ return value && value!=='UNKNOWN'?String(value):'Onbekend';
+}
 function renderSovereignty(root,data,security,scope,state={},saveStatus='idle',activation=null){
  const providers=arr(data?.providers),flows=arr(data?.dataFlows),summary=data?.summary||{},policy=data?.policy||{};
  root.innerHTML=`<section class="trust-workspace">
-  <div class="trust-hero"><div><span class="trust-kicker">Alleen ingelogde klantomgeving</span><h2>Data & AI Sovereignty</h2><p>Waar je data staat, waar verwerking plaatsvindt, welke AI/providers betrokken zijn en welke beperkingen aantoonbaar gelden.</p></div><div class="trust-scope"><small>Weergave</small><strong>${scope}</strong><span>Tenant-scoped en server-side geautoriseerd</span></div></div>
+  <div class="trust-hero"><div><span class="trust-kicker">Alleen ingelogde klantomgeving</span><h2>Data & AI Sovereignty</h2><p>Kies een vraag om de geregistreerde gegevens per leverancier te bekijken. Controleer bij elke AI-route ook de bewaartermijn en de subverwerkers.</p></div><div class="trust-scope"><small>Weergave</small><strong>${scope}</strong><span>Overzicht samengesteld op ${safeDate(data?.generatedAt)}</span></div></div>
   ${renderModelContext(data,state,saveStatus,activation)}
   <div class="trust-questionbar">
    <button data-answer="storage">Waar staat mijn data?</button><button data-answer="processing">Waar wordt verwerkt?</button><button data-answer="ai">Welke AI kijkt mee?</button><button data-answer="border">Gaat data buiten Europa?</button><button data-answer="training">Wordt data gebruikt voor training?</button>
@@ -56,22 +61,23 @@ function renderSovereignty(root,data,security,scope,state={},saveStatus='idle',a
    <article><small>Policy</small><strong>${esc(policy.mode||'UNKNOWN')}</strong><span>Enforcement: ${esc(policy.enforcementMode||policy.enforcement_mode||'UNKNOWN')}</span></article>
    <article><small>Datastromen</small><strong>${flows.length}</strong><span>Geregistreerde verwerkingsroutes</span></article>
    <article><small>Providers</small><strong>${providers.length}</strong><span>Opslag, verwerking, AI en subprocessors</span></article>
-   <article><small>Policy-status</small><strong>${summary.policySatisfied===true?'Voldoet':'Niet volledig bewezen'}</strong><span>${status(summary.policySatisfied===true?'SATISFIED':'PARTIAL')}</span></article>
+   <article><small>Beleid bij samenstelling</small><strong>${summary.policySatisfied===true?'Volgens het register voldaan':'Niet volledig bewezen'}</strong><span>${status(summary.policySatisfied===true?'Geregistreerd':'Onvolledig')}</span></article>
   </div>
-  <section class="trust-section"><header><h3>Providers en datalocatie</h3><p>Klik open voor opslag, verwerking, doorgifte, training en evidence.</p></header>
-   <div class="trust-list">${providers.map(p=>`<details><summary><span><b>${esc(providerName(p))}</b><small>${esc(p.customerDataExposure||'UNKNOWN')}</small></span>${status(p.evidenceStatus)}</summary><div class="trust-detail"><p><b>Opslag:</b> ${esc(p.storageScope||'UNKNOWN')}</p><p><b>Verwerking:</b> ${esc(p.processingScope||'UNKNOWN')}</p><p><b>Cross-border:</b> ${esc(p.crossBorderTransfer||'UNKNOWN')}</p><p><b>Training-use:</b> ${esc(p.trainingUse||'UNKNOWN')}</p>${evidenceLinks(p.evidenceUrls)}</div></details>`).join('')||'<p>Geen provider-evidence beschikbaar.</p>'}</div>
+  <section class="trust-section"><header><h3>Providers en datalocatie</h3><p>Open een leverancier voor de verwerkingslocatie, doorgifte en het gebruik van gegevens voor training.</p></header>
+   <div class="trust-list">${providers.map(p=>`<details><summary><span><b>${esc(providerName(p))}</b><small>${esc(p.customerDataExposure||'UNKNOWN')}</small></span>${status(p.evidenceStatus)}</summary><div class="trust-detail"><p><b>Opslag:</b> ${esc(registerValue(p.storageScope))}</p><p><b>Verwerking:</b> ${esc(registerValue(p.processingScope))}</p><p><b>Doorgifte:</b> ${esc(registerValue(p.crossBorderTransfer))}</p><p><b>Gebruik voor training:</b> ${esc(registerValue(p.trainingUse))}</p>${evidenceLinks(p.evidenceUrls)}</div></details>`).join('')||'<p>Geen provider-evidence beschikbaar.</p>'}</div>
   </section>
-  <section class="trust-section"><header><h3>Datastromen</h3><p>Alleen geregistreerde tenantflows; onbekend blijft onbekend.</p></header>
-   <div class="trust-list">${flows.map(f=>`<details><summary><span><b>${esc(f.name||f.flowKey||f.id||'Datastroom')}</b><small>${esc(f.purpose||f.kind||'')}</small></span>${status(f.evidenceStatus||'OBSERVED')}</summary><div class="trust-detail"><pre>${esc(JSON.stringify(f,null,2))}</pre></div></details>`).join('')||'<p>Geen datastromen beschikbaar.</p>'}</div>
+  <section class="trust-section"><header><h3>Datastromen</h3><p>Hier staan de geregistreerde gegevensstromen van je organisatie. Een ontbrekende registratie sluit verwerking elders niet uit.</p></header>
+   <div class="trust-list">${flows.map(f=>`<details><summary><span><b>${esc(f.name||f.flowKey||f.id||'Datastroom')}</b><small>${esc(f.purpose||f.kind||'')}</small></span>${status(f.evidenceStatus||'UNKNOWN')}</summary><div class="trust-detail"><pre>${esc(JSON.stringify(f,null,2))}</pre></div></details>`).join('')||'<p>Geen datastromen beschikbaar.</p>'}</div>
   </section>
  </section>`;
  const answer=root.querySelector('[data-trust-answer]');
+ const byProvider=field=>providers.map(p=>providerName(p)+' — '+registerValue(p[field])+' ('+(p.evidenceStatus||'UNKNOWN')+')').join(' · ')||'Geen leveranciers geregistreerd.';
  const answers={
-  storage:'De primaire opslaglocatie wordt per provider getoond. Alleen evidence-backed regio’s tellen als bewezen.',
-  processing:'Opslag en verwerking zijn aparte velden. Een EU-opslaglocatie betekent niet automatisch dat alle verwerking in de EU plaatsvindt.',
-  ai:'AI-routes worden per provider en use-case zichtbaar gemaakt. Onbekende routes worden niet als veilig of EU-only verondersteld.',
-  border:'Cross-border transfer staat per provider/route apart. Een EU_ONLY-policy faalt dicht wanneer doorgifte niet aantoonbaar past.',
-  training:'Training-use wordt per providerroute getoond. UNKNOWN blijft zichtbaar en wordt niet als “nee” geïnterpreteerd.'
+  storage:'Opslag volgens het register. '+byProvider('storageScope'),
+  processing:'Verwerking kan op een andere locatie plaatsvinden dan opslag. '+byProvider('processingScope'),
+  ai:'Geregistreerde routes. Actief gebruik vraagt afzonderlijk bewijs. '+(arr(data?.aiRoutes).map(r=>[r.provider||'Leverancier onbekend',r.modelId||'Model onbekend',r.purpose||'Doel onbekend'].join(' — ')).join(' · ')||'Geen AI-routes geregistreerd.'),
+  border:'Controleer ook de doorgifte bij de gekozen AI-route. '+byProvider('crossBorderTransfer'),
+  training:'Bij UNKNOWN is het gebruik voor training onbekend. '+byProvider('trainingUse')
  };
  root.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{answer.textContent=answers[b.dataset.answer]||'';answer.classList.add('open')}));
 }
@@ -220,7 +226,7 @@ function renderSecurityAdminMetrics(summary,findings,db,overallPosture){
 function renderSecurity(root,security,sovereignty,scope,adminView=false){
  const summary=security?.summary||{},findings=arr(security?.findings),frameworks=arr(security?.frameworks),assurance=arr(security?.providerAssurance),observations=arr(security?.managementObservations),db=security?.database||{},overallPosture=securityOverallPosture(summary,observations,security?.generatedAt);
  root.innerHTML=`<section class="trust-workspace">
-  <div class="trust-hero"><div><span class="trust-kicker">Veiligheid · vertrouwd en verifieerbaar</span><h2>Security Trust Center</h2><p>Een helder overzicht van de veiligheid van jouw bedrijfsgegevens, met bewijs, open punten en wat we eraan doen.</p></div><div class="trust-scope"><small>Weergave</small><strong>${scope}</strong><span>Ruwe security-evidence blijft server-only</span></div></div>
+  <div class="trust-hero"><div><span class="trust-kicker">Veiligheid · vertrouwd en verifieerbaar</span><h2>Security Trust Center</h2><p>Bekijk eerst de open risico’s en wanneer de controles zijn uitgevoerd. De dekking geeft aan hoeveel bewijs beschikbaar is. Een norm of certificaat van een leverancier geldt niet automatisch voor jouw organisatie.</p></div><div class="trust-scope"><small>Weergave</small><strong>${scope}</strong><span>Ruwe security-evidence blijft server-only</span></div></div>
   ${renderSafetyCompass(summary,observations,security?.generatedAt,findings)}
   ${adminView?renderSecurityAdminMetrics(summary,findings,db,overallPosture):''}
   ${renderSecurityPlatforms(observations)}

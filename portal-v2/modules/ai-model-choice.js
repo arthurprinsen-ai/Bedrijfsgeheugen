@@ -76,7 +76,7 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
   ]);
   if(!Array.isArray(catalog.models)||catalog.models.length!==110||
      new Set(catalog.models.map(m=>m.id)).size!==110||
-     Object.keys(snapshot.records||{}).length!==110)throw new Error('MODEL_CATALOG_INCOMPLETE');
+     Object.keys(snapshot.records||{}).length!==110||catalog.models.some(m=>!Object.hasOwn(snapshot.records,m.id)))throw new Error('MODEL_CATALOG_INCOMPLETE');
  }catch(error){
   root.replaceChildren(el('p','warn','De actuele volledige modelcatalogus of bewijsstatus is niet beschikbaar. Keuzes blijven uitgeschakeld; geen onbewezen modellen worden geactiveerd.'));
   return {ready:false,error:String(error)};
@@ -90,11 +90,11 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
  const loggedIn=()=>{const s=stateClient?.getSnapshot?.();return (s?.mode==='authenticated'||s?.mode==='empty')&&!stateClient?.isDemo?.()&&Boolean(s?.user)};
  const setMessage=(text,isError=false)=>{const x=root.querySelector('[data-amc-save-state]');if(x){x.textContent=text;x.classList.toggle('blocked',isError)}};
  const parent=el('div','amc');const intro=el('section');add(intro,el('h3',null,'Kies AI-modellen voor jouw organisatie'),
-  el('p',null,'Alle 110 bestaande derde-partijmodellen zijn te bekijken en aan jouw wensenlijst toe te voegen. Een keuze is een verzoek, nooit automatische aansluiting of uitvoering met bedrijfsgegevens.'),
+  el('p',null,'Vergelijk de modellen uit de catalogus en geef aan welke je wilt gebruiken. Een keuze is een verzoek, nooit automatische aansluiting of uitvoering met bedrijfsgegevens.'),
   el('p','warn','Een EU-datacenter is niet hetzelfde als volledige datasoevereiniteit. Controleer afzonderlijk opslag, inferentie, toegang door leverancier/subverwerkers, juridische zeggenschap, bewaartermijn, training en internationale doorgifte.'));
  const statuses=Object.values(snapshot.records);const ct=s=>statuses.filter(x=>x===s).length;
  const counters=el('p','counter',catalog.models.length+' catalogusrecords · '+ct('VERIFIED')+' leveranciersdossiers geregistreerd · '+ct('PARTIAL')+' onderzoek · '+ct('CONFLICT')+' conflict (momentopname '+snapshot.as_of+')');
- intro.append(counters);parent.append(intro);
+ intro.append(counters,el('p','hint','Modelcatalogus bijgewerkt op '+(catalog.verified_at||'onbekende datum')+'. Gegevens over leveranciers en verwerkingslocaties van '+(governance.verified_at||'onbekende datum')+'. Controleer vóór gebruik de actuele voorwaarden van de gekozen leverancier en de aansluitstatus in je datapaspoort.'));parent.append(intro);
  const settings=el('section');settings.append(el('h3',null,'Jouw eisen'));
  const form=el('div','tools');
  const policyWrap=el('label','field','Databeleid / datasoevereiniteit (voorkeur; niet automatisch afgedwongen)');
@@ -322,7 +322,7 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
  function renderCards(){
   const q=filter.toLocaleLowerCase('nl'),results=catalog.models.filter(m=>(statusFilter==='ALL'||(snapshot.records[m.id]||'UNKNOWN')===statusFilter)&&
   (providerFilter==='ALL'||m.provider===providerFilter)&&(!q||(m.id+' '+m.provider+' '+m.provider_api_id+' '+(m.strengths||[]).join(' ')).toLocaleLowerCase('nl').includes(q)));
-  count.textContent=results.length+' van 110 weergegeven · '+draft.models.length+' geselecteerd · status per model gebaseerd op leveranciersevidence van '+snapshot.as_of;
+  count.textContent=results.length+' van '+catalog.models.length+' weergegeven · '+draft.models.length+' geselecteerd · status per model gebaseerd op leveranciersevidence van '+snapshot.as_of;
   cards.replaceChildren(...results.map(card));
  }
  defaultSelect.addEventListener('change',()=>{

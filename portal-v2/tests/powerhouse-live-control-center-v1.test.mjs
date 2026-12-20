@@ -73,3 +73,25 @@ test('all affected JavaScript remains syntactically valid',()=>{
    assert.equal(check.status,0,file+': '+check.stderr);
  }
 });
+
+test('only consistent execution with a plausible date refreshes evidence',()=>{
+ const now=Date.parse('2026-12-20T10:00:00Z');
+ const row={executed:true,verified:true,observedAt:'2026-12-20T09:00:00Z',status:'DONE',schemaVersion:'brain-record.v1',evidenceIds:['proof']};
+ for(const change of [{status:'UNVERIFIED'},{status:'NOT_VERIFIED'},{status:'PENDING'},{status:'BLOCKED'},{result:{status:'FAILED'}},{executed:false},{verified:false},{observedAt:'invalid'},{observedAt:'2026-12-21T00:00:00Z'},{evidenceIds:[]}]){
+   const view=customer.projectCustomerActivity({records:[{...row,...change}]},now);
+   assert.equal(view.verified,0);assert.equal(view.evidenceTime,'');
+ }
+ const view=customer.projectCustomerActivity({records:[row,{...row,status:'PENDING',observedAt:'2026-12-20T09:59:00Z'}]},now);
+ assert.equal(view.verified,1);assert.equal(view.activityTime,'2026-12-20T09:59:00Z');assert.equal(view.evidenceTime,row.observedAt);
+});
+
+test('agent steps show only declared links between visible records',()=>{
+ const view=customer.projectCustomerActivity({records:[
+  {id:'a',actor:'Analyse',type:'Signaal',payload:{secret:'hidden'}},
+  {id:'b',actor:'Advies',predecessorIds:['a','b','missing']},
+  {id:'c',actor:'Uitvoering',correlationId:'a'}
+ ]});
+ assert.deepEqual(view.events[1].previous,['Analyse · Signaal']);
+ assert.deepEqual(view.events[2].previous,[]);
+ assert.doesNotMatch(JSON.stringify(view),/hidden|missing/);
+});

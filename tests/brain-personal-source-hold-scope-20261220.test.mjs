@@ -31,11 +31,13 @@ test('SQL single-channel path does not run the general supplier and fails on pre
 });
 test('same canonical decision logic, scoped compare-and-set, no publication',()=>{
   const start=src.indexOf('const decisionRow=');
-  const claim=src.slice(start,src.indexOf("const {error} = await db.from('powerhouse_channel_decisions').upsert",start));
+  const claim=src.slice(start,src.indexOf("for (const channel of (channelScope ? [] : CHANNELS))",start));
   for(const token of ["eq('channel','linkedin_personal')","eq('state','blocked')","eq('decision','hold')",
     "eq('delivery_ref',null)","eq('delivery_evidence',JSON.stringify(previous.delivery_evidence))",
     'claim.data?.length!==1','PERSONAL_PLANNING_COMPLETE'])assert.ok(claim.includes(token),token);
   assert.doesNotMatch(claim,/publisher|fetch\(|\.insert\(|\.upsert\(/);
-  assert.ok(src.includes("recoverPersonal ? ['linkedin_personal'] : channelScope ? [] : CHANNELS"));
+  assert.ok(src.includes("for (const channel of (channelScope ? [] : CHANNELS))"));
+  assert.ok(src.includes("shouldPreserveExisting(previous,channel,personalSource,consumedCapabilityChannels,priorPersonalObligation)"));
+  assert.ok(src.includes("plannedDecision(channel,[personalSource],personalSource,instagramProof)"));
   assert.ok(src.includes("!isVerifiedPersonalExternalSourcePerspective(personalSource.evidence)"));
 });

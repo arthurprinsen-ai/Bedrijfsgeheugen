@@ -64,3 +64,18 @@ test('mount while saving reads readiness after ACK even without another preferen
  await mountSecurityTrustWorkspace(f.root,{...f,pageId:'data-ai-passport',fetchImpl:async url=>{if(url.includes('activation-status'))activationReads++;return {ok:true,json:async()=>({snapshot:{}})}}});
  assert.equal(activationReads,0);f.ack();await tick();assert.equal(activationReads,1);disposeSecurityTrustWorkspace(f.root);
 });
+
+test('passport answers come from the organisation register and distinguish absent evidence',async()=>{
+ const f=fixture(),answer={classList:{add(){}}},actions={};
+ f.root.querySelector=s=>s==='[data-trust-answer]'?answer:null;
+ f.root.querySelectorAll=s=>s==='[data-answer]'?['storage','training','ai','border'].map(answer=>({dataset:{answer},addEventListener(_,fn){actions[answer]=fn}})):[];
+ const snapshot={providers:[{providerKey:'A',storageScope:'Regio NL',trainingUse:false}],dataFlows:[{name:'Flow'}],aiRoutes:[{provider:'B',modelId:'Model X'}]};
+ const controller=await mountSecurityTrustWorkspace(f.root,{...f,pageId:'data-ai-passport',fetchImpl:async()=>({ok:true,json:async()=>({snapshot})})});
+ try{
+  actions.storage();assert.match(answer.textContent,/Regio NL/);
+  actions.training();assert.match(answer.textContent,/A — Nee/);
+  actions.ai();assert.match(answer.textContent,/Model X/);
+  actions.border();assert.match(answer.textContent,/Onbekend/);
+  assert.doesNotMatch(f.root.innerHTML,/OBSERVED/);
+ }finally{controller.dispose();}
+});

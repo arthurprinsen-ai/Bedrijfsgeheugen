@@ -42,3 +42,24 @@ test('single original Portal V2 projection powers badges, error counts and statu
   // No new publisher, scheduler or modified publication/realized-revenue logic.
   assert.match(portal,/function oneLoopAssuranceView\(assurance\)/);
 });
+
+import {liveObservation} from '../portal-v2/modules/powerhouse-status-tone.mjs';
+test('Live Command Center separates recorded activity from recent terminal evidence',()=>{
+ const now=Date.parse('2026-12-20T08:00:00Z');
+ const event={occurredAt:new Date(now).toISOString(),status:'LIVE_PROVEN'};
+ assert.equal(liveObservation(event,now).proven,true);
+ for(const status of ['UNVERIFIED','NOT_DELIVERED','UNCONFIRMED','UNPROVEN','LIVE','DELIVERY','SUCCESS','VERIFIED_PENDING']){
+   const view=liveObservation({...event,status},now);
+   assert.equal(view.proven,false,status);assert.notEqual(view.tone,'good',status);
+ }
+ for(const change of [{severity:'critical'},{occurredAt:'invalid'},{occurredAt:new Date(now+1).toISOString()},{occurredAt:new Date(now-7200001).toISOString()}]){
+   assert.equal(liveObservation({...event,...change},now).proven,false);
+ }
+ assert.equal(liveObservation(event,now,true).proven,false);
+});
+
+// Exercise both portal engines during the canonical learning replay.
+await import('../portal-v2/tests/powerhouse-live-control-center-v1.test.mjs');
+await import('../portal-v2/tests/compliance-engine.test.mjs');
+await import('./portal-private-trust-surfaces-v1.test.mjs');
+await import('./portal-ai-model-choice.test.mjs');
