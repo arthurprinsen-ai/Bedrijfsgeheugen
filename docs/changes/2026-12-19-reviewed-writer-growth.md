@@ -11,3 +11,7 @@ Volgens de door de eigenaar aangeleverde alleen-lezen productieobservatie select
 De build vervangt de tabknoppen door #saas en #expertise. Alleen de gegenereerde Nederlandse pagina laadt de uitgeschakelde module. De browser kiest geen arm en maakt geen toewijzing. Een toekomstige, apart goedgekeurde koppeling met de eigenaar moet de unieke experiment_key en subject_key teruglezen en exposure en adviesklik idempotent bevestigen. Controleer intrekking, zichtbaarheid en de exacte Calendly-link. De holdout behoudt de oorspronkelijke pagina. Beide groepen moeten de hero zien voor exposure. De klikratio gebruikt alle toegewezen personen als noemer. Bevestigde boekingen, leads en betalingen blijven afzonderlijke uitkomsten. De beschrijvende telling mag geen winnaar, activatie of leerbewijs opleveren.
 
 De lokale regressie replayControlledGuard gebruikt een geïsoleerde PGlite-database met synthetische rijen en de SQL uit deze migratie. De Chromium-controle gebruikte de gegenereerde pagina bij 390 en 1440 pixels breed, beide armen en uitsluitend lokale fixtures. Geen bezoekers of productiegegevens gebruikt.
+
+### Upgrade van een bestaande preview
+
+Versie 20261219180000 blijft identiek aan b04f880f0. De zelfstandige migratie 20261220091500 voegt de controle toe. Controleer na toepassing op public.social_experiments zowel pg_constraint.convalidated voor cro_controlled_proposal_only als pg_trigger.tgenabled voor bg_keep_controlled_scope. Een groen previewresultaat alleen bewijst de aanwezigheid van deze objecten niet.

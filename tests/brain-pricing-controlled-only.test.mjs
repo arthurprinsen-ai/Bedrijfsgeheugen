@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,copyFileSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -11,7 +12,14 @@ import {CRO_EXPERIMENT_CONTRACT,designCroExperiment,evaluateCroExperiment,projec
 
 const read=p=>readFileSync(p,'utf8');
 const sql=read('supabase/migrations/20261219180000_cro_consent_receipt_proposal_floor_v1.sql');
-const guard=sql.slice(sql.indexOf('ALTER TABLE public.social_experiments'),sql.indexOf('CREATE OR REPLACE FUNCTION public.bg_experimentcyclus_poort'));
+const upgrade=read('supabase/migrations/20261220091500_cro_controlled_proposal_guard.sql');
+const guard=upgrade.replace(/^--.*$/gm,'');
+test('b04f880f0 remains immutable and only the later transaction installs the guard',()=>{
+  assert.equal(createHash('sha256').update(sql).digest('hex'),'e75a161272d51c3fef819ac094b3053599c1ab337beb3eb0ca2e0095bcbd5a78');
+  assert.doesNotMatch(sql,/cro_controlled_proposal_only|bg_keep_controlled_scope/);
+  assert.match(upgrade,/^BEGIN;[\s\S]*CREATE TRIGGER bg_keep_controlled_scope[\s\S]*COMMIT;\s*$/);
+  assert.doesNotMatch(upgrade,/bg_experimentcyclus_poort|CREATE OR REPLACE|NOT VALID/);
+});
 test('controlled register constraint excludes legacy activation, advice, winners and learning',()=>{
   assert.match(guard,/CHECK \(comparison_scope->>'evaluation' IS DISTINCT FROM 'controlled_only'/);
   assert.match(guard,/status IN \('PLANNED','INSUFFICIENT_EVIDENCE','ROLLED_BACK'\)/);
@@ -23,15 +31,40 @@ test('controlled register constraint excludes legacy activation, advice, winners
 // Invoke with a fresh in-memory PGlite instance only. The fixture mimics the
 // observed ACTIVE selector, not production credentials or real events.
 export async function replayControlledGuard(db){
-  await db.exec(`CREATE SCHEMA intern; CREATE ROLE anon; CREATE ROLE authenticated;
+  await db.exec(`CREATE SCHEMA intern; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE TABLE public.social_experiments(tenant_id text,experiment_id text primary key,
       status text not null,comparison_scope jsonb not null,basislijn jsonb,resultaat jsonb,
       advies text,besluit text,learning_id text,meetpunt text,onderdeel text);
     CREATE TABLE public.revenue_learnings(learning_id text);
-    ${guard}
     INSERT INTO public.social_experiments(tenant_id,experiment_id,status,comparison_scope,meetpunt,onderdeel)
     VALUES ('test','new','PLANNED','{"evaluation":"controlled_only"}','gesprek','site'),
            ('test','old','ACTIVE','{}','gesprek','site');`);
+  // Rebuild the previous RPC from its historical definition and the relevant
+  // December patch. Run the entire old migration including its source hash gate.
+  await db.exec(read('supabase/migrations/20261103143000_bg_experimentcyclus_regex_started_at_contract_v1.sql'));
+  const patch=read('supabase/migrations/20261216130000_agents_do_work_v1.sql');
+  const start=patch.indexOf("select pg_get_functiondef('public.bg_experimentcyclus_poort'");
+  assert.ok(start>=0);
+  await db.exec('DO $$ DECLARE d text; BEGIN '+patch.slice(start,patch.indexOf('-- 5. Measurement:',start))+' END $$;');
+  await db.exec(sql);
+  const catalog=async()=> (await db.query(`SELECT
+    EXISTS(SELECT FROM pg_catalog.pg_constraint WHERE conrelid='public.social_experiments'::regclass
+      AND conname='cro_controlled_proposal_only' AND convalidated) AS validated,
+    EXISTS(SELECT FROM pg_catalog.pg_trigger WHERE tgrelid='public.social_experiments'::regclass
+      AND tgname='bg_keep_controlled_scope' AND tgenabled='O') AS enabled`)).rows[0];
+  const rpc=async()=> (await db.query("SELECT pg_get_functiondef('public.bg_experimentcyclus_poort(text,jsonb)'::regprocedure) AS body")).rows[0].body;
+  const previous=await rpc();
+  assert.deepEqual(await catalog(),{validated:false,enabled:false});
+  // A legacy conflict must abort without rewriting the existing row.
+  await db.exec("UPDATE public.social_experiments SET status='ACTIVE' WHERE experiment_id='new'");
+  await assert.rejects(db.exec(upgrade),/cro_controlled_proposal_only/);
+  await db.exec('ROLLBACK');
+  assert.deepEqual(await catalog(),{validated:false,enabled:false});
+  assert.equal((await db.query("SELECT status FROM public.social_experiments WHERE experiment_id='new'")).rows[0].status,'ACTIVE');
+  await db.exec("UPDATE public.social_experiments SET status='PLANNED' WHERE experiment_id='new'");
+  await db.exec(upgrade);
+  assert.deepEqual(await catalog(),{validated:true,enabled:true});
+  assert.equal(await rpc(),previous);
   for(const set of ["status='ACTIVE'","status='COMPLETE',besluit='behouden'",
     "status='ACTIVE',comparison_scope='{}'","advies='behouden'","basislijn='{}'",
     "resultaat='{}'","learning_id='experiment:new'","besluit='verkennend_positief'"]){

@@ -1,7 +1,7 @@
 {
   "fingerprint": "delivery|predictive-lane-capacity|ghost-aware-fast-ci|20261022-v1",
   "root_cause": "The existing writer lacks a live independent admission issuer. CRO proposal traffic alone does not demonstrate exposure or a mature outcome. The production evaluator compares baseline and during-period results without holdout. The commercial pricing build replaces the original tabs with anchors.",
-  "prevention_rule": "Require separate signed admission and current provider evidence before reservation and CAS. Reconcile uncertain intents without retry. Keep growth proposals inactive until verified consent, production readback and original admin activation. Keep controlled_only outside ACTIVE and COMPLETE, prohibit legacy advice and learning, and read back stable assignments before a visible hero exposure.",
+  "prevention_rule": "Require separate signed admission and current provider evidence before reservation and CAS. Reconcile uncertain intents without retry. Keep growth proposals inactive until verified consent, production readback and original admin activation. Keep controlled_only outside ACTIVE and COMPLETE, prohibit legacy advice and learning, and read back stable assignments before a visible hero exposure. Never edit a previously applied migration. Verify the upgraded catalog from the previous release as well as the CI result.",
   "compiler": {
     "failure_class": "WRITER_ADMISSION_UNPROVEN",
     "scope": "DELIVERY",
@@ -39,6 +39,17 @@
       "browser": "Chromium, built NL pricing, 390x844 and 1440x900, synthetic treatment and holdout",
       "visitor_assignments": 0,
       "activation": false
+    },
+    "preview_upgrade": {
+      "source": "Owner read-only pg_catalog observation on b8ca06a",
+      "missing": [
+        "cro_controlled_proposal_only",
+        "bg_keep_controlled_scope"
+      ],
+      "restored_version": "20261219180000",
+      "restored_from": "b04f880f0",
+      "new_version": "20261220091500",
+      "provider_readback_verified": false
     }
   }
 }
