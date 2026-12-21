@@ -1,0 +1,13 @@
+{
+  "fingerprint": "db|migration-lock|four-applied-20261220|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": { "failure_class": "applied_migration_without_lock_row" },
+  "root_cause": "Four migrations of 20 December 2026 were merged and applied without appending their lock rows in the same change, so the required lock parity check failed on every other pull request.",
+  "prevention_rule": "A migration is done only when its lock row lands in the same lineage; the migration-parity report names any drift before other pull requests turn red.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-original-ga4-provider-844-migration-lock-20261113.test.mjs"] },
+  "evidence": {
+    "provider_readback": "21 December 2026: versions 20261220110000, 20261220110100, 20261220110200, 20261220120000 present in supabase_migrations.schema_migrations",
+    "production_readback": "NOT_YET_PROVEN: needs merge and a green lock parity check on main"
+  }
+}
