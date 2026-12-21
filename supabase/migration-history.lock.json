@@ -3732,8 +3732,24 @@
     {
       "version": "20261220105000",
       "name": "personal_source_hold_scope"
+    },
+    {
+      "version": "20261220110000",
+      "name": "cro_consent_receipt_proposal_floor_v1"
+    },
+    {
+      "version": "20261220110100",
+      "name": "reviewed_reservation"
+    },
+    {
+      "version": "20261220110200",
+      "name": "cro_controlled_proposal_guard"
+    },
+    {
+      "version": "20261220120000",
+      "name": "controlled_pricing_runtime"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-20T14:21:20.727294Z"
+  "captured_at": "2026-12-21T04:28:32.000000Z"
 }
