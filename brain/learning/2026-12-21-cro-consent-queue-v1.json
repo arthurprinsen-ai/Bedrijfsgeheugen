@@ -1,0 +1,33 @@
+{
+  "fingerprint": "cro|consent|queue-send-time|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": {
+    "failure_class": "late_consent_can_upgrade_pregrant_page"
+  },
+  "root_cause": "The browser used consent at POST and ACK time without retaining the original choice.",
+  "prevention_rule": "Preserve collection consent per event, split batches and discard revoked details. Verify consent again before processing receipts.",
+  "skill_targets": [
+    "powerhouse-social-cro-funnel"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-consent-queue-20261221.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "No delayed consent will activate a prior page receipt.",
+    "metric": "False receipts from late grant in regression suite",
+    "review_date": "2026-12-28",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-cro-consent-queue-20261221.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
