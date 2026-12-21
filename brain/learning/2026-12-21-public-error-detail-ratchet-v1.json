@@ -1,0 +1,22 @@
+{
+  "fingerprint": "engineering|public-api|raw-error-detail-in-responses-ratchet|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": { "failure_class": "raw_database_or_provider_message_in_public_http_response" },
+  "root_cause": "Candidate public-api-raw-diagnostics-persistence-v1 (open since 2026-10-10) was guarded in three functions only. Ten other edge-function responses (lead intake, scan intake, Mollie checkout, growth datahub, day overview) still returned database or provider text in a detail field.",
+  "prevention_rule": "Edge functions log the detail server-side with console.error and return a stable code. tests/brain-public-error-detail-ratchet-20261221.test.mjs scans every edge function and fails on any new detail field with a raw message; the allowlist may only shrink.",
+  "skill_targets": ["powerhouse-agent-team", "powerhouse-delivery-self-optimization"],
+  "evaluation": { "historical_replay": ["tests/brain-public-error-detail-ratchet-20261221.test.mjs", "tests/brain-content-closed-loop-contract.test.mjs"] },
+  "experiment": {
+    "hypothesis": "A repo-wide ratchet keeps raw database and provider text out of public responses without losing the diagnostics (they stay in server logs)",
+    "baseline": "2026-12-21: 12 response sites with raw message detail across supabase/functions; 3 files guarded by test",
+    "metric": "Count of response sites with raw message detail (target 2, admin only) and number of new leaks caught by the test before merge",
+    "review_date": "2027-01-05",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "Security hardening. No revenue or visitor effect is claimed. Fewer than 30 observations is no conclusion."
+  },
+  "evidence": {
+    "tests": ["tests/brain-public-error-detail-ratchet-20261221.test.mjs"],
+    "negative_check": "Test fails on the unchanged sources (2 of 2 failed), passes after the change.",
+    "production_readback": "NOT_YET_PROVEN: edge functions deploy through the Supabase GitHub integration after merge"
+  }
+}

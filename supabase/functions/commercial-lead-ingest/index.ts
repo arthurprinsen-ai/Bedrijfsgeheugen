@@ -28,7 +28,7 @@ Deno.serve(async(req:Request)=>{
   const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const row={idempotency_key:idempotencyKey,source,email,canonical:canonical||null,attribution_root_key:attributionRootKey||null,status:'new',metadata};
   const {data,error}=await client.from('commercial_leads').upsert(row,{onConflict:'idempotency_key',ignoreDuplicates:true}).select('lead_id,idempotency_key,status,created_at,expires_at').maybeSingle();
-  if(error)return json({error:'LEAD_STORE_FAILED',detail:error.message.slice(0,300)},500);
+  if(error){console.error('LEAD_STORE_FAILED',error.message);return json({error:'LEAD_STORE_FAILED'},500);}
   if(data)return json({stored:true,deduped:false,lead:data},201);
   const {data:existing,error:readError}=await client.from('commercial_leads').select('lead_id,idempotency_key,status,created_at,expires_at').eq('idempotency_key',idempotencyKey).maybeSingle();
   if(readError||!existing)return json({error:'LEAD_READBACK_FAILED'},500);

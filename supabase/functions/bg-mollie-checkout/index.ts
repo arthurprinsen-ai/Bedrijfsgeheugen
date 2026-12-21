@@ -81,5 +81,5 @@ Deno.serve(async (req: Request) => {
     const saved = await db.from('saas_checkout_intents').update({ provider_session_id: payment.id, state: 'checkout_open', updated_at: new Date().toISOString() }).eq('id', intentId).is('provider_session_id', null);
     if (saved.error) return json({ error: 'storage_unavailable' }, 503);
     return json({ url: href });
-  } catch (e: any) { return json({ error: 'checkout_provider_failed', detail: String(e?.message || e).slice(0, 300) }, 502); }
+  } catch (e: any) { console.error('checkout_provider_failed', String(e?.message || e).slice(0, 300)); return json({ error: 'checkout_provider_failed' }, 502); }
 });
