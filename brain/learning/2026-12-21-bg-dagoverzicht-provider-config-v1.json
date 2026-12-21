@@ -1,0 +1,33 @@
+{
+  "fingerprint": "delivery|supabase|bg-dagoverzicht-provider-config|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": {
+    "failure_class": "SUPABASE_EDGE_FUNCTION_NOT_DECLARED_IN_CONFIG"
+  },
+  "root_cause": "bg-dagoverzicht exists in production but had no explicit Supabase registration. The production gate refused the changed runtime.",
+  "prevention_rule": "Preserve verified provider authentication, require one explicit declaration and test exact config-only scope and guard order. Compare provider source after promotion.",
+  "skill_targets": [
+    "merge-capability-guard"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-bg-dagoverzicht-provider-config.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Registering the existing function allows the guarded source to reach production.",
+    "metric": "Exact provider source match and unchanged verify_jwt",
+    "review_date": "2026-12-22",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-bg-dagoverzicht-provider-config.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

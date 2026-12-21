@@ -31,3 +31,8 @@ Inspect the complete generated diff (inventories, counts, provenance hash); neve
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
 
 For #4661, record the exact GitHub review decision, requests, checks and live base before drawing conclusions. A clean PR and the read-only installation 195345752 grant no approval. Never apply the patch-only writer-patch-approval environment as a universal BG169 requirement. Preserve all applicable review, security and release gates and disclose incomplete protection readback.
+
+
+## #4661 · 2026-12-21
+
+For SUPABASE_EDGE_FUNCTION_NOT_DECLARED_IN_CONFIG verify deployed authentication, the source guard before privileged clients, and the exact config-only function delta. Use the original protected PR and BG169 with provider source readback. A merged change alone cannot establish production parity. Keep independent patch authorization separate. Do not retry a refused patch without new provider evidence. Never infer approval from a comment, App identity or CI success.
