@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|technical|swimlane-title-over-60-chars|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": { "failure_class": "new_page_title_longer_than_60_characters" },
+  "root_cause": "The new swimlane page was published with a 62-character Dutch title and a 69-character English title; the audit only warns, so no gate stopped it.",
+  "prevention_rule": "Write new page titles at 60 characters or fewer in both languages before publishing; run tools/seo-technical/audit.mjs on the preview.",
+  "skill_targets": ["powerhouse-technical-seo", "powerhouse-seo-conversion-orders"],
+  "evaluation": { "historical_replay": ["tests/brain-swimlane-title-length-20261221.test.mjs"] },
+  "experiment": {
+    "hypothesis": "an untruncated title keeps the keyword visible in the results",
+    "metric": "Search Console CTR and impressions for /swimlane-diagram",
+    "review_date": "2027-01-05",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-swimlane-title-length-20261221.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live page check"
+  }
+}
