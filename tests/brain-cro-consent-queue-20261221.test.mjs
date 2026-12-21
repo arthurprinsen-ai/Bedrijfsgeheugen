@@ -65,3 +65,7 @@ test('revocation before flush preserves only basic events without consent',async
   assert.deepEqual(p.calls[0].body.events.map(e=>e.gebeurtenis),['pagina']);
   await p.ack(0);assert.equal(p.receipts.length,0);
 });
+test('immutable measurement asset gets a fresh version',()=>{
+  const shell=readFileSync(new URL('../tools/site-shell/analytics-sitebreed.mjs',import.meta.url),'utf8');
+  assert.match(shell,/METING_SRC = 'https:\/\/www\.bedrijfsgeheugen\.nl\/assets\/meting\.js\?v=(?:[7-9]|[1-9]\d+)'/);
+});
