@@ -86,3 +86,9 @@ begin
   return v_rows;
 end
 $function$;
+
+-- Keep the production ACL fail-closed (postgres + service_role only); CREATE OR REPLACE preserves it, this makes it explicit.
+revoke all on function public.powerhouse_refresh_revenue_intelligence_snapshot_v1() from public, anon, authenticated;
+grant execute on function public.powerhouse_refresh_revenue_intelligence_snapshot_v1() to service_role;
+revoke all on function public.powerhouse_refresh_freshness_contradiction_cache_v1() from public, anon, authenticated;
+grant execute on function public.powerhouse_refresh_freshness_contradiction_cache_v1() to service_role;
