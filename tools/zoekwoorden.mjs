@@ -114,7 +114,7 @@ export const TITEL_PER_PAGINA = {
   "/security": "Beveiliging en eigenaarschap van je data | Bedrijfsgeheugen",
   "/templates": "Templates en calculators voor het mkb | Bedrijfsgeheugen",
   "/procesboek-voorbeeld": "Procesboek voorbeeld en sjabloon | Bedrijfsgeheugen",
-  "/swimlane-diagram": "Swimlane diagram maken: uitleg en voorbeeld | Bedrijfsgeheugen",
+  "/swimlane-diagram": "Swimlane diagram maken: voorbeeld | Bedrijfsgeheugen",
   "/draaiboek-voorbeeld": "Draaiboek voorbeeld en sjabloon | Bedrijfsgeheugen",
   "/onderzoeken": "Onderzoek en cijfers over digitalisering | Bedrijfsgeheugen",
   "/de-kloof": "De Kloof No. 04: AI in het mkb | Bedrijfsgeheugen",
