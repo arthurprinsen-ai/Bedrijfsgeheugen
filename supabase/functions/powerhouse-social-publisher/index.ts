@@ -1,3 +1,4 @@
+import {guardPersonalStory} from './story-overlap.mjs';
 import {isLinkedInDocumentCopyFailure,linkedInDocumentCopyRepairRequest,linkedInDocumentRepairHasProviderEffect} from '../_shared/linkedin-company-editorial-window.mjs';
 import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
 import {renderApprovedLinkedInDocument} from '../_shared/linkedin-document-render.mjs';
@@ -2237,6 +2238,7 @@ Deno.serve(async (req) => {
     try{
       const storyFingerprint=await publicationStoryFingerprint(db,row,art);
       const uniquenessBody=row.channel==='linkedin_company'?canonicalPublicationStorySource(art.body):clean(art.body);
+      if(row.channel==='linkedin_personal')await guardPersonalStory(db,runDate,uniquenessBody);
       uniqueness=await reserveGlobalUniquePublication(db,runDate,row.channel,uniquenessBody,storyFingerprint);
       const uniquenessEvidence={...gatePassedEvidence,global_uniqueness_gate:'passed',global_uniqueness_fingerprint:'powerhouse-global-post-story-uniqueness-v2',global_uniqueness:uniqueness,story_fingerprint:storyFingerprint,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:false}};
       await db.from('powerhouse_channel_decisions').update({delivery_evidence:uniquenessEvidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel).eq('state','dispatching');
