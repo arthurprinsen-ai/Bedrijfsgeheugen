@@ -29,11 +29,16 @@ test('edge function responses do not leak raw error messages beyond the shrinkin
   }
 });
 
+test('payment checkout returns a code only and never logs (Mollie rule)', () => {
+  const s = readFileSync(`${ROOT}/bg-mollie-checkout/index.ts`, 'utf8');
+  assert.doesNotMatch(s, /console\./);
+  assert.doesNotMatch(s, /error:\s*'checkout_provider_failed'\s*,\s*detail/);
+});
+
 test('public intake and checkout functions log details server-side and return codes only', () => {
   const cases = {
     'commercial-lead-ingest/index.ts': ['LEAD_STORE_FAILED'],
     'powerhouse-scan-ingest/index.ts': ['SCAN_HISTORY_FAILED'],
-    'bg-mollie-checkout/index.ts': ['checkout_provider_failed'],
     'growth-datahub-ingest/index.ts': ['EVENT_STORE_FAILED', 'OUTCOME_STORE_FAILED', 'BRAIN_QUEUE_UPDATE_FAILED'],
     'bg-dagoverzicht/index.ts': ['LEZEN_MISLUKT', 'CONTENT_LEZEN_MISLUKT', 'PDF_MAKEN_MISLUKT', 'MELDEN_MISLUKT'],
   };
