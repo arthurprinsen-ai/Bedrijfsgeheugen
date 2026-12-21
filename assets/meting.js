@@ -34,23 +34,41 @@
     return null; // Secure randomness unavailable: never enqueue an untrusted UID.
   }
   function toestemming(){try{return localStorage.getItem('bg_consent')==='granted';}catch(e){return false;}}
+  var consentEpoch=0;
+  var beperkt=/^(sectie_zichtbaar|formulier_fout|formulier_verlaten|whatsapp_klik|frustratie_klik|popup_getoond|popup_gesloten|popup_conversie|experiment_blootstelling|pagina_verlaten)$/;
+  function beperkWachtrij(granted){
+    var gewijzigd=false;
+    wacht=wacht.filter(function(e){
+      if(granted&&e.consentAtCollection===true)return true;
+      if(e.consentAtCollection!==false){e.consentAtCollection=false;gewijzigd=true;}
+      if(beperkt.test(String(e.gebeurtenis||''))){gewijzigd=true;return false;}
+      return true;
+    });
+    if(gewijzigd)bewaar();
+  }
+  function ingetrokken(){consentEpoch++;beperkWachtrij(false);}
+  addEventListener('bg-pricing-withdraw',ingetrokken);
+  addEventListener('storage',function(ev){
+    if(ev.key===null||(ev.key==='bg_consent'&&ev.newValue!=='granted'))ingetrokken();
+  });
+  beperkWachtrij(toestemming());
   function stuur(){
     if(bezig||!wacht.length)return;
-    // Consent revoked after collection: never upload previously queued detail events.
-    if(!toestemming()){
-      var beperkt=/^(sectie_zichtbaar|formulier_fout|formulier_verlaten|whatsapp_klik|frustratie_klik|popup_getoond|popup_gesloten|popup_conversie|experiment_blootstelling|pagina_verlaten)$/;
-      var voor=wacht.length;wacht=wacht.filter(function(e){return !beperkt.test(String(e.gebeurtenis||''));});
-      if(wacht.length!==voor)bewaar();
-      if(!wacht.length)return;
-    }
+    beperkWachtrij(toestemming());
+    if(!wacht.length)return;
     bezig=true;
+    // One consent state per POST. Keep the queue in collection order.
+    var granted=wacht[0].consentAtCollection===true,epoch=consentEpoch;
     var batch=wacht.slice(0,30);
-    var body=JSON.stringify({sessie:sid,gebied:gebied,bron_domein:bron,herkomst:herkomst,toestemming:toestemming(),events:batch});
+    var grens=batch.findIndex(function(ev){return ev.consentAtCollection!==granted;});
+    if(grens>=0)batch=batch.slice(0,grens);
+    var events=batch.map(function(ev){var copy=Object.assign({},ev);delete copy.consentAtCollection;return copy;});
+    var body=JSON.stringify({sessie:sid,gebied:gebied,bron_domein:bron,herkomst:herkomst,toestemming:granted,events:events});
     fetch(DOEL,{method:'POST',body:body,keepalive:true,credentials:'omit',headers:{'content-type':'text/plain'}})
       .then(function(res){if(!res.ok)throw new Error('HTTP_'+res.status);return res.json();})
       .then(function(ack){
         if(!ack||ack.ok!==true||ack.bevestigd!==batch.length||ack.degraded)throw new Error('NO_DATABASE_ACK');
-        if(toestemming()&&location.pathname==='/prijzen'&&typeof window.CustomEvent==='function'&&document.querySelector('script[data-pricing-deploy]:not([data-pricing-deploy=""])')){
+        if(granted&&epoch===consentEpoch&&toestemming()&&location.pathname==='/prijzen'&&typeof window.CustomEvent==='function'&&document.querySelector('script[data-pricing-deploy]:not([data-pricing-deploy=""])')){
           batch.forEach(function(ev){if(ev.gebeurtenis==='pagina'&&ev.pad==='/prijzen'){
             window.dispatchEvent(new window.CustomEvent('bg-pricing-page',{detail:{session:sid,page:ev.event_uid}}));
           }});
@@ -74,7 +92,7 @@
       try{var k='bg_meting_uid_unavailable_v1';sessionStorage.setItem(k,String((Number(sessionStorage.getItem(k))||0)+1));}catch(_e){}
       return;
     }
-    totaal++;e.pad=location.pathname;e.gebeurd_op=new Date().toISOString();e.event_uid=uid;wacht.push(e);bewaar();if(wacht.length>=10)stuur();
+    totaal++;e.pad=location.pathname;e.gebeurd_op=new Date().toISOString();e.event_uid=uid;e.consentAtCollection=toestemming();wacht.push(e);bewaar();if(wacht.length>=10)stuur();
   }
   function ga(naam,p){try{if(toestemming()&&typeof window.gtag==='function')window.gtag('event',naam,p);}catch(e){}}
 

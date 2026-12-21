@@ -493,3 +493,8 @@ Tel per arm unieke toegewezen personen met een gevalideerde adviesklik gedeeld d
 For /prijzen controlled_only, use bg-experimentcyclus with the original protected consent owner. Verify the canonical fixed 50/50 assignment before exposure. Require both mature arms, confirmed business outcomes, consumer ACK and matching later use before reporting reuse. Keep activation closed without authority. Never promote from clicks, preview or before/after evidence.
 
 Follow the existing meting.js page ACK through bg-interactie and bg_pricing_runtime_v1. Only a protected, independently verified subject and consent binding permits the original assignment RPC. Keep BG_PRICING_RUNTIME off without release evidence. Revoke on withdrawal. Require independent observation verification and reconcile Calendly receipts by session, canonical and horizon. Verify the persisted report, next-day decision and consumer readback in bg-experimentcyclus. Never infer payment or promotion from a booking.
+
+
+## 2026-12-21 — CRO consent queue (#4661)
+
+Require consent at collection and delivery. A later grant never upgrades a prior page, retry or pending acknowledgement. On withdrawal discard queued details and invalidate pending pricing receipts. Count the filtered 30-day sessions and 28-day page receipt floor separately. Never manufacture a second view to reach either threshold. Run tests/brain-cro-consent-queue-20261221.test.mjs.
