@@ -280,12 +280,12 @@ Deno.serve(async(req:Request)=>{
   const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   if(action==='event'){
     const {data,error}=await client.rpc('bg_growth_ingest_event',{p_event:body.event});
-    if(error)return json({error:'EVENT_STORE_FAILED',detail:error.message.slice(0,300)},500);
+    if(error){console.error('EVENT_STORE_FAILED',error.message);return json({error:'EVENT_STORE_FAILED'},500);}
     return json({datahub:'supabase:growth_events',result:data},200);
   }
   if(action==='outcome'){
     const {data,error}=await client.rpc('bg_growth_ingest_outcome',{p_outcome:body.outcome});
-    if(error)return json({error:'OUTCOME_STORE_FAILED',detail:error.message.slice(0,300)},500);
+    if(error){console.error('OUTCOME_STORE_FAILED',error.message);return json({error:'OUTCOME_STORE_FAILED'},500);}
     return json({datahub:'supabase:growth_outcomes',result:data},200);
   }
   if(action==='brain_delivery'){
@@ -298,7 +298,7 @@ Deno.serve(async(req:Request)=>{
     if(body?.attempted)patch.attempts=Number(body?.attempts||1);
     if(body?.last_error)patch.last_error=String(body.last_error).slice(0,500);
     const {data,error}=await client.from('growth_brain_queue').update(patch).eq('queue_id',queueId).select('queue_id,state,attempts,delivered_at,last_error').maybeSingle();
-    if(error)return json({error:'BRAIN_QUEUE_UPDATE_FAILED',detail:error.message.slice(0,300)},500);
+    if(error){console.error('BRAIN_QUEUE_UPDATE_FAILED',error.message);return json({error:'BRAIN_QUEUE_UPDATE_FAILED'},500);}
     return json({datahub:'supabase:growth_brain_queue',result:data},200);
   }
   if(action==='control_plane_terminal'){

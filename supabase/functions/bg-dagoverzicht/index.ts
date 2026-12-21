@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
 
   if (body?.actie === 'lijst') {
     const { data, error } = await client.from('bg_vandaag').select('*').limit(40);
-    if (error) return json({ error: 'LEZEN_MISLUKT', detail: error.message.slice(0, 200) }, 500);
+    if (error) { console.error('LEZEN_MISLUKT', error.message); return json({ error: 'LEZEN_MISLUKT' }, 500); }
     return json({ items: data ?? [] });
   }
 
@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
       .eq('tenant_id', 'canonical')
       .eq('publication_date', requestedDate)
       .order('channel', { ascending: true });
-    if (error) return json({ error: 'CONTENT_LEZEN_MISLUKT', detail: error.message.slice(0, 200) }, 500);
+    if (error) { console.error('CONTENT_LEZEN_MISLUKT', error.message); return json({ error: 'CONTENT_LEZEN_MISLUKT' }, 500); }
 
     const items = data ?? [];
     return json({
@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
         .map((x:any)=>latin(x).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))
         .filter(Boolean).join('-');
       return json({ok:true,filename:(base||'bedrijfsgeheugen-sales-one-pager')+'.pdf',mime_type:'application/pdf',base64:bytesToBase64(bytes)});
-    }catch(e){return json({error:'PDF_MAKEN_MISLUKT',detail:String((e as any)?.message||e).slice(0,200)},500);}
+    }catch(e){console.error('PDF_MAKEN_MISLUKT',String((e as any)?.message||e).slice(0,200));return json({error:'PDF_MAKEN_MISLUKT'},500);}
   }
 
   if (body?.actie === 'uitkomst') {
@@ -134,7 +134,7 @@ Deno.serve(async (req: Request) => {
       p_bron: 'dagoverzicht', p_attributiesleutel: null, p_eigenaar: null, p_extra: {},
       p_action_id: String(body?.action_id || ''), p_uitkomstsoort: body?.uitkomstsoort ?? null,
     });
-    if (error) return json({ error: 'MELDEN_MISLUKT', detail: error.message.slice(0, 200) }, 500);
+    if (error) { console.error('MELDEN_MISLUKT', error.message); return json({ error: 'MELDEN_MISLUKT' }, 500); }
     return json({ ok: true, resultaat: data });
   }
 

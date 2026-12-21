@@ -141,7 +141,7 @@ Deno.serve(async(req:Request)=>{
     const tenantId=clean(body?.tenant_id,180); if(!tenantId)return json({error:'INVALID_TENANT'},422);
     let query=client.from('powerhouse_scan_history_v1').select('scan_id,submission_key,schema_version,tenant_identity_status,soort,bron,bron_url,scan_datum,aangemaakt,score,vorige_score,score_delta,branche,omvang,niveaus,doel,powerhouse_event_id').order('aangemaakt',{ascending:false}).limit(50);
     query=uuidRe.test(tenantId)?query.eq('organisatie_id',tenantId):query.eq('klant_slug',tenantId);
-    const {data,error}=await query; if(error)return json({error:'SCAN_HISTORY_FAILED',detail:error.message.slice(0,200)},500);
+    const {data,error}=await query; if(error){console.error('SCAN_HISTORY_FAILED',error.message);return json({error:'SCAN_HISTORY_FAILED'},500);}
     return json({ok:true,contract:'powerhouse-canonical-scan-loop-v1',tenant_id:tenantId,scans:data||[]});
   }
 
