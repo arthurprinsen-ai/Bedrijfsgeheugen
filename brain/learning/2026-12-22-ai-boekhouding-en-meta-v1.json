@@ -1,0 +1,20 @@
+{
+  "fingerprint": "seo|technical|en-blog-title-description-over-limit|20261222-v1",
+  "date": "2026-12-22",
+  "compiler": { "failure_class": "english_blog_title_over_60_and_description_over_160" },
+  "root_cause": "The English cache entries of the 17 December accounting-AI article were machine-extended past the limits (title 66, description 171); the live audit only warns, so no gate stopped them.",
+  "prevention_rule": "Check English title (<=60) and description (<=160) of every new article in the static-i18n cache before merge; run tools/seo-technical/audit.mjs on the result.",
+  "skill_targets": ["powerhouse-technical-seo"],
+  "evaluation": { "historical_replay": ["tests/brain-ai-boekhouding-en-meta-20261222.test.mjs"] },
+  "experiment": {
+    "hypothesis": "complete English title and description keep the keyword visible in English results",
+    "metric": "Search Console impressions/CTR for the English article (no baseline, page is days old)",
+    "review_date": "2027-01-12",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-ai-boekhouding-en-meta-20261222.test.mjs"],
+    "audit_before": "title-long 66, description-length 171 on the English article (audit 22 Dec 2026)",
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live page check"
+  }
+}
