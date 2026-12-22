@@ -332,3 +332,11 @@ entrypoint = "./functions/powerhouse-linkedin-sales-machine/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/bg-dagoverzicht/index.ts"
+
+[functions.commercial-lead-ingest]
+# Preserve the deployed authentication mode: own x-bg-service-token hash check.
+# Declared so the protected-main deploy reaches production (was never deployed
+# after v8 on 2026-09-06; see docs/changes/2026-12-22-edge-function-parity.md).
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/commercial-lead-ingest/index.ts"
