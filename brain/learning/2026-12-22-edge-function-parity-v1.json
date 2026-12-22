@@ -1,0 +1,32 @@
+{
+  "fingerprint": "engineering|edge-function-deploy|undeclared-function-never-deployed-silently|20261222-v1",
+  "date": "2026-12-22",
+  "compiler": {
+    "failure_class": "merged_edge_function_change_never_reaches_production_without_red_check"
+  },
+  "root_cause": "The Supabase GitHub integration deploys only functions declared in supabase/config.toml. commercial-lead-ingest was not declared, so PR #6576 (raw error text removed from public responses) merged green on 2026-12-21 while production kept v8 from 2026-09-06; the four declared sibling functions in the same PR were redeployed at 2026-12-21T18:49Z. 16 of 69 function directories were undeclared and nothing named it. The same class hit powerhouse-relationship-public-research on 2026-11-14.",
+  "prevention_rule": "Every new supabase/functions directory is declared in supabase/config.toml with the provider verify_jwt value (ratchet test, debt list can only shrink). Run tools/delivery/edge-function-parity-report.mjs against a fresh provider list before claiming an Edge change is live; a merge is not a deploy. Undeclared functions are reviewed for drift one by one by their owner; never declare in bulk.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-delivery-self-optimization",
+    "powerhouse-innovation-opportunity"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-edge-function-parity-report-20261222.test.mjs",
+      "tests/brain-public-error-detail-ratchet-20261221.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A repeatable three-way parity report and a no-growth ratchet make merged-but-undeployed Edge changes visible before anyone claims them live",
+    "baseline": "2026-12-22 provider 126 functions, Git 69 directories, config.toml 53 declarations, 16 undeclared (1 proven stale: commercial-lead-ingest v8 vs source of 2026-12-21), 57 provider-only functions of which 35 have verify_jwt=false",
+    "metric": "Undeclared function directories (16 now, 15 after this change, target 0 by owner review) and Edge changes found merged-but-undeployed per 14 days",
+    "review_date": "2027-01-05",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "No security or revenue effect is claimed. Fewer than 30 observations is no conclusion."
+  },
+  "evidence": {
+    "tests": ["tests/brain-edge-function-parity-report-20261222.test.mjs"],
+    "production_readback": "Provider list read 2026-12-22 via list_edge_functions: commercial-lead-ingest v8 updated 2026-09-06; bg-dagoverzicht v13, powerhouse-scan-ingest v1153, bg-mollie-checkout v845, growth-datahub-ingest v24 updated 2026-12-21T18:49:45Z. After merge: NOT_YET_PROVEN until the provider version of commercial-lead-ingest is read back above 8."
+  }
+}
