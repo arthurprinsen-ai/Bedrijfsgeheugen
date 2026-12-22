@@ -326,3 +326,9 @@ entrypoint = "./functions/bg-experimentcyclus/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/powerhouse-linkedin-sales-machine/index.ts"
+
+[functions.bg-dagoverzicht]
+# Preserve the deployed authentication mode and original x-bg-token check.
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/bg-dagoverzicht/index.ts"
