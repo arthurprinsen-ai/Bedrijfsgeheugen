@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {readCanonicalRows,evaluateOriginalOwnerHandoff} from './innovation-original-owner-readback.mjs';
+import {readCanonicalRows,evaluateOriginalOwnerHandoff,isAdvancedCandidate,countAdvancedCandidates} from './innovation-original-owner-readback.mjs';
 import {trustedBrainReadConfig} from './planned-action-review-audit.mjs';
 
 export const CONTRACT='ORIGINAL_INNOVATION_ALL_FOURTEEN_EVIDENCE_RECONCILIATION_V1';
@@ -44,7 +44,7 @@ export function planOriginalInnovationEvidence({snapshot,report,qualityRows,obse
     const owner=c.owner_agent==='cro'?'agent:agent-growth-market':'agent:agent-integration-engineer';
     const decision=op.evidence?.original_owner_decision;
     const pre=op.evidence?.original_agent_pre_review;
-    requireTrue(c.status==='candidate'&&c.safety_class==='review_required'&&
+    requireTrue((c.status==='candidate'||isAdvancedCandidate(c))&&c.safety_class==='review_required'&&
       op.operation_type==='INNOVATION_INTAKE'&&op.status==='PLANNED'&&!op.remote_ref&&
       b.state==='OPEN'&&b.owner==='original-agent:'+c.owner_agent&&
       op.capability_id===owner&&b.change_id===c.source_key&&op.change_id===c.source_key&&
@@ -61,6 +61,10 @@ export function planOriginalInnovationEvidence({snapshot,report,qualityRows,obse
       decision?.source_sha256===b.payload_sha256&&decision?.original_owner===owner&&
       decision?.consumer_ack_verified===false&&decision?.production_mutation_authorized===false,
       'SOURCE_OWNER_POLICY_OR_REVISION_DRIFT');
+    if(isAdvancedCandidate(c)){
+      held.push({reason:'CANDIDATE_LIFECYCLE_ADVANCED',status:c.status});
+      continue;
+    }
     const kind=c.proposed_action.kind;
     let sourceQuality=null;
     let disposition='CONCRETE_CODE_CANDIDATE_SOURCE_REVIEW_DUE';
@@ -271,7 +275,8 @@ async function main(){
   const plan=planOriginalInnovationEvidence({snapshot,report,qualityRows});
   const publicReport={contract:CONTRACT,original_candidates:plan.count,
     stage_distribution:plan.summary,due_for_reconciliation:plan.work.length,
-    already_identical:plan.held.length,blocked_source_quality:plan.qualityBlocked.length,
+    already_identical:plan.held.filter(x=>x.reason!=='CANDIDATE_LIFECYCLE_ADVANCED').length,
+    lifecycle_advanced:countAdvancedCandidates(snapshot.candidates),blocked_source_quality:plan.qualityBlocked.length,
     blocked_original_candidates:plan.qualityBlocked,all_original_operations_open:true,
     no_terminal_business_success_claimed:true};
   if(process.argv[2]==='--audit'){
