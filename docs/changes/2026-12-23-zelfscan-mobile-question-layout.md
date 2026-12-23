@@ -1,0 +1,7 @@
+# Zelfscan: question and answers stacked on mobile
+
+- Signal: own Playwright run on 23 December 2026 (390 px, measurement blocked). On /zelfscan the question sits in a narrow left column and the answers in a narrow right column, one word per line. Cause: `assets/stijl.css` has a chat rule `.vraag{display:flex;justify-content:flex-end}` that also hits the scan's `div.vraag`. The same class of collision was fixed for the FAQ block earlier.
+- Change: `#s-vraag .vraag{display:block;margin-bottom:0}` in the page's own CSS in `zelfscan.html`. No copy changes, so no English i18n lines are needed; same page, same keyword.
+- Hypothesis: when the question and answers use the full width on a phone, more human visitors who press "Laat zien waar mijn bedrijf lekt" finish the scan. Main metric: completed scans per human session on /zelfscan (scan_inzendingen excluding `__PRODUCTION_SMOKE__`, divided by bg_interacties human sessions). Review date: 2027-01-06 or later. Fewer than 30 sessions is no conclusion; expected decision NO_ACTION_EVIDENCE_INSUFFICIENT.
+- Measured state 23 December 2026 (not a result): Search Console 90 days 6 clicks / 896 impressions; GA4 90 days 121 sessions / 45 users / 0 conversions; first-party human sessions in 7 days: 35, of which /zelfscan 7 and /frisse-blik 7; 0 scans in 30 days; 6 growth outcomes in total, 0 revenue. Calendly: no booking since 10 December.
+- Regression: `tests/brain-zelfscan-mobile-question-layout-20261223.test.mjs`.
