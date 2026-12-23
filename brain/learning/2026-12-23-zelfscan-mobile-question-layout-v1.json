@@ -1,0 +1,19 @@
+{
+  "fingerprint": "cro|zelfscan|chat-vraag-class-collision-squeezes-question-on-mobile|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "global_chat_css_class_collides_with_page_component" },
+  "root_cause": "assets/stijl.css defines a global chat rule .vraag{display:flex;justify-content:flex-end}; the zelfscan question block uses the same class name, so on a phone the question and answers became two narrow columns.",
+  "prevention_rule": "Scope a page component's display rule by an id or a unique class when a global stylesheet already uses the class name; check the question step of /zelfscan at 390 px after every change to assets/stijl.css or zelfscan.html.",
+  "skill_targets": ["powerhouse-seo-conversion-orders", "powerhouse-social-cro-funnel"],
+  "evaluation": { "historical_replay": ["tests/brain-zelfscan-mobile-question-layout-20261223.test.mjs"] },
+  "experiment": {
+    "hypothesis": "full-width question and answers on a phone raise scan completion",
+    "metric": "completed scans per human session on /zelfscan",
+    "review_date": "2027-01-06",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-zelfscan-mobile-question-layout-20261223.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live 390 px check"
+  }
+}
