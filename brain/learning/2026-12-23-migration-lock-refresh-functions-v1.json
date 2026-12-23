@@ -1,0 +1,22 @@
+{
+  "fingerprint": "engineering|migration-lock|refresh-functions-delete-where-true|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "applied_migration_missing_lock_row" },
+  "root_cause": "Migration 20261221090000 refresh_functions_delete_where_true was merged in #6590 and applied to production by the Supabase integration. supabase/migration-history.lock.json lagged by that one row, which turns the migration-lock parity tests red on every other pull request.",
+  "prevention_rule": "After a migration is merged, read supabase_migrations.schema_migrations back in the same session and land the lock row in a lock-only pull request; append only the missing identity, never edit existing rows.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-migration-lock-pr-gate-20261105.test.mjs"] },
+  "experiment": {
+    "hypothesis": "Recording the applied migration keeps the migration-lock parity tests green.",
+    "baseline": "Provider 938 applied migrations versus 937 lock rows.",
+    "metric": "Provider count equals lock count (938) and the lock tests pass on main.",
+    "review_date": "2026-12-24",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "Lock-only change. No revenue or visitor effect is claimed."
+  },
+  "evidence": {
+    "tests": ["tests/brain-migration-lock-pr-gate-20261105.test.mjs"],
+    "negative_check": "Parity fails with 938 provider rows and 937 lock rows.",
+    "production_readback": "2026-12-23: 20261221090000 present in supabase_migrations.schema_migrations; both refresh functions contain where true."
+  }
+}

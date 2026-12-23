@@ -3748,8 +3748,12 @@
     {
       "version": "20261220120000",
       "name": "controlled_pricing_runtime"
+    },
+    {
+      "version": "20261221090000",
+      "name": "refresh_functions_delete_where_true"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-21T04:28:32.000000Z"
+  "captured_at": "2026-12-23T07:53:42.000000Z"
 }
