@@ -210,6 +210,27 @@
    "bestaat": true,
    "claimt": true,
    "type": "cluster"
+  },
+  {
+   "zoekwoord": "nis2 richtlijn",
+   "pagina": "/nis2-richtlijn-mkb",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
+  },
+  {
+   "zoekwoord": "erp overstap mkb",
+   "pagina": "/erp-overstap-mkb",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
+  },
+  {
+   "zoekwoord": "datakwaliteit verbeteren",
+   "pagina": "/datakwaliteit-mkb",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
   }
  ],
  "pijlers": [

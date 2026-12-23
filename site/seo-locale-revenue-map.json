@@ -962,6 +962,93 @@
         "title": "AI Workshop for SMEs & Management Teams | Bedrijfsgeheugen",
         "description": "Turn AI from a broad topic into concrete opportunities, priorities and actions for your management team."
       }
+    },
+    {
+      "source_route": "https://www.bedrijfsgeheugen.nl/nis2-richtlijn-mkb",
+      "role": "support",
+      "funnel_stage": "discover",
+      "revenue_priority": "medium",
+      "conversion_destination": "https://www.bedrijfsgeheugen.nl/frisse-blik",
+      "nl": {
+        "route": "https://www.bedrijfsgeheugen.nl/nis2-richtlijn-mkb",
+        "primary_keyword": "nis2 richtlijn",
+        "secondary_keywords": [
+          "nis2 compliance",
+          "nis2 checklist",
+          "nis2 verplichtingen",
+          "cyberbeveiligingswet mkb"
+        ]
+      },
+      "en": {
+        "route": "https://www.bedrijfsgeheugen.nl/en/nis2-richtlijn-mkb",
+        "primary_keyword": "NIS2 directive",
+        "secondary_keywords": [
+          "NIS2 compliance",
+          "NIS2 checklist",
+          "NIS2 obligations",
+          "Dutch Cyber Security Act SMEs"
+        ],
+        "title": "NIS2 for SMEs: Checklist and Steps | Bedrijfsgeheugen",
+        "description": "NIS2 and the Dutch Cyber Security Act for SMEs: who it applies to, which duties exist and what to put on record to show it."
+      }
+    },
+    {
+      "source_route": "https://www.bedrijfsgeheugen.nl/erp-overstap-mkb",
+      "role": "support",
+      "funnel_stage": "consider",
+      "revenue_priority": "medium",
+      "conversion_destination": "https://www.bedrijfsgeheugen.nl/frisse-blik",
+      "nl": {
+        "route": "https://www.bedrijfsgeheugen.nl/erp-overstap-mkb",
+        "primary_keyword": "erp overstap mkb",
+        "secondary_keywords": [
+          "erp implementatie",
+          "erp wisselen",
+          "overstappen naar afas",
+          "erp vervangen"
+        ]
+      },
+      "en": {
+        "route": "https://www.bedrijfsgeheugen.nl/en/erp-overstap-mkb",
+        "primary_keyword": "ERP migration SME",
+        "secondary_keywords": [
+          "ERP implementation",
+          "switch ERP",
+          "switch to AFAS",
+          "replace ERP"
+        ],
+        "title": "Switching ERP in an SME | Bedrijfsgeheugen",
+        "description": "An ERP switch in an SME goes wrong on what nobody wrote down. Record exceptions, reports and integrations before you switch, including to AFAS."
+      }
+    },
+    {
+      "source_route": "https://www.bedrijfsgeheugen.nl/datakwaliteit-mkb",
+      "role": "support",
+      "funnel_stage": "consider",
+      "revenue_priority": "medium",
+      "conversion_destination": "https://www.bedrijfsgeheugen.nl/frisse-blik",
+      "nl": {
+        "route": "https://www.bedrijfsgeheugen.nl/datakwaliteit-mkb",
+        "primary_keyword": "datakwaliteit verbeteren",
+        "secondary_keywords": [
+          "datakwaliteit mkb",
+          "data op orde brengen",
+          "data klaarmaken voor ai",
+          "datakwaliteit"
+        ]
+      },
+      "en": {
+        "route": "https://www.bedrijfsgeheugen.nl/en/datakwaliteit-mkb",
+        "primary_keyword": "improve data quality",
+        "secondary_keywords": [
+          "data quality SME",
+          "get data in order",
+          "prepare data for AI",
+          "data quality"
+        ],
+        "title": "Improving Data Quality in an SME | Bedrijfsgeheugen",
+        "description": "Improving data quality in an SME: start with the data decisions depend on, record definitions and owners and make data ready for AI."
+      }
     }
   ],
   "serp_intent_evidence": [

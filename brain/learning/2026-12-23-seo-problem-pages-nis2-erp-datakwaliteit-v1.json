@@ -1,0 +1,37 @@
+{
+  "fingerprint": "seo|growth-play-seo-switch|consumer-missing-three-problem-pages|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": {
+    "failure_class": "waiting_seo_switch_recommendations_have_no_consumer_so_no_page_is_ever_built"
+  },
+  "root_cause": "The growth play seo_problem_switch_page produced recommendations for six problem topics, but nothing consumed them, so no page existed for NIS2, an ERP switch or data quality. The producer is deduplicated since #6599 and 294 duplicate rows were expired. The remaining gap was the consumer: new pages need new keywords, which need Arthur's approval. Arthur approved on 2026-12-23 and asked for all pages with good keywords and technical SEO.",
+  "prevention_rule": "A waiting seo_problem_switch_page recommendation is closed only by a published page that owns its keyword in site/seo-order-expansion.json and site/seo-locale-revenue-map.json (NL and EN), passes SEO_TECHNICAL_GATE blocking=0 and is read back live. Max 3 site changes per day: queue the rest for the next run.",
+  "skill_targets": [
+    "powerhouse-innovation-opportunity",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-problem-pages-20261223.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A page that answers the exact problem search (NIS2 directive, ERP switch for SMEs, data quality) earns qualified organic visits that reach /frisse-blik, which the waiting recommendations never could",
+    "baseline": "2026-12-23: 0 pages, 0 impressions and 0 clicks for these keywords. Search Console last 90 days: 2 clicks, brand name only. Dutch monthly search volume (DataForSEO, 2026-12-23): nis2 richtlijn 1300, erp implementatie 110, nis2 compliance 170, nis2 checklist 110, datakwaliteit verbeteren 10. erp overstap mkb is unmeasured (unknown, not zero).",
+    "metric": "Search Console impressions and clicks per new page, plus human sessions that reach /frisse-blik from these pages (is_robot=false)",
+    "review_date": "2027-01-20",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ],
+    "note": "No traffic, lead or revenue effect is claimed. Fewer than 30 observations is no conclusion. Rankings need weeks to settle."
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-seo-problem-pages-20261223.test.mjs"
+    ],
+    "local_gate": "Full local build with STATIC_I18N_REQUIRE_CACHE=1: SEO_TECHNICAL_GATE pages=328 issues=0 blocking=0.",
+    "production_readback": "Not yet. To be read back live after the protected merge."
+  }
+}

@@ -490,6 +490,57 @@
         "action": "ai-governance",
         "url": "https://www.bedrijfsgeheugen.nl/ai-governance"
       }
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/nis2-richtlijn-mkb",
+      "role": "support",
+      "primary_intent": "nis2 richtlijn",
+      "primary_keyword": "nis2 richtlijn",
+      "secondary_keywords": [
+        "nis2 compliance",
+        "nis2 checklist",
+        "nis2 verplichtingen",
+        "cyberbeveiligingswet mkb"
+      ],
+      "funnel_stage": "discover",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      }
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/erp-overstap-mkb",
+      "role": "support",
+      "primary_intent": "erp overstap mkb",
+      "primary_keyword": "erp overstap mkb",
+      "secondary_keywords": [
+        "erp implementatie",
+        "erp wisselen",
+        "overstappen naar afas",
+        "erp vervangen"
+      ],
+      "funnel_stage": "consider",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      }
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/datakwaliteit-mkb",
+      "role": "support",
+      "primary_intent": "datakwaliteit verbeteren",
+      "primary_keyword": "datakwaliteit verbeteren",
+      "secondary_keywords": [
+        "datakwaliteit mkb",
+        "data op orde brengen",
+        "data klaarmaken voor ai",
+        "datakwaliteit"
+      ],
+      "funnel_stage": "consider",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      }
     }
   ]
 }
