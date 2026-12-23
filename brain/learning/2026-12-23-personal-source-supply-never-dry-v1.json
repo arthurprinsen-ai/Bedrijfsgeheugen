@@ -1,0 +1,15 @@
+{
+  "fingerprint": "powerhouse|personal-source|reserve-locks-topic-starvation|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "PERSONAL_SOURCE_STARVATION" },
+  "root_cause": "Every reserved runner-up locked its topic for seven days and its source permanently without a post being made, against a catalogue of eleven topics. A day held for a missing source was never reconsidered.",
+  "prevention_rule": "Count a source as used only when an artifact or rejection exists. Simulate at least 14 days of selection on production data before changing a cooldown. Report remaining supply before it reaches zero.",
+  "skill_targets": ["personal-linkedin-life-only", "powerhouse-social-recovery-cooperation"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-personal-source-supply-never-dry-20261223.test.mjs"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-personal-source-supply-never-dry-20261223.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

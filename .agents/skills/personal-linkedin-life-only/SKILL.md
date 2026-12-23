@@ -388,3 +388,10 @@ Persoonlijk: persoonlijk ondernemerschap, thought leadership, kennisdeling, stor
 Arthur requested Sunday publishing via the existing verified external business perspective. Before interpreting PERSONAL_TRUTH_SOURCE_UNVERIFIED, compare the Amsterdam calendar date with the deployed SQL source selector and both deployed source gates (orchestrator and publisher). Keep the scheduler active. Until all three accept the same Sunday class, record calendar disagreement under the existing personal obligation. A planned slot, candidate or successful workflow is insufficient.
 
 On Sundays use only independently sourced business evidence under the external perspective contract. Never recast third-party reporting as Arthur's experience. Retain source provenance, identity, exact-copy approval, both channels' story history and same-day side-effect checks. On collision select a different eligible event. On ambiguity reconcile first. Resume only the open local day through its existing owner after verified deployment. Verify the provider ID and the correct author independently, then record outcomes at 24h, 72h and 7d. Do not backfill expired dates or repeat a confirmed company post.
+
+## Source supply never runs dry (23 December 2026)
+
+- A source or topic counts as used only when a post text or a rejection exists. An unused runner-up stays available.
+- Read `powerhouse-personal-source-supply` in `bg_gezondheid` first when a personal post is missing. `waarschuwing` means: fix the radar supply now, before a day stays empty.
+- A day held for a missing source is retried hourly by the existing content loop. Do not add a second scheduler and do not loosen the source, copy or duplicate gates.
+- Before changing any cooldown, simulate 14 days of selection on production data.

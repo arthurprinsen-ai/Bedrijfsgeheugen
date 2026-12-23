@@ -97,3 +97,37 @@ export function planVerifiedLatePersonalSourceRebootstrap({
   }
   return deny('NO_NEW_ELIGIBLE_UNCONSUMED_USER_FACT');
 }
+
+// A day held for a missing source used to stay empty: nothing asked the selector
+// again. Retry the EXISTING orchestrator once an hour while nothing was sent.
+// The selector and every source, copy and duplicate gate still decide.
+export const MISSING_PERSONAL_SOURCE_RETRY_MS=55*60*1000;
+export function planMissingPersonalSourceRetry({
+  decision=null,obligation=null,runDate='',now='',capabilityConsumed=false
+}={}){
+  const deny=reason=>({eligible:false,reason});
+  const at=Date.parse(clean(now));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(clean(runDate))||!Number.isFinite(at))return deny('DATE_INVALID');
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam'}).format(new Date(at));
+  if(clean(runDate)!==today)return deny('NOT_CURRENT_DAY');
+  if(clean(decision?.channel)!=='linkedin_personal'||clean(decision?.decision)!=='hold'||
+     clean(decision?.state)!=='blocked')return deny('NOT_ORIGINAL_HELD_PERSONAL');
+  const de=decision?.delivery_evidence||{},oe=obligation?.evidence||{};
+  if(!['PERSONAL_TRUTH_SOURCE_UNVERIFIED','NO_UNIQUE_VERIFIED_PERSONAL_SOURCE'].includes(clean(de.capability_reason)))
+    return deny('NOT_PERSONAL_MISSING_SOURCE');
+  if(clean(obligation?.channel)!=='linkedin_personal'||
+     !['PLANNED','GENERATED','BLOCKED'].includes(clean(obligation?.status)))
+    return deny('ORIGINAL_OBLIGATION_INELIGIBLE');
+  if(capabilityConsumed||clean(decision.delivery_ref)||clean(obligation?.external_id)||
+     clean(obligation?.published_at)||clean(obligation?.live_proven_at))
+    return deny('PROVIDER_AUTHORITY_OR_SIDE_EFFECT_PRESENT');
+  for(const e of [de,oe]){
+    if(e?.possible_provider_side_effect===true||e?.provider_create_success===true||
+       e?.provider_publication_ack_verified===true||e?.provider_truth_verified===true||
+       e?.republish_forbidden===true)return deny('POSSIBLE_PROVIDER_SIDE_EFFECT');
+  }
+  const previous=Date.parse(clean(decision?.updated_at));
+  if(!Number.isFinite(previous))return deny('DECISION_TIMESTAMP_UNPROVEN');
+  if(at-previous<MISSING_PERSONAL_SOURCE_RETRY_MS)return deny('RETRY_COOLDOWN');
+  return {eligible:true,reason:'MISSING_SOURCE_HOURLY_RETRY'};
+}
