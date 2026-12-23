@@ -1,0 +1,13 @@
+{
+  "fingerprint": "powerhouse|growth-plays|seo-switch-action-dedupe-key-includes-run-date-no-consumer|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "run_date_in_dedupe_key_creates_daily_duplicates" },
+  "root_cause": "The seo_problem_switch_page action used a dedupe key with the run date, so each daily run inserted new rows for the same 6 subjects, and the executor mirrored them into never-consumed content recommendations.",
+  "prevention_rule": "A recurring play upserts one row per subject: keep the run date out of its dedupe key unless one row per day is intended and consumed.",
+  "skill_targets": ["powerhouse-seo-conversion-orders", "powerhouse-growth-swarm"],
+  "evaluation": { "historical_replay": ["tests/brain-seo-switch-stable-dedupe-key-20261223.test.mjs"] },
+  "evidence": {
+    "measured": "298 waiting actions and 298 suggested recommendations for 6 distinct subject_keys, 2026-09-28..2026-12-22",
+    "production_readback": "NOT_YET_PROVEN: needs applied migration and next natural run"
+  }
+}
