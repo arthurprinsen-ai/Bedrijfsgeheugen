@@ -20,7 +20,7 @@ test('duration is bounded before external media extraction',()=>{
 
 test('existing extractor retains auth, OpenArt-only input and verifiable frame proof',()=>{
  const source=readFileSync('netlify/functions/instagram-video-frames.mjs','utf8');
- assert.match(source,/import \{instagramFrameSamplePoints\} from '\.\/_instagram-frame-sampling\.mjs';/);
+ assert.match(source,/import \{instagramFrameSamplePoints,instagramTemporalContextSamplePoints\} from '\.\/_instagram-frame-sampling\.mjs';/);
  assert.match(source,/const points=instagramFrameSamplePoints\(duration\)/);
  assert.match(source,/'-ss',String\(seconds\),'-i',input/);
  assert.match(source,/if\(!\(await tokenIsValid\(token\)\)\)/);

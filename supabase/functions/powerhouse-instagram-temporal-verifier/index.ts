@@ -21,6 +21,9 @@ Deno.serve(async(req)=>{
   const frames=Array.isArray(body.frames)?body.frames:[];
   if(!/^\d{4}-\d{2}-\d{2}$/.test(publicationDate)||!videoSha256||frames.length<3) return json({ok:false,error:'INVALID_INPUT'},400);
   const ordered=['start','middle','end'].map(p=>frames.find((f:any)=>clean(f.position)===p)).filter(Boolean);
+  // Optional extra frames (max 6) give the judge more evidence of one continuous take.
+  // They never loosen the verdict: every pass condition below is unchanged.
+  const ctx=(Array.isArray(body.contextFrames)?body.contextFrames:[]).filter((f:any)=>b64(f)&&['image/jpeg','image/png'].includes(mime(f))&&Number.isFinite(Number(f.seconds))).slice(0,6);
   if(ordered.length!==3||ordered.some((f:any)=>!b64(f))) return json({ok:false,error:'START_MIDDLE_END_FRAMES_REQUIRED'},422);
   if(ordered.some((f:any)=>!['image/jpeg','image/png'].includes(mime(f)))) return json({ok:false,error:'FRAME_MEDIA_TYPE_UNSUPPORTED'},422);
 
@@ -37,9 +40,10 @@ Deno.serve(async(req)=>{
         slideshow_detected:{type:'boolean'},still_image_animation_detected:{type:'boolean'},confidence:{type:'number',minimum:0,maximum:1},reason:{type:'string'}
       },required:['single_continuous_take','continuous_motion_verified','scene_continuity_verified','identity_continuity_verified','human_motion_verified','realistic_camera_motion','slideshow_detected','still_image_animation_detected','confidence','reason']
     }};
-    const content:any[]=[{type:'text',text:'The next three images are ordered START, MIDDLE, END frames from the exact same short vertical Reel. Judge only visible evidence across the sequence. Pass continuity fields only when the same woman, same scene and natural progression of human pose/expression/object interaction are visible. realistic_camera_motion means subtle natural perspective/framing change consistent with a real handheld or stable live camera, not a requirement for large movement. Mark slideshow/still-image animation true if the sequence looks like independent stills, crossfades, static pan/zoom, or an animated single photo. Be conservative.'}];
-    for(const [i,f] of ordered.entries()){
-      content.push({type:'text',text:['START','MIDDLE','END'][i]});
+    const seq:any[]=[...ordered.map((f:any,i:number)=>({f,label:['START','MIDDLE','END'][i],t:Number(f.seconds)||0})),...ctx.map((f:any)=>({f,label:'CONTEXT',t:Number(f.seconds)}))].sort((a,b)=>a.t-b.t);
+    const content:any[]=[{type:'text',text:'The next '+seq.length+' images are chronologically ordered frames (labelled START, MIDDLE, END and CONTEXT) from the exact same short vertical Reel. Judge only visible evidence across the sequence. Pass continuity fields only when the same woman, same scene and natural progression of human pose/expression/object interaction are visible. realistic_camera_motion means subtle natural perspective/framing change consistent with a real handheld or stable live camera, not a requirement for large movement. Mark slideshow/still-image animation true if the sequence looks like independent stills, crossfades, static pan/zoom, or an animated single photo. Be conservative.'}];
+    for(const {f,label,t} of seq){
+      content.push({type:'text',text:label+' (t='+t+'s)'});
       content.push({type:'image',source:{type:'base64',media_type:mime(f),data:b64(f)}});
     }
     const v=await requestMiraVision({apiKey,model:gov.data.model_id,name:tool.name,schema:tool.input_schema,content});
