@@ -10,3 +10,6 @@ One FAQ item ("Kunnen we eerst koppelen en later van pakket wisselen?") on the e
 
 ## Experiment
 Hypothesis: answering the switch question lifts CTA clicks per human session on /afas-koppeling. Metric: primary CTA clicks per human session (is_robot=false). Review 2027-01-06; under 30 observations is no conclusion (NO_ACTION_EVIDENCE_INSUFFICIENT).
+
+## Delivery note
+The first PR body used an unsupported `Candidate-Type`; corrected to `implementation` (allowed values are in `config/powerhouse-delivery-hygiene-v1.json`).
