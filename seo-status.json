@@ -1,5 +1,5 @@
 {
- "bijgewerkt": "2026-11-02",
+ "bijgewerkt": "2026-12-23",
  "zoekwoorden": [
   {
    "zoekwoord": "afas koppeling",
@@ -135,6 +135,13 @@
    "type": "cluster"
   },
   {
+   "zoekwoord": "datakwaliteit verbeteren",
+   "pagina": "/datakwaliteit-mkb",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
+  },
+  {
    "zoekwoord": "digitalisering mkb",
    "pagina": "/",
    "bestaat": true,
@@ -151,6 +158,13 @@
   {
    "zoekwoord": "due diligence bedrijfskennis",
    "pagina": "/due-diligence",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
+  },
+  {
+   "zoekwoord": "erp overstap mkb",
+   "pagina": "/erp-overstap-mkb",
    "bestaat": true,
    "claimt": true,
    "type": "cluster"
@@ -184,6 +198,13 @@
    "type": "cluster"
   },
   {
+   "zoekwoord": "nis2 richtlijn",
+   "pagina": "/nis2-richtlijn-mkb",
+   "bestaat": true,
+   "claimt": true,
+   "type": "cluster"
+  },
+  {
    "zoekwoord": "power bi implementatie mkb",
    "pagina": "/power-bi-implementatie",
    "bestaat": true,
@@ -207,27 +228,6 @@
   {
    "zoekwoord": "webshop koppeling mkb",
    "pagina": "/webshop-koppeling",
-   "bestaat": true,
-   "claimt": true,
-   "type": "cluster"
-  },
-  {
-   "zoekwoord": "nis2 richtlijn",
-   "pagina": "/nis2-richtlijn-mkb",
-   "bestaat": true,
-   "claimt": true,
-   "type": "cluster"
-  },
-  {
-   "zoekwoord": "erp overstap mkb",
-   "pagina": "/erp-overstap-mkb",
-   "bestaat": true,
-   "claimt": true,
-   "type": "cluster"
-  },
-  {
-   "zoekwoord": "datakwaliteit verbeteren",
-   "pagina": "/datakwaliteit-mkb",
    "bestaat": true,
    "claimt": true,
    "type": "cluster"
