@@ -5,7 +5,7 @@
     "failure_class": "waiting_seo_switch_recommendations_have_no_consumer_so_no_page_is_ever_built"
   },
   "root_cause": "The growth play seo_problem_switch_page produced recommendations for six problem topics, but nothing consumed them, so no page existed for NIS2, an ERP switch or data quality. The producer is deduplicated since #6599 and 294 duplicate rows were expired. The remaining gap was the consumer: new pages need new keywords, which need Arthur's approval. Arthur approved on 2026-12-23 and asked for all pages with good keywords and technical SEO.",
-  "prevention_rule": "A waiting seo_problem_switch_page recommendation is closed only by a published page that owns its keyword in site/seo-order-expansion.json and site/seo-locale-revenue-map.json (NL and EN), passes SEO_TECHNICAL_GATE blocking=0 and is read back live. Max 3 site changes per day: queue the rest for the next run.",
+  "prevention_rule": "A waiting seo_problem_switch_page recommendation is closed only by a published page that owns its keyword in site/seo-order-expansion.json and site/seo-locale-revenue-map.json (NL and EN), passes SEO_TECHNICAL_GATE blocking=0 and is read back live. Max 3 site changes per day: queue the rest for the next run. PR metadata: Candidate-Type must be one of implementation, recovery, security, dependency, docs, promotion (config/powerhouse-delivery-hygiene-v1.json); a body edit or job re-run does not re-read it, so fix it before the first push or push a real change.",
   "skill_targets": [
     "powerhouse-innovation-opportunity",
     "powerhouse-agent-team"
