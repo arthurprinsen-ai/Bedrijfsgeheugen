@@ -95,3 +95,8 @@ Whoever finds stuck work owns getting the chain moving again, or records exactly
 
 - `powerhouse-seo-opportunity-resolver` reads dated Tavily signals and DataForSEO demand and advises blog, LinkedIn post or page update per signal (`external_signal_advice` in the `seo-opportunity-intelligence` observation). It writes at most one `suggested` row per day into `powerhouse_content_recommendations` (`seo_external_signal_post` or `seo_first_mover_intent_gap`).
 - content: pick up `suggested` rows through the orchestrator; never skip its source gates. marketing: distribute what content publishes. data_science_ml: compare advice with later clicks. A row nobody accepts within 14 days is a broken handoff: repair the consumer, do not add rows.
+
+## Arthur's personal profile (23 December 2026)
+
+- content: Tuesday and Friday are English expertise posts, other days Dutch frictions. Binding rules: `.agents/skills/personal-linkedin-life-only/SKILL.md`, section "Expertise in English".
+- marketing and sales: never turn a personal post into an offer. data_science_ml: compare languages per post, no conclusion under eight posts each. Every agent: never name Arthur's employer or a client on his profile.

@@ -2,7 +2,8 @@ import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
 import {reviewLinkedInDocumentBytes} from '../_shared/linkedin-document-media.mjs';
 import {reviewLinkedInImageBytes} from '../_shared/linkedin-image-independent-review.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal,personalObservationalLifeContextSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
-import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective} from '../_shared/personal-first-person-story-gate.mjs';
+import {personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective,isEnglishPersonalPerspective} from '../_shared/personal-first-person-story-gate.mjs';
+import {englishFirstPerson} from '../_shared/personal-english-copy.mjs';
 import {COMPANY_EDITORIAL_POLICY,companyEditorialViolations as companyEditorialViolations_raw} from '../_shared/company-linkedin-editorial-contract.mjs';
 const companyEditorialViolations:(...args:any[])=>any=companyEditorialViolations_raw;
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -60,7 +61,8 @@ const aliases: Record<string, string> = {
   instagram_company: 'instagram_company', instagram: 'instagram_company', [INSTAGRAM_CHANNEL]: 'instagram_company', 'bedrijfsgeheugen.nl': 'instagram_company',
 };
 
-function firstPersonSignal(text: string) {
+function firstPersonSignal(text: string, english = false) {
+  if (english) return englishFirstPerson.test(text);
   return /\b(ik|mijn|mij|me|voor mij|bij mij)\b/i.test(text);
 }
 function personalLifeContextSignal(text: string) {
@@ -124,7 +126,7 @@ function personalViolations(text: string, body: any, finalHash: string) {
     // or of a personally witnessed client event.
     require(body.personal_truth_verified===true&&body.first_person_claims_verified===true,
       'FOUNDER_PERSPECTIVE_TRUTH_REQUIRED','De eigen mening vereist aantoonbare gebruikersbron.');
-    require(firstPersonSignal(text),'FOUNDER_PERSPECTIVE_FIRST_PERSON_REQUIRED',
+    require(firstPersonSignal(text,isEnglishPersonalPerspective(body)),'FOUNDER_PERSPECTIVE_FIRST_PERSON_REQUIRED',
       'Schrijf uitsluitend vanuit de geverifieerde eigen opvatting.');
     require(body.business_topic===true&&body.corporate_voice===false
       &&body.company_page_interchangeable===false,'FOUNDER_PERSPECTIVE_CHANNEL_SCOPE',
