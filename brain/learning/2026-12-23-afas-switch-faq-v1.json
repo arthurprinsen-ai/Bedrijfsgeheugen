@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|afas-koppeling|erp-afas-change-intent-no-answer-on-owner-page|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "owner_page_misses_switch_intent_answer" },
+  "root_cause": "The highest scored growth subject (erp_afas_change) has an owner page that answers replacement but not whether to connect first and switch package later.",
+  "prevention_rule": "Improve the existing owner page for a growth subject before proposing a new page; keep visible FAQ and FAQPage JSON-LD identical and add the English lines in the same change.",
+  "skill_targets": ["powerhouse-seo-conversion-orders"],
+  "evaluation": { "historical_replay": ["tests/brain-afas-switch-faq-20261223.test.mjs"] },
+  "experiment": {
+    "hypothesis": "answering the switch question raises primary CTA clicks per human session on /afas-koppeling",
+    "metric": "primary CTA clicks per human session",
+    "review_date": "2027-01-06",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-afas-switch-faq-20261223.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live check"
+  }
+}
