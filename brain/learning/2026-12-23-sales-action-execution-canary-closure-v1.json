@@ -1,0 +1,19 @@
+{
+  "fingerprint": "powerhouse|sales-action-execution|not-executed-false-stage|20261029-v1",
+  "date": "2026-12-23",
+  "compiler": {"failure_class": "execution_stage_event_written_for_action_that_was_not_executed"},
+  "root_cause": "Execution-stage cycle events were minted for actions that were skipped or expired. Fixed by PR #5109 (done and executed_at required) and PR #5111 (statuses reconciled).",
+  "prevention_rule": "An execution-stage cycle event requires action status done and executed_at. Re-run the join below after any change to powerhouse_advance_sales_action_v1.",
+  "skill_targets": ["powerhouse-innovation-opportunity"],
+  "evaluation": {"historical_replay": ["tests/brain-unconsumed-action-pileup-report-20261223.test.mjs"]},
+  "experiment": {
+    "hypothesis": "No new execution-stage event exists for an action that is not done with a timestamp",
+    "baseline": "2026-10-29: 1959 expired and 131 skipped actions carried a false execution stage",
+    "metric": "Execution-stage events since 2026-10-29 13:00Z joined to actions that are not done or lack executed_at",
+    "review_date": "2027-01-06",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "production_readback": "Supabase SQL 2026-12-23: 1466 execution-stage events since 2026-10-29 13:00Z, 0 joined to an action that is not done or lacks executed_at. Only the false-stage defect is closed; verified paid outcomes stay UNKNOWN."
+  }
+}
