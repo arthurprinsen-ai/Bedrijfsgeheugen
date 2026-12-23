@@ -387,7 +387,8 @@ Deno.serve(async req=>{
      }
      fps.push({position:f.position,seconds:Number(f.seconds||0),...fv.body.visual,sha256:fv.body.sha256});
    }
-   const temporalCheck=await invoke(base,token,'powerhouse-instagram-temporal-verifier',{publicationDate:runDate,videoSha256:final.sha256,frames});
+   const contextFrames=Array.isArray(fb.context_frames)?fb.context_frames:[];
+   const temporalCheck=await invoke(base,token,'powerhouse-instagram-temporal-verifier',{publicationDate:runDate,videoSha256:final.sha256,frames,contextFrames});
    if(!temporalCheck.body?.pass){
      // A transport error is not a measured temporal quality failure.
      // Preserve genuine rejected candidate history under the existing Brain.

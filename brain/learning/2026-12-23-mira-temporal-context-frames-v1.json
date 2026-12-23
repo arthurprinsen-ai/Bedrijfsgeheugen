@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|instagram-mira|temporal-judge-three-frames-cannot-prove-continuous-take|20261223-v1",
+  "root_cause": "The temporal continuity verifier judged only three isolated frames (start, middle, end) and could not establish an uninterrupted take; the 23 Dec video was rejected with pass=false at confidence 0.78 although scene, identity and human motion were verified.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-mira-temporal-context-frames-20261223.test.mjs"
+    ]
+  },
+  "prevention_rule": "Give the temporal judge extra downscaled context frames (4) in addition to start/middle/end. Context frames are never face-gated and never loosen any pass condition, the 0.90 face threshold or the 0.9 temporal confidence bar.",
+  "compiler": {
+    "failure_class": "EVIDENCE_SAMPLING_TOO_SPARSE",
+    "scope": "GENERAL",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "evaluation_note": "Candidate. Live proof is open until Netlify and the Supabase GitHub Integration deploy this and a natural run yields a provider ID. It does not fix the separate end-frame face drift (0.87 on 23 Dec).",
+  "terminal_success": false,
+  "evidence": {
+    "tests": ["tests/brain-mira-temporal-context-frames-20261223.test.mjs"],
+    "observation": "23 Dec 2026: temporal verifier pass=false confidence 0.78, reason: three isolated frames cannot establish uninterrupted motion",
+    "production_readback": "open until deploy and the first natural run"
+  }
+}
