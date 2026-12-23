@@ -1,0 +1,23 @@
+{
+  "fingerprint": "engineering|migration-lock|commercial-copy-quality-source-guarded|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migration 20261223150000 was merged in #6601 and applied to production. The lock lagged by one row, which turns lock parity red on other pull requests.",
+  "prevention_rule": "Read the applied migration back after merge and append only its identity in a lock-only pull request.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ],
+    "production_readback": "2026-12-23: 20261223150000 applied; source row status is guarded since 11:47:21 UTC."
+  }
+}

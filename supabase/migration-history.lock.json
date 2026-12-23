@@ -3760,8 +3760,12 @@
     {
       "version": "20261223140000",
       "name": "seo_switch_action_stable_dedupe_key_v1"
+    },
+    {
+      "version": "20261223150000",
+      "name": "commercial_copy_quality_source_guarded_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-23T11:17:17.000000Z"
+  "captured_at": "2026-12-23T11:51:00.000000Z"
 }
