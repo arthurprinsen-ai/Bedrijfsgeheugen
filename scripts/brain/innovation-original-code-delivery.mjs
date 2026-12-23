@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {appendFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {readCanonicalRows, evaluateOriginalOwnerHandoff} from './innovation-original-owner-readback.mjs';
+import {readCanonicalRows, evaluateOriginalOwnerHandoff, isAdvancedCandidate} from './innovation-original-owner-readback.mjs';
 import {trustedBrainReadConfig} from './planned-action-review-audit.mjs';
 import {compileLearningEvaluationPlan, validateEvaluationContract} from './learning-canonicalization-gate.mjs';
 import {sourceQualityNextAction} from './innovation-original-delivery-continuity.mjs';
@@ -367,7 +367,8 @@ export function selectOriginalCodeCandidate({snapshot,report,existingPrFor=()=>f
     const pre=op.evidence?.original_agent_pre_review;
     const decision=op.evidence?.original_owner_decision;
     if(!UUID.test(c.candidate_id)||!SHA.test(obligation.payload_sha256)||
-       c.owner_agent!=='engineering'||c.status!=='candidate'||
+       c.owner_agent!=='engineering'||
+       c.status!=='candidate'&&!isAdvancedCandidate(c)||
        c.safety_class!=='review_required'||op.operation_type!=='INNOVATION_INTAKE'||
        op.status!=='PLANNED'||text(op.remote_ref)||
        op.capability_id!==owner||obligation.state!=='OPEN'||
@@ -376,6 +377,8 @@ export function selectOriginalCodeCandidate({snapshot,report,existingPrFor=()=>f
        op.correlation_id!=='innovation-delivery:'+c.candidate_id||
        op.idempotency_key!=='innovation-delivery:'+c.candidate_id+':'+obligation.payload_sha256.slice(0,16)||
        text(obligation.evidence?.source_revision)==='')fail('SOURCE_BINDING_INCOMPLETE');
+    // Already past the build stage: never generate a second implementation.
+    if(isAdvancedCandidate(c)){held++;continue;}
     const action=learning?learningScope.action:text(c.proposed_action?.action);
     if(action.length<60||action.length>1800||!obj(c.rollback_plan)||
        !text(JSON.stringify(c.rollback_plan))){held++;continue;}
