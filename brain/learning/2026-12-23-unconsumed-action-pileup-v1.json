@@ -4,7 +4,7 @@
   "compiler": {
     "failure_class": "producer_writes_same_waiting_action_daily_while_no_consumer_moves_it"
   },
-  "root_cause": "The growth-play producer writes one seo_problem_switch_page action per trigger type per day into powerhouse_sales_actions. Status is waiting on all 298 rows since 2026-09-28 and none was ever executed or rejected. Only 6 distinct subjects exist, so 292 rows repeat a subject already waiting. The play requires an existing-owner check and a new canonical page; new SEO keywords need Arthur's approval, so no autonomous consumer can finish it, and nothing says so. Cause of the missing consumer is read from the producer migrations (20260928135950 growth_play_action_executor) and not yet confirmed in the executor; that part is OPEN.",
+  "root_cause": "The growth-play producer writes one seo_problem_switch_page action per trigger type per day into powerhouse_sales_actions. Status is waiting on all 298 rows since 2026-09-28 and none was ever executed or rejected. Only 6 distinct subjects exist, so 292 rows repeat a subject already waiting. The play requires an existing-owner check and a new canonical page; new SEO keywords need Arthur's approval, so no autonomous consumer can finish it, and nothing says so. Confirmed 2026-12-23: the executor (migration 20260928135950) sets each action to waiting and writes a powerhouse_content_recommendations row (status suggested). All 298 recommendations of this type are still suggested and no edge function references the type, so no consumer exists. Decision for the SEO/content owner: build a consumer (new pages mean new keywords, which need Arthur's approval) or stop and dedupe the producer.",
   "prevention_rule": "A producer writes at most one open action per action_type and subject_key. Run tools/delivery/unconsumed-action-pileup-report.mjs against waiting rows before adding a growth play; a repeated, overdue subject is a handoff break to repair at the producer, never a backlog to grow.",
   "skill_targets": [
     "powerhouse-agent-team",
@@ -20,11 +20,17 @@
     "baseline": "2026-12-23 provider read: 298 waiting seo_problem_switch_page rows, 6 subjects (84, 82, 45, 43, 41, 3), 82 days, 298 overdue, 0 ever done; 331 waiting sales actions in total",
     "metric": "Waiting seo_problem_switch_page rows per distinct subject (49.7 now, target 1) and total overdue waiting sales actions",
     "review_date": "2027-01-06",
-    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ],
     "note": "This change only measures. No effect on traffic or revenue is claimed. Fewer than 30 observations is no conclusion."
   },
   "evidence": {
-    "tests": ["tests/brain-unconsumed-action-pileup-report-20261223.test.mjs"],
+    "tests": [
+      "tests/brain-unconsumed-action-pileup-report-20261223.test.mjs"
+    ],
     "production_readback": "Supabase SQL on powerhouse_sales_actions 2026-12-23 (read only). Producer dedupe is NOT done and not proven."
   }
 }
