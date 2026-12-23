@@ -1,14 +1,28 @@
 {
   "fingerprint": "powerhouse|innovation|lifecycle-advanced-aborts-batch|20261223-v1",
   "date": "2026-12-23",
-  "compiler": { "failure_class": "RUNTIME_INVARIANT" },
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
   "root_cause": "The daily innovation steps only knew the status 'candidate'. When one candidate correctly moved to 'measuring' (PR #6589), the owner decision and the evidence reconciliation threw and all fifteen candidates stopped. Before that, the same job was red because a quality source stayed 'guard_required' for a month after its guard was merged.",
   "prevention_rule": "A step that reads a lifecycle must accept every valid later stage as held and counted, after all identity checks, and still fail closed on unknown values. When a PR closes a quality event with a guard, move the source row to 'guarded' in the same delivery and keep 'verified' for a measured live effect.",
-  "skill_targets": ["powerhouse-self-improvement-layer"],
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
   "evaluation": {
     "historical_replay": [
       "tests/brain-innovation-lifecycle-advanced-20261223.test.mjs",
       "tests/brain-innovation-original-evidence-reconciliation-20261117.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-innovation-lifecycle-advanced-20261223.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-innovation-lifecycle-advanced-20261223.test.mjs"
     ]
   },
   "evidence": {
