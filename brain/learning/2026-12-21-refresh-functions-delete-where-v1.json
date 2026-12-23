@@ -1,0 +1,22 @@
+{
+  "fingerprint": "engineering|powerhouse-revenue-intelligence|bare-delete-blocked-by-safeupdate-over-rest|20261221-v1",
+  "date": "2026-12-21",
+  "compiler": { "failure_class": "http_500_behind_succeeded_cron_bare_delete_safeupdate" },
+  "root_cause": "powerhouse_refresh_revenue_intelligence_snapshot_v1 and powerhouse_refresh_freshness_contradiction_cache_v1 used a DELETE without WHERE. PostgREST runs as authenticator with pg_safeupdate preloaded (rolconfig session_preload_libraries=supautils, safeupdate), so over REST the statement fails with 21000. On 2026-12-21 06:14:00 UTC the cron powerhouse-revenue-intelligence-daily got HTTP 500 REST_400 'DELETE requires a WHERE clause' while cron.job_run_details said succeeded; the daily step after the snapshot refresh (market truth, powerhouse_daily_runs row) did not run.",
+  "prevention_rule": "Functions that may be called through PostgREST never use a bare DELETE; write 'where true'. tests/brain-refresh-functions-delete-where-20261221.test.mjs checks the latest migration definition of both functions. A cron that posts to an edge function is judged on net._http_response, not on cron status.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-refresh-functions-delete-where-20261221.test.mjs"] },
+  "experiment": {
+    "hypothesis": "With where true the /daily route completes over REST and writes the powerhouse_daily_runs row.",
+    "baseline": "2026-12-21 06:14 UTC: HTTP 500 on /daily; 1 of 1 observed responses failed.",
+    "metric": "HTTP status of the 06:14 UTC powerhouse-revenue-intelligence-daily call in net._http_response on the first day after the migration is applied (target 200).",
+    "review_date": "2026-12-23",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "Reliability fix. No revenue or visitor effect is claimed."
+  },
+  "evidence": {
+    "tests": ["tests/brain-refresh-functions-delete-where-20261221.test.mjs"],
+    "negative_check": "Test fails on the unchanged migrations, passes with the new migration.",
+    "production_readback": "NOT_YET_PROVEN: migration not applied; first natural run is 2026-12-22 06:14 UTC"
+  }
+}
