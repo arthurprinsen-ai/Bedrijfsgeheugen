@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import {verifierProbeAuthorizesToken} from './_instagram-frame-auth-contract.mjs';
-import {instagramFrameSamplePoints} from './_instagram-frame-sampling.mjs';
+import {instagramFrameSamplePoints,instagramTemporalContextSamplePoints} from './_instagram-frame-sampling.mjs';
 import {parseNativeVideoDimensions,checkNativeMiraReelDimensions} from './_instagram-native-reel-probe.mjs';
 
 const execFileAsync=promisify(execFile);
@@ -39,10 +39,10 @@ function safeOpenArtUrl(raw){
   if(!u.pathname.toLowerCase().endsWith('.mp4'))throw new Error('OPENART_MP4_REQUIRED');
   return u;
 }
-async function extractFrame(input,output,seconds){
+async function extractFrame(input,output,seconds,size=[1080,1920]){
   await execFileAsync(ffmpegPath,[
     '-hide_banner','-loglevel','error','-ss',String(seconds),'-i',input,
-    '-frames:v','1','-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2',
+    '-frames:v','1','-vf',`scale=${size[0]}:${size[1]}:force_original_aspect_ratio=decrease,pad=${size[0]}:${size[1]}:(ow-iw)/2:(oh-ih)/2`,
     '-q:v','2','-y',output
   ],{timeout:20000,maxBuffer:1024*1024});
   return readFile(output);
@@ -95,7 +95,14 @@ export default async (request)=>{
       const frame=await extractFrame(input,out,seconds);
       frames.push({position,seconds,mediaType:'image/jpeg',imageBase64:frame.toString('base64')});
     }
-    return json({ok:true,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames});
+    // Temporal-only context frames (downscaled); not part of `frames`, so face gating is unchanged.
+    const context_frames=[];
+    for(const [position,seconds] of instagramTemporalContextSamplePoints(duration)){
+      const out=join(dir,`${position}.jpg`);
+      const frame=await extractFrame(input,out,seconds,[540,960]);
+      context_frames.push({position,seconds,mediaType:'image/jpeg',imageBase64:frame.toString('base64')});
+    }
+    return json({ok:true,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames,context_frames});
   }catch(error){
     return json({ok:false,error:clean(error?.message||error).slice(0,200)},422);
   }finally{
