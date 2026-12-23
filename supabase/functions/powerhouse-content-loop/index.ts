@@ -1,6 +1,6 @@
 import postgres from 'npm:postgres@3.4.7';
 import {hasVerifiedPersonalBuilderEvidence} from '../_shared/daily-social-recovery-invariants.mjs';
-import {shouldRebootstrapHeldPersonalDuplicate,planVerifiedLatePersonalSourceRebootstrap} from '../_shared/held-personal-duplicate-rebootstrap.mjs';
+import {shouldRebootstrapHeldPersonalDuplicate,planVerifiedLatePersonalSourceRebootstrap,planMissingPersonalSourceRetry} from '../_shared/held-personal-duplicate-rebootstrap.mjs';
 import {assessDailyPublicationRecovery,assessPreventivePublicationReadiness} from '../_shared/daily-publication-recovery.mjs';
 import {planOriginalPublicationHandoffs} from '../_shared/publication-recovery-obligation-writeback.mjs';
 import {planOriginalIncidentLearning} from '../_shared/publication-incident-learning.mjs';
@@ -358,7 +358,7 @@ Deno.serve(async (req) => {
     const requiredDecisionChannels = ['linkedin_personal', 'linkedin_company', 'instagram_company', 'blog'];
     const { data: initialDecisions, error: initialDecisionsError } = await db
       .from('powerhouse_channel_decisions')
-      .select('channel,state,decision,delivery_ref,delivery_evidence')
+      .select('channel,state,decision,delivery_ref,delivery_evidence,updated_at')
       .eq('run_date', runDate)
       .in('channel', requiredDecisionChannels)
       .limit(4);
@@ -477,6 +477,7 @@ Deno.serve(async (req) => {
     // existing source materializer and alternate-content decision path.
     let retryableHeldPersonalDuplicate = false;
     let retryableVerifiedLatePersonalSource = false;
+    let retryableMissingPersonalSource = false;
     const personalHeld = (initialDecisions || []).find((decision:any) =>
       clean(decision.channel)==='linkedin_personal' &&
       clean(decision.state)==='blocked' &&
@@ -514,11 +515,19 @@ Deno.serve(async (req) => {
           skipped:!arrival.eligible,reason:arrival.reason,
           source_recommendation_id:arrival.source_recommendation_id,
           original_writer:'powerhouse-content-orchestrator'});
+        // A day without a source is not final: ask the same selector again each hour.
+        const retry=planMissingPersonalSourceRetry({
+          decision:personalHeld,obligation:obligationResult.data,runDate,now:new Date().toISOString(),
+          capabilityConsumed:Boolean(capabilityResult.data?.consumed_at&&!capabilityResult.data?.revoked_at)
+        });
+        retryableMissingPersonalSource=retry.eligible;
+        stepResults.push({name:'held-personal-missing-source-retry',ok:true,
+          skipped:!retry.eligible,reason:retry.reason,original_writer:'powerhouse-content-orchestrator'});
       }
     }
     let bootstrapStillInFlight = false;
     // A completed bootstrap is one of the normal bounded generation rounds.
-    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
+    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableMissingPersonalSource || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
       const seeded = await invoke(url, expected, 'powerhouse-content-orchestrator', { runDate });
       stepResults.push({ ...seeded, name: 'powerhouse-content-orchestrator:bootstrap', bootstrap: true });
       // When the child may still be running, do not invoke it a second time in
