@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|instagram-mira|start-only-claim-refused-by-endframe-condition|20261223-v1",
+  "root_cause": "claim_generation requires assessMiraProviderBeforeSpend code PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY, which was only returned when endFrameUrl equalled the start frame. The Arthur-approved start-only route (no end frame, 20 Dec) therefore got 422 ORIGINAL_EXACT_CLAIM_PREFLIGHT_REQUIRED and the 23 Dec reel stayed WAITING_ASSET.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-mira-literal-start-frame-20261217.test.mjs"
+    ]
+  },
+  "prevention_rule": "A route approved in the scheduled prompt must be changed in the router claim precondition in the same lineage; verify with a read-only claim_generation call after deploy. A missing end frame is allowed, any other end frame is refused.",
+  "compiler": {
+    "failure_class": "ROUTE_PRECONDITION_DRIFT",
+    "scope": "GENERAL",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "evaluation_note": "Face gate 0.90, 300-credit ceiling, one claim and one generation per day unchanged. Live proof open until the router is deployed and a natural run claims and publishes.",
+  "terminal_success": false,
+  "evidence": {
+    "tests": [
+      "tests/brain-mira-literal-start-frame-20261217.test.mjs"
+    ],
+    "refusal": "23 Dec 2026: generation_preflight 200 FORMAT_CONTROLS_PROVEN_ONLY, claim_generation 422",
+    "production_readback": "open until deploy and the first natural claim"
+  }
+}

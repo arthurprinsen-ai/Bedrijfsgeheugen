@@ -111,7 +111,10 @@ export function assessMiraProviderBeforeSpend({model,mode,params,masterReference
   // master as first and last frame keeps identity; the verifier still decides.
   if(name==='veo3-1'&&kind==='image2video'&&p.mode==='lite'&&
      p.aspectRatio==='9:16'&&p.generateAudio===false&&
-     p.startFrameUrl===MIRA_START_FRAME_URL&&p.endFrameUrl===MIRA_START_FRAME_URL){
+     p.startFrameUrl===MIRA_START_FRAME_URL&&
+     (p.endFrameUrl==null||p.endFrameUrl===''||p.endFrameUrl===MIRA_START_FRAME_URL)){
+    // 20 Dec 2026 (Arthur): start frame ONLY, no end frame. A last frame equal to the first
+    // read as a looped still to the temporal verifier. An end frame, when sent, must still be the master crop.
     return {...base,ok:true,code:'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY',
       evidence:'Connected OpenArt Veo 3.1 image2video form (read 17 Dec 2026): startFrame, endFrame, 1080p, 9:16, generateAudio false, duration 8, mode lite; quoted 240 credits.',
       model:'veo3-1',generation_mode:'image2video',start_frame_url:MIRA_START_FRAME_URL,
