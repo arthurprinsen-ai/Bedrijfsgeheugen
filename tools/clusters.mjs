@@ -9,7 +9,8 @@ export const CLUSTERS = {
     "/exact-online-koppeling",
     "/twinfield-koppeling",
     "/webshop-koppeling",
-    "/api-koppeling-laten-maken"
+    "/api-koppeling-laten-maken",
+    "/erp-overstap-mkb"
   ],
   "/bedrijfsgeheugen": [
     "/blog/wat-is-een-bedrijfsgeheugen/",
@@ -61,7 +62,9 @@ export const CLUSTERS = {
     "/ai-scan",
     "/benchmark",
     "/afmaakindex",
-    "/ai-capability-model"
+    "/ai-capability-model",
+    "/nis2-richtlijn-mkb",
+    "/datakwaliteit-mkb"
   ]
 };
 

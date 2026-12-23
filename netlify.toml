@@ -436,6 +436,24 @@
   force = true
 
 [[redirects]]
+  from = "/nis2-richtlijn-mkb.html"
+  to = "/nis2-richtlijn-mkb"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/erp-overstap-mkb.html"
+  to = "/erp-overstap-mkb"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/datakwaliteit-mkb.html"
+  to = "/datakwaliteit-mkb"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/bedrijf-overdraagbaar-maken.html"
   to = "/bedrijf-overdraagbaar-maken"
   status = 301

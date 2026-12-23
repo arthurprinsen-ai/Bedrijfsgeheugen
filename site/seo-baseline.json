@@ -220,6 +220,18 @@
     {
       "keyword": "company brain",
       "route": "/company-brain"
+    },
+    {
+      "keyword": "nis2 richtlijn",
+      "route": "/nis2-richtlijn-mkb"
+    },
+    {
+      "keyword": "erp overstap mkb",
+      "route": "/erp-overstap-mkb"
+    },
+    {
+      "keyword": "datakwaliteit verbeteren",
+      "route": "/datakwaliteit-mkb"
     }
   ],
   "schema": {

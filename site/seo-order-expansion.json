@@ -346,6 +346,78 @@
         "https://www.bedrijfsgeheugen.nl/ai-act"
       ],
       "schema_type": "WebPage"
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/nis2-richtlijn-mkb",
+      "role": "support",
+      "primary_intent": "nis2 richtlijn",
+      "primary_keyword": "nis2 richtlijn",
+      "secondary_keywords": [
+        "nis2 compliance",
+        "nis2 checklist",
+        "nis2 verplichtingen",
+        "cyberbeveiligingswet mkb"
+      ],
+      "funnel_stage": "discover",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      },
+      "supporting_routes": [
+        "https://www.bedrijfsgeheugen.nl/ai-act",
+        "https://www.bedrijfsgeheugen.nl/data-soevereiniteit",
+        "https://www.bedrijfsgeheugen.nl/systemen-koppelen",
+        "https://www.bedrijfsgeheugen.nl/bedrijfsgeheugen"
+      ],
+      "schema_type": "Service"
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/erp-overstap-mkb",
+      "role": "support",
+      "primary_intent": "erp overstap mkb",
+      "primary_keyword": "erp overstap mkb",
+      "secondary_keywords": [
+        "erp implementatie",
+        "erp wisselen",
+        "overstappen naar afas",
+        "erp vervangen"
+      ],
+      "funnel_stage": "consider",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      },
+      "supporting_routes": [
+        "https://www.bedrijfsgeheugen.nl/afas-koppeling",
+        "https://www.bedrijfsgeheugen.nl/exact-online-koppeling",
+        "https://www.bedrijfsgeheugen.nl/systemen-koppelen",
+        "https://www.bedrijfsgeheugen.nl/bedrijfsprocessen-automatiseren"
+      ],
+      "schema_type": "Service"
+    },
+    {
+      "route": "https://www.bedrijfsgeheugen.nl/datakwaliteit-mkb",
+      "role": "support",
+      "primary_intent": "datakwaliteit verbeteren",
+      "primary_keyword": "datakwaliteit verbeteren",
+      "secondary_keywords": [
+        "datakwaliteit mkb",
+        "data op orde brengen",
+        "data klaarmaken voor ai",
+        "datakwaliteit"
+      ],
+      "funnel_stage": "consider",
+      "primary_cta": {
+        "action": "frisse-blik",
+        "url": "https://www.bedrijfsgeheugen.nl/frisse-blik"
+      },
+      "supporting_routes": [
+        "https://www.bedrijfsgeheugen.nl/ai-in-data-engineering",
+        "https://www.bedrijfsgeheugen.nl/ai-scan",
+        "https://www.bedrijfsgeheugen.nl/ai-adoptie",
+        "https://www.bedrijfsgeheugen.nl/data-soevereiniteit"
+      ],
+      "schema_type": "Service"
     }
   ]
 }
