@@ -14,8 +14,17 @@ test('Veo 3.1 with the master crop as first and last frame is claimable within 3
  assert.equal(v.max_quote_credits,300);
  assert.equal(v.approved_for_publish,false);
 });
+test('start frame only (no end frame) is claimable within 300 credits',()=>{
+ const {endFrameUrl,...startOnly}=params;
+ for(const p of [startOnly,{...startOnly,endFrameUrl:null}]){
+  const v=call(p);
+  assert.equal(v.code,'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY');
+  assert.equal(v.max_quote_credits,300);
+  assert.equal(v.approved_for_publish,false);
+ }
+});
 test('any other frame, tier or mode is not claimable',()=>{
- for(const p of [{...params,startFrameUrl:'https://example.com/x.jpg'},{...params,endFrameUrl:undefined},{...params,mode:'normal'}])
+ for(const p of [{...params,startFrameUrl:'https://example.com/x.jpg'},{...params,endFrameUrl:'https://example.com/y.jpg'},{...params,mode:'normal'}])
   assert.notEqual(call(p).code,'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY');
  assert.notEqual(call(params,'element2video').code,'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY');
 });
