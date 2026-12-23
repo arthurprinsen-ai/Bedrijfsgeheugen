@@ -1,0 +1,19 @@
+{
+  "fingerprint": "powerhouse|personal-linkedin|english-expertise-series|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "PLANNED_LANGUAGE_NOT_ACCEPTED_BY_GATES" },
+  "root_cause": "English publication days were decided and planned, but the source supply, prompt and all copy gates only supported Dutch, so an English post could never pass.",
+  "prevention_rule": "A new language or format is live only when source, writer, reviewer and publisher accept it in one regression test. Mirror every truth rule in the new language; never exempt it.",
+  "skill_targets": ["personal-linkedin-life-only", "powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-personal-expertise-english-20261223.test.mjs"] },
+  "experiment": {
+    "hypothesis": "Specific English opinions reach more international decision makers than Dutch friction posts.",
+    "metric": "Impressions and substantive comments per post, English versus Dutch.",
+    "review_date": "2027-02-06",
+    "note": "No conclusion under eight posts per language."
+  },
+  "evidence": {
+    "tests": ["tests/brain-personal-expertise-english-20261223.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

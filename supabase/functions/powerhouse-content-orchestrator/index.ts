@@ -10,7 +10,8 @@ const loadContentFeedback:(...args:any[])=>any=loadContentFeedback_raw;
 import {reopenRejectedBlog,persistRepairedBlog,includeOwnedBlogRepair,persistBlogRepairFailure,normalizeBlogQualityReview} from '../_shared/blog-quality-recovery.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
 import {ledgerStoryRecentlyUsed} from '../_shared/company-ledger-story-rotation.mjs';
-import {PERSONAL_FIRST_PERSON_STORY_CONTRACT,personalFirstPersonSourceViolations,personalFirstPersonCopyViolations,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective} from '../_shared/personal-first-person-story-gate.mjs';
+import {PERSONAL_FIRST_PERSON_STORY_CONTRACT,personalFirstPersonSourceViolations,personalFirstPersonCopyViolations,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective,isEnglishPersonalPerspective} from '../_shared/personal-first-person-story-gate.mjs';
+import {buildEnglishExpertiseRecommendation,PERSONAL_ENGLISH_EXPERTISE_PROMPT,PERSONAL_ENGLISH_CORRECTION_PROMPT} from '../_shared/personal-expertise-series-en.mjs';
 import {buildVerifiedFounderReserve as buildVerifiedFounderReserve_raw,isStalePersonalSource,personalSourceEventTypes} from '../_shared/personal-founder-source-reserve.mjs';
 import {normalizeRecommendationEvidence} from '../_shared/recommendation-evidence-normalization.mjs';
 const buildVerifiedFounderReserve:(...args:any[])=>any=buildVerifiedFounderReserve_raw;
@@ -364,6 +365,23 @@ function validPersonalSource(row:any) {
     && e.corporate_voice === false && e.company_page_interchangeable === false && e.forced_business_moral === false
     && (e.sensitive_private_detail !== true || e.sensitive_private_approval === true);
 }
+async function rotateFailedEnglishSource(db:any,runDate:string,evidence:any){
+  const current=clean(evidence?.personal_source_recommendation_id);
+  const {data,error}=await db.from('powerhouse_content_recommendations')
+    .select('recommendation_id,run_date,target_channel,status,priority,evidence')
+    .eq('run_date',runDate).eq('target_channel','linkedin_personal').order('priority',{ascending:false}).limit(20);
+  if(error)return null;
+  const rows=(data||[]).map((row:any)=>normalizeRecommendationEvidence(row));
+  const failed=rows.find((row:any)=>clean(row.recommendation_id)===current);
+  if(!failed||!isEnglishPersonalPerspective(failed.evidence||{}))return null;
+  const next=rows.find((row:any)=>clean(row.recommendation_id)!==current&&validPersonalSource(row)&&!isEnglishPersonalPerspective(row.evidence||{}));
+  if(!next)return null;
+  const skipped=await db.from('powerhouse_content_recommendations').update({status:'skipped',updated_at:new Date().toISOString()})
+    .eq('recommendation_id',current).eq('status','suggested').select('recommendation_id');
+  if(skipped.error||skipped.data?.length!==1)return null;
+  return {personal_source_recommendation_id:next.recommendation_id,fallback_recommendation_id:next.recommendation_id,
+    english_source_rotated_from:current,content_brief:null};
+}
 const DEVELOPER_INTENT=/\b(api|sdk|github|developer|developers|rest|oauth|webhook|python|php|javascript)\b/i;
 function recommendationScore(row:any, channel:string) {
   const topic = clean(row?.topic_key).toLowerCase();
@@ -414,7 +432,7 @@ function pickRecommendation(recs:any[], channel:string, excludedRecommendationId
 function personalFinalCopyValid(body:string, evidence:any) {
   const text=clean(body).toLowerCase();
   const source=clean(evidence?.source_text).toLowerCase();
-  const hasFirstPerson=/\b(ik|mijn|mij|me|voor mij|bij mij)\b/i.test(body);
+  const hasFirstPerson=evidence?.intended_language==='en'&&evidence?.personal_founder_perspective_verified===true?/\b(I|I'm|I'd|I've|I'll|my|me)\b/.test(body):/\b(ik|mijn|mij|me|voor mij|bij mij)\b/i.test(body);
   // External-source flag: the copy check below re-verifies the full source class.
   if (isVerifiedPersonalFounderPerspective(evidence)||evidence?.personal_external_perspective_verified===true) {
     const salesPitch=/\b(boek|koop|plan een afspraak|dm me|download|meld je aan|gratis scan|frisse blik)\b/i.test(body);
@@ -617,6 +635,17 @@ Deno.serve(async (req) => {
         console.error('PERSONAL_RESERVE_RECOVERY_DEGRADED',
           clean((error as Error)?.message||error).slice(0,120));
       }
+    }
+    if(!channelScope){
+      // English expertise series, Tuesday and Friday. The Dutch source stays the reserve.
+      try{
+        const english=buildEnglishExpertiseRecommendation(runDate);
+        if(english){
+          const {error}=await db.from('powerhouse_content_recommendations')
+            .upsert(english,{onConflict:'dedupe_key',ignoreDuplicates:true});
+          if(error)throw new Error('ENGLISH_EXPERTISE_WRITE_FAILED:'+error.message);
+        }
+      }catch(error){console.error('ENGLISH_EXPERTISE_DEGRADED',clean((error as Error)?.message||error).slice(0,160));}
     }
     stage = 'load-context';
     const [runResult,recResult,rulesResult,governanceResult,existingResult,obligationsResult,mediaProofResult,capabilitiesResult] = await Promise.all([
@@ -1268,6 +1297,9 @@ Deno.serve(async (req) => {
     if(linkedinDocumentRepair) editorialSystem += ' EENMALIG DOCUMENTHERSTEL: herstel alleen de concrete private kopij/layoutfout in linkedin_document_copy_repair. Houd exact dezelfde geverifieerde bron, betekenis en kanaalstem. Gebruik natuurlijke alinea’s met een korte complete openingsgedachte en intacte slotgedachte; splits een te lange gedachte zonder feiten toe te voegen. Gebruik bij een niet-renderbaar teken gewone passende Nederlandse woorden, nooit stilzwijgend schrappen of nieuwe claims. Vul een te korte bron niet met verzonnen inhoud. Noem de foutcode, techniek of herstelopdracht nooit publiek. Dit is nieuwe conceptkopij; alle tekst- en documentreviews moeten opnieuw slagen.';
     if(originalEditorialBrief) editorialSystem += ' Gebruik de meegeleverde original_editorial_strategy als brongebonden redactionele invalshoek voor de tekst. Bij een goedgekeurde afbeelding blijft de tekst zelfstandig begrijpelijk. Voeg geen extra experiment, nieuwe feitelijke claim of verkoopbrug toe. Bestaande waarheids- en reviewregels hebben voorrang. Noem de interne pillar of experimentmodus niet in de openbare tekst.';
     if(companyChecklist) editorialSystem += ' De afbeelding bevat drie vragen over hetzelfde bedrijfsprobleem. Maak de tekst zelfstandig leesbaar en sluit inhoudelijk aan bij company_checklist. Presenteer die vragen als praktische suggesties en verzin geen feiten of resultaten.';
+    const personalEnglish = pending.channel==='linkedin_personal' && isEnglishPersonalPerspective(personalSource?.evidence||{});
+    // One complete English brief. Mixing it with the Dutch instructions above gives mixed prose.
+    if(personalEnglish) editorialSystem = PERSONAL_ENGLISH_EXPERTISE_PROMPT;
     // Original editor owns the brief; source guidance never overrides hard gates or issues a delivery claim.
     stage = 'artifact-ai';
     if(resolvedMira?.kind==='approved_frozen_library_mapping')resolvedMira=bindMiraGrowthExperiment(resolvedMira,{runDate,measured:measuredNextPostTest,creative:creativeExploration});
@@ -1334,7 +1366,7 @@ Deno.serve(async (req) => {
         // The original full editorialSystem is several independent channel, experiment and
         // governance instructions; repeating it during repair kept producing contradictory prose.
         // This bounded retry is not an alternate publisher or quality-policy override.
-        const correctionPrompt = (personalSource?.evidence?.ai_native_builder_story_verified===true
+        const correctionPrompt = personalEnglish ? PERSONAL_ENGLISH_CORRECTION_PROMPT : (personalSource?.evidence?.ai_native_builder_story_verified===true
             ? ('Je bent eindredacteur voor een authentieke Nederlandstalige LinkedIn-post van een ondernemer. '
           + 'Antwoord uitsluitend via het verplichte JSON-artifact met exact dezelfde velden. Schrijf de body '
           + 'in een natuurlijke lengte en alinea-indeling passend bij de eigen, geverifieerde gebeurtenis. '
@@ -1480,14 +1512,21 @@ Deno.serve(async (req) => {
         const failure = contentGenerationCooldown(message, Date.now(), Number(prior?.attempts||0));
         if(selectedGeneration.channel==='blog'&&blogRepairClaim){
           await persistBlogRepairFailure(db,runDate,blogRepairClaim,failure);
-        }else await db.from('powerhouse_channel_decisions').update({
+        }else{
+        // An English post that keeps failing its own rules must not cost the day:
+        // after three attempts the verified Dutch reserve of the same day takes over.
+        const reserve=selectedGeneration.channel==='linkedin_personal'&&failure.classification==='GENERATION_OR_EDITORIAL_RETRY'&&Number(failure.attempts)>=3
+          ? await rotateFailedEnglishSource(db,runDate,selectedGeneration.evidence) : null;
+        await db.from('powerhouse_channel_decisions').update({
           delivery_evidence: {
             ...selectedGeneration.evidence,
-            generation_retry_after: failure.retry_after,
-            artifact_generation_failure: failure
+            generation_retry_after: reserve?null:failure.retry_after,
+            artifact_generation_failure: reserve?null:failure,
+            ...(reserve||{})
           },
           updated_at: new Date().toISOString()
         }).eq('run_date',runDate).eq('channel',selectedGeneration.channel).eq('state','decided');
+        }
       } catch (recoveryError) {
         console.error('ORCHESTRATOR_CHANNEL_COOLDOWN_WRITE_FAILED',
           clean((recoveryError as Error)?.message||recoveryError).slice(0,160));

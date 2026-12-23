@@ -2,7 +2,8 @@ import {hasLinkedInInternalEditorialNote} from './linkedin-internal-editorial-no
 // Canonical Notion: "Skill — Persoonlijk LinkedIn: persoonlijke ondernemersreis & leven"
 // and "Persoonlijk profiel — wat er wel en niet op mag" (read 2026-10-10).
 // This is a deterministic delivery veto, NOT a substitute for source verification.
-import {isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective,personalAuthorOpeningSignal} from './personal-first-person-story-gate.mjs';
+import {isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective,personalAuthorOpeningSignal,isEnglishPersonalPerspective} from './personal-first-person-story-gate.mjs';
+import {englishBuyerOpening,englishPersonalCopyViolations} from './personal-english-copy.mjs';
 export const PERSONAL_EDITORIAL_POLICY = 'personal-linkedin-founder-editorial-v4';
 
 // Shared source of truth: pre-publication and generator use the same personal
@@ -32,6 +33,8 @@ export function personalEditorialViolations(value, evidence={}) {
   const builder=evidence?.ai_native_builder_story_verified===true||isVerifiedPersonalFounderPerspective(evidence)
     ||isVerifiedPersonalExternalSourcePerspective(evidence);
   const observation=evidence?.observational_personal_theme_verified===true&&!builder;
+  const english=isEnglishPersonalPerspective(evidence);
+  if(english)for(const code of englishPersonalCopyViolations(text))fail(code,'English personal post breaks the copy rule '+code+'.');
   if(!builder&&personalNonBuilderBusinessSignal(text,{observational:observation}))
     fail('PERSONAL_EDITORIAL_PREPUBLISH_BUSINESS_SIGNAL','Niet-bouwverhaal bevat zakelijke taal die de definitieve LinkedIn-controle afkeurt.');
   // No fixed word target. Source-led personal stories may be short or long.
@@ -56,7 +59,9 @@ export function personalEditorialViolations(value, evidence={}) {
   if(/\b(?:assurance[- ]controle|amber (?:signalen|loops)|rode (?:en|of) amber signalen|actieve loops|goedkeurde ai[- ]modellen|acties klaargezet|gemeten pagina.s|bron[- ]verversing)\b/iu.test(text)||
      (text.match(/\b\d+(?:[.,]\d+)?\s+(?:bronnen|pagina.s|modellen|acties|signalen|loops)\b/giu)||[]).length>=2)
     fail('PERSONAL_EDITORIAL_INTERNAL_METRICS_REPORT','Vertaal interne operationele tellers naar een concrete klant- of ondernemerssituatie; geen statusdump.');
-  if(builder && !/\b(?:klant(?:en)?|ondernemer(?:s)?|bedrijf|bedrijven|omzet|offert(?:e|es)|factur(?:en|atie)|kosten|verlies|tijd|planning|risico|marge|werkdruk|medewerker(?:s)?)\b/iu.test(text.slice(0,270)))
+  if(english&&!englishBuyerOpening.test(text.slice(0,270)))
+    fail('PERSONAL_EDITORIAL_BUYER_RELEVANT_OPENING','Make the practical problem for a leader visible in the first lines.');
+  if(builder && !english && !/\b(?:klant(?:en)?|ondernemer(?:s)?|bedrijf|bedrijven|omzet|offert(?:e|es)|factur(?:en|atie)|kosten|verlies|tijd|planning|risico|marge|werkdruk|medewerker(?:s)?)\b/iu.test(text.slice(0,270)))
     fail('PERSONAL_EDITORIAL_BUYER_RELEVANT_OPENING','Maak het praktische probleem voor een ondernemer zichtbaar in de eerste regels.');
   if(/\b(?:blog (?:stond|staat) live|e-?mail (?:werd|is) (?:verstuurd|verzonden)|informatie ging uit|verzonden,? bewezen|acties zijn uitgegaan)\b/iu.test(text))
     fail('PERSONAL_EDITORIAL_DELIVERY_REPORT','Interne verzending en publicatiestatus zijn geen persoonlijk verhaal.');
@@ -76,7 +81,7 @@ export function personalEditorialViolations(value, evidence={}) {
   }
   if(!personalAuthorOpeningSignal(text,evidence))
     fail('PERSONAL_EDITORIAL_AUTHENTIC_VOICE','Begin vanuit een eigen overtuiging, echt moment of geverifieerde oprichtersfrictie.');
-  if(builder&&!/\b(?:ondernemers?|bedrijven|organisaties?|strategie|keuzes?|risico|klanten?|mensen)\b/iu.test(text))
+  if(builder&&!english&&!/\b(?:ondernemers?|bedrijven|organisaties?|strategie|keuzes?|risico|klanten?|mensen)\b/iu.test(text))
     fail('PERSONAL_EDITORIAL_ENTREPRENEUR_RELEVANCE','Een oprichtersverhaal moet een herkenbaar menselijk ondernemersprobleem raken.');
   // Compare ORIGINAL published personal posts, never a caller-supplied winner label.
   // This remains an editorial veto, not a new publication authorization.

@@ -395,3 +395,21 @@ On Sundays use only independently sourced business evidence under the external p
 - Read `powerhouse-personal-source-supply` in `bg_gezondheid` first when a personal post is missing. `waarschuwing` means: fix the radar supply now, before a day stays empty.
 - A day held for a missing source is retried hourly by the existing content loop. Do not add a second scheduler and do not loosen the source, copy or duplicate gates.
 - Before changing any cooldown, simulate 14 days of selection on production data.
+
+## Expertise in English and Arthur's point of view (owner decision 23 December 2026, binding)
+
+**Position.** Arthur helps leaders of companies and public organisations steer when technology, data, rules and risk have become too complex to oversee. Core message: steering must become a short, continuous loop, because a strategy can be outdated tomorrow. His field is the combination of software, BI, AI, data, governance, security and adoption, from proof of concept to something that works.
+
+**Show it, never claim it.** Expertise appears through a specific judgement, an honest counter-argument and one usable step. Never write that he knows everything, is an expert, or is different from AI agencies. That sounds exactly like one.
+
+**Language.** Tuesday and Friday: original English for an international audience, from `personal-expertise-series-en.mjs`. Other days: Dutch, entrepreneur frictions. Never two languages in one post, never a translation.
+
+**Twelve pillars, never the same twice in a row:** steering, government, models, tokens, governance and policy, access, security, sovereignty, data, BI, software, adoption.
+
+**Truth.** The theses are opinions, elaborated by the editor on Arthur's request. No employer, client, case, result, percentage, vendor, model name, price or legal guarantee. His current employer is never named or hinted at. A real case needs a fact that Arthur supplies.
+
+**Reserve.** After three failed English attempts the verified Dutch source of that day takes over. A thesis returns after 13 weeks at the earliest, with a new angle. Never loosen a rule to get a post out.
+
+**Measure.** Compare English and Dutch per post on impressions, substantive comments and profile visits where available. No conclusion under eight posts per language. Review 6 February 2027. Refresh theses that no longer fit the facts; add new ones at the end so slots do not shift.
+
+Regression: `tests/brain-personal-expertise-english-20261223.test.mjs`.

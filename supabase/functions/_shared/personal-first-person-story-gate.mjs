@@ -1,5 +1,6 @@
 // One original personal publishing authority. Truth is about the user, never a news article
 // made to sound like first-person experience. No additional scheduler or post writer.
+import {englishFirstPerson,englishPersonalCopyViolations} from './personal-english-copy.mjs';
 export const PERSONAL_FIRST_PERSON_STORY_CONTRACT='arthur-verified-personal-story-v1';
 export const PERSONAL_LIFE_POLICY='personal-linkedin-personal-life-only-v1';
 export const PERSONAL_FOUNDER_PERSPECTIVE_POLICY='personal-linkedin-trusted-advisor-perspective-v1';
@@ -48,6 +49,14 @@ export function isVerifiedPersonalFounderPerspective(e={}){
    &&['verified_personal_source','verified_founder_perspective'].includes(clean(e?.source_kind))
    &&clean(e?.content_id).length>0&&clean(e?.source_text).length>=70
    &&researchVerified;
+}
+
+/**
+ * English is allowed for one class only: a verified founder perspective that says so
+ * itself (owner decision 7 Oct and 23 Dec 2026). Every other source keeps the Dutch rules.
+ */
+export function isEnglishPersonalPerspective(e={}){
+ return e?.intended_language==='en'&&isVerifiedPersonalFounderPerspective(e);
 }
 
 /**
@@ -207,13 +216,15 @@ export function personalAuthorOpeningSignal(text,evidence={}){
    .replace(/“[^”]*(?:”|$)|„[^”]*(?:”|$)|«[^»]*(?:»|$)|"[^"]*(?:"|$)/gu,' ')
    .replace(/(^|[\s([{])(?:‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*’|'(?:[^']|(?<=\p{L})'(?=\p{L}))*')(?=$|[\s.,!?;:)\]}])/gu,'$1 ')
    .replace(/(^|[\s([{])(?:‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*|'(?![sStTnNkK](?:\s|$))(?:[^']|(?<=\p{L})'(?=\p{L}))*)$/gu,'$1 ');
- return firstPerson.test(unquoted);
+ return (isEnglishPersonalPerspective(evidence)?englishFirstPerson:firstPerson).test(unquoted);
 }
 
 export function personalFirstPersonCopyViolations(text,evidence={},runDate){
  const out=personalFirstPersonSourceViolations(evidence,runDate);
  const perspective=isVerifiedPersonalFounderPerspective(evidence)||isVerifiedPersonalExternalSourcePerspective(evidence);
  const body=clean(text);
+ const english=isEnglishPersonalPerspective(evidence);
+ if(english)out.push(...englishPersonalCopyViolations(body));
  out.push(...personalFounderDecisionSourceScopeViolations(body,evidence));
  if(!personalAuthorOpeningSignal(body,evidence))out.push('PERSONAL_FIRST_PERSON_OPENING_REQUIRED');
  if(evidence?.ai_native_builder_story_verified!==true&&!perspective&&businessTopic.test(body))out.push('PERSONAL_COMPANY_COPY_NOT_ALLOWED');
@@ -225,7 +236,7 @@ export function personalFirstPersonCopyViolations(text,evidence={},runDate){
    out.push('PERSONAL_ENGAGEMENT_BAIT_NOT_ALLOWED');
  if(/#[\p{L}\p{N}_]+/u.test(body))out.push('PERSONAL_HASHTAGS_NOT_ALLOWED');
  if(/https?:\/\/|www\./iu.test(body)&&!magazineGiftLinkIsExact(body,evidence))out.push('PERSONAL_PROMOTIONAL_URL_NOT_ALLOWED');
- if(!/\b(?:stond|zat|liep|reed|ging|kwam|probeerde|vergat|wachtte|zocht|bracht|haalde|belde|sprak|keek|dacht|dacht ik|maakte|kreeg|zei|had|heb|ben|was|sta|ga|doe|reed|coach|vertelde|zag|bouw|bouwde|bouwen|gebouwd|ontwikkel|ontwikkelde|ontwerp|ontwierp|implementeer|implementeerde|automatiseer|automatiseerde|testte|vind|vond|kies|koos|geloof|besloot|leer|leerde)\b/iu.test(body))
+ if(!english&&!/\b(?:stond|zat|liep|reed|ging|kwam|probeerde|vergat|wachtte|zocht|bracht|haalde|belde|sprak|keek|dacht|dacht ik|maakte|kreeg|zei|had|heb|ben|was|sta|ga|doe|reed|coach|vertelde|zag|bouw|bouwde|bouwen|gebouwd|ontwikkel|ontwikkelde|ontwerp|ontwierp|implementeer|implementeerde|automatiseer|automatiseerde|testte|vind|vond|kies|koos|geloof|besloot|leer|leerde)\b/iu.test(body))
    out.push('PERSONAL_CONCRETE_OWN_MOMENT_REQUIRED');
  return [...new Set(out)];
 }
