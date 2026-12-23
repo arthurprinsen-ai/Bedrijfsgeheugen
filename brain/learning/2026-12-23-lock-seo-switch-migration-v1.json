@@ -1,0 +1,10 @@
+{
+  "fingerprint": "powerhouse|growth-plays|seo-switch-action-dedupe-key-includes-run-date-no-consumer|20261223-v1",
+  "date": "2026-12-23",
+  "compiler": { "failure_class": "applied_migration_needs_lock_row" },
+  "root_cause": "A provider-applied migration is only source-complete once its identity is in the lock file.",
+  "prevention_rule": "After a migration PR is merged, read back version+name from the provider and append the lock row in a follow-up PR with closure set.",
+  "skill_targets": ["powerhouse-continuity"],
+  "evaluation": { "historical_replay": ["tests/brain-migration-lock-pr-gate-20261105.test.mjs"] },
+  "evidence": { "production_readback": "migration applied and function patched, read back 2026-12-23; natural-run effect NOT_YET_PROVEN" }
+}
