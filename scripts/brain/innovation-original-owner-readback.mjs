@@ -85,6 +85,22 @@ export async function readCanonicalRows({config,fetchImpl=globalThis.fetch}={}){
   return result;
 }
 
+// Later stages of the existing candidate lifecycle (database check constraint).
+// Such a candidate no longer needs a first source decision. It is held and
+// counted, never treated as delivered, and never allowed to stop the others.
+// Any status outside this list and 'candidate' still fails closed.
+export const ADVANCED_CANDIDATE_STATUSES=Object.freeze([
+  'approved_by_policy','executing','measuring','kept','rolled_back','rejected','blocked'
+]);
+export const isAdvancedCandidate=candidate=>
+  ADVANCED_CANDIDATE_STATUSES.includes(candidate?.status);
+export function countAdvancedCandidates(candidates=[]){
+  const counts={};
+  for(const candidate of candidates)
+    if(isAdvancedCandidate(candidate))counts[candidate.status]=(counts[candidate.status]??0)+1;
+  return Object.freeze(counts);
+}
+
 export function evaluateOriginalOwnerHandoff(snapshot,{now=new Date().toISOString()}={}){
   if(!Number.isFinite(Date.parse(now)))reject('CLOCK_INVALID');
   const candidates=snapshot?.candidates,obligations=snapshot?.obligations,intakes=snapshot?.intakes;

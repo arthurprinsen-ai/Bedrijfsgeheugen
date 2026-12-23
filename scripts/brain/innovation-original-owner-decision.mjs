@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {readCanonicalRows,evaluateOriginalOwnerHandoff} from './innovation-original-owner-readback.mjs';
+import {readCanonicalRows,evaluateOriginalOwnerHandoff,isAdvancedCandidate} from './innovation-original-owner-readback.mjs';
 import {trustedBrainReadConfig} from './planned-action-review-audit.mjs';
 
 export const CONTRACT='ORIGINAL_INNOVATION_OWNER_DECISION_HANDOFF_V1';
@@ -72,7 +72,7 @@ export function planOriginalOwnerDecisions({snapshot,report,observedAt=new Date(
     const obligation=byObligation.get(task.candidate_id);
     const operation=byOperation.get('innovation-delivery:'+task.candidate_id);
     assert(candidate&&obligation&&operation,'SOURCE_IDENTITY_MISSING');
-    assert(candidate.status==='candidate'
+    assert((candidate.status==='candidate'||isAdvancedCandidate(candidate))
       &&candidate.safety_class==='review_required'
       &&isObject(candidate.proposed_action)
       &&isObject(candidate.rollback_plan)
@@ -85,6 +85,10 @@ export function planOriginalOwnerDecisions({snapshot,report,observedAt=new Date(
       &&operation.correlation_id==='innovation-delivery:'+task.candidate_id
       &&operation.idempotency_key==='innovation-delivery:'+task.candidate_id+':'+obligation.payload_sha256.slice(0,16)
       &&operation.change_id===candidate.source_key,'TENANT_OWNER_REVISION_OR_IDEMPOTENCY_MISMATCH');
+    if(isAdvancedCandidate(candidate)){
+      held.push({reason:'CANDIDATE_LIFECYCLE_ADVANCED',status:candidate.status});
+      continue;
+    }
     if(task.consumer_ack_verified){
       held.push({reason:'INDEPENDENT_CONSUMER_ALREADY_VERIFIED'});
       continue;
