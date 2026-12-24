@@ -46,6 +46,7 @@ A green cron is never evidence of an outcome. Report EMPTY, STALE and UNDATED as
 Repair the producer's existing owner first; then check that the receiver actually queries the relation. No second scheduler, queue, publisher or store.
 
 ## Boundaries
+- Before opening any pull request run `node tools/delivery/pr-admission-preflight.mjs --body-file <body.md>`; it reuses the real admission parsers and names metadata or scope errors before CI does. It replaces no required check.
 - No outreach without recipient authority, suppression and cooldown gates.
 - No invented outcomes, leads, replies or revenue; censored forecasts are not misses.
 - No private person or company data to public AI beyond the approved use cases.

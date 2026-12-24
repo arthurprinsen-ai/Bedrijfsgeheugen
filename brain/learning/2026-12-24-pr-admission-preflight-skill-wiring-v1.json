@@ -1,0 +1,11 @@
+{
+  "fingerprint": "engineering|delivery|pr-admission-preflight-before-open|20261224-v1",
+  "date": "2026-12-24",
+  "compiler": { "failure_class": "tool_shipped_without_the_skill_instruction_that_makes_agents_use_it" },
+  "root_cause": "PR #6611 listed skill_targets in its learning record but changed no skill, so the preflight would not be run by agents reading the skills.",
+  "prevention_rule": "A tool meant for agents ships with the skill line that names it, in the same pull request, and a test that keeps the line.",
+  "skill_targets": ["powerhouse-agent-team", "powerhouse-innovation-opportunity"],
+  "evaluation": { "historical_replay": ["tests/brain-pr-admission-preflight-skill-wiring-20261224.test.mjs"] },
+  "experiment": { "note": "Same hypothesis, metric and review date (2027-01-08) as brain/learning/2026-12-24-pr-admission-preflight-v1.json. No effect claimed." },
+  "evidence": { "tests": ["tests/brain-pr-admission-preflight-skill-wiring-20261224.test.mjs"], "production_readback": "Not applicable (documentation and test only)." }
+}
