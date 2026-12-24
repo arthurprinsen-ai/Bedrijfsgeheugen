@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|werkinstructie|guide-without-next-step-near-top|20261224-v1",
+  "date": "2026-12-24",
+  "compiler": { "failure_class": "owner_page_without_visible_next_step_near_top" },
+  "root_cause": "The werkinstructie guide has the sitewide header button as its only early next step; readers who finish the short answer see no booking or scan link until the end of the article.",
+  "prevention_rule": "Priority cluster pages carry one contextual next step within the first screens of the article; check this in the daily route walk-through at 390 and 1440 px.",
+  "skill_targets": ["powerhouse-seo-conversion-orders"],
+  "evaluation": { "historical_replay": ["tests/brain-werkinstructie-next-step-20261224.test.mjs"] },
+  "experiment": {
+    "hypothesis": "a visible next step near the top raises clicks to /frisse-blik per human session on this guide",
+    "metric": "clicks to /frisse-blik per human session",
+    "review_date": "2027-01-07",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-werkinstructie-next-step-20261224.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live check"
+  }
+}
