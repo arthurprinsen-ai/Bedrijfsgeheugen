@@ -1,0 +1,31 @@
+{
+  "fingerprint": "engineering|delivery|pr-admission-preflight-before-open|20261224-v1",
+  "date": "2026-12-24",
+  "compiler": {
+    "failure_class": "pr_body_metadata_and_scope_errors_found_only_after_opening_the_pull_request"
+  },
+  "root_cause": "The admission parsers (delivery metadata, Change-Scope, Scope-Budget, branch scope) only ran inside the required checks. A body with Change-Scope split over two lines, a missing metadata field or a changed file outside the declared scope was found after the pull request was open, as red admission (PR #5211 on 2026-10-30, SCOPE_CONTAMINATED on 2026-12-24).",
+  "prevention_rule": "Before opening a pull request run: node tools/delivery/pr-admission-preflight.mjs --body-file <body.md>. Errors block opening; advisories (closure set, declared path not changed, Base-SHA differs from merge base) are read and either fixed or explained. The tool reuses the real parsers and never replaces the required checks.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-innovation-opportunity",
+    "powerhouse-delivery-self-optimization"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-pr-admission-preflight-20261224.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A local dry run of the real admission parsers removes pull requests that turn red on metadata or scope after being opened",
+    "baseline": "2026-12-24: two documented occurrences of this class in the START HIER log (PR #5211, SCOPE_CONTAMINATED on #6609); no systematic count of admission-red pull requests exists yet",
+    "metric": "Pull requests per 14 days whose first required admission run fails on metadata or scope codes (OBLIGATION_ID_MISSING, BASE_SHA_INVALID, CHANGE_SCOPE_*, SCOPE_CONTAMINATED, SCOPE_BUDGET_EXCEEDED)",
+    "review_date": "2027-01-08",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "note": "Fewer than 30 pull requests in the window is no conclusion. Whether agents run the tool is not enforced and not claimed."
+  },
+  "evidence": {
+    "tests": ["tests/brain-pr-admission-preflight-20261224.test.mjs"],
+    "production_readback": "Not applicable (tooling only, no runtime or site change). Merge: NOT_YET_PROVEN"
+  }
+}
