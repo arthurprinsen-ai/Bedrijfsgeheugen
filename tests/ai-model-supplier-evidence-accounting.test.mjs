@@ -178,8 +178,10 @@ test('DeepSeek API platform terms are not model-specific governance proof',()=>{
   assert.ok(model);
   const receipts=model.verification_evidence.claim_evidence.filter(r=>r.claim==='governance');
   assert.ok(receipts.some(r=>r.scope==='API_PLATFORM_TERMS_BASELINE_ONLY'));
-  assert.equal(classifySupplierClaim(model.verification_evidence,'governance'),
-   'PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF');
+  // An older policy receipt drops to NO_USABLE after a newer partial check; neither is proof.
+  assert.ok(['PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF','NO_USABLE_MODEL_SOURCE_RECEIPT']
+   .includes(classifySupplierClaim(model.verification_evidence,'governance')));
+  assert.ok(!model.verification_evidence.verified_claims.includes('governance'));
   assert.equal(model.supplier_audit.automatic_recommendation_eligible,false);
   assert.equal(model.supplier_audit.independent_verification_required,true);
  }

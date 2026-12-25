@@ -132,6 +132,13 @@ Required:
 - never weaken fail-closed translation behavior to ship a Modelwijzer feature;
 - if the advisor copy changes after cache generation, reopen the same delivery obligation and repair the cache before production promotion.
 
+## Re-verification rules (25 December 2026)
+
+- Date a receipt with the day the supplier page was retrieved. A stored copy from last month is last month's evidence, not today's.
+- Verify only what the page shows. A missing price or status goes to `not_verified`; older receipts keep their dates. Never move `verified_at` on a partial check.
+- After changing evidence, run `reconcileSupplierEvidenceCatalog` from `tests/ai-model-supplier-evidence-reconcile.mjs`; do not edit the derived audit counts by hand.
+- The daily audit is red when a recommendable model is stale or the record contract is broken. Research-only stale records give `RESEARCH_ONLY_STALE` with a warning (product decision 15 October 2026).
+
 ## Working together (17 December 2026)
 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
