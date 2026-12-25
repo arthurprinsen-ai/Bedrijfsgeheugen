@@ -163,7 +163,7 @@ function normalizeRowJson(table:string,row:any){
 
 function valueExpr(table:string,column:string,value:any,values:any[]){
  const key=table+'.'+column;
- if(DB_JSON_COLUMNS.has(key)) return scalarParam(JSON.stringify(normalizeJsonValue(value)??null),values,'jsonb');
+ if(DB_JSON_COLUMNS.has(key)) return scalarParam(JSON.stringify(normalizeJsonValue(value)??null),values,'text::jsonb'); // text first: a bare jsonb parameter is serialized twice by postgres.js
  const arrCast=DB_ARRAY_CASTS.get(key);
  if(arrCast&&Array.isArray(value)){if(!value.length)return 'ARRAY[]::'+arrCast;return 'ARRAY['+value.map(v=>scalarParam(v,values)).join(',')+']::'+arrCast;}
  return scalarParam(value,values);

@@ -1,6 +1,6 @@
 import postgres from 'npm:postgres@3.4.7';
 import {hasVerifiedPersonalBuilderEvidence} from '../_shared/daily-social-recovery-invariants.mjs';
-import {shouldRebootstrapHeldPersonalDuplicate,planVerifiedLatePersonalSourceRebootstrap,planMissingPersonalSourceRetry} from '../_shared/held-personal-duplicate-rebootstrap.mjs';
+import {shouldRebootstrapHeldPersonalDuplicate,planVerifiedLatePersonalSourceRebootstrap,planMissingPersonalSourceRetry,planPersonalSourceTruthRecheck} from '../_shared/held-personal-duplicate-rebootstrap.mjs';
 import {assessDailyPublicationRecovery,assessPreventivePublicationReadiness} from '../_shared/daily-publication-recovery.mjs';
 import {planOriginalPublicationHandoffs} from '../_shared/publication-recovery-obligation-writeback.mjs';
 import {planOriginalIncidentLearning} from '../_shared/publication-incident-learning.mjs';
@@ -525,9 +525,41 @@ Deno.serve(async (req) => {
           skipped:!retry.eligible,reason:retry.reason,original_writer:'powerhouse-content-orchestrator'});
       }
     }
+    let retryablePersonalSourceTruth = false;
+    const personalTruthRefusal = (initialDecisions || []).find((d:any) =>
+      clean(d.channel)==='linkedin_personal' && clean(d.state)==='blocked' && clean(d.decision)==='publish' &&
+      clean(d.delivery_evidence?.error)==='PERSONAL_EDITORIAL_CONTRACT_FAILED' &&
+      clean(d.delivery_evidence?.personal_source_recommendation_id));
+    if (personalTruthRefusal) {
+      const [obligationResult,recommendationResult,capabilityResult] = await Promise.all([
+        db.from('content_publication_obligations')
+          .select('channel,status,external_id,evidence,published_at,live_proven_at')
+          .eq('tenant_id','canonical').eq('publication_date',runDate)
+          .eq('channel','linkedin_personal').maybeSingle(),
+        db.from('powerhouse_content_recommendations')
+          .select('recommendation_id,status,target_channel,run_date,evidence')
+          .eq('recommendation_id',clean(personalTruthRefusal.delivery_evidence.personal_source_recommendation_id)).maybeSingle(),
+        db.from('powerhouse_social_publish_capabilities_v1')
+          .select('channel,consumed_at,revoked_at')
+          .eq('run_date',runDate).eq('channel','linkedin_personal').maybeSingle()
+      ]);
+      if (obligationResult.error || recommendationResult.error || capabilityResult.error) {
+        stepResults.push({name:'personal-source-truth-recheck',ok:false,degraded:true,
+          error:'PERSONAL_SOURCE_TRUTH_RECHECK_READ_FAILED'});
+      } else {
+        const recheck=planPersonalSourceTruthRecheck({
+          decision:personalTruthRefusal,obligation:obligationResult.data,
+          recommendation:recommendationResult.data,runDate,now:new Date().toISOString(),
+          capabilityConsumed:Boolean(capabilityResult.data?.consumed_at&&!capabilityResult.data?.revoked_at)
+        });
+        retryablePersonalSourceTruth=recheck.eligible;
+        stepResults.push({name:'personal-source-truth-recheck',ok:true,skipped:!recheck.eligible,
+          reason:recheck.reason,original_writer:'powerhouse-content-orchestrator'});
+      }
+    }
     let bootstrapStillInFlight = false;
     // A completed bootstrap is one of the normal bounded generation rounds.
-    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableMissingPersonalSource || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
+    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableMissingPersonalSource || retryablePersonalSourceTruth || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
       const seeded = await invoke(url, expected, 'powerhouse-content-orchestrator', { runDate });
       stepResults.push({ ...seeded, name: 'powerhouse-content-orchestrator:bootstrap', bootstrap: true });
       // When the child may still be running, do not invoke it a second time in
