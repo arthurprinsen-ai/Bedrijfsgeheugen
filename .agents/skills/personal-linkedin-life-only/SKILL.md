@@ -415,3 +415,4 @@ On Sundays use only independently sourced business evidence under the external p
 **Measure.** Compare English and Dutch per post on impressions, substantive comments and profile visits where available. No conclusion under eight posts per language. Review 6 February 2027. Refresh theses that no longer fit the facts; add new ones at the end so slots do not shift.
 
 Regression: `tests/brain-personal-expertise-english-20261223.test.mjs`.
+- 25 december 2026: het publicatieregister leest de bronrij rechtstreeks in SQL. Staat bewijs verkeerd opgeslagen, herstel dan ook de rijen die nog gelezen worden, niet alleen de code (`tests/brain-english-expertise-source-row-20261225.test.mjs`).

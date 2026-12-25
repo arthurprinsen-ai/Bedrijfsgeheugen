@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|personal-linkedin|ledger-trigger-reads-json-text-source|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "After the code fix in #6619 LinkedIn accepted the first English post, but its source row still held JSON text. The SQL trigger on the publication ledger reads that row directly and refused to record the publication.",
+  "prevention_rule": "When a storage shape is wrong, repair the stored rows that later steps still read, including SQL triggers, in the same delivery as the reader and writer fix.",
+  "skill_targets": ["personal-linkedin-life-only"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-english-expertise-source-row-20261225.test.mjs", "tests/brain-personal-source-jsonb-shape-20261225.test.mjs"],
+    "shadow": ["tests/brain-english-expertise-source-row-20261225.test.mjs"],
+    "canary": ["tests/brain-english-expertise-source-row-20261225.test.mjs"]
+  },
+  "evidence": {"provider_id": "urn:li:share:7542186071263211520", "production_readback": "NOT_YET_PROVEN"}
+}
