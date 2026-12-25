@@ -3362,6 +3362,14 @@
    ],
    "cause": "Migration applied without lock entry turned main red.",
    "prevention": "Follow-up recovery PR appends lock; never predeclare in the candidate PR."
+  },
+  {
+   "code": "PERSONAL_ORIGINAL_SOURCE_TRUTH_FAILED",
+   "channels": [
+    "linkedin_personal"
+   ],
+   "cause": "Source evidence stored as JSON text; the publisher judged it without normalizing and saw an empty source (25 Dec 2026).",
+   "prevention": "Read recommendation evidence through normalizeRecommendationEvidence and write JSON as text::jsonb. Never loosen the source rules. Guard: tests/brain-personal-source-jsonb-shape-20261225.test.mjs."
   }
  ]
 }

@@ -410,6 +410,8 @@ On Sundays use only independently sourced business evidence under the external p
 
 **Reserve.** After three failed English attempts the verified Dutch source of that day takes over. A thesis returns after 13 weeks at the earliest, with a new angle. Never loosen a rule to get a post out.
 
+**Source shape (25 December 2026).** The first English post was refused because its source row was stored as JSON text. Seven source codes at once, including `PERSONAL_SOURCE_CONTENT_ID_REQUIRED`, means the gate received no source: check `jsonb_typeof(evidence)` first, not the copy. Read evidence through `normalizeRecommendationEvidence`; write it as `text::jsonb`.
+
 **Measure.** Compare English and Dutch per post on impressions, substantive comments and profile visits where available. No conclusion under eight posts per language. Review 6 February 2027. Refresh theses that no longer fit the facts; add new ones at the end so slots do not shift.
 
 Regression: `tests/brain-personal-expertise-english-20261223.test.mjs`.

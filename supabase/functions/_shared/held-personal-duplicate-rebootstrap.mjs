@@ -51,6 +51,7 @@ export function shouldRebootstrapHeldPersonalDuplicate(decision,obligation,recom
 // The original orchestrator independently revalidates the same real source,
 // final copy, identity and one-time provider authority.
 import {personalFirstPersonSourceViolations} from './personal-first-person-story-gate.mjs';
+import {normalizeRecommendationEvidence} from './recommendation-evidence-normalization.mjs';
 
 export function planVerifiedLatePersonalSourceRebootstrap({
   decision=null,obligation=null,recommendations=[],runDate='',
@@ -130,4 +131,45 @@ export function planMissingPersonalSourceRetry({
   if(!Number.isFinite(previous))return deny('DECISION_TIMESTAMP_UNPROVEN');
   if(at-previous<MISSING_PERSONAL_SOURCE_RETRY_MS)return deny('RETRY_COOLDOWN');
   return {eligible:true,reason:'MISSING_SOURCE_HOURLY_RETRY'};
+}
+
+// The last source check can refuse a day although the stored source is valid (25 Dec 2026:
+// evidence saved as JSON text). Ask the EXISTING orchestrator again, at most once an hour,
+// only when that same source passes the unchanged verifier now and nothing was sent.
+export function planPersonalSourceTruthRecheck({
+  decision=null,obligation=null,recommendation=null,runDate='',now='',capabilityConsumed=false
+}={}){
+  const deny=reason=>({eligible:false,reason});
+  const at=Date.parse(clean(now));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(clean(runDate))||!Number.isFinite(at))return deny('DATE_INVALID');
+  if(clean(runDate)!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam'}).format(new Date(at)))
+    return deny('NOT_CURRENT_DAY');
+  const de=decision?.delivery_evidence||{},oe=obligation?.evidence||{};
+  if(clean(decision?.channel)!=='linkedin_personal'||clean(decision?.decision)!=='publish'||
+     clean(decision?.state)!=='blocked'||clean(de.error)!=='PERSONAL_EDITORIAL_CONTRACT_FAILED'||
+     !Array.isArray(de.violations)||!de.violations.includes('PERSONAL_ORIGINAL_SOURCE_TRUTH_FAILED'))
+    return deny('NOT_SOURCE_TRUTH_REFUSAL');
+  if(clean(obligation?.channel)!=='linkedin_personal'||clean(obligation?.status)!=='BLOCKED')
+    return deny('ORIGINAL_OBLIGATION_INELIGIBLE');
+  if(capabilityConsumed||clean(decision.delivery_ref)||clean(obligation?.external_id)||
+     clean(obligation?.published_at)||clean(obligation?.live_proven_at))
+    return deny('PROVIDER_AUTHORITY_OR_SIDE_EFFECT_PRESENT');
+  for(const e of [de,oe]){
+    if(e?.possible_provider_side_effect===true||e?.provider_create_success===true||
+       e?.provider_publication_ack_verified===true||e?.provider_truth_verified===true||
+       e?.republish_forbidden===true)return deny('POSSIBLE_PROVIDER_SIDE_EFFECT');
+  }
+  const source=normalizeRecommendationEvidence(recommendation);
+  // The direct client returns a SQL date as a Date; compare its stored calendar day.
+  const day=source?.run_date instanceof Date?source.run_date.toISOString().slice(0,10):clean(source?.run_date);
+  if(!clean(source?.recommendation_id)||
+     clean(source.recommendation_id)!==clean(de.personal_source_recommendation_id)||
+     clean(source.target_channel)!=='linkedin_personal'||day!==clean(runDate)||
+     !['suggested','accepted'].includes(clean(source.status))||
+     personalFirstPersonSourceViolations(source.evidence||{},runDate).length)
+    return deny('SOURCE_STILL_INVALID');
+  const previous=Date.parse(clean(decision?.updated_at));
+  if(!Number.isFinite(previous))return deny('DECISION_TIMESTAMP_UNPROVEN');
+  if(at-previous<MISSING_PERSONAL_SOURCE_RETRY_MS)return deny('RETRY_COOLDOWN');
+  return {eligible:true,reason:'SAME_SOURCE_PASSES_UNCHANGED_VERIFIER'};
 }
