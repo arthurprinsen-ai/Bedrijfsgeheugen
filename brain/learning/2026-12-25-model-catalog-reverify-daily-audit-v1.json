@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|ai-model-intelligence|daily-audit-contradicts-research-only-decision|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The daily audit required every model verification date to be under 14 days, while a product decision of 2026-10-15 allows old research-only records and a regression test requires some records to stay on 2026-09-30. The audit could therefore never pass without false dates.",
+  "prevention_rule": "Block on a stale recommendable model or a broken record contract. Report stale research-only records as a warning. Date supplier receipts with the retrieval day of the page and never move verified_at on a partial check.",
+  "skill_targets": ["powerhouse-ai-model-intelligence"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-ai-model-daily-audit-decision-20261225.test.mjs", "tests/brain-ai-model-intelligence-v1.test.mjs"],
+    "shadow": ["tests/brain-ai-model-daily-audit-decision-20261225.test.mjs"],
+    "canary": ["tests/brain-ai-model-daily-audit-decision-20261225.test.mjs"]
+  },
+  "evidence": {
+    "source_run": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/51567524290",
+    "supplier_check": "96 of 110 records received new receipts; 75 have a supplier check within 14 days on 2026-12-25.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

@@ -301,7 +301,7 @@ test('Mistral canonical API IDs and negative Labs governance remain non-recommen
  assert.ok(medium.verification_evidence.claim_evidence.some(r=>r.claim==='governance'&&r.url==='https://docs.mistral.ai/admin/monitor-comply/zero-data-retention'&&r.verification_status==='MODEL_ENDPOINT_POLICY_OFFICIAL_PUBLIC_SOURCE_VERIFIED_TENANT_UNVERIFIED'));
  const legacy=byId.get('zai-glm-5.2');
  assert.equal(legacy.provider_api_id,'zai-glm-5-2');
- assert.equal(legacy.status,'deprecated');
+ assert.equal(legacy.status,'retired','Mistral retired GLM 5.2 on 2026-10-31');
  assert.equal(legacy.verification_evidence.lifecycle_warning.retirement_date,'2026-10-31');
  assert.ok(legacy.verification_evidence.claim_evidence.some(r=>r.claim==='pricing'&&r.url==='https://docs.mistral.ai/inference/pricing'));
  assert.equal(legacy.supplier_audit.automatic_recommendation_eligible,false);
@@ -375,8 +375,11 @@ test('DeepSeek stateless Responses endpoint is API behavior, not model-wide rete
    scope:'endpoint-only supplier fact, not platform-wide/tenant retention guarantee'
   }]};
   assert.equal(classifySupplierClaim(mock,'governance'),'PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF',id);
-  assert.equal(classifySupplierClaim(model.verification_evidence,'governance'),'PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF',id);
-  assert.equal(model.supplier_audit?.claim_evidence_classification?.governance,'PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF',id);
+  // An older policy receipt drops to NO_USABLE after a newer partial check; neither is proof.
+  const notProof=['PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF','NO_USABLE_MODEL_SOURCE_RECEIPT'];
+  assert.ok(notProof.includes(classifySupplierClaim(model.verification_evidence,'governance')),id);
+  assert.equal(model.supplier_audit?.claim_evidence_classification?.governance,classifySupplierClaim(model.verification_evidence,'governance'),id);
+  assert.ok(!model.verification_evidence.verified_claims.includes('governance'),id);
   assert.equal(model.supplier_audit?.automatic_recommendation_eligible,false,id);
  }
 });
