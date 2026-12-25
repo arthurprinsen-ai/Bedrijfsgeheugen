@@ -3764,8 +3764,12 @@
     {
       "version": "20261223150000",
       "name": "commercial_copy_quality_source_guarded_v1"
+    },
+    {
+      "version": "20261225120000",
+      "name": "english_expertise_source_row_object_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-23T11:51:00.000000Z"
+  "captured_at": "2026-12-25T11:25:00.000000Z"
 }
