@@ -11,7 +11,7 @@ for (const pattern of [/Hoe lang duurt het bouwen van een Twinfield-koppeling\?/
   test(`FAQ ${pattern} is visible and mirrored in the FAQPage structured data`, () => {
     const q = faq.mainEntity.find((e) => pattern.test(e.name));
     assert.ok(q, 'question present in JSON-LD');
-    assert.ok(html.includes(`<b>${q.name}</b><p>${q.acceptedAnswer.text}</p>`), 'same text visible on the page');
+    assert.ok(html.includes(`<h3>${q.name}</h3><p>${q.acceptedAnswer.text}</p>`), 'same text visible on the page');
   });
 }
 
