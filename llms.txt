@@ -59,6 +59,13 @@ https://www.bedrijfsgeheugen.nl/begrippen
   https://www.bedrijfsgeheugen.nl/product
 - **Systemen laten koppelen** — AFAS, Exact Online, Microsoft 365, webshops.
   Vaste prijs vooraf: https://www.bedrijfsgeheugen.nl/systemen-koppelen
+  Per systeem: https://www.bedrijfsgeheugen.nl/afas-koppeling,
+  https://www.bedrijfsgeheugen.nl/exact-online-koppeling,
+  https://www.bedrijfsgeheugen.nl/twinfield-koppeling en, voor een eigen of
+  ontbrekende koppeling, https://www.bedrijfsgeheugen.nl/api-koppeling-laten-maken
+- **Bedrijfsprocessen automatiseren** — eerst het proces vastleggen, dan automatiseren:
+  https://www.bedrijfsgeheugen.nl/bedrijfsprocessen-automatiseren
+- **Prijzen** — vaste prijs vooraf per pakket: https://www.bedrijfsgeheugen.nl/prijzen
 - **AI & governance** — negen pagina's over adoptie, de AI Act, governance,
   data-soevereiniteit, business case, implementatie, proof of concept,
   bestuurdersadvies en workshops: https://www.bedrijfsgeheugen.nl/ai-adoptie
@@ -124,4 +131,4 @@ losse AI-chatbot aanbiedt. Bedrijfsgeheugen ontwikkelt een eigen portaal/platfor
 en levert daarnaast advies, scans, integraties en implementatiebegeleiding.
 Het portaal vervangt niet automatisch ERP-, CRM- of andere bronsystemen.
 
-Laatst bijgewerkt: 16 december 2026
+Laatst bijgewerkt: 25 december 2026
