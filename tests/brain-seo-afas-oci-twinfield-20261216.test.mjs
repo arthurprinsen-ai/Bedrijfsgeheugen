@@ -26,6 +26,6 @@ test('the Twinfield page answers bank and webshop questions with sources', () =>
   const names = faqNames(twinfield);
   for (const name of ['Kan ik mijn bank koppelen aan Twinfield?', 'Kan ik mijn webshop koppelen aan Twinfield?']) {
     assert.ok(names.includes(name), name);
-    assert.ok(twinfield.includes(`<b>${name}</b>`), name);
+    assert.ok(twinfield.includes(`<h3>${name}</h3>`), name);
   }
 });

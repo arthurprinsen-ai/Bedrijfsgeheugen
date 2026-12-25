@@ -1,0 +1,1 @@
+2026-12-25 | IMPROVEMENT | seo|llms-txt|money-pages-missing-from-ai-profile|20261225-v1 | owner innovation | baseline 3/9 money pages listed, now 9/9 | test tests/brain-llms-money-page-coverage-20261225.test.mjs | production readback pending | review 2027-01-09

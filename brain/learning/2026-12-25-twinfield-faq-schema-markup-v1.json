@@ -1,0 +1,13 @@
+{
+  "fingerprint": "seo|twinfield-koppeling|faq-markup-not-read-by-build-no-faqpage-live|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": { "failure_class": "faq_markup_not_recognised_by_schema_build" },
+  "root_cause": "The build derives FAQPage JSON-LD from h3 questions; the Twinfield and Exact Online pages use bold-text question blocks, so no FAQPage is served live although source JSON-LD lists it.",
+  "prevention_rule": "After adding FAQ items, read the live page back and confirm FAQPage is served; use h3 question markup on owner pages.",
+  "skill_targets": ["powerhouse-seo-conversion-orders"],
+  "evaluation": { "historical_replay": ["tests/brain-twinfield-faq-schema-markup-20261225.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-twinfield-faq-schema-markup-20261225.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, deploy and live FAQPage check; exact-online-koppeling still open"
+  }
+}

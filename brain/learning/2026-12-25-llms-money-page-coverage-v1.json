@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|llms-txt|money-pages-missing-from-ai-profile|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": { "failure_class": "money_pages_absent_from_llms_txt" },
+  "root_cause": "llms.txt was last updated 16 Dec 2026 and listed only 3 of the 9 money pages of site/seo-order-map.json; AFAS, Exact Online, Twinfield, API, process automation and pricing pages were absent.",
+  "prevention_rule": "A ratchet test fails when a money page of the SEO order map is not listed in llms.txt.",
+  "skill_targets": ["powerhouse-seo-conversion-orders", "powerhouse-innovation-opportunity"],
+  "hypothesis": "Listing the owner pages makes them reachable for AI retrieval crawlers that do read llms.txt.",
+  "source": "Tavily 2026-12-25: Ahrefs June 2026 (97% of llms.txt files get zero AI-crawler requests), SE Ranking (no correlation with citations), Google (no effect on Search). Expected effect is low; this is a hygiene ratchet, not a growth claim.",
+  "baseline": { "money_pages": 9, "listed_in_llms": 3 },
+  "metric": "money pages listed in llms.txt (ratchet); AI-crawler fetches are not measured yet",
+  "review_date": "2027-01-09",
+  "decision": "NO_ACTION_EVIDENCE_INSUFFICIENT until AI-crawler requests can be measured",
+  "evaluation": { "historical_replay": ["tests/brain-llms-money-page-coverage-20261225.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-llms-money-page-coverage-20261225.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, deploy and a live GET of /llms.txt"
+  }
+}
