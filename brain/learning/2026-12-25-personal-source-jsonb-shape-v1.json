@@ -1,0 +1,19 @@
+{
+  "fingerprint": "powerhouse|personal-linkedin|source-evidence-jsonb-text-shape|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": { "failure_class": "JSONB_PARAMETER_DOUBLE_ENCODED_AND_READER_NOT_NORMALIZED" },
+  "root_cause": "The orchestrator's direct client bound JSON.stringify output as a bare jsonb parameter; postgres.js serialized it again and stored a JSON string. The orchestrator normalizes on read, the publisher's last source check did not, so it saw no evidence and refused a valid personal post. The refused day then had no retry path of its own.",
+  "prevention_rule": "Bind serialized JSON as $n::text::jsonb. Every reader of recommendation evidence uses normalizeRecommendationEvidence before judging it. Test a new source class through the publisher with the shape that is really stored, not only with the in-memory object.",
+  "skill_targets": ["personal-linkedin-life-only"],
+  "evaluation": { "historical_replay": ["tests/brain-personal-source-jsonb-shape-20261225.test.mjs"] },
+  "experiment": {
+    "hypothesis": "English posts on Tuesday and Friday no longer fail on source truth.",
+    "metric": "PERSONAL_ORIGINAL_SOURCE_TRUTH_FAILED on days whose stored source passes the verifier; baseline 1 on 25 December 2026, target 0.",
+    "review_date": "2027-01-08"
+  },
+  "evidence": {
+    "tests": ["tests/brain-personal-source-jsonb-shape-20261225.test.mjs"],
+    "local_proof": "postgres@3.4.7 on PostgreSQL 16: $1::jsonb stores jsonb_typeof string, $1::text::jsonb stores object",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

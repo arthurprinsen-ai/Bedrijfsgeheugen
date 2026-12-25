@@ -7,6 +7,7 @@ import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinked
 import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../_shared/personal-linkedin-editorial-contract.mjs';
+import {normalizeRecommendationEvidence} from '../_shared/recommendation-evidence-normalization.mjs';
 import {isVerifiedPersonalExternalSourcePerspective,personalFirstPersonCopyViolations,personalFirstPersonSourceViolations,personalLastMilePublicationViolations,personalFounderDecisionSourceScopeViolations,isVerifiedPersonalMagazineGift,magazineGiftLinkIsExact} from '../_shared/personal-first-person-story-gate.mjs';
 import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_shared/social-publish-claim-recovery.mjs';
 import {linkedinDispatchReadiness} from '../_shared/social-publication-schedule.mjs';
@@ -37,9 +38,11 @@ async function verifyCurrentPersonalStorySource(db:any,row:any,art:any,runDate:s
     ||art.generation_evidence?.personal_source_recommendation_id
     ||art.generation_evidence?.recommendation_id);
   if(!/^[a-f0-9-]{36}$/i.test(id))return {ok:false,code:'PERSONAL_ORIGINAL_SOURCE_ID_MISSING'};
-  const {data,error}=await db.from('powerhouse_content_recommendations')
+  const {data:sourceRow,error}=await db.from('powerhouse_content_recommendations')
     .select('recommendation_id,target_channel,run_date,status,evidence')
     .eq('recommendation_id',id).maybeSingle();
+  // Same shape rule as the orchestrator: a string-wrapped JSONB object is read as its object, invalid text stays empty and fails.
+  const data=normalizeRecommendationEvidence(sourceRow);
   if(error||!data)return {ok:false,code:'PERSONAL_ORIGINAL_SOURCE_READ_FAILED'};
   if(data.target_channel!=='linkedin_personal'||data.run_date!==runDate
     ||!['suggested','accepted'].includes(clean(data.status)))
