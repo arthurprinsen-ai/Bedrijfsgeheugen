@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|twinfield-koppeling|owner-page-missing-duration-and-ownership-answers|20261225-v1",
+  "date": "2026-12-25",
+  "compiler": { "failure_class": "owner_page_misses_duration_and_ownership_answers" },
+  "root_cause": "The Twinfield owner page ranks (positions 50-100) for about 60 Twinfield queries but answers only five questions; duration and ownership, answered on the AFAS owner page, are missing.",
+  "prevention_rule": "Bring sibling owner pages in a cluster to the same answer set before proposing a new page; keep visible FAQ and FAQPage JSON-LD identical and add the English lines in the same change.",
+  "skill_targets": ["powerhouse-seo-conversion-orders"],
+  "evaluation": { "historical_replay": ["tests/brain-twinfield-duration-owner-faq-20261225.test.mjs"] },
+  "experiment": {
+    "hypothesis": "answering duration and ownership raises primary CTA clicks per human session on /twinfield-koppeling",
+    "metric": "primary CTA clicks per human session",
+    "review_date": "2027-01-08",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "tests": ["tests/brain-twinfield-duration-owner-faq-20261225.test.mjs"],
+    "production_readback": "NOT_YET_PROVEN: needs merge, Netlify deploy and a live check"
+  }
+}
