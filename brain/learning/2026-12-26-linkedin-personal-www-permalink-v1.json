@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|personal-linkedin|public-proof-rejects-www-address|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The public proof accepted linkedin.com and two-letter country hosts only. LinkedIn gave the first English post a www.linkedin.com address, so a public post with the exact text stayed unproven. The refusal reason was not stored, which hid the cause for a day.",
+  "prevention_rule": "Accept every official host form of the same provider in address checks, in code and in SQL, and always store why a proof was refused.",
+  "skill_targets": ["personal-linkedin-life-only"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-personal-www-permalink-20261226.test.mjs", "tests/brain-linkedin-personal-independent-public-proof-20261106.test.mjs"],
+    "shadow": ["tests/brain-linkedin-personal-www-permalink-20261226.test.mjs"],
+    "canary": ["tests/brain-linkedin-personal-www-permalink-20261226.test.mjs"]
+  },
+  "evidence": {"provider_id": "urn:li:share:7542186071263211520", "public_readback": "2026-12-26: exact text, author and date matched on a www.linkedin.com address.", "production_readback": "NOT_YET_PROVEN"}
+}

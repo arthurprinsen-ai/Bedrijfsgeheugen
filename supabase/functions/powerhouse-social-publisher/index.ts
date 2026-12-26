@@ -1253,9 +1253,9 @@ async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUr
   const first=expected.slice(0,85)===actual.slice(0,85);
   const last=expected.slice(-90)===actual.slice(-90);
   const authorMatched=/^Arthur Prinsen\b/i.test(clean(author?.name))
-    &&/^https:\/\/(?:[a-z]{2}\.)?linkedin\.com\/in\/arthurprinsen(?:\/|$)/i.test(clean(author?.url));
+    &&/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/in\/arthurprinsen(?:\/|$)/i.test(clean(author?.url));
   const actualPermalink=clean(publicPost?.url);
-  const postMatched=/^https:\/\/(?:[a-z]{2}\.)?linkedin\.com\/posts\/arthurprinsen_[^\s?#]+-activity-[0-9]+-[A-Za-z0-9_-]+(?:[/?#]|$)/i.test(actualPermalink);
+  const postMatched=/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/posts\/arthurprinsen_[^\s?#]+-activity-[0-9]+-[A-Za-z0-9_-]+(?:[/?#]|$)/i.test(actualPermalink);
   const published=new Date(clean(publicPost?.date_published));
   const validDate=Number.isFinite(published.getTime())
     &&new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(published)===runDate;
@@ -1364,7 +1364,7 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
             provider_truth_checked_at:new Date().toISOString(),
             exact_public_page_proof_preserved:true,readback_permission_limited:permissionLimited,
             republish_forbidden:true,transport_contract:'linkedin-composio-direct-v2'};
-          for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required'])delete evidence[staleKey];
+          for(const staleKey of ['error','provider_error','provider_auth_preflight','provider_auth_required','independent_public_readback_reason'])delete evidence[staleKey];
           await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
           await recordObligation(db,runDate,row.channel,'LIVE_PROVEN',ref,evidence,
             'Independent public LinkedIn copy proof remains authoritative despite an optional API GET_POST_CONTENT 403. Never republish; collect outcomes.',null);
@@ -1373,7 +1373,7 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
             evidence_source:'independent_public_linkedin_page',readback_permission_limited:permissionLimited});
           continue;
         }
-        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
+        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,independent_public_readback_reason:clean(verifiedPublicPage?.reason)||null,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         if(providerCreateProven){
           await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
           await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Provider create acknowledgement is authoritative for side-effect existence; collect outcomes and never republish because readback/auth changed later.',null);
