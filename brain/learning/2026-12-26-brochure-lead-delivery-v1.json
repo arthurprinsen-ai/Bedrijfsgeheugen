@@ -1,0 +1,34 @@
+{
+  "fingerprint": "site|leads|brochure-form-posts-to-retired-webhook|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "LEAD_FORM_POSTS_TO_RETIRED_PROVIDER"
+  },
+  "root_cause": "The webhook provider was retired without checking which public forms still used it, and no-cors hid the missing receipt.",
+  "prevention_rule": "Before retiring a provider, search every public page for its hostname. A lead form reads the response of its receiver and counts a lead only after confirmation.",
+  "skill_targets": [
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-brochure-lead-delivery-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-brochure-lead-delivery-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-brochure-lead-delivery-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Brochure requests reach the inbox again.",
+    "metric": "confirmed brochure leads; baseline 0 receivable, target every request",
+    "review_date": "2027-01-09"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-brochure-lead-delivery-20261226.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
