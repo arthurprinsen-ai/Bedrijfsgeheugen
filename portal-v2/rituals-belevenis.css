@@ -53,3 +53,27 @@ html body .sidebar :focus-visible{outline-color:var(--rb-goud)}
 html body .main :where(.card,[class*="card"]){transition:box-shadow .7s ease,border-color .7s ease}
 html body .main :where(.card,[class*="card"]):hover{box-shadow:0 18px 40px -28px rgba(20,23,26,.35)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Kop vanaf tablet: eerst de begroeting, daaronder één rij gereedschap die netjes afbreekt.
+   Eerder stonden ze naast elkaar in te smalle kolommen en viel het zoekveld over het menu. */
+@media(min-width:761px){
+ html body .main .topbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;justify-items:stretch!important}
+ html body .main .topbar>.welcome{grid-column:1!important;width:auto!important;max-width:none!important}
+ html body .main .topbar>.topactions{grid-column:1!important;display:flex!important;flex-flow:row wrap!important;justify-content:flex-start!important;align-items:center!important;gap:8px 12px!important;width:100%!important;min-width:0!important}
+ html body .main .topactions>.searchrow{display:flex!important;flex:1 1 380px!important;flex-wrap:nowrap!important;width:auto!important;min-width:0!important;max-width:560px!important}
+ html body .main .topactions .searchrow>.search{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+ html body .main .topactions .searchrow>.smallbtn{flex:0 0 44px!important}
+ html body .main .topactions>.actionrow{display:flex!important;flex:0 1 auto!important;flex-flow:row wrap!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;width:auto!important;min-width:0!important}
+ html body .main .actionrow>.vs-trigger{flex-wrap:nowrap!important}
+ html body .main .actionrow>.v2utilities{flex:0 1 auto!important;flex-flow:row wrap!important;justify-content:flex-start!important;gap:0 8px!important}
+ html body .main .topactions :where(button){white-space:nowrap!important}
+ html body .main .actionrow>.smallbtn{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+}
+html body .actionrow>.v2globalstatus:empty{display:none!important}
+
+/* Menukoppen op de inkt-zijbalk: leesbaar, ook als een groep open staat. */
+html body .sidebar .nav details.portal-single-nav-group>summary{color:rgba(255,255,255,.86)!important}
+html body .sidebar .nav details.portal-single-nav-group>summary:after{color:rgba(255,255,255,.7)!important}
+html body .sidebar .nav details.portal-single-nav-group>summary:hover{background:rgba(255,255,255,.06)!important}
+html body .sidebar .nav .portal-single-nav-group+.portal-single-nav-group{border-top-color:rgba(255,255,255,.16)!important}
+html body .sidebar .nav .portal-single-nav-group button:not(.active) .ico{color:rgba(255,255,255,.7)!important}

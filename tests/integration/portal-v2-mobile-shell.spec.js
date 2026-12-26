@@ -9,8 +9,14 @@ test('demoAI stays compact after asynchronous Portal V2 hydration', async ({ pag
   const errors = [];
   page.on('pageerror', error => errors.push(error.stack || String(error)));
 
-  const response = await page.goto(`${preview}/klantportaal?klant=demoAI&bg_live=${Date.now()}`, {
+  // A connection that breaks before any response is retried once. Every HTTP answer, a 403 included, is final.
+  const open = () => page.goto(`${preview}/klantportaal?klant=demoAI&bg_live=${Date.now()}`, {
     waitUntil: 'domcontentloaded', timeout: 45000
+  });
+  const response = await open().catch(async error => {
+    if (!/net::ERR_(SSL_PROTOCOL_ERROR|CONNECTION_|TIMED_OUT|NETWORK_CHANGED)/.test(String(error))) throw error;
+    await page.waitForTimeout(3000);
+    return open();
   });
   expect(response).not.toBeNull();
   expect(response.status()).toBeLessThan(400);
