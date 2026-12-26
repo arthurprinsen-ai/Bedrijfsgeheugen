@@ -416,3 +416,4 @@ On Sundays use only independently sourced business evidence under the external p
 
 Regression: `tests/brain-personal-expertise-english-20261223.test.mjs`.
 - 25 december 2026: het publicatieregister leest de bronrij rechtstreeks in SQL. Staat bewijs verkeerd opgeslagen, herstel dan ook de rijen die nog gelezen worden, niet alleen de code (`tests/brain-english-expertise-source-row-20261225.test.mjs`).
+- 26 december 2026: LinkedIn geeft anderstalige posts een `www.linkedin.com`-adres. De publieke bewijscontrole accepteert `www` en landadressen, in code én SQL, en bewaart de reden van een weigering (`tests/brain-linkedin-personal-www-permalink-20261226.test.mjs`).
