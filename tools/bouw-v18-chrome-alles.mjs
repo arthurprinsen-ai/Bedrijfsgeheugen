@@ -103,7 +103,8 @@ for (const bestand of bestanden) {
     // De schil neemt de robots-tag van de homepage mee. Een pagina die bewust
     // niet in zoekmachines hoort, houdt haar eigen keuze.
     const robots = tussen(oud, /<meta name="robots" content="([^"]*)"/i);
-    if (/noindex/i.test(robots)) {
+    // afsluiten.html krijgt haar eigen noindex terug in checkout-build-integrity.
+    if (/noindex/i.test(robots) && bestand !== 'afsluiten.html') {
       const nieuw = await readFile(bestand, 'utf8');
       await writeFile(bestand, nieuw.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robots}">`), 'utf8');
     }
