@@ -325,12 +325,16 @@ details p{margin-top:.6rem;font-size:.92rem;color:#3C424A}
         fout=document.getElementById('brFout');
     if(naam.length<2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ fout.hidden=false; return; }
     fout.hidden=true; knop.disabled=true; knop.textContent='Een moment\u2026';
-    try{
-      fetch('https://hook.eu1.make.com/ekuflng1jjwwp2t1ug3ndtrs0371n0wm',{
-        method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({naam:naam,email:mail,bedrijf:bedr})
-      });
-    }catch(e){}
+    /* De pdf wacht niet op de verzending. Een lead telt pas als de formulierdienst hem bevestigt. */
+    var stuur=function(nogEens){
+      return fetch('https://api.web3forms.com/submit',{
+        method:'POST', keepalive:true, headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:'5d2bad12-e036-4469-b83d-f6ef1ec68e07',subject:'BROCHURE: '+naam+(bedr?' ('+bedr+')':''),
+          naam:naam,email:mail,bedrijf:bedr,bron:'brochure'})
+      }).then(function(r){ return r.json().then(function(u){ if(!r.ok||u.success!==true) throw new Error('NIET_BEVESTIGD'); }); })
+        .catch(function(e){ if(nogEens) return stuur(false); throw e; });
+    };
+    stuur(true).then(function(){ if(window.gtag) gtag('event','generate_lead',{aanvraag_type:'brochure'}); }).catch(function(){});
     try{ if(window.gtag) gtag('event','brochure_download',{naam_ingevuld:true}); }catch(e){}
     document.getElementById('brForm').hidden=true;
     var klaar=document.getElementById('brKlaar'); klaar.hidden=false;
