@@ -10,7 +10,8 @@ import vm from 'node:vm';
  * naar de Make-webhook van BG 28 en naar localStorage. In offertes stond het
  * nergens. Nu roept het portaal public.offerte_akkoord aan zodra de klant via
  * Supabase is ingelogd. Die functie legt het akkoord vast en zet een melding
- * klaar in Vandaag. Zonder Supabase-sessie (de demo) blijft de oude route.
+ * klaar in Vandaag. Sinds 26 december 2026 is er geen tweede route meer: zonder
+ * Supabase-sessie wordt er niet getekend en hoort de klant waarom.
  *
  * Deze test draait de echte helper uit klantportaal.html met een nagebootste
  * fetch, zodat de volgorde van de aanroepen vastligt.
@@ -55,10 +56,12 @@ test('met een Supabase-sessie gaat het akkoord naar offerte_akkoord', async () =
   assert.ok(aanroepen.every(a => a.auth === 'Bearer tok-1'));
 });
 
-test('zonder Supabase-sessie geeft de helper null en blijft de oude route', () => {
-  const { teken, aanroepen } = draai({ token: null, antwoorden: normaal });
-  assert.equal(teken('demo1', { naam: 'Test Persoon' }), null);
-  assert.equal(aanroepen.length, 0);
+test('zonder Supabase-sessie wordt er niet getekend en hoort de klant waarom', async () => {
+  for (const [slug, uitleg] of [['ijsselmonde', /inloglink/], ['demo1', /voorbeeld/]]) {
+    const { teken, aanroepen } = draai({ token: null, antwoorden: normaal });
+    await assert.rejects(teken(slug, { naam: 'Test Persoon' }), e => uitleg.test(e.uitleg));
+    assert.equal(aanroepen.length, 0);
+  }
 });
 
 test('een verlopen sessie wordt eenmaal vernieuwd en daarna getekend', async () => {
@@ -92,14 +95,9 @@ test('een onbekende fout wordt niet letterlijk getoond', async () => {
     e => e.uitleg === 'Tekenen lukte niet. Mail arthur@bedrijfsgeheugen.nl.');
 });
 
-test('beide tekenknoppen gebruiken de helper vóór de webhook', () => {
-  const aanroepen = html.match(/\(viaDb\s*\|\|\s*fetch\(HOOK/g) || [];
-  assert.equal(aanroepen.length, 2);
-  const plekken = [...html.matchAll(/soort:\s*'Akkoord offerte'/g)].map(m => m.index);
-  assert.equal(plekken.length, 2);
-  for (const plek of plekken) {
-    assert.match(html.slice(plek - 400, plek), /\(viaDb\s*\|\|\s*fetch\(HOOK/, 'elk akkoord gaat eerst langs de helper');
-  }
+test('er is één tekenknop en die gaat alleen langs de database', () => {
+  assert.equal((html.match(/window\.__BG_TEKEN__\(/g) || []).length, 1);
+  assert.equal((html.match(/id="htkKnop"/g) || []).length, 1);
 });
 
 test('de pagina bevat geen service-role-sleutel', () => {

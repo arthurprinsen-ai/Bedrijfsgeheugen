@@ -1421,6 +1421,27 @@ window.__BG_IS_DEMO__ = function(){
   return window.__BG_DEMO_SLUGS__.indexOf(k) >= 0;
 };
 
+/* BG_VERSTUUR_START
+   Een bericht uit het portaal gaat naar de mail van Bedrijfsgeheugen, langs
+   dezelfde dienst als het contactformulier. Pas als die dienst de ontvangst
+   bevestigt, mag een scherm zeggen dat het binnen is. Een tweede poging volgt
+   alleen als het verzoek de dienst niet bereikte. In de demo gaat er niets weg. */
+window.__BG_VERSTUUR__ = function(onderwerp, velden){
+  if(/[?&#]klant=demo1?(?:[&#]|$)/i.test(location.search+location.hash))
+    return Promise.reject({uitleg:'Dit is een voorbeeld. Er wordt niets verstuurd.'});
+  var pakket={access_key:'5d2bad12-e036-4469-b83d-f6ef1ec68e07',subject:onderwerp};
+  Object.keys(velden).forEach(function(k){ if(velden[k]!==''&&velden[k]!=null) pakket[k]=velden[k]; });
+  var poging=function(nogEens){
+    return fetch('https://api.web3forms.com/submit',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(pakket)})
+      .catch(function(e){ if(nogEens) return poging(false); throw e; });
+  };
+  return poging(true).then(function(r){ return r.json().then(function(u){
+    if(!r.ok||!u||u.success!==true) throw new Error('NIET_BEVESTIGD');
+  }); });
+};
+/* BG_VERSTUUR_EINDE */
+
 function toonPortaal(user){
   try{ if(localStorage.getItem('bg_portaal_open')==='1'||window.__BG_IS_DEMO__()) document.body.classList.add('open'); }catch(e){}
   document.getElementById('poort').hidden=true;
@@ -1541,7 +1562,7 @@ function bouw(){
   document.getElementById('bOmzet').value=S.omzet||'';
   document.getElementById('bOmzet').addEventListener('input',e=>{S.omzet=+e.target.value||0;bewaar();teken();});
   ['mVerzuim','mVerloop','mEnps','mVac','mMto'].forEach(id=>{
-    const el=document.getElementById(id);
+    const el=document.getElementById(id); if(!el)return;
     if(S.mensen[id]!==undefined&&S.mensen[id]!=='') el.value=S.mensen[id];
     el.addEventListener('input',e=>{S.mensen[id]=e.target.value;bewaar();teken();});
   });
@@ -1953,6 +1974,7 @@ function balk(x,y,w,eigen,norm,label,fmt,omgekeerd){
    +'<text x="'+(x+w+8)+'" y="'+(y+11)+'" font-size="11" fill="#5C646E" font-family="Instrument Sans">'+fmt(eigen)+' · norm '+fmt(norm)+'</text></g>';
 }
 function tekenMensen(){
+  if(!document.getElementById('mGrafiek')) return;   /* bij een offerteklant vervangt de rollenkaart dit scherm */
   const b=B(), m=S.mensen;
   const verzuim=+m.mVerzuim||0, verloop=+m.mVerloop||0, enps=(m.mEnps===''||m.mEnps===undefined)?null:+m.mEnps;
   let g='';
@@ -5874,18 +5896,16 @@ function vraagToegang(daarna){
       localStorage.setItem('bg_portaal_open','1');
       localStorage.setItem('bg_portaal_lead', JSON.stringify({mail:m, bedrijf:bedr, datum:new Date().toISOString()}));
     }catch(e){}
-    // naar Make, die zet hem in het CRM
+    // de aanvraag gaat naar onze mail
     try{
       let doel='', score='', niveau='', datum='';
       try{ const pak=JSON.parse(localStorage.getItem('bg_scan_pakket')||'null');
            if(pak){ score=pak.score||''; niveau=pak.niveau||''; datum=pak.datum||''; } }catch(e){}
       try{ doel=localStorage.getItem('bg_scan_doel')||''; }catch(e){}
       const gem=(DIM.reduce(function(a,d){return a+(S.niveaus[d.k]||2);},0)/DIM.length).toFixed(1);
-      fetch('https://hook.eu1.make.com/783x2glfestd2c8hfqxlrvsrgefknc45',{
-        method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
-        body: JSON.stringify({mail:m, bedrijf:bedr, bron:'Portaal', doel:doel,
-          score:score, niveau:niveau||gem, branche:S.branche, mw:S.mw, scandatum:datum})
-      }).catch(function(){});
+      window.__BG_VERSTUUR__('PORTAAL: rapport aangevraagd'+(bedr?' ('+bedr+')':''),
+        {email:m, bedrijf:bedr, bron:'Portaal', doel:doel, score:score, niveau:niveau||gem,
+         branche:S.branche, medewerkers:S.mw, scandatum:datum}).catch(function(){});
     }catch(e){}
     document.body.classList.add('open');
     laag.remove(); daarna();
@@ -5924,10 +5944,9 @@ function vraagToegang(daarna){
   });
 })();
 
-/* Feedback: gaat via Make naar Notion. */
+/* Feedback gaat naar onze mail; "binnen" pas na bevestiging. */
 (function(){
   const knop=document.getElementById('fbKnop'); if(!knop) return;
-  const HOOK='https://hook.eu1.make.com/l744eyrlaic9y4rqubj8mjzt6k353aw9';
   const DEEL={overzicht:'Overzicht',profiel:'Profiel',dataai:'Data en AI',antwoorden:'Overzicht',business:'Overzicht',
     cijfers:'Cijfers',waarde:'Waarde',mensen:'Mensen',branche:'Branche',onderzoek:'Onderzoek',beleid:'Compliance',
     strategie:'Strategie',canvassen:'Canvassen',eindconclusie:'Eindconclusie',advies:'Advies',roadmap:'Roadmap'};
@@ -5966,13 +5985,12 @@ function vraagToegang(daarna){
       const st=document.getElementById('fbStatus');
       if(tekst.length<3){ st.textContent='Schrijf even kort wat er aan de hand is.'; return; }
       st.textContent='Versturen\u2026';
-      fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-        body:JSON.stringify({feedback:tekst, soort:document.getElementById('fbSoort').value,
+      window.__BG_VERSTUUR__('PORTAAL: feedback',{feedback:tekst, soort:document.getElementById('fbSoort').value,
           onderdeel:document.getElementById('fbDeel').value, cijfer:cijfer,
-          mail:document.getElementById('fbMail').value.trim(), bedrijf:document.getElementById('fbBedrijf').value.trim(),
+          email:document.getElementById('fbMail').value.trim(), bedrijf:document.getElementById('fbBedrijf').value.trim(),
           niveau:(DIM.reduce(function(a,d){return a+(S.niveaus[d.k]||2);},0)/DIM.length).toFixed(1), branche:S.branche})
-      }).then(function(){ st.textContent='Dank je \u2014 het is binnen.'; setTimeout(function(){laag.remove();},1200); })
-       .catch(function(){ st.textContent='Versturen lukte niet. Probeer het zo nog eens.'; });
+       .then(function(){ st.textContent='Dank je \u2014 het is binnen.'; setTimeout(function(){laag.remove();},1200); })
+       .catch(function(e){ st.textContent=(e&&e.uitleg)||'Versturen lukte niet. Mail het naar arthur@bedrijfsgeheugen.nl.'; });
     };
   });
   // knop pas tonen als het portaal open is
@@ -7205,9 +7223,8 @@ body{background:var(--np-vlak)}
 </style>
 <script>
 /* De projectschermen: wat wij voor de klant bouwen, wat het kost en wat er draait.
-   Gegevens komen uit de Make-webhook op ?klant=naam; ?klant=demo toont een voorbeeld. */
+   Zonder vastgelegde projectgegevens blijven ze leeg; ?klant=demo toont een voorbeeld. */
 (function(){
- var HOOK='https://hook.eu1.make.com/q2xq2fbi6tfw9o86obq47j223ho42qh2';
  var par=new URLSearchParams(location.search);
  var KLANT=par.get('klant');
  var DEMO_AAN = KLANT==='demo';
@@ -7522,12 +7539,8 @@ body{background:var(--np-vlak)}
  }
 
  function haalProject(){
-  if(!KLANT){ P={koppelingen:[]}; tekenProject(); return; }
   if(DEMO_AAN){ P=JSON.parse(JSON.stringify(DEMO)); tekenProject(); return; }
-  fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({klant:KLANT})})
-   .then(function(r){return r.json();})
-   .then(function(d){ P=d||{koppelingen:[]}; tekenProject(); })
-   .catch(function(){ P={koppelingen:[]}; tekenProject(); });
+  P={koppelingen:[]}; tekenProject();
  }
 
  function start(){
@@ -8384,6 +8397,7 @@ window.__BG_LOOPT__ = function(K, slug){
 
   var slug = (new URLSearchParams(location.search).get('klant') || '').toLowerCase();
   var K = KLANTEN[slug];
+  function esc(t){ var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
 
   /* naam en logo van de klant in de balk */
   if (K && merk) {
@@ -8649,9 +8663,8 @@ window.__BG_LOOPT__ = function(K, slug){
 
 
   /* Feedback bovenin, niet als zwevende knop rechtsonder — daar botst hij met
-     de WhatsApp-widget. Schrijft naar BG 29, dat het in Notion zet. */
+     de WhatsApp-widget. Gaat naar onze mail. */
   (function(){
-    var HOOK = 'https://hook.eu1.make.com/l744eyrlaic9y4rqubj8mjzt6k353aw9';
     var SCHERM = { overzicht:'Overzicht', offerte:'Offerte', profiel:'Profiel', dataai:'Data en AI',
       cijfers:'Cijfers', waarde:'Waarde', mensen:'Mensen', branche:'Branche', onderzoek:'Onderzoek',
       beleid:'Compliance', strategie:'Strategie', canvassen:'Canvassen', eindconclusie:'Eindconclusie',
@@ -8722,23 +8735,20 @@ window.__BG_LOOPT__ = function(K, slug){
       var m = laag.querySelector('#fbMelding');
       if (tekst.length < 3) { laag.querySelector('#fbTekst').focus(); return; }
       m.hidden = false; m.textContent = 'Bezig met versturen…'; m.className = 'fbMelding';
-      fetch(HOOK, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
+      window.__BG_VERSTUUR__('PORTAAL: feedback', {
           feedback: tekst,
           soort: laag.querySelector('#fbSoort').value,
           onderdeel: sel.value,
-          cijfer: laag.querySelector('#fbCijfer').value || '',
-          mail: laag.querySelector('#fbMail').value.trim(),
+          cijfer: laag.querySelector('#fbCijfer').value,
+          email: laag.querySelector('#fbMail').value.trim(),
           bedrijf: (K && K.naam) || slug || 'onbekend'
-        })
       }).then(function(){
         m.textContent = 'Dank je. We hebben het binnen.';
         m.className = 'fbMelding goed';
         laag.querySelector('#fbTekst').value = '';
         setTimeout(sluit, 1600);
-      }).catch(function(){
-        m.textContent = 'Versturen lukte niet. Mail het naar arthur@bedrijfsgeheugen.nl.';
+      }).catch(function(e){
+        m.textContent = (e && e.uitleg) || 'Versturen lukte niet. Mail het naar arthur@bedrijfsgeheugen.nl.';
         m.className = 'fbMelding fout';
       });
     });
@@ -8846,20 +8856,16 @@ window.__BG_LOOPT__ = function(K, slug){
 
 
   /* De offerte verdeelt zich over het project: koppelingen, documenten en
-     termijnen komen uit dezelfde bron als de taken. En de handtekening zet het
-     in gang — één keer tekenen, en alles staat er ingevuld. */
+     termijnen komen uit dezelfde bron als de taken. De handtekening staat in een
+     eigen blok verderop; dat is de enige plek waar getekend wordt. */
   (function(){ try {
   /* Draait telkens opnieuw: het portaal bouwt zijn schermen na het laden
      opnieuw op en gooide deze vulling weg. Elke keer wordt het paneel
      volledig herschreven, dus herhalen is veilig. */
   function vulProject(){
     if (!K || !K.onderdelen) return;
-    var HOOK = 'https://hook.eu1.make.com/783x2glfestd2c8hfqxlrvsrgefknc45';
     var vast = window.__BG_LOOPT__(K, slug);
     var gedaan = K.voortgang || 0;
-    var getekend = K.getekend;
-    try { var eigen = JSON.parse(localStorage.getItem('bg_akkoord_' + slug) || 'null');
-          if (eigen) getekend = eigen; } catch (e) {}
 
     function pil(week){
       var st = week <= gedaan ? 'klaar' : (week === gedaan + 1 ? 'loopt' : 'wacht');
@@ -8913,66 +8919,6 @@ window.__BG_LOOPT__ = function(K, slug){
         '</b><small>excl. btw</small></div></div>';
     }
 
-    /* handtekening op de offerte */
-    var of = document.getElementById('p-offerte');
-    if (of) {
-      var blok = document.createElement('div');
-      blok.className = 'kaart htk';
-      blok.innerHTML = getekend
-        ? '<div class="htkKlaar"><b>Akkoord gegeven</b>' +
-          '<p>' + esc(getekend.naam) + (getekend.functie ? ', ' + esc(getekend.functie) : '') +
-          ' · ' + esc(getekend.datum) + '</p>' +
-          '<p class="sub">Sindsdien staat het werk in je project: de koppelingen, de taken, ' +
-          'de documenten en de termijnen. Er is niets overgetypt.</p></div>'
-        : '<h3>Akkoord geven</h3>' +
-          '<p class="sub">Zet je naam eronder en het hele project staat klaar: de doorlooptijd als taken, ' +
-          'de koppelingen die we maken, de documenten die je krijgt en wat je per onderdeel betaalt. ' +
-          'Je hoeft niets in te vullen — het staat er al.</p>' +
-          '<label>Je naam<input type="text" id="htkNaam" placeholder="Voor- en achternaam"></label>' +
-          '<label>Je functie<input type="text" id="htkFunctie" placeholder="Bijvoorbeeld: directeur"></label>' +
-          '<label class="htkVink"><input type="checkbox" id="htkAkkoord">' +
-          'Ik geef akkoord op de gekozen onderdelen en de vaste prijs die hierboven staat.</label>' +
-          '<button class="knop" type="button" id="htkKnop">Zet je handtekening</button>' +
-          '<p class="htkMeld" id="htkMeld" hidden></p>';
-      of.appendChild(blok);
-
-      var kn = blok.querySelector('#htkKnop');
-      if (kn) kn.addEventListener('click', function(){
-        var naam = blok.querySelector('#htkNaam').value.trim();
-        var func = blok.querySelector('#htkFunctie').value.trim();
-        var vink = blok.querySelector('#htkAkkoord').checked;
-        var m = blok.querySelector('#htkMeld');
-        m.hidden = false;
-        if (naam.length < 3 || !vink) {
-          m.className = 'htkMeld fout';
-          m.textContent = 'Vul je naam in en vink het vakje aan.';
-          return;
-        }
-        m.className = 'htkMeld'; m.textContent = 'Bezig\u2026';
-        var keuze = [];
-        document.querySelectorAll('#p-offerte .of-rij[data-aan="1"]').forEach(function(el){
-          var t = el.querySelector('h4');
-          if (t) keuze.push(t.textContent);
-        });
-        var datum = new Date().toISOString().slice(0, 10);
-        var viaDb = window.__BG_TEKEN__ ? window.__BG_TEKEN__(slug, { naam:naam, functie:func }) : null;
-        (viaDb || fetch(HOOK, { method:'POST', headers:{'content-type':'application/json'},
-          body: JSON.stringify({ soort:'Akkoord offerte', klant:(K.naam||slug), naam:naam,
-            functie:func, datum:datum, onderdelen:keuze.join(' · '),
-            mail:(document.getElementById('wie')||{}).textContent||'' }) }))
-          .then(function(){
-            try { localStorage.setItem('bg_akkoord_' + slug,
-              JSON.stringify({naam:naam, functie:func, datum:datum})); } catch(e){}
-            m.className = 'htkMeld goed';
-            m.textContent = 'Getekend. Je project staat klaar — we verversen even.';
-            setTimeout(function(){ location.reload(); }, 1400);
-          })
-          .catch(function(e){
-            m.className = 'htkMeld fout';
-            m.textContent = (e && e.uitleg) || 'Versturen lukte niet. Mail arthur@bedrijfsgeheugen.nl.';
-          });
-      });
-    }
   }
   vulProject();
   setInterval(function(){
@@ -9051,16 +8997,14 @@ window.__BG_LOOPT__ = function(K, slug){
   } catch (e) { console.error('[bedrijfsgeheugen] module wegvallen gaf een fout:', e); } })();
 
 
-  /* Meerwerk met een handtekening.
-     Na akkoord is de offerte vast. Wil de klant er iets bij, dan wordt dat een
-     voorstel met de prijs, de extra weken en de nieuwe einddatum erbij — en een
-     eigen handtekening. Geen verrassing op de factuur, en een spoor van wie wat
-     wanneer heeft afgesproken. */
+  /* Meerwerk aanvragen.
+     Na akkoord is de offerte vast. Wil de klant er iets bij, dan ziet hij de
+     prijs, de extra weken en de nieuwe einddatum en vraagt hij het aan. Dit is
+     een aanvraag, geen handtekening: afgesproken is het pas na bevestiging. */
   (function(){
     if (!K || !K.onderdelen) return;
     var of = document.getElementById('p-offerte');
     if (!of) return;
-    var HOOK = 'https://hook.eu1.make.com/783x2glfestd2c8hfqxlrvsrgefknc45';
 
     function gelezen(sleutel, terug){
       try { return JSON.parse(localStorage.getItem(sleutel) || 'null') || terug; }
@@ -9091,7 +9035,7 @@ window.__BG_LOOPT__ = function(K, slug){
     blok.innerHTML =
       '<h3>Er iets bij laten doen</h3>' +
       '<p class="sub">De getekende offerte staat vast. Wil je er iets bij, dan zie je hier wat het kost, ' +
-      'hoeveel het opschuift en wanneer het dan klaar is — vóórdat je tekent. Geen verrassing achteraf.</p>' +
+      'hoeveel het opschuift en wanneer het dan klaar is. Je vraagt het aan; wij bevestigen het voordat we starten.</p>' +
       (extra.length
         ? '<div class="mwLijst"><span class="of-kopje">Al afgesproken meerwerk</span>' +
           extra.map(function(e){
@@ -9139,8 +9083,8 @@ window.__BG_LOOPT__ = function(K, slug){
           '<p class="sub">Wat je krijgt: ' + esc(o.sprints[0].op) + '</p>' +
           '<label>Je naam<input type="text" id="mwNaam" placeholder="Voor- en achternaam"></label>' +
           '<label class="htkVink"><input type="checkbox" id="mwVink">' +
-          'Ik geef akkoord op dit meerwerk en de nieuwe totaalprijs.</label>' +
-          '<button class="knop" type="button" id="mwStuur">Tekenen voor dit meerwerk</button>' +
+          'Ik wil dit meerwerk aanvragen voor de prijs die hierboven staat.</label>' +
+          '<button class="knop" type="button" id="mwStuur">Meerwerk aanvragen</button>' +
           '<p class="htkMeld" id="mwMeld" hidden></p></div>';
 
         document.getElementById('mwStuur').addEventListener('click', function(){
@@ -9151,20 +9095,18 @@ window.__BG_LOOPT__ = function(K, slug){
             m.className = 'htkMeld fout'; m.textContent = 'Vul je naam in en vink het vakje aan.'; return;
           }
           m.className = 'htkMeld'; m.textContent = 'Bezig\u2026';
-          var d = new Date().toISOString().slice(0, 10);
-          fetch(HOOK, { method:'POST', headers:{'content-type':'application/json'},
-            body: JSON.stringify({ soort:'Meerwerk getekend', klant:(K.naam||slug), naam:naam,
-              datum:d, onderdelen:o.titel, bedrag:o.prijs, nieuwtotaal:nieuw }) })
+          var kn = document.getElementById('mwStuur'); kn.disabled = true;
+          window.__BG_VERSTUUR__('PORTAAL: meerwerk aangevraagd door ' + (K.naam || slug), {
+              klant:(K.naam || slug), naam:naam, onderdeel:o.titel, bedrag:o.prijs, nieuwtotaal:nieuw,
+              email:(document.getElementById('wie') || {}).textContent || '' })
             .then(function(){
-              extra.push({ id:o.id, titel:o.titel, prijs:o.prijs, weken:w, naam:naam, datum:d });
-              try { localStorage.setItem('bg_meerwerk_' + slug, JSON.stringify(extra)); } catch(e){}
               m.className = 'htkMeld goed';
-              m.textContent = 'Getekend. Het staat nu in je taken en je termijnen.';
-              setTimeout(function(){ location.reload(); }, 1400);
+              m.textContent = 'Je aanvraag is binnen. We bevestigen hem voordat we starten.';
             })
-            .catch(function(){
+            .catch(function(e){
+              kn.disabled = false;
               m.className = 'htkMeld fout';
-              m.textContent = 'Versturen lukte niet. Mail arthur@bedrijfsgeheugen.nl.';
+              m.textContent = (e && e.uitleg) || 'Versturen lukte niet. Mail arthur@bedrijfsgeheugen.nl.';
             });
         });
       });
@@ -10231,15 +10173,25 @@ window.__BG_LOOPT__ = function(K, slug){
      Tekenen gaat naar de database zodra de klant via Supabase is ingelogd
      (klant-login.html zet dan bg_token). public.offerte_akkoord legt vast wie
      tekende, wanneer en onder welke naam, en zet een melding klaar in Vandaag.
-     Zonder Supabase-sessie, zoals in de demo, geeft dit null terug en blijft de
-     oude route over de webhook. Besluit 10 september 2026: geen Make voor
-     klantakkoorden. */
+     Zonder Supabase-sessie wordt er niet getekend: de klant hoort dan dat hij
+     eerst moet inloggen. Er is geen tweede route. Besluit 10 september 2026:
+     geen Make voor klantakkoorden. */
+  /* Een akkoord dat ooit alleen in deze browser stond, is geen handtekening. */
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      if (k.indexOf('bg_akkoord_') !== 0) return;
+      var a = null; try { a = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+      if (!a || a.bevestigd !== true) localStorage.removeItem(k);
+    });
+  } catch (e) {}
   window.__BG_TEKEN__ = function(klantSlug, gegevens){
     var BASIS = 'https://adhjwmvyoixzjtmiroln.supabase.co';
     var SLEUTEL = 'sb_publishable_W5aGMsfbZE4H7GraIR4oMQ_gV-x0xWL';
     var token = null;
     try { token = sessionStorage.getItem('bg_token'); } catch (e) {}
-    if (!token || !klantSlug) return null;
+    if (!token || !klantSlug) return Promise.reject({ uitleg: /^demo1?$/.test(klantSlug || '')
+      ? 'Dit is een voorbeeld. Er wordt niets getekend.'
+      : 'Log eerst in via je inloglink. Daarna kun je tekenen.' });
 
     function api(pad, opties, tk){
       opties = opties || {};
@@ -10297,7 +10249,6 @@ window.__BG_LOOPT__ = function(K, slug){
       });
   };
   /* BG_TEKEN_EINDE */
-  var HOOK='https://hook.eu1.make.com/783x2glfestd2c8hfqxlrvsrgefknc45';
   function slug(){
     var m=(location.search+location.hash).match(/[?&#]+klant=([^&#]+)/i);
     return m?decodeURIComponent(m[1]).toLowerCase():'';
@@ -10351,23 +10302,18 @@ window.__BG_LOOPT__ = function(K, slug){
           m.className='htkMeld fout'; m.textContent='Vul je naam in en vink het vakje aan.'; return;
         }
         m.className='htkMeld'; m.textContent='Bezig\u2026';
-        var keuze=[];
-        Array.prototype.forEach.call(p.querySelectorAll('.of-rij[data-aan="1"] h4'),function(t){
-          keuze.push(t.textContent);
-        });
         var datum=new Date().toISOString().slice(0,10);
-        var viaDb=window.__BG_TEKEN__?window.__BG_TEKEN__(slug(),{naam:naam,functie:func}):null;
-        (viaDb||fetch(HOOK,{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({soort:'Akkoord offerte',klant:(K.naam||slug()),naam:naam,
-            functie:func,datum:datum,onderdelen:keuze.join(' \u00b7 ')})}))
+        kn.disabled=true;
+        window.__BG_TEKEN__(slug(),{naam:naam,functie:func})
           .then(function(){
             try{localStorage.setItem('bg_akkoord_'+slug(),
-              JSON.stringify({naam:naam,functie:func,datum:datum}));}catch(e){}
+              JSON.stringify({naam:naam,functie:func,datum:datum,bevestigd:true}));}catch(e){}
             m.className='htkMeld goed';
             m.textContent='Getekend. Je project staat klaar.';
             setTimeout(vul,900);
           })
           .catch(function(e){
+            kn.disabled=false;
             m.className='htkMeld fout';
             m.textContent=(e&&e.uitleg)||'Versturen lukte niet. Mail arthur@bedrijfsgeheugen.nl.';
           });

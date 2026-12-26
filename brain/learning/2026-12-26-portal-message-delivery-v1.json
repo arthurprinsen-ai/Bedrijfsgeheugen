@@ -1,0 +1,38 @@
+{
+  "fingerprint": "portal|customer|signature-and-feedback-confirmed-without-receipt|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "LEAD_FORM_POSTS_TO_RETIRED_PROVIDER"
+  },
+  "root_cause": "A completed network call was read as a receipt. The receiving webhooks were retired, so the screen confirmed signatures and messages that nobody received.",
+  "prevention_rule": "A screen says signed or received only after its store or service confirms it. A signature has one route, the database, and no fallback. No page a browser loads may contain the hostname of a retired provider.",
+  "skill_targets": [
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-message-delivery-20261226.test.mjs",
+      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-message-delivery-20261226.test.mjs",
+      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-message-delivery-20261226.test.mjs",
+      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Every confirmed portal message has a receipt.",
+    "metric": "confirmations without receipt; baseline all fallback routes, target 0",
+    "review_date": "2027-01-09"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-portal-message-delivery-20261226.test.mjs",
+      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
