@@ -5,15 +5,15 @@ import fs from 'node:fs';
 const read=path=>fs.readFileSync(path,'utf8');
 const json=path=>JSON.parse(read(path));
 
-test('all 110 catalogue records have published explicit review status; never imply runtime approval',()=>{
+test('all 120 catalogue records have published explicit review status; never imply runtime approval',()=>{
  const catalog=json('data/ai-model-catalog-v1.json');
  const snapshot=json('portal-v2/ai-model-supplier-status-v1.json');
- assert.equal(catalog.models.length,110);
- assert.equal(new Set(catalog.models.map(m=>m.id)).size,110);
+ assert.equal(catalog.models.length,120);
+ assert.equal(new Set(catalog.models.map(m=>m.id)).size,120);
  assert.deepEqual(Object.keys(snapshot.records).sort(),catalog.models.map(m=>m.id).sort());
  const statuses=Object.values(snapshot.records);
  assert.equal(statuses.filter(x=>x==='VERIFIED').length,83);
- assert.equal(statuses.filter(x=>x==='PARTIAL').length,26);
+ assert.equal(statuses.filter(x=>x==='PARTIAL').length,36);
  assert.equal(statuses.filter(x=>x==='CONFLICT').length,1);
  assert.equal(snapshot.records['amazon-nova-premier'],'CONFLICT');
  assert.match(snapshot.scope,/not customer entitlement/);

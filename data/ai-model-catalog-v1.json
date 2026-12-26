@@ -12625,6 +12625,320 @@
       }
     },
     {
+      "id": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "tier": "frontier",
+      "status": "active",
+      "input_usd_m": 8,
+      "output_usd_m": 40,
+      "cached_input_usd_m": 0.4,
+      "context_k": 1050,
+      "modalities": [
+        "text",
+        "vision",
+        "audio"
+      ],
+      "strengths": [
+        "complex reasoning",
+        "advanced coding",
+        "agents",
+        "research"
+      ],
+      "scores": {
+        "reasoning": 10,
+        "code": 10,
+        "writing": 9,
+        "speed": 6,
+        "cost": 3,
+        "vision": 9,
+        "agents": 10
+      },
+      "score_basis": "Editorial scores carried over from gpt-6-astra; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "OpenAI API"
+      ],
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "limitations": [
+        "Above 272,000 input tokens the whole request costs $16 input and $60 output per million tokens.",
+        "EU data residency must be arranged through OpenAI sales and adds 10%; not attested for any tenant.",
+        "Scores are carried over from gpt-6-astra and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-23",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "checked_on": "2026-12-23",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities"
+        ],
+        "not_verified": [
+          "deployment",
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+            "locator": "Model ID",
+            "observed_value": "gpt-6.3-astra",
+            "checked_on": "2026-12-23"
+          },
+          {
+            "claim": "status",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+            "locator": "Model header",
+            "observed_value": "Marked Latest; flagship model",
+            "checked_on": "2026-12-23"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+            "locator": "Pricing > Text tokens",
+            "observed_value": "Input $8; cached input $0.40; output $40 per 1M tokens; above 272,000 input tokens $16 / $0.80 / $60",
+            "checked_on": "2026-12-23"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+            "locator": "Context window; Modalities",
+            "observed_value": "1,050,000 context; 128,000 max output; text, image and audio input; text output; no fine-tuning",
+            "checked_on": "2026-12-23"
+          },
+          {
+            "claim": "governance",
+            "url": "https://developers.openai.com/api/docs/guides/data-residency",
+            "locator": "Which models are eligible for data residency",
+            "observed_value": "gpt-6.3-astra: US and EU data residency for eligible organizations, Responses and Chat Completions",
+            "checked_on": "2026-12-24"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
+        },
+        "missing_claim_receipts": [
+          "deployment",
+          "governance"
+        ],
+        "missing_receipt_count": 2,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "tier": "balanced",
+      "status": "active",
+      "input_usd_m": 2,
+      "output_usd_m": 10,
+      "cached_input_usd_m": 0.1,
+      "context_k": 1050,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "knowledge work",
+        "coding",
+        "analysis",
+        "agents"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 9,
+        "writing": 9,
+        "speed": 8,
+        "cost": 8,
+        "vision": 9,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from gpt-6-sol; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "OpenAI API",
+        "Amazon Bedrock"
+      ],
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "limitations": [
+        "Above 272,000 input tokens input price doubles and output costs 1.5 times as much.",
+        "EU data residency must be arranged through OpenAI sales and adds 10%; not attested for any tenant.",
+        "Scores are carried over from gpt-6-sol and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities"
+        ],
+        "not_verified": [
+          "deployment",
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+            "locator": "Model ID",
+            "observed_value": "gpt-6.2-sol",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+            "locator": "Model header",
+            "observed_value": "Marked Latest",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+            "locator": "Pricing",
+            "observed_value": "Input $2; cached input $0.10; output $10 per 1M tokens; above 272K input tokens input doubles and output is 1.5x",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+            "locator": "Context window; Modalities",
+            "observed_value": "1,050,000 context; 128,000 max output; text and image input; text output; no fine-tuning",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://developers.openai.com/api/docs/guides/data-residency",
+            "locator": "Which models are eligible for data residency",
+            "observed_value": "gpt-6.2-sol: US and EU data residency for eligible organizations",
+            "checked_on": "2026-12-24"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
+        },
+        "missing_claim_receipts": [
+          "deployment",
+          "governance"
+        ],
+        "missing_receipt_count": 2,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
       "tier": "frontier",
       "status": "legacy",
       "input_usd_m": 10,
@@ -14080,6 +14394,650 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      }
+    },
+    {
+      "id": "claude-fable-5-2",
+      "provider": "Anthropic",
+      "tier": "frontier",
+      "status": "active",
+      "input_usd_m": 8,
+      "output_usd_m": 40,
+      "cached_input_usd_m": 0.2,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "general knowledge work",
+        "reasoning",
+        "writing"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 8,
+        "writing": 10,
+        "speed": 8,
+        "cost": 6,
+        "vision": 9,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from claude-fable-5; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Claude Platform",
+        "AWS",
+        "Google Cloud",
+        "Microsoft Foundry"
+      ],
+      "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "limitations": [
+        "Requires 30-day data retention by default; zero data retention only for organizations Anthropic has qualified.",
+        "Scores are carried over from claude-fable-5 and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "Requires 30-day data retention by default; zero data retention only for organizations Anthropic has qualified.",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "not_verified": [],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+            "locator": "Latest models table > API ID",
+            "observed_value": "claude-fable-5-2",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+            "locator": "Lifecycle status",
+            "observed_value": "Active (latest); released 2026-11-09; retirement not sooner than 2027-11-09",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "locator": "Model pricing table",
+            "observed_value": "Base input $8/MTok; cache hit $0.2/MTok; output $40/MTok",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table",
+            "observed_value": "1M token context; 128K max output; text and image input, text output; adaptive thinking",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+            "locator": "Availability per platform",
+            "observed_value": "Claude API, Amazon Bedrock, Claude Platform on AWS, Google Cloud, Microsoft Foundry. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+            "locator": "Good to know > data retention",
+            "observed_value": "claude-fable-5-2 requires 30-day data retention; not available under legacy ZDR unless expressly authorized",
+            "checked_on": "2026-12-26"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED"
+        },
+        "missing_claim_receipts": [],
+        "missing_receipt_count": 0,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "claude-opus-5-6",
+      "provider": "Anthropic",
+      "tier": "frontier",
+      "status": "active",
+      "input_usd_m": 4,
+      "output_usd_m": 20,
+      "cached_input_usd_m": 0.2,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "complex coding",
+        "long-running agents",
+        "professional judgment",
+        "document creation"
+      ],
+      "scores": {
+        "reasoning": 10,
+        "code": 10,
+        "writing": 10,
+        "speed": 7,
+        "cost": 5,
+        "vision": 9,
+        "agents": 10
+      },
+      "score_basis": "Editorial scores carried over from claude-opus-5-5; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Claude Platform",
+        "AWS",
+        "Google Cloud",
+        "Microsoft Foundry"
+      ],
+      "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "limitations": [
+        "Requires 30-day data retention by default; zero data retention only for organizations Anthropic has qualified.",
+        "Scores are carried over from claude-opus-5-5 and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "Requires 30-day data retention by default; zero data retention only for organizations Anthropic has qualified.",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "not_verified": [],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+            "locator": "Latest models table > API ID",
+            "observed_value": "claude-opus-5-6",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+            "locator": "Lifecycle status",
+            "observed_value": "Active (latest); released 2026-12-21; retirement not sooner than 2027-12-21",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "locator": "Model pricing table",
+            "observed_value": "Base input $4/MTok; cache hit $0.2/MTok; output $20/MTok",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table",
+            "observed_value": "1M token context; 128K max output; text and image input, text output; adaptive thinking",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+            "locator": "Availability per platform",
+            "observed_value": "Claude API, Amazon Bedrock, Claude Platform on AWS, Google Cloud, Microsoft Foundry. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+            "locator": "Data retention",
+            "observed_value": "claude-opus-5-6 requires 30-day data retention unless the organization is eligible for zero data retention; other requests return a 400 error",
+            "checked_on": "2026-12-26"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED"
+        },
+        "missing_claim_receipts": [],
+        "missing_receipt_count": 0,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "provider": "Anthropic",
+      "tier": "balanced",
+      "status": "active",
+      "input_usd_m": 2,
+      "output_usd_m": 10,
+      "cached_input_usd_m": 0.1,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "coding",
+        "documents",
+        "spreadsheets",
+        "design",
+        "everyday agents"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 10,
+        "writing": 10,
+        "speed": 9,
+        "cost": 7,
+        "vision": 9,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from claude-sonnet-5-5; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Claude Platform",
+        "AWS",
+        "Google Cloud",
+        "Microsoft Foundry"
+      ],
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "limitations": [
+        "Thinking is always on and a forced tool call returns an error.",
+        "Scores are carried over from claude-sonnet-5-5 and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://platform.claude.com/docs/en/models/overview",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "not_verified": [],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table > API ID",
+            "observed_value": "claude-sonnet-5-6",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table",
+            "observed_value": "Listed under Latest models; no lifecycle date read",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "locator": "Model pricing table",
+            "observed_value": "Base input $2/MTok; cache hit $0.1/MTok; output $10/MTok",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table",
+            "observed_value": "1M token context; 128K max output; text and image input, text output; adaptive thinking",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide",
+            "locator": "Update the model ID > platform table",
+            "observed_value": "Claude API, Amazon Bedrock, Claude Platform on AWS, Google Cloud, Microsoft Foundry. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://platform.claude.com/docs/en/claude_api_primer",
+            "locator": "Models > data retention",
+            "observed_value": "claude-sonnet-5-6 is in the table and is not one of the models requiring 30-day data retention",
+            "checked_on": "2026-12-26"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://platform.claude.com/docs/en/models/overview",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED"
+        },
+        "missing_claim_receipts": [],
+        "missing_receipt_count": 0,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "tier": "economy",
+      "status": "active",
+      "input_usd_m": 0.1,
+      "output_usd_m": 0.5,
+      "cached_input_usd_m": 0.01,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "customer service",
+        "low latency",
+        "pair programming",
+        "high volume"
+      ],
+      "scores": {
+        "reasoning": 7,
+        "code": 8,
+        "writing": 8,
+        "speed": 10,
+        "cost": 8,
+        "vision": 8,
+        "agents": 8
+      },
+      "score_basis": "Editorial scores carried over from claude-haiku-4-5; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Claude Platform",
+        "AWS",
+        "Google Cloud",
+        "Microsoft Foundry"
+      ],
+      "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+      "limitations": [
+        "Prompts over 100,000 tokens cost five times as much: $0.50 input and $2.50 output per million tokens.",
+        "Scores are carried over from claude-haiku-4-5 and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "not_verified": [],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+            "locator": "Latest models table > API ID",
+            "observed_value": "claude-haiku-5-5",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+            "locator": "Lifecycle status",
+            "observed_value": "Active (latest); released 2026-10-07; retirement not sooner than 2027-10-07",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "locator": "Model pricing table",
+            "observed_value": "Base input $0.1/MTok; cache hit $0.01/MTok; output $0.5/MTok",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://platform.claude.com/docs/en/models/overview",
+            "locator": "Latest models table",
+            "observed_value": "1M token context; 128K max output; text and image input, text output; adaptive thinking",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+            "locator": "Availability per platform",
+            "observed_value": "Claude API, Amazon Bedrock, Claude Platform on AWS, Google Cloud, Microsoft Foundry. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://platform.claude.com/docs/en/claude_api_primer",
+            "locator": "Models > data retention",
+            "observed_value": "claude-haiku-5-5 is in the table and is not one of the models requiring 30-day data retention",
+            "checked_on": "2026-12-26"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED"
+        },
+        "missing_claim_receipts": [],
+        "missing_receipt_count": 0,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
       }
     },
     {
@@ -18884,6 +19842,489 @@
       "provider_api_id": "gemini-3.5-transcribe"
     },
     {
+      "id": "gemini-4-carbon",
+      "provider": "Google",
+      "tier": "frontier",
+      "status": "active",
+      "input_usd_m": 4,
+      "output_usd_m": 20,
+      "cached_input_usd_m": 0.2,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision",
+        "audio",
+        "video"
+      ],
+      "strengths": [
+        "multimodal reasoning",
+        "large context",
+        "research",
+        "complex analysis"
+      ],
+      "scores": {
+        "reasoning": 10,
+        "code": 9,
+        "writing": 9,
+        "speed": 7,
+        "cost": 6,
+        "vision": 10,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from gemini-3.1-pro-preview; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Gemini API",
+        "Google Cloud"
+      ],
+      "source": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
+      "limitations": [
+        "Input and output share one 1M-token window.",
+        "No lifecycle status was read on a current Google model page on 2026-12-26.",
+        "Scores are carried over from gemini-3.1-pro-preview and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "pricing",
+          "capabilities",
+          "deployment"
+        ],
+        "not_verified": [
+          "status",
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier table",
+            "observed_value": "gemini-4-carbon",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier, Standard",
+            "observed_value": "Input $4; output including thinking $20; implicit context caching $0.2 per 1M tokens",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
+            "locator": "Unified input and output token limit",
+            "observed_value": "1,048,576-token limit shared by input and output",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
+            "locator": "Google Cloud model documentation",
+            "observed_value": "Documented on Google Cloud in addition to the Gemini API. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier > used to improve our products",
+            "observed_value": "Paid tier content is not used to improve Google products",
+            "checked_on": "2026-12-26",
+            "scope": "NOT model-specific: paid-tier policy"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF"
+        },
+        "missing_claim_receipts": [
+          "status",
+          "governance"
+        ],
+        "missing_receipt_count": 2,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "Google",
+      "tier": "balanced",
+      "status": "active",
+      "input_usd_m": 3,
+      "output_usd_m": 15,
+      "cached_input_usd_m": 0.15,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision",
+        "audio",
+        "video"
+      ],
+      "strengths": [
+        "long-horizon software engineering",
+        "autonomous agents",
+        "enterprise workflows"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 9,
+        "writing": 8,
+        "speed": 9,
+        "cost": 7,
+        "vision": 9,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from gemini-3.8-flash; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Gemini API",
+        "Google Cloud"
+      ],
+      "source": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
+      "limitations": [
+        "Input and output share one 1M-token window.",
+        "No lifecycle status was read on a current Google model page on 2026-12-26.",
+        "Scores are carried over from gemini-3.8-flash and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "pricing",
+          "capabilities",
+          "deployment"
+        ],
+        "not_verified": [
+          "status",
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier table",
+            "observed_value": "gemini-4-neon",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier, Standard",
+            "observed_value": "Input $3; output including thinking $15; implicit context caching $0.15 per 1M tokens",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
+            "locator": "Unified input and output token limit",
+            "observed_value": "1,048,576-token limit shared by input and output",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
+            "locator": "Google Cloud model documentation",
+            "observed_value": "Documented on Google Cloud in addition to the Gemini API. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier > used to improve our products",
+            "observed_value": "Paid tier content is not used to improve Google products",
+            "checked_on": "2026-12-26",
+            "scope": "NOT model-specific: paid-tier policy"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF"
+        },
+        "missing_claim_receipts": [
+          "status",
+          "governance"
+        ],
+        "missing_receipt_count": 2,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "Google",
+      "tier": "balanced",
+      "status": "active",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5,
+      "cached_input_usd_m": 0.075,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision",
+        "audio",
+        "video"
+      ],
+      "strengths": [
+        "long-horizon software engineering",
+        "autonomous agents",
+        "enterprise workflows"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 9,
+        "writing": 8,
+        "speed": 9,
+        "cost": 7,
+        "vision": 9,
+        "agents": 9
+      },
+      "score_basis": "Editorial scores carried over from gemini-3.8-flash; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": false,
+      "self_host": false,
+      "jurisdiction": "US",
+      "deployment": [
+        "Gemini API",
+        "Google Cloud"
+      ],
+      "source": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "limitations": [
+        "Input and output share one 1M-token window.",
+        "Scores are carried over from gemini-3.8-flash and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment"
+        ],
+        "not_verified": [
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier table",
+            "observed_value": "gemini-4-hydrogen",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+            "locator": "Versions",
+            "observed_value": "Stable",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Gemini 4 paid tier, Standard",
+            "observed_value": "Input $1.5; output including thinking $7.5; implicit context caching $0.075 per 1M tokens",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-hydrogen",
+            "locator": "Unified input and output token limit",
+            "observed_value": "1,048,576-token limit shared by input and output",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-hydrogen",
+            "locator": "Google Cloud model documentation",
+            "observed_value": "Documented on Google Cloud in addition to the Gemini API. Region and customer entitlement not confirmed.",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "governance",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier > used to improve our products",
+            "observed_value": "Paid tier content is not used to improve Google products",
+            "checked_on": "2026-12-26",
+            "scope": "NOT model-specific: paid-tier policy"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "PROVIDER_BASELINE_ONLY_NOT_MODEL_PROOF"
+        },
+        "missing_claim_receipts": [
+          "governance"
+        ],
+        "missing_receipt_count": 1,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
+    },
+    {
       "tier": "frontier",
       "status": "deprecated",
       "input_usd_m": 1.5,
@@ -22616,6 +24057,161 @@
       "provider_api_id": "zai-glm-5-2",
       "provider_api_id_source": "https://docs.mistral.ai/models/zai-glm-5-2",
       "provider_api_id_scope": "Official Mistral-hosted API ID, no customer account entitlement attested"
+    },
+    {
+      "id": "mistral-large-4",
+      "provider": "Mistral AI",
+      "tier": "balanced",
+      "status": "active",
+      "input_usd_m": 0.7,
+      "output_usd_m": 2.1,
+      "cached_input_usd_m": 0.07,
+      "context_k": 1000,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "strengths": [
+        "general reasoning",
+        "multimodal",
+        "open-weight deployment"
+      ],
+      "scores": {
+        "reasoning": 9,
+        "code": 8,
+        "writing": 8,
+        "speed": 8,
+        "cost": 9,
+        "vision": 9,
+        "agents": 8
+      },
+      "score_basis": "Editorial scores carried over from mistral-large-3; not measured for this model.",
+      "eu_processing": null,
+      "eu_storage": null,
+      "open_weights": true,
+      "self_host": true,
+      "jurisdiction": "EU/France",
+      "deployment": [
+        "Mistral API",
+        "self-host"
+      ],
+      "source": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+      "limitations": [
+        "Open weights under the Mistral Ecosystem Open-Weight License; its commercial limits were not verified.",
+        "Self-hosting needs very heavy hardware: 1050B parameters.",
+        "Scores are carried over from mistral-large-3 and were not measured."
+      ],
+      "governance": {
+        "storage_residency": "unknown; verify current product/contract",
+        "inference_residency": "unknown; verify current product/contract",
+        "training_on_customer_data": "unknown; verify current product/contract",
+        "retention": "unknown; verify current product/contract",
+        "zero_data_retention": "unknown; verify current product/contract",
+        "subprocessors": "unknown; verify current product/contract",
+        "dpa": "unknown; verify current product/contract",
+        "cmk": "unknown; verify current product/contract",
+        "private_networking": "unknown; verify current product/contract"
+      },
+      "verified_at": "2026-12-26",
+      "source_type": "official-provider",
+      "verification_evidence": {
+        "source_url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+        "checked_on": "2026-12-26",
+        "verified_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment"
+        ],
+        "not_verified": [
+          "governance"
+        ],
+        "claim_scope": "partial",
+        "evidence_status": "PARTIALLY_VERIFIED",
+        "evidence_note": "Supplier documentation read on the dates in claim_evidence. Not a customer or tenant approval.",
+        "verification_required": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "claim_evidence": [
+          {
+            "claim": "model_id",
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+            "locator": "API model IDs",
+            "observed_value": "mistral-large-4, mistral-large-4-0, mistral-large-latest",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "status",
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+            "locator": "Header",
+            "observed_value": "GA; v26.10",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "pricing",
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+            "locator": "Pricing",
+            "observed_value": "Input $0.70; cached input $0.07; output $2.10 per million tokens",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "capabilities",
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+            "locator": "Context window; modalities; features",
+            "observed_value": "1M context; text and image input; structured outputs, function calling",
+            "checked_on": "2026-12-26"
+          },
+          {
+            "claim": "deployment",
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+            "locator": "Weights; API model IDs",
+            "observed_value": "Mistral API and downloadable weights (1050B total, 52B active parameters)",
+            "checked_on": "2026-12-26"
+          }
+        ]
+      },
+      "supplier_audit": {
+        "assessment": "EVIDENCE_INCOMPLETE",
+        "required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "source_reference": "https://docs.mistral.ai/models/mistral-large-4-0.md",
+        "source_reference_is_not_proof": true,
+        "claim_evidence_classification": {
+          "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "capabilities": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "deployment": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
+          "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
+        },
+        "missing_claim_receipts": [
+          "governance"
+        ],
+        "missing_receipt_count": 1,
+        "review_required_claims": [
+          "model_id",
+          "status",
+          "pricing",
+          "capabilities",
+          "deployment",
+          "governance"
+        ],
+        "pending_independent_claim_reviews": 6,
+        "automatic_recommendation_eligible": false,
+        "independent_verification_required": true
+      }
     },
     {
       "tier": "specialist",
@@ -31284,7 +32880,7 @@
     }
   ],
   "coverage": {
-    "model_count": 110,
+    "model_count": 120,
     "provider_count": 11,
     "current_scope": [
       "Alibaba/Qwen",

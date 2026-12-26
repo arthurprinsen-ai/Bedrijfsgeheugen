@@ -26,8 +26,8 @@ test('old research-only records are reported, not hidden and not blocking',()=>{
   const r=audit(c=>{for(const m of c.models)m.verification_evidence.checked_on=day(40);});
   assert.equal(r.code,0);
   assert.equal(r.report.state,'RESEARCH_ONLY_STALE');
-  assert.equal(r.report.freshness.stale_supplier_check.length,110);
-  assert.match(r.out,/::warning::110 of 110/);
+  assert.equal(r.report.freshness.stale_supplier_check.length,120);
+  assert.match(r.out,/::warning::120 of 120/);
 });
 test('a recommendable model must be current on both dates',()=>{
   for(const [v,k] of [[day(20),day(1)],[day(1),day(20)],[day(1),day(-3)]]){
@@ -48,7 +48,8 @@ test('everything current is FRESH',()=>{
   assert.equal(r.report.state,'FRESH');
 });
 test('the December check never claims more than it observed',()=>{
-  const checked=load().models.filter(m=>m.verification_evidence.checked_on>'2026-10-27');
+  // Records created on 2026-12-26 have their own test; they had no earlier verified_at to protect.
+  const checked=load().models.filter(m=>m.verification_evidence.checked_on>'2026-10-27'&&!m.score_basis);
   assert.ok(checked.length>=90);
   for(const m of checked){
     const e=m.verification_evidence;

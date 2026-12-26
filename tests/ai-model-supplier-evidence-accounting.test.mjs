@@ -25,11 +25,11 @@ test('generic supplier policy never counts as model-specific evidence',()=>{
   'MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED');
 });
 
-test('110-model worklist categories exactly partition six claims per model',()=>{
+test('120-model worklist categories exactly partition six claims per model',()=>{
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
  const r=supplierEvidenceWorklist(c);
- assert.equal(r.models,110);
- assert.equal(r.total_claims,660);
+ assert.equal(r.models,120);
+ assert.equal(r.total_claims,720);
  const classified=Object.values(r.evidence_classification).reduce((a,b)=>a+b,0);
  assert.equal(classified,r.total_claims);
  assert.equal(r.missing_claim_specific_receipts,
@@ -472,9 +472,9 @@ test('Falcon H1 public pricing boundary cannot become free hosted API',()=>{
  }
 });
 
-test('primary supplier audit source references match all 110 exact model sources',()=>{
+test('primary supplier audit source references match all 120 exact model sources',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,110);
+ assert.equal(catalog.models.length,120);
  for(const model of catalog.models){
   assert.equal(model.verification_evidence?.source_url,model.source,
    model.id+': source and verification evidence must agree');
@@ -510,9 +510,9 @@ test('Nova Premier localized EOL sources stay conflicted until authenticated AWS
  assert.notEqual(model.verification_evidence?.claim_scope,'full');
 });
 
-test('committed 110-model supplier ledger contains no derived-classification drift',()=>{
+test('committed 120-model supplier ledger contains no derived-classification drift',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,110);
+ assert.equal(catalog.models.length,120);
  const report=reconcileSupplierAudit(catalog);
  assert.equal(report.changed_models,0,
   'Derived missing/review counters must track source receipts for every model; use the fail-closed reconciler before commit. Drift: '+report.changed_model_ids.join(', '));

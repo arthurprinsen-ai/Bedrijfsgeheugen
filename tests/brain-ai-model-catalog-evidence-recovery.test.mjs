@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 test('AI model catalog recovery is evidence-scoped and avoids false verification', () => {
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(c.models.length,110);
+ assert.equal(c.models.length,120);
  assert.equal(new Set(c.models.map(m=>m.id)).size,c.models.length);
  for(const m of c.models){
   assert.match(m.source,/^https:\/\//);
@@ -59,7 +59,7 @@ test('supplier source classifications remain fail-closed across all model record
   assert.deepEqual(m.supplier_audit.missing_claim_receipts,pending,m.id+' evidence needs reconciliation');
   assert.equal(m.supplier_audit.automatic_recommendation_eligible,false);
  }
- assert.equal(count,660);
+ assert.equal(count,720);
 });
 
 test('public advisor cannot recommend catalog-full models without independent audit approval',()=>{
@@ -121,7 +121,7 @@ test('advisor does not recommend aliases with a separate canonical API model rec
 
 test('Cohere remaining official API mappings remain fail-closed',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,110);
+ assert.equal(catalog.models.length,120);
  const byId=new Map(catalog.models.map(m=>[m.id,m]));
  const expected={
   'command-a':'command-a-03-2025',
@@ -156,7 +156,8 @@ test('supplier identity audit stays a scoped verification artifact without imply
  assert.equal(report.summary.model_records_reviewed,110);
  assert.equal(report.records.length,110);
  assert.equal(new Set(report.records.map(item=>item.model_id)).size,110);
- assert.deepEqual(new Set(report.records.map(item=>item.model_id)),new Set(catalog.models.map(item=>item.id)));
+ assert.deepEqual(new Set(report.records.map(item=>item.model_id)),new Set(catalog.models.filter(item=>!item.score_basis).map(item=>item.id)),
+  'The October report covers the original 110 records; later additions are not claimed as reviewed by it');
  assert.equal(report.summary.independent_full_claim_review_completed,false,
   'Model identity/source reviews do not constitute six-claim supplier verification');
 });
@@ -185,9 +186,9 @@ test('Nova Premier official API ID remains separate from authenticated lifecycle
 });
 
 
-test('110 catalog records with explicit aliases must not be presented as 110 independent model offerings',()=>{
+test('120 catalog records with explicit aliases must not be presented as 120 independent model offerings',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,110);
+ assert.equal(catalog.models.length,120);
  const offerings=new Map();
  for(const m of catalog.models){
   const canonical=m.provider_api_id||m.canonical_model_id||m.id;
@@ -202,7 +203,7 @@ test('110 catalog records with explicit aliases must not be presented as 110 ind
   'command-a-plus|command-a-plus-05-2026',
   'mistral-medium-3-5|mistral-medium-3.5'
  ],'Unexpected canonical provider/API identity collision must be reviewed, not silently double-counted');
- assert.equal(offerings.size,108,'110 catalog records include two explicit aliases, not 110 distinct model offerings');
+ assert.equal(offerings.size,118,'120 catalog records include two explicit aliases, not 120 distinct model offerings');
  for(const group of duplicated){
   const canonical=group.find(m=>m.id===(m.provider_api_id||m.canonical_model_id||m.id));
   assert.ok(canonical,'A duplicate group must contain its canonical API model record');

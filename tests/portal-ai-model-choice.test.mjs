@@ -8,17 +8,17 @@ const catalog=parse('data/ai-model-catalog-v1.json');
 const supplier=parse('portal-v2/ai-model-supplier-status-v1.json');
 const governance=parse('data/ai-provider-governance-v1.json');
 
-test('all 110 supplier statuses match individual catalog identities, with no synthetic approval',()=>{
- assert.equal(catalog.models.length,110);
+test('all 120 supplier statuses match individual catalog identities, with no synthetic approval',()=>{
+ assert.equal(catalog.models.length,120);
  const ids=catalog.models.map(model=>model.id);
- assert.equal(new Set(ids).size,110);
+ assert.equal(new Set(ids).size,120);
  assert.deepEqual(Object.keys(supplier.records).sort(),[...ids].sort());
- assert.equal(Object.keys(supplier.records).length,110);
+ assert.equal(Object.keys(supplier.records).length,120);
  assert.equal(Object.values(supplier.records).filter(x=>x==='VERIFIED').length,83);
- assert.equal(Object.values(supplier.records).filter(x=>x==='PARTIAL').length,26);
+ assert.equal(Object.values(supplier.records).filter(x=>x==='PARTIAL').length,36);
  assert.equal(Object.values(supplier.records).filter(x=>x==='CONFLICT').length,1);
  const unresolved=catalog.models.filter(x=>supplier.records[x.id]!=='VERIFIED');
- assert.equal(unresolved.length,27);
+ assert.equal(unresolved.length,37);
  for(const model of unresolved)assert.notEqual(model.supplier_audit?.automatic_recommendation_eligible,true,model.id);
 });
 
@@ -52,7 +52,7 @@ test('customer navigation exposes model choice in canonical group and the Data &
 
 test('the customer can request any model but never activate inference via a preference alone',()=>{
  const ui=read('portal-v2/modules/ai-model-choice.js');
- assert.match(ui,/catalog\.models\.length!==110/);
+ assert.match(ui,/catalog\.models\.length!==catalog\.coverage\?\.model_count/);
  assert.match(ui,/snapshot\.records/);
  assert.match(ui,/requestState:'review_only_not_activated'/);
  assert.match(ui,/domainState\.set\('portal\.aiModelPreferences',payload\)/);
