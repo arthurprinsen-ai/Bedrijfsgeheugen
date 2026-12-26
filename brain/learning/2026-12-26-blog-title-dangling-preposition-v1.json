@@ -1,0 +1,22 @@
+{
+  "fingerprint": "seo|blog-title|cut-off-on-dangling-preposition|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "published_blog_title_cut_off_on_a_word_that_cannot_end_a_title"},
+  "root_cause": "seo_title() in tools/site-shell/publish_powerhouse_blog_artifact.py shortens a long title to 60 characters at a word boundary and only removed a short list of dangling words (en, of, tussen, voor, met, in, op, de, het, een). The word 'over' was not on it, so three articles (17, 23, 24 December 2026) shipped with the title 'AI koppelen aan je boekhouding: zo houd je controle over'.",
+  "prevention_rule": "A shortened SEO title never ends on a preposition or conjunction, nor on a preposition followed by a determiner or possessive. Titles that already fit in 60 characters are returned as written.",
+  "skill_targets": ["powerhouse-innovation-opportunity", "powerhouse-technical-seo"],
+  "evaluation": {"historical_replay": ["tests/brain-blog-title-dangling-preposition-20261226.test.mjs", "tests/brain-blog-action-verb-topic-title-20261118.test.mjs"]},
+  "experiment": {
+    "hypothesis": "No newly published blog title ends on a dangling preposition or determiner",
+    "baseline": "2026-12-26: 3 of 69 published blog titles end on 'over' (all three one cut-off pattern); the live audit warns on three duplicate titles",
+    "metric": "Number of blog titles published after 2026-12-26 whose last word is in the dangling list (target 0)",
+    "review_date": "2027-01-13",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"],
+    "minimum_observations": "Fewer than 30 new articles is a direction, not a conclusion; with about one article a day expect NO_ACTION_EVIDENCE_INSUFFICIENT unless a cut-off recurs"
+  },
+  "evidence": {
+    "source": "Own measured failure: scripts over blog/*/index.html on main 0b4649e, plus tools/seo-technical/audit.mjs warnings recorded on START HIER 2026-12-26",
+    "not_changed": "The three live articles, blog index, RSS, JSON-LD and English cache were not touched (site change budget, and the growth run holds page changes until the 30 December measurement)",
+    "open": "Three near-identical articles on one topic still compete for one search intent; merging them is a content decision for the SEO owner"
+  }
+}
