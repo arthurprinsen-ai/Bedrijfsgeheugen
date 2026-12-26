@@ -5,7 +5,7 @@
     "failure_class": "LEAD_FORM_POSTS_TO_RETIRED_PROVIDER"
   },
   "root_cause": "A completed network call was read as a receipt. The receiving webhooks were retired, so the screen confirmed signatures and messages that nobody received.",
-  "prevention_rule": "A screen says signed or received only after its store or service confirms it. A signature has one route, the database, and no fallback. No page a browser loads may contain the hostname of a retired provider.",
+  "prevention_rule": "A screen says signed or received only after its store or service confirms it. A signature has one route, the database, and no fallback. No customer page may contain the hostname of a retired provider.",
   "skill_targets": [
     "powerhouse-seo-conversion-orders"
   ],

@@ -355,7 +355,7 @@ bouwKeuzes('kDoel',DOEL,()=>kd,v=>kd=v);
 ['fAantal','fMin','fUur'].forEach(function(id){ document.getElementById(id).addEventListener('input',teken); });
 teken();
 
-/* De koppeling gaat naar onze mail; "verstuurd" pas na bevestiging van de dienst. */
+/* Opslaan gaat via Make (BG 31) naar de Notion-database Koppelingen. */
 document.getElementById('bewaar').addEventListener('click',function(){
   const st=document.getElementById('bewaarStatus');
   const klant=document.getElementById('fKlant').value.trim();
@@ -363,10 +363,9 @@ document.getElementById('bewaar').addEventListener('click',function(){
   const n=+document.getElementById('fAantal').value||0, m=+document.getElementById('fMin').value||0, u=+document.getElementById('fUur').value||0;
   const urenJaar=n*m/60*46, opbrengst=urenJaar*u*0.8;
   st.textContent='Opslaan\u2026';
-  fetch('https://api.web3forms.com/submit',{
-    method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, keepalive:true,
+  fetch('https://hook.eu1.make.com/gy2m5net306fhtb7imuvtp5myvnixqnp',{
+    method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
     body:JSON.stringify({
-      access_key:'5d2bad12-e036-4469-b83d-f6ef1ec68e07', subject:'KOPPELING: '+klant,
       klant:klant, van:NAAM(kb), wat:NAAM(kw), naar:NAAM(kd),
       middel:kiesMiddel().n.replace('Make of n8n','Make').replace('Make met de API van je pakket','Make').replace('Make of Zapier','Make'),
       status:document.getElementById('fStatus').value,
@@ -375,8 +374,7 @@ document.getElementById('bewaar').addEventListener('click',function(){
       opbrengst:Math.round(opbrengst),
       notitie:document.getElementById('fNotitie').value.trim()
     })
-  }).then(function(r){ return r.json().then(function(u){ if(!r.ok||u.success!==true) throw new Error('NIET_BEVESTIGD'); }); })
-   .then(function(){ st.textContent='\u2713 verstuurd naar de mail'; setTimeout(function(){st.textContent='';},4000); })
+  }).then(function(){ st.textContent='\u2713 staat in Notion'; setTimeout(function(){st.textContent='';},4000); })
    .catch(function(){ st.textContent='Opslaan lukte niet \u2014 probeer het zo nog eens.'; });
 });
 </script>

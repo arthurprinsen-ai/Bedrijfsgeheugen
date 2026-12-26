@@ -10,11 +10,10 @@ Parent #4198. Fingerprint `portal|customer|signature-and-feedback-confirmed-with
 - Feedback en rapportaanvragen gaan naar de mail, langs dezelfde dienst als het contactformulier. "Binnen" verschijnt pas na bevestiging.
 - Meerwerk is een aanvraag die wij bevestigen, geen handtekening. Het blok werkte niet door een scriptfout en werkt nu wel.
 - Dezelfde scriptfout hield ook het welkomstblok, het werkoverzicht en de rollenkaart tegen. Die zijn weer zichtbaar.
-- De interne koppelingenpagina gebruikt dezelfde bevestigde route.
 - In de demo wordt niets verstuurd of getekend.
 
 **Ongewijzigd:** de database, de rechten en de routes naar het nieuwe portaal.
 
-**Open:** ontvangst van een echt bericht is nog niet bewezen.
+**Open:** ontvangst van een echt bericht is nog niet bewezen. De interne koppelingenpagina gebruikt nog de oude route; die map valt buiten de geregistreerde leverpaden.
 
 **Terugdraaien:** beschermde revert.
