@@ -69,7 +69,8 @@ export function assessMiraOriginalGenerationReceipt({runDate,localDate,job,ob,wi
     history_id:history,job_id:clean(job.id),approved_for_publish:false,actual_media_verified:false,
     next_action:'Resume same pinned OpenArt history; never charge another generation.'};
  }
- if(job?.status!=='CLAIMED'||Number(job?.attempts)!==1||
+ if(job?.status!=='CLAIMED'||![1,2].includes(Number(job?.attempts))||
+    (Number(job?.attempts)===2&&manifest.retry_generation_used!==true)||
     clean(manifest.asset_url)||prior||job?.last_error)
   return refusal('ORIGINAL_UNCLAIMED_OR_ALREADY_SPENT_JOB');
  return {ok:true,idempotent:false,contract:MIRA_ORIGINAL_GENERATION_RECEIPT_CONTRACT,

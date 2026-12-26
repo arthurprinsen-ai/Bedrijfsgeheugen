@@ -164,7 +164,7 @@ Deno.serve(async req=>{
      next_action:'Resume this exact OpenArt history via authenticated original producer. On completion submit real video to original independent verifier; never request duplicate generation.',
      updated_at:updatedAt})
    .eq('id',job.id).eq('tenant_id','canonical').eq('publication_date',runDate)
-   .eq('status','CLAIMED').eq('attempts',1).eq('updated_at',job.updated_at)
+   .eq('status','CLAIMED').eq('attempts',Number(job.attempts)).eq('updated_at',job.updated_at)
    .is('last_error',null).eq('republish_forbidden',false)
    .select('id').maybeSingle();
   if(write.error)return json({ok:false,error:'ORIGINAL_OPENART_RECEIPT_CAS_WRITE_FAILED',
@@ -240,7 +240,13 @@ Deno.serve(async req=>{
    if(action==='claim_generation'){
      const quote=Number(input.quoted_credits);
      const worker='powerhouse-daily-publisher-openart-original';
-     if(!eligible||!initialFrozenLibrary||runDate!==today()||
+     // One second attempt per day: only a quality-rejected first video of the same
+     // frozen library winner (attempts===1); combined spend stays <= 500 credits.
+     const retryClaim=frozenLibraryRecovery&&Number(job?.attempts)===1&&
+       Number(job?.asset_manifest?.openart_quoted_credits)>0&&
+       Number(job.asset_manifest.openart_quoted_credits)+quote<=500&&
+       job?.asset_manifest?.retry_generation_used!==true;
+     if(!eligible||(!initialFrozenLibrary&&!retryClaim)||runDate!==today()||
        clean(input.job_id)!==clean(job?.id)||clean(input.worker)!==worker||
        clean(input.openart_project_id)!=='rUF5anXD47gVokckYjf9'||
        clean(input.openart_reference_id)!==MIRA_MASTER_REFERENCE_ID||
@@ -251,9 +257,12 @@ Deno.serve(async req=>{
        ob?.evidence?.veto?.active===true||ob?.evidence?.mira_source_veto_active===true||
        clean(lineage?.state)!=='WINNER_FROZEN')
        return json({ok:false,error:'ORIGINAL_EXACT_CLAIM_PREFLIGHT_REQUIRED',ready:false},422);
-     const claimed=await db.rpc('powerhouse_claim_instagram_media_job_v1',{
-       p_worker:worker,p_now:new Date().toISOString(),p_job_id:job.id
-     });
+     const claimed=retryClaim
+       ?await db.rpc('powerhouse_claim_instagram_media_job_retry_v1',{
+         p_worker:worker,p_now:new Date().toISOString(),p_job_id:job.id,p_quote:Math.round(quote)})
+       :await db.rpc('powerhouse_claim_instagram_media_job_v1',{
+         p_worker:worker,p_now:new Date().toISOString(),p_job_id:job.id
+       });
      if(claimed.error)return json({ok:false,error:'ORIGINAL_EXACT_CLAIM_RPC_FAILED',ready:false},503);
      if(claimed.data?.state!=='CLAIMED'||clean(claimed.data?.job_id)!==clean(job.id)||
         clean(claimed.data?.publication_date)!==runDate)

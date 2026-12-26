@@ -769,3 +769,7 @@ Diagnose first: measure the score of the real output before changing a gate or a
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Second generation after a rejected first video (26 December 2026)
+If the first video of today's frozen winner fails the independent proof (job WAITING_PROOF, attempts 1), the original router `claim_generation` may claim ONE more attempt through `powerhouse_claim_instagram_media_job_retry_v1`, provided the first quote plus the new quote is at most 500 credits. Then `pin_generation` accepts attempt 2, and `submit_asset` runs the same proofs (face 0.90 or higher on start, middle and end; temporal 0.90). No third attempt, no threshold change, no Make or Buffer.
+

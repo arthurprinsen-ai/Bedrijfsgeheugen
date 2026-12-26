@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|one-take-per-day-never-enough|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 3, "security_sensitive": false},
+  "root_cause": "The original router could claim a Mira generation only for a pristine job. After the first video was rejected by the independent face proof (24, 25 and 26 December, middle frame), no second generation was possible the same day, so a single bad take cost the whole day.",
+  "prevention_rule": "A quality-rejected first video of the frozen daily winner may be followed by exactly one more generation the same day through the same exact-job claim, with a combined 500-credit daily cap. The 0.90 face threshold, same-person match, temporal proof and one-claim-per-attempt rules stay unchanged.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs", "tests/brain-mira-original-openart-async-receipt-20261117.test.mjs"],
+    "shadow": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs"],
+    "canary": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs"]
+  },
+  "evidence": {"production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}
