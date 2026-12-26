@@ -8,8 +8,26 @@ function sources({external_signals=[],search_signals=[]}) {
     return [{...pick(row,fields),ref}];
   });
   const external=refs(external_signals,['topic','title','summary','published_at','confidence'],'news');
-  const search=refs(search_signals,['keyword','volume','competition','opportunity','position'],'search');
+  const search=refs(search_signals,['keyword','volume','competition','opportunity','position','measured_at'],'search');
   return {external,search,mapping};
+}
+// A forecast can only be proven by news on its own topic, published after it was made and
+// before its horizon closed. Selecting a global top list first starves almost every topic.
+export function selectHorizonSignals(rows,forecast) {
+  const topic=String(forecast?.topic_key||'').toLowerCase(), first=topic.split(' ')[0];
+  const start=Date.parse(forecast?.created_at), day=forecast?.horizon_end||forecast?.expected_by||'';
+  const end=/^\d{4}-\d{2}-\d{2}$/.test(day)?Date.parse(day)+86400000-1:Date.parse(day);
+  if(!first||!Number.isFinite(start)||!Number.isFinite(end))return [];
+  return (rows||[]).filter(row=>{
+    const at=Date.parse(row?.gepubliceerd_op);
+    return Number.isFinite(at)&&at>=start&&at<=end
+      &&(String(row.onderwerp||'').toLowerCase()===topic||String(row.titel||'').toLowerCase().split(/[^\p{L}\p{N}]+/u).includes(first));
+  }).sort((a,b)=>Number(String(b.onderwerp||'').toLowerCase()===topic)-Number(String(a.onderwerp||'').toLowerCase()===topic)
+    ||Number(b.vertrouwen||0)-Number(a.vertrouwen||0));
+}
+// canCommitCalibration needs two distinct references, so fewer can never be committed.
+export function hasEnoughCalibrationEvidence(payload) {
+  return new Set([...payload.external_signals,...payload.search_signals].map(s=>s.ref)).size>=2;
 }
 export function publicCalibrationPayload(context) {
   const {forecast}=context;
