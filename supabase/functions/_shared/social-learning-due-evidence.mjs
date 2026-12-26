@@ -27,7 +27,7 @@ export function tagDuePostsWithObservedWindows(due=[],snapshots=[],{toleranceHou
     Math.min(6,requested):6;
   const byId=new Map();
   for(const s of snapshots){
-    if(!s||!s.post_id||!['OBSERVED','PROVIDER_OBSERVED','PROVIDER_OBSERVED_LINKED'].includes(String(s.data_quality)))continue;
+    if(!s||!s.post_id||!['OBSERVED','PROVIDER_OBSERVED','PROVIDER_OBSERVED_LINKED','OBSERVED_PARTIAL_SCOPE'].includes(String(s.data_quality)))continue;
     const observed=Date.parse(s.observed_at||'');
     if(!Number.isFinite(observed))continue;
     const arr=byId.get(s.post_id)||[];arr.push({observed,s});byId.set(s.post_id,arr);
