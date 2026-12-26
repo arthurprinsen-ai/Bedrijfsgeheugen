@@ -11,16 +11,13 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "tests/brain-portal-message-delivery-20261226.test.mjs",
-      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+      "tests/brain-portal-message-delivery-20261226.test.mjs"
     ],
     "shadow": [
-      "tests/brain-portal-message-delivery-20261226.test.mjs",
-      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+      "tests/brain-portal-message-delivery-20261226.test.mjs"
     ],
     "canary": [
-      "tests/brain-portal-message-delivery-20261226.test.mjs",
-      "tests/klantportaal-tekenen-via-supabase.test.mjs"
+      "tests/brain-portal-message-delivery-20261226.test.mjs"
     ]
   },
   "experiment": {

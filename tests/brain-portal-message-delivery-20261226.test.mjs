@@ -42,3 +42,9 @@ test('no customer page posts to the retired webhook provider',()=>{
  const hits=pages.filter(f=>{try{return readFileSync(f,'utf8').includes('hook.eu1.make.com');}catch{return false;}});
  assert.deepEqual(hits,[]);
 });
+test('signing has one route: the database',()=>{
+ const page=readFileSync('klantportaal.html','utf8');
+ assert.equal((page.match(/window\.__BG_TEKEN__\(/g)||[]).length,1);
+ assert.equal((page.match(/id="htkKnop"/g)||[]).length,1);
+ assert.match(page,/rpc\/offerte_akkoord/);
+});
