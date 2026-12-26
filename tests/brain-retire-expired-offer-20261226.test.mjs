@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('the expired offer page is gone and nothing public links to it',()=>{
-  assert.equal(fs.existsSync('offerte.html'),false);
+test('the offer page holds only an expiry notice and nothing public links to it',()=>{
+  const page=fs.readFileSync('offerte.html','utf8');
+  assert.match(page,/Dit voorstel is verlopen/);
+  assert.match(page,/<meta name="robots" content="noindex,follow">/);
+  assert.doesNotMatch(page,/<script|&euro;|€|sprint/i);
   for(const file of fs.readdirSync('.').filter(f=>f.endsWith('.html')))
     assert.doesNotMatch(fs.readFileSync(file,'utf8'),/href="(https:\/\/www\.bedrijfsgeheugen\.nl)?(\/en)?\/offerte(\.html)?["?#]/,file);
 });
