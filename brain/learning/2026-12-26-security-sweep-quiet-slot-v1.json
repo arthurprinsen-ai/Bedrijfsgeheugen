@@ -1,0 +1,30 @@
+{
+  "fingerprint": "powerhouse|security|sweep-quiet-slot|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "SCHEDULER_SLOT_CHOSEN_WITHOUT_LOAD_MEASUREMENT"
+  },
+  "root_cause": "The slot was chosen from the schedule only. Its measured duration showed that minute 34 always reaches the 30 second statement limit.",
+  "prevention_rule": "Before adding a mux task, read four days of cron.job_run_details per minute and pick a slot with a low maximum duration.",
+  "skill_targets": [
+    "powerhouse-security-trust-center",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "production_readback": "2026-12-26 18:34 UTC: first natural sweep completed, 2 findings repaired and re-read"
+  }
+}
