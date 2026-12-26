@@ -207,6 +207,7 @@ jobs:
           CACHEBUST: bg_preview_ready
         run: bash tools/ci/wait-for-url.sh "${PORTAL_READBACK_URL}/portal-v2/"
       - name: Pin canonical production browser host to exact immutable release identity
+        id: release_fence
         run: |
           set -euo pipefail
           node tools/ci/portal-canonical-browser-release-fence.mjs --verify
@@ -216,6 +217,8 @@ jobs:
           PRODUCTION_URL: ${{ env.PORTAL_BROWSER_READBACK_URL }}
         run: npx playwright test tests/integration/portal-v2-production-*.spec.js --workers=1
       - name: Read back hydrated mobile demoAI shell
+        # Runs after a failed desktop readback too, so one failure cannot hide a mobile defect. The job stays red.
+        if: ${{ !cancelled() && steps.release_fence.outcome == 'success' }}
         env:
           PREVIEW_URL: ${{ env.PORTAL_BROWSER_READBACK_URL }}
         run: npx playwright test tests/integration/portal-v2-mobile-shell.spec.js --workers=1

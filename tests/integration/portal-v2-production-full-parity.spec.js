@@ -6,6 +6,7 @@ import { isProtectedTrustPage } from '../../portal-v2/page-shell.js';
 
 const BASE_URL=process.env.PRODUCTION_URL||process.env.PREVIEW_URL||'https://www.bedrijfsgeheugen.nl';
 const uniquePages=[...new Set(LEGACY_PARITY_ITEMS.flatMap(item=>item.v2Pages))];
+const PAGE_LOAD_PAUSE_MS=2_500;
 const PHONE_VIEWPORTS=[[320,720],[390,844],[430,932]];
 
 const CAPABILITY_PROBES=Object.freeze({
@@ -98,11 +99,14 @@ async function readPaths(page,entries){
 }
 
 test('all protected legacy workspaces render natively without legacy portal traffic',async({page})=>{
- test.setTimeout(180_000);
+ test.setTimeout(240_000);
  const legacyRequests=[];const pageErrors=[];
  page.on('request',request=>{const url=request.url();if(url.includes('/klantportaal')||url.includes('/portal-next/'))legacyRequests.push(url)});
  page.on('pageerror',error=>pageErrors.push(error.message));
  for(const pageId of uniquePages){
+  // One visitor-like page load at a time: 28 back-to-back loads are an avoidable burst on production.
+  // A 403 still fails the test; nothing is retried, disguised or bypassed.
+  await page.waitForTimeout(PAGE_LOAD_PAUSE_MS);
   await gotoPortalPage(page,pageId);
   const view=page.locator('#portalView');
   if(pageId==='overzicht'){
