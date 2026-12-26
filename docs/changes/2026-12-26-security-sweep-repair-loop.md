@@ -11,7 +11,7 @@ Parent #4198. Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-
 
 **Wat verandert:**
 1. De bestaande scheduler (#171) start elke dag één controle van de database. Een gemiste beurt wordt dezelfde dag ingehaald.
-2. Omkeerbare databasepunten worden direct hersteld, hoogstens 25 per keer, met de terugdraai-opdracht erbij. Daarna volgt een nieuwe controle.
+2. Omkeerbare databasepunten worden direct hersteld, hoogstens 25 per keer, met de terugdraai-opdracht erbij. Rijbeveiliging gaat nooit meer uit; wie toegang nodig heeft, voegt een policy toe. Daarna volgt een nieuwe controle.
 3. De bestaande workflow leest vier keer per dag de open codemeldingen en controleert de echte pakketlijst. Alleen aantallen gaan, ondertekend, naar de private opslag.
 4. Elk punt krijgt één incident in het Brain. Blijft het een dag later weg, dan wordt het herstel `PROVEN`. Komt het op drie dagen in een maand terug, dan kleurt de herstelstap oranje.
 5. `security` staat in de teamgezondheid en draagt codewerk over aan `engineering`.

@@ -38,7 +38,8 @@ as $fn$
   )
   select 'RLS_DISABLED', nspname::text, relname::text, false,
          format('alter table %I.%I enable row level security', nspname, relname),
-         format('alter table %I.%I disable row level security', nspname, relname)
+         -- Never reversed by switching protection off: add a policy for the access that is needed.
+         'create a row level security policy for the required access'
   from rel where relkind in ('r','p') and not relrowsecurity
   union all
   select 'BROWSER_EXECUTABLE_DEFINER', nspname::text, identity, is_reviewed,
