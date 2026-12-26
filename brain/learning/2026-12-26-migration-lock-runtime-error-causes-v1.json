@@ -1,0 +1,13 @@
+{
+  "fingerprint": "engineering|migration-lock|runtime-error-causes|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "applied_migration_missing_lock_row"},
+  "root_cause": "Migration 20261226180000 was merged in #6639 and applied to production. The lock lagged by one row, which turns lock parity red on other pull requests.",
+  "prevention_rule": "Read the applied migration back after merge and append only its identity in a lock-only pull request.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": {"historical_replay": ["tests/brain-migration-lock-pr-gate-20261105.test.mjs"]},
+  "evidence": {
+    "tests": ["tests/brain-migration-lock-pr-gate-20261105.test.mjs"],
+    "production_readback": "2026-12-26 14:03 UTC: 20261226180000 applied, 948 applied migrations; powerhouse_buying_window_v2 uses the keyed lookup; blogs of 23 and 24 December are LIVE_PROVEN by the blog run."
+  }
+}
