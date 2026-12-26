@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {summarizeAlerts,summarizeAudit,readOpenAlerts,buildSweepReport} from '../tools/security/platform-vulnerability-sweep.mjs';
+import {summarizeAlerts,currentAlerts,summarizeAudit,readOpenAlerts,buildSweepReport} from '../tools/security/platform-vulnerability-sweep.mjs';
 import {validatePlatformSweep,sweepObservations,storePlatformSweep} from '../netlify/functions/security-guardian-ingest.mjs';
 
 const now=Date.parse('2026-12-26T18:00:00Z');
@@ -71,4 +71,11 @@ test('the sweep uses a quiet scheduler slot and keeps every earlier mux branch',
  assert.ok([1,3,4].includes(slot%5),'slot must exist in the original schedule');
  assert.ok(![4,19,34,49].includes(slot),'slot must not share the 30 second limit');
  for(const kept of [/external-intelligence-universe/,/POWERHOUSE_INFINITY_CURRENT_SIGNAL_REQUIRED/,/security-sweep-and-repair/,/MUX_V3_SOURCE_DRIFT/])assert.match(sql,kept);
+});
+test('alerts of a removed workflow are not current, unknown origins stay counted',()=>{
+ const from=key=>({most_recent_instance:{analysis_key:key}});
+ const exists=file=>file==='.github/workflows/codeql.yml';
+ const alerts=[from('.github/workflows/codeql.yml:analyze'),from('.github/workflows/powerhouse-codeql.yml:analyze'),from('dynamic/github-code-scanning/codeql:analyze'),{}];
+ assert.deepEqual(currentAlerts(alerts,exists),[alerts[0],alerts[2],alerts[3]]);
+ assert.equal(currentAlerts([alerts[0]]).length,1,'the current workflow exists in this repository');
 });

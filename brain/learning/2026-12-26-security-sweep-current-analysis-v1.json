@@ -1,0 +1,30 @@
+{
+  "fingerprint": "powerhouse|security|sweep-counts-removed-analysis|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "STALE_ANALYSIS_KEEPS_FIXED_ALERT_OPEN"
+  },
+  "root_cause": "A code scanning workflow was renamed without removing its analyses. GitHub keeps an alert open while any configuration still reports it.",
+  "prevention_rule": "When a scanning workflow is renamed or removed, retire its analyses in the same change. After a fix, check the alert state per configuration, not only the total.",
+  "skill_targets": [
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "local_proof": "the filtered number equals the result file of the current analysis on main",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
