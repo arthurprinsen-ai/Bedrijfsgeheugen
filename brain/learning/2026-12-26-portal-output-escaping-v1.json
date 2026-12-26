@@ -1,0 +1,30 @@
+{
+  "fingerprint": "portal|security|scan-content-rendered-as-html|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "UNTRUSTED_CONTENT_CONCATENATED_INTO_HTML"
+  },
+  "root_cause": "Content from browser storage, an opened file or a link was treated as own content and concatenated into HTML.",
+  "prevention_rule": "Content from storage, a file, a link or a form is written as text or escaped at the point of output. Prove it with a payload in a real browser, before and after.",
+  "skill_targets": [
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-portal-output-escaping-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-portal-output-escaping-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-portal-output-escaping-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-portal-output-escaping-20261226.test.mjs"
+    ],
+    "local_proof": "Chromium: payload executed on the previous version of both portal files and rendered as text on the new version",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
