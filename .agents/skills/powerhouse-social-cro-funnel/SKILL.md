@@ -498,3 +498,7 @@ Follow the existing meting.js page ACK through bg-interactie and bg_pricing_runt
 ## 2026-12-21 — CRO consent queue (#4661)
 
 Require consent at collection and delivery. A later grant never upgrades a prior page, retry or pending acknowledgement. On withdrawal discard queued details and invalidate pending pricing receipts. Count the filtered 30-day sessions and 28-day page receipt floor separately. Never manufacture a second view to reach either threshold. Run tests/brain-cro-consent-queue-20261221.test.mjs.
+
+## Onderwerpgeheugen van de dagblog (26 december 2026)
+
+Kies nooit een blogonderwerp alleen op score. Vergelijk het op woorden met de blogonderwerpen van de laatste 60 dagen (`_shared/blog-topic-repeat-guard.mjs`, SQL-tweeling `powerhouse_same_blog_topic_v1`) en houd beide gelijk. Is er geen nieuw onderwerp, zet dan de blog stil en vul het aanbod aan. Publiceer geen variant op hetzelfde onderwerp.
