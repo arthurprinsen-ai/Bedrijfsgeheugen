@@ -39,6 +39,11 @@
 # Keep the requested legacy paths valid without producing an invented social image.
 /og-image.png  /assets/merk/banner-instagram-tegel.jpg  301!
 /favicon.ico  /favicon.png  301!
+# Verlopen voorstel (geldig tot 17 september 2026), offline sinds 26 december 2026.
+/offerte  /contact  302!
+/offerte.html  /contact  302!
+/en/offerte  /en/contact  302!
+/en/offerte.html  /en/contact  302!
 
 # Persoonlijke meetlinks: bedrijfsgeheugen.nl/g/<sleutel> -> Supabase bg-l (registreert de klik per connectie, stuurt door). 10 sept 2026.
 /g/:sleutel  https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/bg-l?s=:sleutel  302!

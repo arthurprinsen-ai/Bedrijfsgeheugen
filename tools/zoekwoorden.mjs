@@ -70,7 +70,6 @@ export const ZOEKWOORD_PER_PAGINA = {
   "/hoe-het-werkt": "hoe digitalisering werkt",
   "/wijzigingen": "wijziging doorvoeren impact",
   "/wijzigingen-uitgelegd": "impactanalyse wijziging",
-  "/offerte": "power bi dashboard offerte",
   "/brochure": "brochure digitalisering mkb",
   "/onderzoeken": "onderzoek digitalisering mkb",
   "/templates": "templates mkb automatisering",
