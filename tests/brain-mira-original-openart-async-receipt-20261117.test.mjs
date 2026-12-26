@@ -116,7 +116,7 @@ test('the original authenticated router inserts the receipt before any publish, 
  const verify=router.indexOf("if(action==='submit_asset'){",receipt);
  assert.ok(receipt>0&&verify>receipt);
  assert.match(router,/assessMiraOriginalGenerationReceipt\(/);
- assert.match(router,/\.eq\('status','CLAIMED'\)\.eq\('attempts',1\)\.eq\('updated_at',job.updated_at\)/);
+ assert.match(router,/\.eq\('status','CLAIMED'\)\.eq\('attempts',Number\(job\.attempts\)\)\.eq\('updated_at',job.updated_at\)/);
  assert.match(router,/\.is\('last_error',null\)\.eq\('republish_forbidden',false\)/);
  assert.match(router,/\.select\('id'\)\.maybeSingle\(\)/);
  assert.match(router,/ORIGINAL_GENERATION_CAS_CONFLICT_REREAD/);
