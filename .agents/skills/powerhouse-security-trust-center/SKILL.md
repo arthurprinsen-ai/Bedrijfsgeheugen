@@ -168,3 +168,16 @@ Fingerprint: security|guardian|one-original-owner|20261120.
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Daily sweep, direct repair and learning (26 December 2026)
+
+Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`. Same agent-security, no second scheduler or store.
+
+- **Detect:** the runtime mux runs `powerhouse_security_sweep_v1()` once a day and catches up a missed slot. The Security Operations Proof workflow reads open code alerts and audits the real npm tree up to four times a day.
+- **Repair now:** reversible database findings are fixed in the same run, at most 25, with `undo_sql` in `powerhouse_security_guard_events`, then re-read. Failed or remaining findings turn `powerhouse-vulnerability-repair-v1` red.
+- **Repair through a PR:** code, provider storage policies, keys and sign-in. Engineering takes these from the `security > engineering` handoff. Never dismiss an alert to get green.
+- **Learn:** `VALIDATED` after repair and re-read, `PROVEN` when a later sweep is still clean. Repaired on three days in 30 days means the source keeps producing it: fix the migration or generator.
+- **Exceptions:** a deliberately public view or function needs `SECURITY_REVIEWED_PUBLIC` plus the reason in its database comment, in the same migration. Without it the sweep closes the access.
+- **Blind is not clean:** missing evidence, evidence older than 36 hours, or an audit with too few packages is a failure.
+- **Public repository:** keep counts, paths and rule names of open findings out of logs, issues, docs and PRs. Read them in `bg_gezondheid` and `security_management_observation_v1`.
+- **New Netlify project:** add it to `config/security-managed-sites.json`, `AUTHORIZED_SITE_URLS` and the counts in `security-guardian-ingest.mjs` in one change.
