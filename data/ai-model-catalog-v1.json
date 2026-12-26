@@ -3521,6 +3521,7 @@
     },
     {
       "id": "mistral-small-4",
+      "orientation_note_nl": "Verwerking in de EU hangt af van de regio en route die je kiest; de algemene API garandeert dit niet.",
       "provider": "Mistral AI",
       "tier": "economy",
       "status": "active",
@@ -12626,6 +12627,8 @@
     },
     {
       "id": "gpt-6.3-astra",
+      "orientation_note_nl": "Boven 272.000 invoertokens per verzoek wordt dit model duurder. Verwerking in de EU moet je bij OpenAI aanvragen en kost 10% extra.",
+      "replaces": ["gpt-6-astra"],
       "provider": "OpenAI",
       "tier": "frontier",
       "status": "active",
@@ -12783,6 +12786,8 @@
     },
     {
       "id": "gpt-6.2-sol",
+      "orientation_note_nl": "Boven 272.000 invoertokens per verzoek wordt dit model duurder. Verwerking in de EU moet je bij OpenAI aanvragen en kost 10% extra.",
+      "replaces": ["gpt-6-sol", "gpt-6.1-sol", "gpt-5.6-sol"],
       "provider": "OpenAI",
       "tier": "balanced",
       "status": "active",
@@ -14398,6 +14403,8 @@
     },
     {
       "id": "claude-fable-5-2",
+      "orientation_note_nl": "Bewaart gegevens standaard 30 dagen. Zonder opslag kan alleen als Anthropic je organisatie daarvoor heeft goedgekeurd.",
+      "replaces": ["claude-fable-5"],
       "provider": "Anthropic",
       "tier": "frontier",
       "status": "active",
@@ -14558,6 +14565,8 @@
     },
     {
       "id": "claude-opus-5-6",
+      "orientation_note_nl": "Bewaart gegevens standaard 30 dagen. Zonder opslag kan alleen als Anthropic je organisatie daarvoor heeft goedgekeurd.",
+      "replaces": ["claude-opus-5-5"],
       "provider": "Anthropic",
       "tier": "frontier",
       "status": "active",
@@ -14719,6 +14728,8 @@
     },
     {
       "id": "claude-sonnet-5-6",
+      "orientation_note_nl": "Spreek bewaartermijn en verwerkingsregio af voor jouw account; verwerking in de EU is niet aangetoond.",
+      "replaces": ["claude-sonnet-5-5"],
       "provider": "Anthropic",
       "tier": "balanced",
       "status": "active",
@@ -14881,6 +14892,8 @@
     },
     {
       "id": "claude-haiku-5-5",
+      "orientation_note_nl": "Verzoeken boven 100.000 tokens kosten vijf keer zoveel. Verwerking in de EU is niet aangetoond.",
+      "replaces": ["claude-haiku-4-5"],
       "provider": "Anthropic",
       "tier": "economy",
       "status": "active",
@@ -20162,6 +20175,7 @@
     },
     {
       "id": "gemini-4-hydrogen",
+      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond.",
       "provider": "Google",
       "tier": "balanced",
       "status": "active",
@@ -24060,6 +24074,8 @@
     },
     {
       "id": "mistral-large-4",
+      "orientation_note_nl": "De gewichten zijn open, maar de commerciële grenzen van de licentie zijn niet gecontroleerd. Zelf draaien vraagt zeer zware hardware.",
+      "replaces": ["mistral-large-3"],
       "provider": "Mistral AI",
       "tier": "balanced",
       "status": "active",

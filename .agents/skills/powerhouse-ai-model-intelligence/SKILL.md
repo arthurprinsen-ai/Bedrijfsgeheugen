@@ -146,6 +146,12 @@ Required:
 - Put retention duties in `limitations`: Claude Opus 5.6 and Fable 5.2 require 30-day retention by default.
 - Update `coverage.model_count`, the portal status file and its `additions`, and the page description together. The portal compares the files with each other, not with a fixed number.
 
+## Orientation list on the Modelwijzer (26 December 2026)
+
+- Without an approved model the page shows at most three models "ter oriëntatie, niet onafhankelijk goedgekeurd", one per supplier. This is not an approval: never set `automatic_recommendation_eligible` to fill the list.
+- A model needs active status and same-day receipts for ID, status and price of at most 14 days old. EU, zero-retention and own-control requirements keep the list empty.
+- When a successor arrives, list its predecessors in `replaces` and write a Dutch `orientation_note_nl`. Re-verify prices within 14 days, or the list empties itself.
+
 ## Working together (17 December 2026)
 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
