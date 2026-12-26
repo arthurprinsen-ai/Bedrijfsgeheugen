@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|learning|obligation-identity-and-horizon-evidence|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "UPSERT_REWRITES_IMMUTABLE_IDENTITY_AND_EVIDENCE_SELECTED_OUTSIDE_HORIZON"
+  },
+  "root_cause": "1) The nightly self-improvement upsert rewrote brain_obligations.payload_sha256 when a candidate was edited after creation; the identity guard refused it and the whole run rolled back from 20 December. 2) The forecast calibrator read the 60 most confident news signals of the last 30 days for all topics together, so 10 of 613 overdue public forecasts received two signals from their own topic and horizon while the database held them for 88. Every verdict was therefore uncertain.",
+  "prevention_rule": "Never write payload_sha256 or change_id in a brain_obligations conflict branch; a changed source is evidence.source_revision. Select calibration evidence per forecast on topic and horizon, never from a global top list, and do not call the model when fewer than the two required references exist.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-self-improvement-and-calibration-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "The nightly run succeeds again and public forecasts with real evidence get calibrated.",
+    "metric": "powerhouse-self-improvement-layer-v1 failures per 7 days, baseline 7, target 0; new rows in powerhouse_forecast_calibration, baseline 0 since 3 December, target above 0.",
+    "review_date": "2027-01-05"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-self-improvement-and-calibration-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay: old conflict branch raises OBLIGATION_IDENTITY_IMMUTABLE, new branch updates the revision and keeps the identity",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

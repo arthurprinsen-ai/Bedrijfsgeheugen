@@ -627,3 +627,7 @@ Regressie: `tests/brain-daily-learning-run-admission-v1.test.mjs` met exact de p
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Bronrevisie is nooit identiteit (26 december 2026)
+
+`brain_obligations.payload_sha256` en `change_id` zijn onveranderlijk (`brain_guard_obligation_identity`). Een kandidaat die na aanmaak wordt bijgewerkt, krijgt een nieuwe `evidence.source_revision`; schrijf in een upsert nooit de aanmaak-hash opnieuw. Een eerdere consumer-ACK op de oude revisie telt dan niet meer. Test elke upsert op deze tabel ook met een gewijzigde bron, niet alleen met een herhaling van dezelfde.
