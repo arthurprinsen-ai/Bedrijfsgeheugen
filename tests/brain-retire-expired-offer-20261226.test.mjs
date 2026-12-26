@@ -7,7 +7,7 @@ test('the offer page holds only an expiry notice and nothing public links to it'
   assert.match(page,/Dit voorstel is verlopen/);
   assert.match(page,/<meta name="robots" content="noindex,follow">/);
   assert.doesNotMatch(page,/<script|&euro;|€|sprint/i);
-  for(const file of fs.readdirSync('.').filter(f=>f.endsWith('.html')))
+  for(const file of fs.readdirSync('.').filter(f=>f.endsWith('.html')&&f!=='offerte.html'))
     assert.doesNotMatch(fs.readFileSync(file,'utf8'),/href="(https:\/\/www\.bedrijfsgeheugen\.nl)?(\/en)?\/offerte(\.html)?["?#]/,file);
 });
 test('old offer links lead to the contact page in the same language',()=>{
@@ -19,5 +19,6 @@ test('the site shell keeps a deliberate noindex',()=>{
   const build=fs.readFileSync('tools/bouw-v18-chrome-alles.mjs','utf8');
   const keep=build.indexOf("if (/noindex/i.test(robots))");
   assert.ok(keep>build.indexOf('await bouwPagina({')&&keep<build.indexOf('goed++;'));
+  assert.match(fs.readFileSync('tools/site-shell/apply-shell.mjs','utf8'),/if \(eigenRobots\) uit = /);
   for(const file of ['404.html','cms.html','offerte.html'])assert.match(fs.readFileSync(file,'utf8'),/<meta name="robots" content="noindex/,file);
 });
