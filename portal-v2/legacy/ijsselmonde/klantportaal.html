@@ -1121,6 +1121,27 @@ function laad(){
 function bewaar(){ try{ localStorage.setItem(sleutel, JSON.stringify(S)); }catch(e){} }
 
 /* ---------- login ---------- */
+/* BG_VERSTUUR_START
+   Een bericht uit het portaal gaat naar de mail van Bedrijfsgeheugen, langs
+   dezelfde dienst als het contactformulier. Pas als die dienst de ontvangst
+   bevestigt, mag een scherm zeggen dat het binnen is. Een tweede poging volgt
+   alleen als het verzoek de dienst niet bereikte. In de demo gaat er niets weg. */
+window.__BG_VERSTUUR__ = function(onderwerp, velden){
+  if(/[?&#]klant=demo1?(?:[&#]|$)/i.test(location.search+location.hash))
+    return Promise.reject({uitleg:'Dit is een voorbeeld. Er wordt niets verstuurd.'});
+  var pakket={access_key:'5d2bad12-e036-4469-b83d-f6ef1ec68e07',subject:onderwerp};
+  Object.keys(velden).forEach(function(k){ if(velden[k]!==''&&velden[k]!=null) pakket[k]=velden[k]; });
+  var poging=function(nogEens){
+    return fetch('https://api.web3forms.com/submit',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(pakket)})
+      .catch(function(e){ if(nogEens) return poging(false); throw e; });
+  };
+  return poging(true).then(function(r){ return r.json().then(function(u){
+    if(!r.ok||!u||u.success!==true) throw new Error('NIET_BEVESTIGD');
+  }); });
+};
+/* BG_VERSTUUR_EINDE */
+
 function toonPortaal(user){
   try{ if(localStorage.getItem('bg_portaal_open')==='1') document.body.classList.add('open'); }catch(e){}
   document.getElementById('poort').hidden=true;
@@ -5490,18 +5511,16 @@ function vraagToegang(daarna){
       localStorage.setItem('bg_portaal_open','1');
       localStorage.setItem('bg_portaal_lead', JSON.stringify({mail:m, bedrijf:bedr, datum:new Date().toISOString()}));
     }catch(e){}
-    // naar Make, die zet hem in het CRM
+    // de aanvraag gaat naar onze mail
     try{
       let doel='', score='', niveau='', datum='';
       try{ const pak=JSON.parse(localStorage.getItem('bg_scan_pakket')||'null');
            if(pak){ score=pak.score||''; niveau=pak.niveau||''; datum=pak.datum||''; } }catch(e){}
       try{ doel=localStorage.getItem('bg_scan_doel')||''; }catch(e){}
       const gem=(DIM.reduce(function(a,d){return a+(S.niveaus[d.k]||2);},0)/DIM.length).toFixed(1);
-      fetch('https://hook.eu1.make.com/783x2glfestd2c8hfqxlrvsrgefknc45',{
-        method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
-        body: JSON.stringify({mail:m, bedrijf:bedr, bron:'Portaal', doel:doel,
-          score:score, niveau:niveau||gem, branche:S.branche, mw:S.mw, scandatum:datum})
-      }).catch(function(){});
+      window.__BG_VERSTUUR__('PORTAAL: rapport aangevraagd'+(bedr?' ('+bedr+')':''),
+        {email:m, bedrijf:bedr, bron:'Portaal', doel:doel, score:score, niveau:niveau||gem,
+         branche:S.branche, medewerkers:S.mw, scandatum:datum}).catch(function(){});
     }catch(e){}
     document.body.classList.add('open');
     laag.remove(); daarna();
@@ -5534,10 +5553,9 @@ function vraagToegang(daarna){
   });
 })();
 
-/* Feedback: gaat via Make naar Notion. */
+/* Feedback gaat naar onze mail; "binnen" pas na bevestiging. */
 (function(){
   const knop=document.getElementById('fbKnop'); if(!knop) return;
-  const HOOK='https://hook.eu1.make.com/l744eyrlaic9y4rqubj8mjzt6k353aw9';
   const DEEL={overzicht:'Overzicht',profiel:'Profiel',dataai:'Data en AI',antwoorden:'Overzicht',business:'Overzicht',
     cijfers:'Cijfers',waarde:'Waarde',mensen:'Mensen',branche:'Branche',onderzoek:'Onderzoek',beleid:'Compliance',
     strategie:'Strategie',canvassen:'Canvassen',eindconclusie:'Eindconclusie',advies:'Advies',roadmap:'Roadmap'};
@@ -5576,13 +5594,12 @@ function vraagToegang(daarna){
       const st=document.getElementById('fbStatus');
       if(tekst.length<3){ st.textContent='Schrijf even kort wat er aan de hand is.'; return; }
       st.textContent='Versturen\u2026';
-      fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-        body:JSON.stringify({feedback:tekst, soort:document.getElementById('fbSoort').value,
+      window.__BG_VERSTUUR__('PORTAAL: feedback',{feedback:tekst, soort:document.getElementById('fbSoort').value,
           onderdeel:document.getElementById('fbDeel').value, cijfer:cijfer,
-          mail:document.getElementById('fbMail').value.trim(), bedrijf:document.getElementById('fbBedrijf').value.trim(),
+          email:document.getElementById('fbMail').value.trim(), bedrijf:document.getElementById('fbBedrijf').value.trim(),
           niveau:(DIM.reduce(function(a,d){return a+(S.niveaus[d.k]||2);},0)/DIM.length).toFixed(1), branche:S.branche})
-      }).then(function(){ st.textContent='Dank je \u2014 het is binnen.'; setTimeout(function(){laag.remove();},1200); })
-       .catch(function(){ st.textContent='Versturen lukte niet. Probeer het zo nog eens.'; });
+       .then(function(){ st.textContent='Dank je \u2014 het is binnen.'; setTimeout(function(){laag.remove();},1200); })
+       .catch(function(e){ st.textContent=(e&&e.uitleg)||'Versturen lukte niet. Mail het naar arthur@bedrijfsgeheugen.nl.'; });
     };
   });
   // knop pas tonen als het portaal open is
@@ -6641,9 +6658,8 @@ body{background:var(--np-vlak)}
 </style>
 <script>
 /* De projectschermen: wat wij voor de klant bouwen, wat het kost en wat er draait.
-   Gegevens komen uit de Make-webhook op ?klant=naam; ?klant=demo toont een voorbeeld. */
+   Zonder vastgelegde projectgegevens blijven ze leeg; ?klant=demo toont een voorbeeld. */
 (function(){
- var HOOK='https://hook.eu1.make.com/q2xq2fbi6tfw9o86obq47j223ho42qh2';
  var par=new URLSearchParams(location.search);
  var KLANT=par.get('klant');
  var DEMO_AAN = KLANT==='demo';
@@ -6958,12 +6974,8 @@ body{background:var(--np-vlak)}
  }
 
  function haalProject(){
-  if(!KLANT){ P={koppelingen:[]}; tekenProject(); return; }
   if(DEMO_AAN){ P=JSON.parse(JSON.stringify(DEMO)); tekenProject(); return; }
-  fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({klant:KLANT})})
-   .then(function(r){return r.json();})
-   .then(function(d){ P=d||{koppelingen:[]}; tekenProject(); })
-   .catch(function(){ P={koppelingen:[]}; tekenProject(); });
+  P={koppelingen:[]}; tekenProject();
  }
 
  function start(){
