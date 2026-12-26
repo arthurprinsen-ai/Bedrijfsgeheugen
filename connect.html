@@ -248,7 +248,7 @@ function bgHerkomst(){try{var u=JSON.parse(sessionStorage.getItem('bg_utm')||'{}
 <button class="btn primary" type="submit">Reserveer mijn plek (gratis) →</button>
         <div class="wl-noot">Geen spam. Alleen de lanceringsmail en 1-2 bouwupdates. Uitschrijven kan altijd.</div>
       </form>
-      <div class="form-ok hidden" id="wOk">✓ Je staat op de lijst. Check je inbox — en je hoort van Arthur zodra jouw koppeling live gaat.</div>
+      <div class="form-ok hidden" id="wOk">✓ Je staat op de lijst. Je hoort van Arthur zodra jouw koppeling live gaat.</div>
       <div class="form-err hidden" id="wErr">Automatisch versturen lukte niet. <a href="mailto:arthur@bedrijfsgeheugen.nl?subject=Aanmelding%20koppelingen%20wachtlijst" id="wMailto">Klik hier om je aanmelding per e-mail te versturen</a> — alles staat al klaar.</div>
     </div>
 
@@ -371,7 +371,7 @@ function bgHerkomst(){try{var u=JSON.parse(sessionStorage.getItem('bg_utm')||'{}
 
 <div class="mob-cta"><a href="#wachtlijst">Zet mij op de wachtlijst — 3 mnd gratis</a></div>
 
-<script>
+<script data-bg-page-runtime="connect-waitlist-v1">
 const CONFIG={
   leadEmail:"arthur@bedrijfsgeheugen.nl",
   web3formsKey:"5d2bad12-e036-4469-b83d-f6ef1ec68e07"  // aanbevolen: gratis key via web3forms.com met bovenstaand adres
@@ -386,11 +386,7 @@ const WL={
         body:JSON.stringify({access_key:CONFIG.web3formsKey,subject,...payload})});
         ok=r.ok&&(await r.json()).success!==false;}catch(e){}
     }
-    if(!ok){
-      try{const r=await fetch('https://formsubmit.co/ajax/'+CONFIG.leadEmail,{method:'POST',
-        headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({_subject:subject,...payload})});ok=r.ok;}catch(e){}
-    }
+    // Geen tweede externe dienst: alleen Web3Forms staat in de privacyverklaring. Lukt dit niet, dan volgt de mailto-link.
     return ok;
   },
   async submit(e){
@@ -411,6 +407,8 @@ const WL={
     return false;
   }
 };
+// De sitebouw zet dit script in een functie; het formulier roept WL aan via onsubmit.
+window.WL=WL;
 </script>
 <!-- Cookiebanner (AVG/GDPR) — toestemming voor Google Analytics -->
 <style>
