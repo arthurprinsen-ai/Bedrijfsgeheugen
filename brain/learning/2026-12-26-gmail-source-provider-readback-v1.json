@@ -1,0 +1,15 @@
+{
+  "fingerprint": "powerhouse|evidence-source|gmail-only-manual-readback|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "SOURCE_FRESHNESS_WITHOUT_AUTOMATIC_WRITER"},
+  "root_cause": "The gmail evidence source was only ever refreshed by hand, last on 25 November. The hourly provider preflight checks that the connection is ACTIVE and never reads Gmail. The hourly reply loop reads Gmail only when mail was sent in the last 14 days, and recorded no observation.",
+  "prevention_rule": "A required evidence source needs an automatic writer that records only after the provider itself answered. An ACTIVE connection is no proof.",
+  "skill_targets": ["powerhouse-self-improvement-layer"],
+  "evaluation": {"historical_replay": ["tests/brain-gmail-source-provider-readback-20261226.test.mjs"]},
+  "experiment": {
+    "hypothesis": "The gmail source stays fresh without manual readbacks.",
+    "metric": "powerhouse_evidence_source_coverage_v1 for gmail: baseline stale since 25 November, target fresh for 7 days in a row.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {"tests": ["tests/brain-gmail-source-provider-readback-20261226.test.mjs"], "production_readback": "NOT_YET_PROVEN"}
+}
