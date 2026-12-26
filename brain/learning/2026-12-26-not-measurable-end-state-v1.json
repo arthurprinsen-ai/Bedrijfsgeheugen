@@ -1,0 +1,30 @@
+{
+  "fingerprint": "powerhouse|runtime-health|not-measurable-end-state|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "PASSED_WINDOWS_AND_FORECASTS_WITHOUT_TERMINAL_STATE"
+  },
+  "root_cause": "Measurement windows that passed without an observation and private forecasts without contact in their own period had no terminal state, so they counted as errors for ever. LinkedIn returns only the reaction total for personal posts, and the evaluator rejected every such snapshot.",
+  "prevention_rule": "What can no longer be measured or tested ends as NOT_MEASURABLE or not_testable, never as success, hit, miss or learning. A window with any observed value, an evaluation or a due date within eight days stays open. Reactions-only evidence keeps its scope label and yields no effect or learning.",
+  "skill_targets": [
+    "powerhouse-social-cro-funnel",
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-not-measurable-end-state-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Open runtime errors only describe work that can still be done.",
+    "metric": "open passed social windows; baseline 672, target below 70 on 2 January 2027. Overdue private forecasts without contact in their period; baseline 2890, target below 300.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-not-measurable-end-state-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay of closure, mirrors, exclusions, idempotence and privileges",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
