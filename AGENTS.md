@@ -8,6 +8,10 @@
 - **Regels:** (1) elke wijziging of post heeft een hypothese, één hoofdmetriek en een reviewdatum, vastgelegd als learning; (2) meet op echte menselijke sessies, niet op ruwe sessies of vertoningen; (3) n < 30 is richtinggevend en geen conclusie; (4) elke uitkomst (lead, afspraak, offerte, order, omzet) gaat met `attribution_root_key` naar `growth_outcomes`: dat is het grootste leergat; (5) geen nepverkeer, gekochte volgers, spam, verzonnen cijfers of cases; (6) wie een vastgelegd besluit wil herzien, zegt dat eerst en wijkt niet stil af (bijv. de sitebrede primaire CTA van 7 december).
 - **Eerste focus:** SEO-clusters AFAS-koppeling, werkinstructie en Twinfield-koppeling (diepere pagina, interne links, FAQ) en LinkedIn → Frisse blik/zelfscan. Open gaten: LinkedIn-metrics bevatten alleen reacties (`views_unavailable`, Windsor `linkedin_organic` is aanvullende bron), GA4 key events markeren, menselijke-sessies-weergave.
 
+## 2026-12-26 — Dagelijkse beveiligingscontrole met direct herstel | alle agents
+
+Besluit Arthur: beveiliging wordt elke dag gecontroleerd en een gevonden punt wordt direct hersteld. De bestaande `agent-security` doet dit via de bestaande scheduler en workflow; lees `.agents/skills/powerhouse-security-trust-center/SKILL.md`, sectie "Daily sweep". Maak je een databaseobject dat bewust publiek is, zet dan `SECURITY_REVIEWED_PUBLIC` met de reden in de omschrijving, anders sluit de controle de toegang. Zet nooit aantallen of vindplaatsen van open punten in deze publieke repo. Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`.
+
 ## 17 november 2026 — P0_ORIGINAL_ONE_LOOP_ALL14_AGENTS_20261117 | alle 14 bestaande agents, één Powerhouse–ONE BRAIN–Heartbeat-keten
 **Eerste verplichte werkstap:** lees vóór iedere herstel- of statusactie `docs/brain/groen-draaiboek.md`. De bestaande 15-nov anti-voortijdige-afsluitingsregels blijven ongewijzigd van kracht.
 

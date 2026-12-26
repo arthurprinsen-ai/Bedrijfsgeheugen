@@ -20,6 +20,7 @@ export const AUTHORIZED_SITE_URLS=Object.freeze({
   "pw-veldcoach": "https://pw-mo14-1.netlify.app/veldplanner/",
   "buurtfeeststokhorst": "https://buurtfeeststokhorst.netlify.app/",
   "governance-ai": "https://governance-ai.netlify.app/",
+  "postvak-gezin": "https://postvak-gezin.netlify.app/",
   "bg-portaal-bronsync": "https://bg-portaal-bronsync.netlify.app/",
   "fascinating-kataifi-09fd89": "https://fascinating-kataifi-09fd89.netlify.app/",
   "earnest-vacherin-acf2ba": "https://earnest-vacherin-acf2ba.netlify.app/",
@@ -38,7 +39,7 @@ const AUTHORIZED_HOSTS=new Set(Object.values(AUTHORIZED_SITE_URLS).map(value=>ne
 const allowedHost=h=>AUTHORIZED_HOSTS.has(h);
 const readable=e=>String(e?.name||'PROBE_FAILED').replace(/[^A-Z0-9 _-]/gi,'').slice(0,45);
 export function validateInventory(config){
- if(!config||config.version!==1||config.expected_projects!==16||!Array.isArray(config.sites)||config.sites.length!==REVIEWED_SITE_COUNT)
+ if(!config||config.version!==1||config.expected_projects!==17||!Array.isArray(config.sites)||config.sites.length!==REVIEWED_SITE_COUNT)
   throw Error('INCOMPLETE_SECURITY_INVENTORY');
  const ids=new Set(),urls=new Set();
  for(const s of config.sites){

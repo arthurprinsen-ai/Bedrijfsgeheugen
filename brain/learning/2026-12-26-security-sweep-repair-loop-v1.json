@@ -1,0 +1,36 @@
+{
+  "fingerprint": "powerhouse|security|daily-sweep-repair-loop|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "SECURITY_EVIDENCE_WITHOUT_RECURRING_PRODUCER"
+  },
+  "root_cause": "Security evidence was written by one-off sessions with a one day expiry and no recurring producer. Code scanning alerts had no consumer, and the dependency scan saw no packages because the repository has no lockfile.",
+  "prevention_rule": "Every required security control has a scheduled producer in an existing owner, an expiry and an independent readback. A scan that saw fewer packages than are declared fails as blind. Reversible database findings are repaired in the same run with a stored undo statement and re-read; code findings go to engineering through a protected PR.",
+  "skill_targets": [
+    "powerhouse-security-trust-center",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A daily sweep with direct repair keeps security evidence current and stops known database findings from reopening.",
+    "metric": "days with current evidence for all required controls; baseline 0 of the last 30 days, target 7 of 7 by 2 January 2027",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay of detection, repair, re-read, maturity promotion, catch-up slot and views",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

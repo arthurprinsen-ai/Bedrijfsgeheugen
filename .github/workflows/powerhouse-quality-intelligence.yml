@@ -100,6 +100,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Resolve the npm tree so Trivy sees the real packages
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Trivy vulnerability secret and misconfiguration sensor
         id: trivy
         run: |
