@@ -173,3 +173,4 @@ Required:
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
 - Page scripts are not translated by the build: write each text as a Dutch and English pair, and keep stored and submitted values Dutch. A new `orientation_note_nl` needs an `orientation_note_en`.
+- Retiring a page: replace it with a short noindex notice, remove its links, and force a redirect in both languages. Deleting a root page cannot be delivered: admission needs its path registered, while the registration test forbids a missing page.

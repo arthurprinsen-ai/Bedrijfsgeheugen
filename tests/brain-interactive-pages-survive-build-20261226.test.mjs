@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {ruimLeegOp} from '../tools/bouw-v18-chrome.mjs';
 import {BRANCHES,OMVANGEN} from '../supabase/functions/_shared/benchmark-intake.mjs';
 // One recognisable piece of code per script that must reach the live page.
-const pages={'ai-scan':['asToevoegen','bg-benchmark-intake'],connect:['window.WL=WL'],monitor:['/api/monitor'],afmaakindex:['ONDERDELEN'],offerte:['window.__OFFERTE__ = [','ofRijen'],'ai-modelwijzer':['function advise()']};
+const pages={'ai-scan':['asToevoegen','bg-benchmark-intake'],connect:['window.WL=WL'],monitor:['/api/monitor'],afmaakindex:['ONDERDELEN'],'ai-modelwijzer':['function advise()']};
 const scripts=name=>{
   const html=fs.readFileSync(name+'.html','utf8');
   return pages[name].map(needle=>{

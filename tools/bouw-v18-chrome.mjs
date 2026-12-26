@@ -42,7 +42,7 @@ export const HERO_URL = '/assets/hero-shanghai-v2.mp4';
 export const EIGEN_WERKING = new Set([
   'zelfscan.html', 'ai-scan.html', 'monitor.html', 'benchmark.html', 'afmaakindex.html',
   'frisse-blik.html', 'wijzigingen.html', 'wijzigingen-uitgelegd.html',
-  'ai-capability-model.html', 'due-diligence.html', 'offerte.html', 'brochure.html'
+  'ai-capability-model.html', 'due-diligence.html', 'brochure.html'
 ]);
 
 // Leesbreedte (72ch) geldt voor lopende tekst direct in de inhoudskolom, niet

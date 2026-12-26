@@ -414,6 +414,10 @@ export function applyCanonicalShell(html, shell, pad, stijlBasis = null) {
   if (eigen.titel) uit = uit.replace(/<title>[\s\S]*?<\/title>/i, eigen.titel);
   if (eigen.desc) uit = uit.replace(/<meta name="description" content="[^"]*"\s*\/?>/i, eigen.desc);
   if (eigen.canon) uit = /<link rel="canonical"/i.test(uit) ? uit.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, eigen.canon) : uit.replace('</head>', `${eigen.canon}\n</head>`);
+  // Een bewuste noindex hoort bij de pagina, niet bij de schil van de homepage.
+  // afsluiten.html krijgt haar eigen noindex terug in checkout-build-integrity.
+  const eigenRobots = pad !== 'afsluiten.html' && (html.match(/<meta name="robots" content="[^"]*noindex[^"]*"\s*\/?>/i) || [])[0];
+  if (eigenRobots) uit = /<meta name="robots"/i.test(uit) ? uit.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, eigenRobots) : uit.replace('</head>', `${eigenRobots}\n</head>`);
   if (eigen.og.length) { uit = uit.replace(/<meta property="og:[^"]*" content="[^"]*"\s*\/?>\s*/gi, ''); uit = uit.replace('</head>', eigen.og.join('\n') + '\n</head>'); }
   if (eigen.tw.length) { uit = uit.replace(/<meta name="twitter:[^"]*" content="[^"]*"\s*\/?>\s*/gi, ''); uit = uit.replace('</head>', eigen.tw.join('\n') + '\n</head>'); }
   const canonUrl = (eigen.canon && (eigen.canon.match(/href="([^"]*)"/) || [])[1]) || null;

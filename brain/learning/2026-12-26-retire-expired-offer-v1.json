@@ -1,0 +1,31 @@
+{
+  "fingerprint": "website|offerte|expired-proposal-still-public|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "A proposal valid until 17 September 2026 stayed public, was linked from three pages and was listed in the sitemap although its source said noindex. The site shell copied the robots tag of the homepage over every page it wrapped, also over /cms and the 404 page.",
+  "prevention_rule": "Replace an expired proposal with a noindex notice, remove its links and redirect the address. The site shell must keep a deliberate noindex.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-retire-expired-offer-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-retire-expired-offer-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-retire-expired-offer-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "approval": "Arthur approved taking /offerte offline on 26 December 2026.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
