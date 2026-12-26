@@ -400,7 +400,7 @@ table.tab tr:last-child td{border-bottom:0}
 (function(){
   // De Engelse pagina toont Engelse teksten; opgeslagen en verzonden waarden blijven gelijk.
   var EN=document.documentElement.lang==='en';
-  function T(nl,en){ return EN?en:nl; }
+  function tx(nl,en){ return EN?en:nl; }
   var WEKEN=46;
   var VOORBEELD=[
     ['Offertes opstellen en natypen','Verkoop',6,'vaak','deels','laag'],
@@ -436,19 +436,19 @@ table.tab tr:last-child td{border-bottom:0}
 
   function rijHtml(t,i){
     function sel(v,opts,k){ var s='<select data-i="'+i+'" data-k="'+k+'" class="as-in">';
-      opts.forEach(function(o){ s+='<option value="'+o+'"'+(o===v?' selected':'')+'>'+T(o,NIVEAU[o])+'</option>'; }); return s+'</select>'; }
+      opts.forEach(function(o){ s+='<option value="'+o+'"'+(o===v?' selected':'')+'>'+tx(o,NIVEAU[o])+'</option>'; }); return s+'</select>'; }
     return '<tr>'
-      +'<td><input class="as-in" data-i="'+i+'" data-k="0" value="'+(t[0]||'').replace(/"/g,'&quot;')+'" placeholder="'+T('Wat gebeurt er?','What happens?')+'"></td>'
-      +'<td><input class="as-in" data-i="'+i+'" data-k="1" value="'+(t[1]||'').replace(/"/g,'&quot;')+'" placeholder="'+T('Afdeling','Department')+'" style="width:7rem"></td>'
+      +'<td><input class="as-in" data-i="'+i+'" data-k="0" value="'+(t[0]||'').replace(/"/g,'&quot;')+'" placeholder="'+tx('Wat gebeurt er?','What happens?')+'"></td>'
+      +'<td><input class="as-in" data-i="'+i+'" data-k="1" value="'+(t[1]||'').replace(/"/g,'&quot;')+'" placeholder="'+tx('Afdeling','Department')+'" style="width:7rem"></td>'
       +'<td><input class="as-in" type="number" min="0" step="0.5" data-i="'+i+'" data-k="2" value="'+(t[2]||0)+'" style="width:4.5rem"></td>'
       +'<td>'+sel(t[3],['zelden','soms','vaak','altijd'],3)+'</td>'
       +'<td>'+sel(t[4],['nee','deels','ja'],4)+'</td>'
       +'<td>'+sel(t[5],['laag','midden','hoog'],5)+'</td>'
-      +'<td><button class="knop licht as-weg" data-i="'+i+'" type="button" aria-label="'+T('Regel verwijderen','Remove row')+'">&times;</button></td>'
+      +'<td><button class="knop licht as-weg" data-i="'+i+'" type="button" aria-label="'+tx('Regel verwijderen','Remove row')+'">&times;</button></td>'
       +'</tr>';
   }
 
-  function euro(n){ return '\u20ac ' + Math.round(n).toLocaleString(T('nl-NL','en-GB')); }
+  function euro(n){ return '\u20ac ' + Math.round(n).toLocaleString(tx('nl-NL','en-GB')); }
 
   function tekenKaart(t){
     var svg=document.getElementById('asKaart'); if(!svg) return;
@@ -460,16 +460,16 @@ table.tab tr:last-child td{border-bottom:0}
     g+='<rect x="'+L+'" y="'+T+'" width="'+(mx-L)+'" height="'+(my-T)+'" fill="#FFF7E0"/>';
     g+='<rect x="'+mx+'" y="'+my+'" width="'+(R-mx)+'" height="'+(B-my)+'" fill="#F4F6FB"/>';
     g+='<rect x="'+L+'" y="'+my+'" width="'+(mx-L)+'" height="'+(B-my)+'" fill="#FBF0EE"/>';
-    g+='<text x="'+(mx+8)+'" y="'+(T+16)+'" font-size="10.5" fill="#1F7A44" font-family="Instrument Sans" font-weight="700">'+T('Hier beginnen','Start here')+'</text>';
-    g+='<text x="'+(L+8)+'" y="'+(T+16)+'" font-size="10.5" fill="#8A6A00" font-family="Instrument Sans">'+T('Eerst gegevens op orde','Fix the data first')+'</text>';
-    g+='<text x="'+(mx+8)+'" y="'+(B-8)+'" font-size="10.5" fill="#5C646E" font-family="Instrument Sans">'+T('Makkelijk, maar levert weinig','Easy, but little return')+'</text>';
-    g+='<text x="'+(L+8)+'" y="'+(B-8)+'" font-size="10.5" fill="#A33" font-family="Instrument Sans">'+T('Niet doen','Do not do this')+'</text>';
+    g+='<text x="'+(mx+8)+'" y="'+(T+16)+'" font-size="10.5" fill="#1F7A44" font-family="Instrument Sans" font-weight="700">'+tx('Hier beginnen','Start here')+'</text>';
+    g+='<text x="'+(L+8)+'" y="'+(T+16)+'" font-size="10.5" fill="#8A6A00" font-family="Instrument Sans">'+tx('Eerst gegevens op orde','Fix the data first')+'</text>';
+    g+='<text x="'+(mx+8)+'" y="'+(B-8)+'" font-size="10.5" fill="#5C646E" font-family="Instrument Sans">'+tx('Makkelijk, maar levert weinig','Easy, but little return')+'</text>';
+    g+='<text x="'+(L+8)+'" y="'+(B-8)+'" font-size="10.5" fill="#A33" font-family="Instrument Sans">'+tx('Niet doen','Do not do this')+'</text>';
     g+='<line x1="'+L+'" y1="'+my+'" x2="'+R+'" y2="'+my+'" stroke="#DCDFE6"/>';
     g+='<line x1="'+mx+'" y1="'+T+'" x2="'+mx+'" y2="'+B+'" stroke="#DCDFE6"/>';
     g+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="#14171A" stroke-width="1.5"/>';
     g+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="#14171A" stroke-width="1.5"/>';
-    g+='<text x="'+((L+R)/2)+'" y="'+(B+30)+'" text-anchor="middle" font-size="11.5" fill="#14171A" font-family="Instrument Sans" font-weight="600">'+T('Haalbaarheid','Feasibility')+' \u2192</text>';
-    g+='<text transform="translate(20,'+((T+B)/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="#14171A" font-family="Instrument Sans" font-weight="600">'+T('Wat het oplevert','What it returns')+' \u2192</text>';
+    g+='<text x="'+((L+R)/2)+'" y="'+(B+30)+'" text-anchor="middle" font-size="11.5" fill="#14171A" font-family="Instrument Sans" font-weight="600">'+tx('Haalbaarheid','Feasibility')+' \u2192</text>';
+    g+='<text transform="translate(20,'+((T+B)/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="#14171A" font-family="Instrument Sans" font-weight="600">'+tx('Wat het oplevert','What it returns')+' \u2192</text>';
     t.forEach(function(x,i){
       if(!x[0]) return;
       var r=reken(x);
@@ -495,20 +495,20 @@ table.tab tr:last-child td{border-bottom:0}
     var el=document.getElementById('asUitkomst'); if(!el) return;
     var rijen=t.filter(function(x){return x[0];}).map(function(x,i){ var r=reken(x); return {n:i+1,t:x,r:r}; })
                 .sort(function(a,b){ return b.r.opbrengst-a.r.opbrengst; });
-    if(!rijen.length){ el.innerHTML='<tbody><tr><td class="sub">'+T('Vul hierboven taken in, dan verschijnt hier wat elke taak oplevert.','Enter tasks above to see what each one returns.')+'</td></tr></tbody>'; return; }
-    var h='<thead><tr><th>#</th>'+T('<th>Taak</th><th>Uur per jaar terug</th><th>Waarde per jaar</th><th>Haalbaarheid</th><th>Advies</th>','<th>Task</th><th>Hours back per year</th><th>Value per year</th><th>Feasibility</th><th>Advice</th>')+'</tr></thead><tbody>';
+    if(!rijen.length){ el.innerHTML='<tbody><tr><td class="sub">'+tx('Vul hierboven taken in, dan verschijnt hier wat elke taak oplevert.','Enter tasks above to see what each one returns.')+'</td></tr></tbody>'; return; }
+    var h='<thead><tr><th>#</th>'+tx('<th>Taak</th><th>Uur per jaar terug</th><th>Waarde per jaar</th><th>Haalbaarheid</th><th>Advies</th>','<th>Task</th><th>Hours back per year</th><th>Value per year</th><th>Feasibility</th><th>Advice</th>')+'</tr></thead><tbody>';
     var totU=0, totE=0;
     rijen.forEach(function(o){
       totU+=o.r.uren; totE+=o.r.euro;
-      var adv = o.r.haalbaar>=65 && o.r.euro>=3000 ? '<b style="color:#1F7A44">'+T('Nu oppakken','Do this now')+'</b>'
-              : o.r.haalbaar>=65 ? T('Meenemen als je toch bezig bent','Include it while you are at it')
-              : o.r.euro>=3000 ? T('Eerst gegevens op orde brengen','Get the data in order first')
-              : T('Laten liggen','Leave it');
+      var adv = o.r.haalbaar>=65 && o.r.euro>=3000 ? '<b style="color:#1F7A44">'+tx('Nu oppakken','Do this now')+'</b>'
+              : o.r.haalbaar>=65 ? tx('Meenemen als je toch bezig bent','Include it while you are at it')
+              : o.r.euro>=3000 ? tx('Eerst gegevens op orde brengen','Get the data in order first')
+              : tx('Laten liggen','Leave it');
       h+='<tr><td>'+o.n+'</td><td>'+(o.t[0]||'')+'<span class="sub"> \u00b7 '+(o.t[1]||'')+'</span></td>'
         +'<td>'+Math.round(o.r.uren)+'</td><td><b>'+euro(o.r.euro)+'</b></td>'
         +'<td>'+Math.round(o.r.haalbaar)+'%</td><td>'+adv+'</td></tr>';
     });
-    h+='<tr data-totaal style="border-top:2px solid #14171A"><td></td><td><b>'+T('Samen','Total')+'</b></td><td><b>'+Math.round(totU)+'</b></td><td><b>'+euro(totE)+'</b></td><td></td><td></td></tr></tbody>';
+    h+='<tr data-totaal style="border-top:2px solid #14171A"><td></td><td><b>'+tx('Samen','Total')+'</b></td><td><b>'+Math.round(totU)+'</b></td><td><b>'+euro(totE)+'</b></td><td></td><td></td></tr></tbody>';
     el.innerHTML=h;
 
     var d=document.getElementById('asDuiding');
@@ -531,8 +531,8 @@ table.tab tr:last-child td{border-bottom:0}
       else {
         var s='<ol style="margin:0;padding-left:1.1rem;line-height:1.7">';
         top.forEach(function(o,i){
-          s+='<li><b>'+o.t[0]+'</b> \u2014 '+euro(o.r.euro)+T(' per jaar, haalbaarheid ',' per year, feasibility ')+Math.round(o.r.haalbaar)+'%.'
-            +(i===0?T(' Begin hier: kleinste stap met het grootste zichtbare resultaat.',' Start here: the smallest step with the biggest visible result.'):'')+'</li>';
+          s+='<li><b>'+o.t[0]+'</b> \u2014 '+euro(o.r.euro)+tx(' per jaar, haalbaarheid ',' per year, feasibility ')+Math.round(o.r.haalbaar)+'%.'
+            +(i===0?tx(' Begin hier: kleinste stap met het grootste zichtbare resultaat.',' Start here: the smallest step with the biggest visible result.'):'')+'</li>';
         });
         s+=EN?'</ol><p class="sub" style="margin-top:.7rem">Finish one task properly first, measured and embedded. Only then the next one. Three at once halves the chance that one of them lasts.</p>':'</ol><p class="sub" style="margin-top:.7rem">Eerst \u00e9\u00e9n taak echt af, gemeten en geborgd. Pas daarna de volgende. Drie tegelijk halveert de kans dat er \u00e9\u00e9n blijft staan.</p>';
         v.innerHTML=s;
@@ -545,7 +545,7 @@ table.tab tr:last-child td{border-bottom:0}
 
   function teken(){ var t=taken(); merkVoorbeeld(t);
     var b=document.getElementById('asRijen');
-    if(b) b.innerHTML=t.map(rijHtml).join('') || '<tr><td colspan="7" class="sub">'+T('Nog geen taken. Voeg er een toe of vul de voorbeelden in.','No tasks yet. Add one or load the examples.')+'</td></tr>';
+    if(b) b.innerHTML=t.map(rijHtml).join('') || '<tr><td colspan="7" class="sub">'+tx('Nog geen taken. Voeg er een toe of vul de voorbeelden in.','No tasks yet. Add one or load the examples.')+'</td></tr>';
     tekenKaart(t); tekenUitkomst(t);
   }
 
@@ -608,7 +608,7 @@ table.tab tr:last-child td{border-bottom:0}
    bedragen — die blijven op het apparaat van de bezoeker. */
 (function(){
   var EN=document.documentElement.lang==='en';
-  function T(nl,en){ return EN?en:nl; }
+  function tx(nl,en){ return EN?en:nl; }
   var HAAK='https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/bg-benchmark-intake';
   var bezig=false;
   function el(i){ return document.getElementById(i); }
@@ -620,7 +620,7 @@ table.tab tr:last-child td{border-bottom:0}
     var heeftScan=urenEl && !!urenEl.querySelector('tr[data-totaal]');
     var voorbeeld=document.documentElement.hasAttribute('data-as-voorbeeld');
     k.disabled = !(b.value && o.value && heeftScan) || voorbeeld;
-    k.textContent = voorbeeld ? T('Vul eerst je eigen taken in','Enter your own tasks first') : (heeftScan ? T('Anoniem meedoen','Take part anonymously') : T('Vul eerst de scan in','Complete the scan first'));
+    k.textContent = voorbeeld ? tx('Vul eerst je eigen taken in','Enter your own tasks first') : (heeftScan ? tx('Anoniem meedoen','Take part anonymously') : tx('Vul eerst de scan in','Complete the scan first'));
   }
   function urenUitScan(){
     var rij=document.querySelector('#asUitkomst tbody tr:last-child');
@@ -634,12 +634,12 @@ table.tab tr:last-child td{border-bottom:0}
       bron:'AI-scan', uren:urenUitScan(), compleet:'ja',
       knelpunt:'', gemiddelde:'', kennisborging:'', koppelingen:'',
       dataai:'', processen:'', mensen:'' };
-    bezig=true; k.disabled=true; k.textContent=T('Bezig','Sending')+'\u2026';
+    bezig=true; k.disabled=true; k.textContent=tx('Bezig','Sending')+'\u2026';
     fetch(HAAK,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(lading)})
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
       .then(function(){
-        k.textContent=T('Bedankt, je doet mee','Thank you, you are taking part');
+        k.textContent=tx('Bedankt, je doet mee','Thank you, you are taking part');
         try{ localStorage.setItem('bg_bm_gedaan','1'); }catch(e){}
         el('bmUitkomst').innerHTML=EN?'<p class="sub"><b>Your contribution has been saved.</b> Once there are enough scans, the benchmark report appears on <a href="/en/benchmark">the benchmark page</a>. You will not get an e-mail &mdash; we do not have your address.</p>':'<p class="sub"><b>Je bijdrage is opgeslagen.</b> '
           +'Zodra er genoeg scans zijn, verschijnt het benchmarkrapport op '
@@ -647,8 +647,8 @@ table.tab tr:last-child td{border-bottom:0}
           +'we hebben je adres niet.</p>';
       })
       .catch(function(){
-        bezig=false; k.disabled=false; k.textContent=T('Opnieuw proberen','Try again');
-        el('bmUitkomst').innerHTML=T('<p class="sub">Versturen lukte niet. Probeer het zo nog eens.</p>','<p class="sub">Sending failed. Please try again in a moment.</p>');
+        bezig=false; k.disabled=false; k.textContent=tx('Opnieuw proberen','Try again');
+        el('bmUitkomst').innerHTML=tx('<p class="sub">Versturen lukte niet. Probeer het zo nog eens.</p>','<p class="sub">Sending failed. Please try again in a moment.</p>');
       });
   }
   function start(){
@@ -659,7 +659,7 @@ table.tab tr:last-child td{border-bottom:0}
     document.addEventListener('click', function(){ setTimeout(klaar,200); });
     document.addEventListener('input', function(){ setTimeout(klaar,200); });
     try{ if(localStorage.getItem('bg_bm_gedaan')==='1'){
-      k.disabled=true; k.textContent=T('Je doet al mee','You are already taking part'); } }catch(e){}
+      k.disabled=true; k.textContent=tx('Je doet al mee','You are already taking part'); } }catch(e){}
     klaar();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
