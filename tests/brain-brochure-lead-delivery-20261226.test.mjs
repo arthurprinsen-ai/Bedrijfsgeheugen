@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const page=readFileSync('brochure.html','utf8');
 const at=page.indexOf("var knop=document.getElementById('brKnop')");
-const script=page.slice(page.lastIndexOf('<script',at)).replace(/^<script[^>]*>/,'').split('</script>')[0];
+const script=page.slice(page.lastIndexOf('(function(){',at),page.indexOf('})();',at)+5);
 async function submit(responses){
  const values={brNaam:'Test Persoon',brMail:'test@example.com',brBedrijf:'Voorbeeld BV'},els={},calls=[],events=[];
  let click;
@@ -33,4 +33,8 @@ test('one retry, no false lead, and the visitor always gets the pdf',async()=>{
  const recovered=await submit([null,{ok:true,body:{success:true}}]);
  assert.ok(recovered.events.includes('generate_lead'));
 });
-test('the public brochure page no longer depends on the retired provider',()=>assert.ok(!page.includes('hook.eu1.make.com')));
+test('the public brochure page no longer depends on the retired provider',()=>{
+ const hosts=[...page.matchAll(/fetch\('([^']+)'/g)].map(m=>new URL(m[1],'https://www.bedrijfsgeheugen.nl').hostname);
+ assert.deepEqual(hosts.filter(h=>h==='make.com'||h.endsWith('.make.com')),[]);
+ assert.ok(hosts.includes('api.web3forms.com'));
+});
