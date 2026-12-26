@@ -21,6 +21,8 @@ test('router: retry claim only for rejected first attempt within the cap; face g
   assert.match(router,/retryClaim=frozenLibraryRecovery&&Number\(job\?\.attempts\)===1/);
   assert.match(router,/quoted_credits\)\+quote<=500/);
   assert.match(router,/powerhouse_claim_instagram_media_job_retry_v1/);
+  // The obligation carries the rejection error after the first take, not MEDIA_ASSET_REQUIRED.
+  assert.match(router,/retryClaim&&\/\^\(\?:VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH/);
   assert.match(router,/eq\('attempts',Number\(job\.attempts\)\)/);
   const face=readFileSync('supabase/functions/_shared/mira-canonical-face.mjs','utf8');
   assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE\s*=\s*0\.9\d*\b/);
