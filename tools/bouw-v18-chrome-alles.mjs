@@ -100,6 +100,13 @@ for (const bestand of bestanden) {
       zoekwoord: tussen(oud, /<meta name="bg-zoekwoord" content="([^"]*)"/i),
       kruimels: kruimelsVan(oud, bestand)
     });
+    // De schil neemt de robots-tag van de homepage mee. Een pagina die bewust
+    // niet in zoekmachines hoort, houdt haar eigen keuze.
+    const robots = tussen(oud, /<meta name="robots" content="([^"]*)"/i);
+    if (/noindex/i.test(robots)) {
+      const nieuw = await readFile(bestand, 'utf8');
+      await writeFile(bestand, nieuw.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robots}">`), 'utf8');
+    }
     goed++;
   } catch (e) {
     fouten.push(`${bestand}: ${e.message}`);

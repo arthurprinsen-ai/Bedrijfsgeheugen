@@ -8,8 +8,8 @@
     "repeat_count": 1,
     "security_sensitive": false
   },
-  "root_cause": "A proposal valid until 17 September 2026 stayed public, was linked from three pages and was listed in the sitemap although it was noindex.",
-  "prevention_rule": "Remove an expired proposal together with its links, build lists and sitemap entry, and send old links to contact.",
+  "root_cause": "A proposal valid until 17 September 2026 stayed public, was linked from three pages and was listed in the sitemap although its source said noindex. The site shell copied the robots tag of the homepage over every page it wrapped, also over /cms and the 404 page.",
+  "prevention_rule": "Replace an expired proposal with a noindex notice, remove its links and redirect the address. The site shell must keep a deliberate noindex.",
   "skill_targets": [
     "powerhouse-ai-model-intelligence"
   ],
