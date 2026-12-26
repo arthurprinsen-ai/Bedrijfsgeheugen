@@ -3620,6 +3620,7 @@
     {
       "id": "mistral-small-4",
       "orientation_note_nl": "Verwerking in de EU hangt af van de regio en route die je kiest; de algemene API garandeert dit niet.",
+      "orientation_note_en": "Processing in the EU depends on the region and route you choose; the general API does not guarantee it.",
       "provider": "Mistral AI",
       "tier": "economy",
       "status": "active",
@@ -5415,7 +5416,8 @@
       "replaces": [
         "grok-4.6"
       ],
-      "orientation_note_nl": "Boven 200.000 tokens verdubbelt de prijs. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Boven 200.000 tokens verdubbelt de prijs. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Above 200,000 tokens the price doubles. Processing in the EU has not been demonstrated."
     },
     {
       "id": "grok-4.6",
@@ -6073,7 +6075,8 @@
         "tenant_entitlement_verified": false,
         "automatic_recommendation_eligible": false
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "id": "deepseek-v4-pro",
@@ -6465,7 +6468,8 @@
         "tenant_entitlement_verified": false,
         "automatic_recommendation_eligible": false
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "id": "command-a-plus",
@@ -8919,7 +8923,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "id": "qwen3.8-flash",
@@ -9068,7 +9073,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "tier": "balanced",
@@ -13104,6 +13110,7 @@
     {
       "id": "gpt-6.3-astra",
       "orientation_note_nl": "Boven 272.000 invoertokens per verzoek wordt dit model duurder. Verwerking in de EU moet je bij OpenAI aanvragen en kost 10% extra.",
+      "orientation_note_en": "Above 272,000 input tokens per request this model becomes more expensive. You have to request processing in the EU from OpenAI, and it costs 10% extra.",
       "replaces": [
         "gpt-6-astra"
       ],
@@ -13265,6 +13272,7 @@
     {
       "id": "gpt-6.2-sol",
       "orientation_note_nl": "Boven 272.000 invoertokens per verzoek wordt dit model duurder. Verwerking in de EU moet je bij OpenAI aanvragen en kost 10% extra.",
+      "orientation_note_en": "Above 272,000 input tokens per request this model becomes more expensive. You have to request processing in the EU from OpenAI, and it costs 10% extra.",
       "replaces": [
         "gpt-6-sol",
         "gpt-6.1-sol",
@@ -13567,7 +13575,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Verzoeken met zeer lange invoer kosten meer. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Verzoeken met zeer lange invoer kosten meer. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Requests with very long input cost more. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gpt-image-2.6-sunburst",
@@ -13711,7 +13720,8 @@
         "gpt-image-2.5-sunburst"
       ],
       "pricing_basis": "Image input $8, output $30; text input $5 per 1M tokens",
-      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "You pay per image or video; the cost depends on size and quality. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gpt-image-2.6-flare",
@@ -13856,7 +13866,8 @@
         "gpt-image-2.5-flare"
       ],
       "pricing_basis": "Image input $8, output $30; text input $5 per 1M tokens",
-      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "You pay per image or video; the cost depends on size and quality. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gpt-live-1.2",
@@ -15595,6 +15606,7 @@
     {
       "id": "claude-fable-5-2",
       "orientation_note_nl": "Bewaart gegevens standaard 30 dagen. Zonder opslag kan alleen als Anthropic je organisatie daarvoor heeft goedgekeurd.",
+      "orientation_note_en": "Keeps data for 30 days by default. Use without storage is only possible if Anthropic has approved your organisation for it.",
       "replaces": [
         "claude-fable-5"
       ],
@@ -15759,6 +15771,7 @@
     {
       "id": "claude-opus-5-6",
       "orientation_note_nl": "Bewaart gegevens standaard 30 dagen. Zonder opslag kan alleen als Anthropic je organisatie daarvoor heeft goedgekeurd.",
+      "orientation_note_en": "Keeps data for 30 days by default. Use without storage is only possible if Anthropic has approved your organisation for it.",
       "replaces": [
         "claude-opus-5-5"
       ],
@@ -15917,6 +15930,7 @@
     {
       "id": "claude-sonnet-5-6",
       "orientation_note_nl": "Spreek bewaartermijn en verwerkingsregio af voor jouw account; verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Agree the retention period and processing region for your account; processing in the EU has not been demonstrated.",
       "replaces": [
         "claude-sonnet-5-5"
       ],
@@ -16083,6 +16097,7 @@
     {
       "id": "claude-haiku-5-5",
       "orientation_note_nl": "Verzoeken boven 100.000 tokens kosten vijf keer zoveel. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Requests above 100,000 tokens cost five times as much. Processing in the EU has not been demonstrated.",
       "replaces": [
         "claude-haiku-4-5"
       ],
@@ -21580,7 +21595,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Input and output share one limit of 1 million tokens. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gemini-4-neon",
@@ -21748,11 +21764,13 @@
       "replaces": [
         "gemini-3.1-pro-preview"
       ],
-      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Input and output share one limit of 1 million tokens. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gemini-4-hydrogen",
       "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Input and output share one limit of 1 million tokens. Processing in the EU has not been demonstrated.",
       "provider": "Google",
       "tier": "balanced",
       "status": "legacy",
@@ -22077,7 +22095,8 @@
         "gemini-3.6-flash",
         "gemini-3-flash-preview"
       ],
-      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Invoer en uitvoer delen samen één limiet van 1 miljoen tokens. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Input and output share one limit of 1 million tokens. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gemini-live-1",
@@ -22788,7 +22807,8 @@
         "gemini-3.1-flash-image"
       ],
       "pricing_basis": "Input $1.50; output $7.50 text, $30 images per 1M tokens",
-      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "You pay per image or video; the cost depends on size and quality. Processing in the EU has not been demonstrated."
     },
     {
       "id": "gemini-omni-1.2-flash",
@@ -22933,7 +22953,8 @@
         "gemini-omni-1.1-flash"
       ],
       "pricing_basis": "Input $1.50; output $9 text, $12 video per 1M tokens",
-      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Je betaalt per beeld of video; de kosten hangen af van formaat en kwaliteit. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "You pay per image or video; the cost depends on size and quality. Processing in the EU has not been demonstrated."
     },
     {
       "id": "genie-4",
@@ -26871,7 +26892,8 @@
       "provider_api_id": "zai-glm-5-3",
       "provider_api_id_source": "https://docs.mistral.ai/models/zai-glm-5-3",
       "provider_api_id_scope": "Official Mistral-hosted API ID, no customer account entitlement attested",
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "tier": "open-weight",
@@ -27210,6 +27232,7 @@
     {
       "id": "mistral-large-4",
       "orientation_note_nl": "De gewichten zijn open, maar de commerciële grenzen van de licentie zijn niet gecontroleerd. Zelf draaien vraagt zeer zware hardware.",
+      "orientation_note_en": "The weights are open, but the commercial limits of the licence have not been checked. Running it yourself requires very heavy hardware.",
       "replaces": [
         "mistral-large-3"
       ],
@@ -28229,7 +28252,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Boven 200.000 tokens verdubbelt de prijs. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Boven 200.000 tokens verdubbelt de prijs. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Above 200,000 tokens the price doubles. Processing in the EU has not been demonstrated."
     },
     {
       "id": "grok-voice-3.0",
@@ -37468,7 +37492,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "id": "glm-5.4",
@@ -37616,7 +37641,8 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond."
+      "orientation_note_nl": "Leverancier uit China: gebruik geen persoonsgegevens of bedrijfsgeheimen zonder eigen juridische toets. Verwerking in de EU is niet aangetoond.",
+      "orientation_note_en": "Supplier from China: do not use personal data or trade secrets without your own legal review. Processing in the EU has not been demonstrated."
     },
     {
       "id": "nemotron-3-ultra-550b-a55b",
