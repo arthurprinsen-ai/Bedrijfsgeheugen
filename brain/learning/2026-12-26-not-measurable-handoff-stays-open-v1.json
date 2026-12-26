@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|runtime-health|not-measurable-handoff-violated-terminal-guard|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "NEW_TERMINAL_STATE_VIOLATES_EXISTING_GUARD_AND_FAILURE_IS_SILENT"
+  },
+  "root_cause": "Migration 20261226190000 wrote a published post without a measurable window as CANCELLED. The trigger brain_guard_content_terminal_proof_v1 only accepts a proven no-publish veto there, so every reconciliation after 15:44 UTC rolled back. The caller caught the error without an event, so the old error aged out and the counter fell without a repair.",
+  "prevention_rule": "Replay a new state against the live triggers of the target table, not only its columns. A caught failure of an assurance step writes an error event, and a falling counter is only proof when the step itself ran after the change.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-not-measurable-handoff-stays-open-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-not-measurable-handoff-stays-open-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 with the real guard: old version fails with 23514, repaired version runs twice, a forced failure writes an error event",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
