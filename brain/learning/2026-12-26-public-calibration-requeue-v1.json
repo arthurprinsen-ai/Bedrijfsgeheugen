@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|learning|public-calibration-parked-by-old-evidence|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "REPAIRED_SELECTION_NOT_APPLIED_TO_PARKED_ATTEMPTS"
+  },
+  "root_cause": "The calibrator parks an uncertain forecast for seven days. The 604 overdue public forecasts were judged on 22-25 December with evidence outside their topic and horizon, so the selection repaired on 26 December had nothing due and reported an idle public scope.",
+  "prevention_rule": "When the evidence or decision logic of a worker with backoff is repaired, requeue the attempts made by the old logic in the same change and prove a run with due above 0.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-public-calibration-requeue-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Forecasts with real evidence get calibrated and unprovable ones stop hiding them.",
+    "metric": "Uncalibrated overdue public forecasts, baseline 604; new rows in powerhouse_forecast_calibration, baseline 0 since 3 December, target above 0.",
+    "review_date": "2027-01-05"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-public-calibration-requeue-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay with six cases: only the old public attempt is requeued and only the old, re-judged public forecast closes; no calibration row is added",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
