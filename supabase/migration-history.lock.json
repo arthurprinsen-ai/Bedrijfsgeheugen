@@ -3796,8 +3796,12 @@
     {
       "version": "20261226190000",
       "name": "not_measurable_end_state_v1"
+    },
+    {
+      "version": "20261226200000",
+      "name": "security_sweep_repair_loop_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T15:35:27.000000Z"
+  "captured_at": "2026-12-26T18:02:43.000000Z"
 }
