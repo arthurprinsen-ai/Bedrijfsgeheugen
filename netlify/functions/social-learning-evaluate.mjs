@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {isSourceQualifiedSocialSnapshot} from '../../supabase/functions/_shared/social-learning-window-ack.mjs';
+import {isSourceQualifiedSocialSnapshot,isReactionsOnlyPersonalSnapshot,REACTIONS_ONLY_SCOPE} from '../../supabase/functions/_shared/social-learning-window-ack.mjs';
 import { createSocialLearningStore } from './_social-learning-store.mjs';
 import { metricVector, buildCohort, selectSnapshotForWindow, selectOptimizationMetric, transitionLearningState } from './_social-learning-model.mjs';
 
@@ -114,8 +114,12 @@ export async function runEvaluation({store,now=new Date(),config=defaultConfig()
     const evaluationId=`evaluation:${post.postId}:${windowHours}`;
     const cohortRaw=store.getCohort?await store.getCohort({post,windowHours,toleranceHours:Number(config.windowToleranceHours??6)}):[];
     const cohort=buildCohort(cohortRaw,post);
-    const evidence=deriveEvidence(snapshot,cohort,config);
-    const evaluation={evaluationId,postId:post.postId,tenantId,windowHours,observedAt:snapshot.observedAt,metricVector:observedVector,cohortSize:cohort.length,evidence};
+    // Reactions without reach say nothing about performance: record the window
+    // with its scope, but never derive an effect or a learning from it.
+    const reactionsOnly=isReactionsOnlyPersonalSnapshot(snapshot,post.externalPostId);
+    const evidence=reactionsOnly?null:deriveEvidence(snapshot,cohort,config);
+    const evaluation={evaluationId,postId:post.postId,tenantId,windowHours,observedAt:snapshot.observedAt,metricVector:observedVector,cohortSize:cohort.length,
+      evidence:reactionsOnly?{measurement_scope:REACTIONS_ONLY_SCOPE,source_event_id:snapshot.sourceEventId,reach_available:false,effect_claimed:false}:evidence};
     await store.putEvaluation(evaluation);
     evaluated++;
     const currentLearningState=initialLearningState(post.learningStatus);

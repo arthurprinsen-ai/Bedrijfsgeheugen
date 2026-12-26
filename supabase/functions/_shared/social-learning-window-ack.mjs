@@ -11,11 +11,26 @@ const legacy={impressions:'Impressions',reach:'Reach',reactions:'Reactions',
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const millis=v=>{const n=Date.parse(String(v||''));return Number.isFinite(n)?n:null;};
 const read=(metrics,key)=>metrics?.[key]??metrics?.[legacy[key]];
+/** LinkedIn returns only the reaction total for a personal profile. Owner decision
+ * 26 Dec 2026: that exact, scope-labelled count may be evaluated as reactions only.
+ * Any other field, source or partial scope stays unqualified. */
+export const REACTIONS_ONLY_SCOPE='reactions_only';
+export function isReactionsOnlyPersonalSnapshot(s,externalPostId){
+  const m=s?.metrics||{};
+  const id=String(s?.source_event_id??s?.sourceEventId??'');
+  return String(s?.data_quality??s?.dataQuality??'')==='OBSERVED_PARTIAL_SCOPE'&&
+    s?.source==='composio-linkedin'&&
+    /^urn:li:(share|ugcPost):[0-9]+$/.test(String(externalPostId||''))&&
+    id.startsWith('composio:linkedin:'+externalPostId+':')&&
+    m.metric_scope===REACTIONS_ONLY_SCOPE&&valid(m.reactions)&&
+    fields.every(key=>key==='reactions'||read(m,key)===undefined||read(m,key)===null);
+}
 /** Linked Windsor company analytics can be used as ORIGINAL observed-window evidence
  * only when the source, exact live provider URN, organization and independent
  * provider-author proof all agree. A provider-date rollup or partial-scope
  * observation is never promoted to an exact post window. */
 export function isSourceQualifiedSocialSnapshot(s,externalPostId){
+  if(isReactionsOnlyPersonalSnapshot(s,externalPostId))return true;
   const quality=String(s?.data_quality??s?.dataQuality??'');
   // A provider label alone is not a metric. Historical snapshots may carry
   // data_quality=OBSERVED with metrics={}; those must not monopolize the hourly
@@ -75,6 +90,7 @@ export function verifiedSocialWindowAck({obligation,post,evaluation,snapshots=[]
     evaluation_id:evaluation.evaluation_id,
     source_event_id:s.source_event_id,
     source:s.source,data_quality:s.data_quality,observed_at:s.observed_at,
+    measurement_scope:isReactionsOnlyPersonalSnapshot(s,post.external_post_id)?REACTIONS_ONLY_SCOPE:null,
     no_causal_uplift_claim:true,no_social_republish:true,no_unverified_metrics:true
   });
 }
