@@ -293,6 +293,8 @@ begin
   if length(v_def)-length(replace(v_def,v_old,''))<>length(v_old) then
     raise exception 'RUNTIME_PATCH_ANCHOR_DRIFT: powerhouse_revenue_flywheel_v1';
   end if;
-  execute 'create or replace view public.powerhouse_revenue_flywheel_v1 as '||replace(v_def,v_old,v_new);
+  execute 'create or replace view public.powerhouse_revenue_flywheel_v1 with (security_invoker=true) as '||replace(v_def,v_old,v_new);
 end
 $patch$;
+revoke all on public.powerhouse_revenue_flywheel_v1 from public, anon, authenticated;
+grant select on public.powerhouse_revenue_flywheel_v1 to service_role;
