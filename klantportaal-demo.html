@@ -364,7 +364,7 @@ function tekenWie(){var s=document.getElementById('kiesWie');
  if(s.options.length!==Object.keys(MENSEN).length)
   s.innerHTML=Object.keys(MENSEN).map(function(w){return '<option value="'+w+'">'+MENSEN[w].naam+' — '+MENSEN[w].rol+'</option>';}).join('');
  s.value=IK;document.getElementById('fotoWie').src=MENSEN[IK].foto;}
-document.getElementById('kiesWie').addEventListener('change',function(){IK=this.value;gekozen=null;alles();});
+document.getElementById('kiesWie').addEventListener('change',function(){var keuze=this.value;IK=Object.keys(MENSEN).filter(function(w){return w===keuze;})[0]||IK;gekozen=null;alles();});
 
 /* ---------- dashboard: wat ligt er voor JOU klaar ---------- */
 function tekenDashboard(){

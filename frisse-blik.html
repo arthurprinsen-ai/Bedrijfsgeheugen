@@ -1895,7 +1895,7 @@ async function onBooked(via,providerSignal=null){
   $('leadCal').hidden=true; $('leadForm').hidden=true; $('leadDone').hidden=false;
   const L=LEVELS[userLevel-1];
   setHTML('doneMsg','Bedankt, '+esc(p.lead.naam.split(' ')[0])+'! '+(via==='calendly-ui-pending'?'Controleer de bevestigingsmail van Calendly. Een afspraak telt pas mee na onafhankelijke providercontrole. ':'')
-    +'<b>Je samenvatting:</b> '+esc(p.lead.bedrijf)+' staat op <b>niveau '+userLevel+' — '+esc(L.name)+'</b> met score <b>'+$('donutTxt').textContent+'/100</b>. Je samenvatting staat bovenin de cockpit.');
+    +'<b>Je samenvatting:</b> '+esc(p.lead.bedrijf)+' staat op <b>niveau '+userLevel+' — '+esc(L.name)+'</b> met score <b>'+esc($('donutTxt').textContent)+'/100</b>. Je samenvatting staat bovenin de cockpit.');
   setHTML('doneDevops','Het <b>volledige adviesrapport</b> — met businesscase, stappenplan en use-cases — bespreken we bij een bevestigde afspraak. Je ontvangt dan verdere informatie per e-mail.'
     +(p.devopsOk?' De aanvraag is door het registratiesysteem bevestigd.':' De registratie van je aanvraag is nog niet bevestigd.')
     +(deliveryAccepted?'':' Ook de aanvullende e-mailmelding is nog niet bevestigd. Controleer de afspraakbevestiging van Calendly.'));
@@ -1987,7 +1987,7 @@ function downloadRapport(lead){
   const dimsHtml=[...document.querySelectorAll('.dimrow')].map(r=>{
     const n=r.querySelector('.n').textContent, p=r.querySelector('.s').textContent,
           c=r.querySelector('.fl').style.background||'#F59E0B';
-    return '<div class="dr"><span>'+esc(n)+'</span><div class="tr"><div style="width:'+p+';background:'+c+'"></div></div><b>'+p+'</b></div>';
+    return '<div class="dr"><span>'+esc(n)+'</span><div class="tr"><div style="width:'+esc(p)+';background:'+esc(c)+'"></div></div><b>'+esc(p)+'</b></div>';
   }).join('');
   const road=ROADMAPS[userLevel].map((ph,i)=>{
     let items=ph.items.slice();
@@ -2026,17 +2026,17 @@ function downloadRapport(lead){
    +'<p class="mut">Opgesteld voor '+esc(lead.naam)+' · '+datum+' · scan v'+APP_VERSION+(lead.relatieId?' · relatie '+esc(lead.relatieId):'')+'</p>'
    +'<div class="card"><span class="eb">Uitkomst</span>'
    +'<h2 style="margin:.3rem 0">Niveau '+userLevel+' — '+L.name+' <span class="mut">('+L.seg+')</span></h2>'
-   +'<p class="mut">'+L.d+' Score: <b>'+$('donutTxt').textContent+'/100</b>. '
+   +'<p class="mut">'+L.d+' Score: <b>'+esc($('donutTxt').textContent)+'/100</b>. '
    +aheadPct(userLevel)+'% van de markt staat vóór jullie; branchegemiddelde ('+esc(S.name)+'): niveau ~'+String(S.lvl).replace('.',',')+'.</p>'
    +'<h3 style="margin-top:14px">Score per onderdeel</h3>'+dimsHtml+'</div>'
-   +'<div class="card"><span class="eb">Positie op de adoptiecurve</span>'+mini+'<p class="mut" style="margin-top:8px">'+$('brVerdict').textContent+'</p></div>'
-   +'<div class="card"><span class="eb">Businesscase — doelniveau N'+$('slLvl').value+'</span>'
-   +'<div class="kpis"><div class="kpi"><i>Netto na 3 jaar</i><b>'+$('kNet').textContent+'</b></div>'
-   +'<div class="kpi amb"><i>Terugverdiend in</i><b>'+$('kBreak').textContent+'</b></div>'
-   +'<div class="kpi amb"><i>Investering</i><b>'+$('kInv').textContent+'</b></div>'
-   +'<div class="kpi hot"><i>Prijs van '+$('slDel').value+' mnd wachten</i><b>'+$('kWait').textContent+'</b></div></div>'
+   +'<div class="card"><span class="eb">Positie op de adoptiecurve</span>'+mini+'<p class="mut" style="margin-top:8px">'+esc($('brVerdict').textContent)+'</p></div>'
+   +'<div class="card"><span class="eb">Businesscase — doelniveau N'+esc($('slLvl').value)+'</span>'
+   +'<div class="kpis"><div class="kpi"><i>Netto na 3 jaar</i><b>'+esc($('kNet').textContent)+'</b></div>'
+   +'<div class="kpi amb"><i>Terugverdiend in</i><b>'+esc($('kBreak').textContent)+'</b></div>'
+   +'<div class="kpi amb"><i>Investering</i><b>'+esc($('kInv').textContent)+'</b></div>'
+   +'<div class="kpi hot"><i>Prijs van '+esc($('slDel').value)+' mnd wachten</i><b>'+esc($('kWait').textContent)+'</b></div></div>'
    +chart
-   +'<p class="mut" style="margin-top:8px">Kengetallen: '+$('iFte').value+' medewerkers · € '+Number($('iOmz').value).toLocaleString('nl-NL')+' jaaromzet · € '+$('iUur').value+'/uur. Compliance (per '+esc(CONTENT.peildatum)+'): hoog-risico AI definitief uitgesteld naar 2 dec 2027; transparantie, AI-geletterdheid & GPAI-handhaving per 2 aug 2026; bestaande GPAI-modellen + sandboxes per 2 aug 2027; NIS2/Cbw verwacht aug 2026. AI Act boete-exposure: '+$('fine3').textContent+' (3%) tot '+$('fine7').textContent+' (7%); NIS2 tot 2% van de omzet.</p></div>'
+   +'<p class="mut" style="margin-top:8px">Kengetallen: '+esc($('iFte').value)+' medewerkers · € '+Number($('iOmz').value).toLocaleString('nl-NL')+' jaaromzet · € '+esc($('iUur').value)+'/uur. Compliance (per '+esc(CONTENT.peildatum)+'): hoog-risico AI definitief uitgesteld naar 2 dec 2027; transparantie, AI-geletterdheid & GPAI-handhaving per 2 aug 2026; bestaande GPAI-modellen + sandboxes per 2 aug 2027; NIS2/Cbw verwacht aug 2026. AI Act boete-exposure: '+esc($('fine3').textContent)+' (3%) tot '+esc($('fine7').textContent)+' (7%); NIS2 tot 2% van de omzet.</p></div>'
    +'<div class="card"><span class="eb">Stappenplan vanaf niveau '+userLevel+'</span>'+road+'</div>'
    +'<div class="card"><span class="eb">Concrete use-cases</span>'+ucs+'</div>'
    +'<div class="ft">Indicatieve bandbreedtes o.b.v. publieke benchmarks (CBS, Gartner, Microsoft-documentatie, EU AI Act). Geen juridisch of financieel advies.<br><b>Vragen over dit rapport?</b> '+esc(CONTACT.naam)+' · '+esc(CONTACT.email)+' · '+esc(CONTACT.tel)+' — je adviesgesprek is ingepland; tot dan is dit rapport je leidraad. Bewaar als PDF via afdrukken.</div>'
