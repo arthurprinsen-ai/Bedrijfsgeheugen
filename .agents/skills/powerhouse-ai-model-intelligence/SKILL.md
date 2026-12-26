@@ -173,4 +173,4 @@ Required:
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
 - Page scripts are not translated by the build: write each text as a Dutch and English pair, and keep stored and submitted values Dutch. A new `orientation_note_nl` needs an `orientation_note_en`.
-- Retiring a page: remove its links, build lists and test entries in the same change, and redirect the old address in both languages.
+- Retiring a page: remove its links, build lists and test entries in the same change, and redirect the old address in both languages. Keep its path in `config/brain-delivery-system.json`, or delivery admission refuses the deletion.
