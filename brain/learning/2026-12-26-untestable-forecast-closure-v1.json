@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|forecast|untestable-private-forecast-closure|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "FORECASTS_WITHOUT_CLOSING_ROUTE_AND_DAILY_DUPLICATES"
+  },
+  "root_cause": "Person and company forecasts were created but only a positive outcome could close them, and the MKB trigger job keyed its 30-day forecast on the run date, so the same company and trigger got a new forecast every day.",
+  "prevention_rule": "Every forecast type needs a closing route when it is created, and one open forecast per subject and event. Without contact a private forecast is not testable: close it as invalidated, never as missed, and write no calibration row.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-untestable-forecast-closure-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "The overdue backlog only holds forecasts that can still be judged.",
+    "metric": "open overdue person and company forecasts; baseline 13952, target below 4000 on 2 January 2027 and falling; new buying-window forecasts per company and trigger per 30 days at most 1.",
+    "review_date": "2027-01-05"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-untestable-forecast-closure-20261226.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay of closure, contact exclusion, grace period and duplicate prevention",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

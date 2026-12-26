@@ -631,3 +631,7 @@ Regressie: `tests/brain-daily-learning-run-admission-v1.test.mjs` met exact de p
 ## Bronrevisie is nooit identiteit (26 december 2026)
 
 `brain_obligations.payload_sha256` en `change_id` zijn onveranderlijk (`brain_guard_obligation_identity`). Een kandidaat die na aanmaak wordt bijgewerkt, krijgt een nieuwe `evidence.source_revision`; schrijf in een upsert nooit de aanmaak-hash opnieuw. Een eerdere consumer-ACK op de oude revisie telt dan niet meer. Test elke upsert op deze tabel ook met een gewijzigde bron, niet alleen met een herhaling van dezelfde.
+
+## Elke voorspelling heeft een sluitroute (26 december 2026)
+
+Maak geen nieuw soort voorspelling zonder vooraf vast te leggen hoe die sluit, en houd per onderwerp en gebeurtenis één voorspelling open. Een voorspelling over een persoon of bedrijf zonder enig contact is niet toetsbaar: status `invalidated`, uitkomst `not_testable`, geen kalibratieregel. Tel dit nooit als gemist.
