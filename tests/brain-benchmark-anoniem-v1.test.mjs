@@ -41,8 +41,8 @@ test('benchmark toont een groep pas vanaf vijf deelnemers', () => {
 
 test('de keuzelijsten op de pagina komen overeen met de validatie', () => {
   const html = readFileSync(new URL('../ai-scan.html', import.meta.url), 'utf8');
-  for (const b of BRANCHES) assert.ok(html.includes('<option>' + b + '</option>'), 'branche ontbreekt op pagina: ' + b);
-  for (const o of OMVANGEN) assert.ok(html.includes('<option>' + o + '</option>'), 'omvang ontbreekt op pagina: ' + o);
+  for (const b of BRANCHES) assert.ok(html.includes('<option value="' + b + '">' + b + '</option>'), 'branche ontbreekt op pagina: ' + b);
+  for (const o of OMVANGEN) assert.ok(html.includes('<option value="' + o + '">' + o + '</option>'), 'omvang ontbreekt op pagina: ' + o);
 });
 
 test("de pagina stuurt naar de edge function op het eigen Supabase-project", () => {
