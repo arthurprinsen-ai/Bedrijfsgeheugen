@@ -435,6 +435,11 @@ jobs:
         run: |
           node --test tests/brain-daily-blog-production-closure-v1.test.mjs
           node tools/content-growth/reconcile-merged-blog-live.mjs "$BUSINESS_DATE"
+          # A candidate often merges the next morning. Without this lookback its live proof is never recorded.
+          for offset in 1 2 3 4 5 6 7; do
+            RECENT_DATE="$(date -u -d "$BUSINESS_DATE - $offset days" +%F)"
+            node tools/content-growth/reconcile-merged-blog-live.mjs "$RECENT_DATE" || echo "::warning::BLOG_LIVE_LOOKBACK_NOT_PROVEN:$RECENT_DATE"
+          done
 
   security_export_probe:
     # Reuse this canonical workflow: no additional scheduler, public PR or publisher.

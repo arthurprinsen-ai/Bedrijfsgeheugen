@@ -1,0 +1,20 @@
+{
+  "fingerprint": "powerhouse|runtime|contact-scan-per-opportunity-and-missing-live-lookback|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "PER_ROW_SCAN_AND_SAME_DAY_ONLY_PROOF"},
+  "root_cause": "1) powerhouse_buying_window_v2 looked up a person with an OR on two columns and read 23,295 contacts for each of 1,568 opportunities, about 26 seconds and four times per hourly snapshot; the run reached the 120 second limit 12 times in 7 days. 2) The daily blog run proved only today's date, so the blogs of 23 and 24 December, merged the next morning, stayed unproven while live. 3) Two health readers reported a verified GA4 consent boundary as a failed source. 4) A dated owner decision not to publish, and forecasts closed as not testable, were still counted as overdue work.",
+  "prevention_rule": "Split an OR lookup over two keys into two keyed joins before it sits in a view that other views reuse. Reconcile live proof over the last seven dates, not only today. A health reader uses the classification of the canonical source view. A missing proof, an unexplained skip and a provider failure stay errors.",
+  "skill_targets": ["powerhouse-self-improvement-layer"],
+  "evaluation": {"historical_replay": ["tests/brain-runtime-error-real-causes-20261226.test.mjs"]},
+  "experiment": {
+    "hypothesis": "The hourly snapshot stays far below its limit and live blogs are proven without manual work.",
+    "metric": "powerhouse-revenue-intelligence-snapshot-15m: average seconds, baseline 89.5, target below 30; failures per 7 days, baseline 12, target 0. current_runtime_errors, baseline 32.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": ["tests/brain-runtime-error-real-causes-20261226.test.mjs"],
+    "production_read_only": "New lookup against old lookup on 1,754 opportunities: 0 different. Person, company and forecast joins with the new lookup: 2.7 seconds against 28.9 for the old view.",
+    "local_proof": "PostgreSQL 16 replay with the live function definitions: identical view rows, unproven publications stay error.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
