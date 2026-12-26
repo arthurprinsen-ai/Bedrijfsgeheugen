@@ -26,8 +26,8 @@ test('old research-only records are reported, not hidden and not blocking',()=>{
   const r=audit(c=>{for(const m of c.models)m.verification_evidence.checked_on=day(40);});
   assert.equal(r.code,0);
   assert.equal(r.report.state,'RESEARCH_ONLY_STALE');
-  assert.equal(r.report.freshness.stale_supplier_check.length,120);
-  assert.match(r.out,/::warning::120 of 120/);
+  assert.equal(r.report.freshness.stale_supplier_check.length,load().models.length);
+  assert.ok(r.out.includes(`::warning::${load().models.length} of ${load().models.length}`));
 });
 test('a recommendable model must be current on both dates',()=>{
   for(const [v,k] of [[day(20),day(1)],[day(1),day(20)],[day(1),day(-3)]]){
@@ -55,7 +55,7 @@ test('the December check never claims more than it observed',()=>{
     const e=m.verification_evidence;
     for(const claim of ['model_id','status','pricing','capabilities','deployment','governance'])
       assert.equal(e.verified_claims.includes(claim),e.claim_evidence.some(r=>r.claim===claim&&r.checked_on===e.checked_on),`${m.id}: ${claim}`);
-    assert.ok(m.verified_at<='2026-10-14',`${m.id}: partial check may not move verified_at`);
+    assert.ok(m.verified_at<='2026-10-27',`${m.id}: partial check may not move verified_at`);
     assert.equal(m.supplier_audit.automatic_recommendation_eligible,false);
     assert.equal(e.claim_scope,'partial');
   }

@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|ai-model-intelligence|catalog-stale-and-suppliers-missing|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "35 records had no supplier check within 14 days, replaced models were still active, five suppliers were missing, and the orientation list offered text models for image questions.",
+  "prevention_rule": "Read lifecycle tables at the supplier, mark replaced models, pin the model count once, and only list models that can perform an image or video request.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-ai-model-catalog-additions-20261226.test.mjs",
+      "tests/brain-ai-modelwijzer-orientation-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-ai-modelwijzer-orientation-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-ai-model-catalog-additions-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "supplier_check": "155 records, all with a supplier check on or after 2026-12-20; 35 models added; 13 records changed status.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

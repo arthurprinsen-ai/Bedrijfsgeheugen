@@ -25,11 +25,11 @@ test('generic supplier policy never counts as model-specific evidence',()=>{
   'MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED');
 });
 
-test('120-model worklist categories exactly partition six claims per model',()=>{
+test('worklist categories exactly partition six claims per model',()=>{
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
  const r=supplierEvidenceWorklist(c);
- assert.equal(r.models,120);
- assert.equal(r.total_claims,720);
+ assert.equal(r.models,c.coverage.model_count);
+ assert.equal(r.total_claims,6*c.coverage.model_count);
  const classified=Object.values(r.evidence_classification).reduce((a,b)=>a+b,0);
  assert.equal(classified,r.total_claims);
  assert.equal(r.missing_claim_specific_receipts,
@@ -243,7 +243,8 @@ test('Google legacy preview Standard Paid prices are modality-scoped not blanket
   assert.ok(evidence.verified_claims.includes('pricing'));
   assert.ok(!evidence.not_verified.includes('pricing'));
   const receipt=evidence.claim_evidence.find(r=>r.claim==='pricing' &&
-   r.url==='https://ai.google.dev/gemini-api/docs/pricing' &&
+   // Google moved this page to aistudio.google.com in December 2026.
+   ['https://ai.google.dev/gemini-api/docs/pricing','https://aistudio.google.com/docs/pricing'].includes(r.url) &&
    r.checked_on===evidence.checked_on && t.expected.test(r.observed_value||''));
   assert.ok(receipt,'Model-specific modal pricing source receipt required for '+t.id);
   // A public price alone cannot certify a complete supplier claim set. When
@@ -472,9 +473,9 @@ test('Falcon H1 public pricing boundary cannot become free hosted API',()=>{
  }
 });
 
-test('primary supplier audit source references match all 120 exact model sources',()=>{
+test('primary supplier audit source references match all exact model sources',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,120);
+ assert.equal(catalog.models.length,catalog.coverage.model_count);
  for(const model of catalog.models){
   assert.equal(model.verification_evidence?.source_url,model.source,
    model.id+': source and verification evidence must agree');
@@ -510,9 +511,9 @@ test('Nova Premier localized EOL sources stay conflicted until authenticated AWS
  assert.notEqual(model.verification_evidence?.claim_scope,'full');
 });
 
-test('committed 120-model supplier ledger contains no derived-classification drift',()=>{
+test('committed supplier ledger contains no derived-classification drift',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,120);
+ assert.equal(catalog.models.length,catalog.coverage.model_count);
  const report=reconcileSupplierAudit(catalog);
  assert.equal(report.changed_models,0,
   'Derived missing/review counters must track source receipts for every model; use the fail-closed reconciler before commit. Drift: '+report.changed_model_ids.join(', '));

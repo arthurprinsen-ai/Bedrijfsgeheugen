@@ -5,16 +5,16 @@ import vm from 'node:vm';
 const html=fs.readFileSync('ai-modelwijzer.html','utf8');
 const source=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const code=cut('function fullSupplierEvidence(m)','function advise(){');
+const code=cut('function taskSignal(text)','function scoreModel(')+cut('function fullSupplierEvidence(m)','function advise(){');
 const day=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
 // Dates are moved relative to today, so the test does not expire with the evidence.
 const refresh=(c,age)=>{for(const m of c.models){const e=m.verification_evidence,old=e.checked_on;if(old<'2026-12-20')continue;e.checked_on=day(age);for(const r of e.claim_evidence)if(r.checked_on===old)r.checked_on=day(age);}return c;};
-function run({checked=[],age=1,change=()=>{}}={}){
+function run({checked=[],age=1,change=()=>{},text=''}={}){
   const catalog=refresh(structuredClone(source),age);change(catalog);
-  const box={catalog,Date,$:id=>({checked:checked.includes(id)}),supportsZdr:()=>true,customerControlled:()=>true,
+  const box={catalog,Date,text,$:id=>({checked:checked.includes(id)}),supportsZdr:()=>true,customerControlled:()=>true,
     scoreModel:m=>m.scores.reasoning,monthlyCost:()=>1,money:String,why:()=>'',out:null};
   vm.createContext(box);
-  vm.runInContext(code+';out={list:orientationList("","balanced"),all:catalog.models.filter(orientationEligible),approved:catalog.models.filter(eligible)}',box);
+  vm.runInContext(code+';out={list:orientationList(text,"balanced"),all:catalog.models.filter(orientationEligible),approved:catalog.models.filter(eligible)}',box);
   return box.out;
 }
 test('visitors get up to three current models from different suppliers',()=>{
@@ -49,4 +49,11 @@ test('the page labels the list and keeps the approval message',()=>{
   assert.match(html,/geen meting/);
   assert.match(html,/Geen automatisch geverifieerde aanbeveling beschikbaar/);
   assert.match(html,/if\(!fullSupplierEvidence\(m\)\)return false/);
+});
+test('a question about making images or video only lists models that can do that',()=>{
+  for(const [text,skill] of [['afbeeldingen maken',/image generation/],['afbeelding genereren beeld maken marketing visuals',/image generation/],['video genereren video maken marketing',/video generation/]]){
+    const {list}=run({text});
+    assert.ok(list.length>=1,text);
+    for(const m of list)assert.match(m.strengths.join(' '),skill,m.id);
+  }
 });

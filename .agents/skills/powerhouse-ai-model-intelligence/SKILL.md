@@ -152,6 +152,15 @@ Required:
 - A model needs active status and same-day receipts for ID, status and price of at most 14 days old. EU, zero-retention and own-control requirements keep the list empty.
 - When a successor arrives, list its predecessors in `replaces` and write a Dutch `orientation_note_nl`. Re-verify prices within 14 days, or the list empties itself.
 
+## Where to check, and what moves (26 December 2026)
+
+- Google moved its API docs to aistudio.google.com. Its deprecations page gives release date, shutdown date and replacement for every model in one table; start there. xAI moved to docs.grok.com.
+- A model that the supplier calls previous generation becomes `legacy`; an announced shutdown or automatic rerouting makes it `deprecated`. Add the old ID to `replaces` of the successor.
+- The number of models is pinned once, in `tests/brain-ai-model-catalog-additions-20261226.test.mjs`. Other tests follow `coverage.model_count`.
+- After every change, simulate the orientation list for each goal card. Image and video questions may only list models that make images or video.
+- Models from China that can appear in the list need a Dutch `orientation_note_nl` warning.
+- Google raises prices of Gemini 3.8 Flash, 3.6 Flash and the 3.8 TTS models on 1 January 2027. Update the price fields that day.
+
 ## Working together (17 December 2026)
 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.

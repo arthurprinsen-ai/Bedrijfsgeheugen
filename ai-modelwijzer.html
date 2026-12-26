@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI modellen vergelijken 2026 | AI Modelwijzer</title>
-<meta name="description" content="Vergelijk 120 AI-modelrecords (inclusief aliassen) op doel, kosten, snelheid, privacy en data-soevereiniteit. Ontdek welk AI-model bij jouw bedrijf past.">
+<meta name="description" content="Vergelijk 155 AI-modelrecords (inclusief aliassen) op doel, kosten, snelheid, privacy en data-soevereiniteit. Ontdek welk AI-model bij jouw bedrijf past.">
 <meta name="bg-zoekwoord" content="AI modellen vergelijken">
 <link rel="canonical" href="https://www.bedrijfsgeheugen.nl/ai-modelwijzer">
 <meta property="og:type" content="website">
@@ -242,7 +242,7 @@ function taskSignal(text){
  if(/audio|spraak|voice|stem|transcrib|transcript|gesprek/.test(t)) signal.audio+=5;
  if(/ocr|factuur|scan|pdf uitle|document extract/.test(t)) signal.ocr+=5;
  if(/embedding|rag|semantic|vector|kennisbank|retrieval/.test(t)) signal.embedding+=5;
- if(/afbeelding gener|image gener|beeld gener|foto maken/.test(t)) signal.imagegen+=6;
+ if(/afbeelding(?:en)? (?:gener|maken)|image gener|beeld(?:en)? (?:gener|maken)|foto.?s? maken/.test(t)) signal.imagegen+=6;
  if(/video gener|video maken|video edit/.test(t)) signal.video+=6;
  if(/moderatie|moderation|safety|jailbreak|toxisch/.test(t)) signal.moderation+=6;
  if(/self.host|on.prem|soeverein|eigen cloud|eigen gpu|lokaal draaien/.test(t)) signal.local+=6;
@@ -418,12 +418,14 @@ function orientationEligible(m){
 }
 function orientationList(text,priority){
  // One model per supplier, so the visitor compares suppliers instead of versions.
- const seen=new Set();
- return catalog.models.filter(orientationEligible).map(m=>({...m,_score:scoreModel(m,text,priority),_cost:monthlyCost(m)})).sort((a,b)=>b._score-a._score).filter(m=>!seen.has(m.provider)&&seen.add(m.provider)).slice(0,3);
+ const seen=new Set(), s=taskSignal(text);
+ // Text models cannot make images or video, so they never fill up these lists.
+ const makes=s.imagegen?/image generation/:s.video?/video generation/:null;
+ return catalog.models.filter(orientationEligible).filter(m=>!makes||makes.test((m.strengths||[]).join(' ').toLowerCase())).map(m=>({...m,_score:scoreModel(m,text,priority),_cost:monthlyCost(m)})).sort((a,b)=>b._score-a._score).filter(m=>!seen.has(m.provider)&&seen.add(m.provider)).slice(0,3);
 }
 function renderOrientation(list,text,profile){
  $('recommendations').innerHTML='<div class="rec"><h3>Ter oriëntatie, niet onafhankelijk goedgekeurd</h3><p class="why">Per leverancier het model dat het best bij je antwoorden past. Prijs en status zijn in de laatste 14 dagen bij de leverancier gecontroleerd. De geschiktheidsscores zijn onze eigen inschatting, geen meting.</p></div>'+
- list.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · gecontroleerd op ${m.verification_evidence.checked_on}</div></div></div><p class="why">${why(m,text)}</p><p class="why"><strong>Let op:</strong> ${m.orientation_note_nl||'lees de beperkingen van dit model in het register hieronder en bij de leverancier.'}</p><div class="money">${money(m._cost)} / maand indicatief</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">Officiële bron ↗</a></div></article>`).join('');
+ list.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · gecontroleerd op ${m.verification_evidence.checked_on}</div></div></div><p class="why">${why(m,text)}</p><p class="why"><strong>Let op:</strong> ${m.orientation_note_nl||'lees de beperkingen van dit model in het register hieronder en bij de leverancier.'}</p><div class="money">${/(image|video) generation/.test((m.strengths||[]).join(' ').toLowerCase())?'Prijs per beeld of video: zie de bron':money(m._cost)+' / maand indicatief'}</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">Officiële bron ↗</a></div></article>`).join('');
  const sensitive=profile.sensitivity==='personal'||profile.sensitivity==='strategic';
  $('route').innerHTML='<h3>Zo gebruik je deze lijst</h3><p>Test twee modellen met tien echte voorbeelden uit je eigen werk en vergelijk kwaliteit en kosten.</p>'+
  (sensitive?'<p><strong>Gevoelige informatie:</strong> gebruik geen van deze modellen hiervoor voordat verwerkersovereenkomst, bewaartermijn en verwerkingsregio voor jouw account zijn vastgelegd.</p>':'<p>Leg verwerkersovereenkomst, bewaartermijn en verwerkingsregio vast voordat er persoonsgegevens in gaan.</p>');
