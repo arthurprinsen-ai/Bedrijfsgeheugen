@@ -39,8 +39,20 @@ export async function readCanonicalProductionReleaseIdentity({fetchImpl=globalTh
   independent_release_manifests:2});
 }
 
+// Retries only when no response arrived at all. Any HTTP answer, a 403 included, is final evidence.
+async function fetchWithConnectionRetry(request,{connectionRetries,retryDelayMs}){
+ for(let attempt=0;;attempt++){
+  try{return await request();}
+  catch(error){
+   if(attempt>=connectionRetries)throw error;
+   console.log('PORTAL_RELEASE_FENCE_CONNECTION_RETRY',attempt+1,String(error?.cause?.code||error?.name||'unknown'));
+   await new Promise(done=>setTimeout(done,retryDelayMs));
+  }
+ }
+}
+
 export async function verifyPortalCanonicalBrowserRelease({
- immutableUrl,expectedSha,expectedDeployId,fetchImpl=globalThis.fetch
+ immutableUrl,expectedSha,expectedDeployId,fetchImpl=globalThis.fetch,connectionRetries=0,retryDelayMs=0
 }={}){
  const immutable='https://'+expectedDeployId+'--bedrijfsgeheugen.netlify.app';
  if(!SHA.test(String(expectedSha||''))||!DEPLOY.test(String(expectedDeployId||''))||
@@ -48,8 +60,8 @@ export async function verifyPortalCanonicalBrowserRelease({
    throw Error('PORTAL_BROWSER_RELEASE_IDENTITY_INPUT_INVALID');
  async function read(base){
    const url=base+'/release.json?browser_release_fence='+expectedSha;
-   const res=await fetchImpl(url,{headers:{'cache-control':'no-cache',accept:'application/json'},
-     signal:AbortSignal.timeout(15000),cache:'no-store'});
+   const res=await fetchWithConnectionRetry(()=>fetchImpl(url,{headers:{'cache-control':'no-cache',accept:'application/json'},
+     signal:AbortSignal.timeout(15000),cache:'no-store'}),{connectionRetries,retryDelayMs});
    if(!res?.ok||res.status!==200)
      throw Error('PORTAL_BROWSER_RELEASE_MANIFEST_NOT_HTTP_200');
    const body=await res.json();
@@ -66,11 +78,12 @@ if(process.argv.includes('--verify')){
   const result=await verifyPortalCanonicalBrowserRelease({
    immutableUrl:process.env.PORTAL_READBACK_URL,
    expectedSha:process.env.PORTAL_EXPECTED_SHA,
-   expectedDeployId:process.env.NETLIFY_DEPLOY_ID
+   expectedDeployId:process.env.NETLIFY_DEPLOY_ID,
+   connectionRetries:2,retryDelayMs:5000
   });
   console.log('PORTAL_CANONICAL_BROWSER_RELEASE_PINNED',JSON.stringify(result));
  }catch(error){
-  console.error('PORTAL_CANONICAL_BROWSER_RELEASE_UNVERIFIED',error.message);
+  console.error('PORTAL_CANONICAL_BROWSER_RELEASE_UNVERIFIED',error.message,String(error?.cause?.code||''));
   process.exitCode=1;
  }
 }
