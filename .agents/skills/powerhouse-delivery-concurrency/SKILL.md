@@ -601,7 +601,3 @@ For #4661, require the independent read-only App pins, exact-head independent re
 Default to the existing human route. Only an external policy pinned to one obligation and manifest digest can allow the independent signed App assessment when no human duty applies. Require a fresh challenge, pinned bot, installation and third Ed25519 public key. Preserve every native, security, owner and protected approval. Unknown requirements block App mode. Never submit a GitHub approval on behalf of the reviewer.
 
 #4661 installation evidence is recorded in comment 7892967623. Match App 6315754 (bedrijfsgeheugen-review-4661), installation 195345752, bot 371556927 and sole repository 1303700955 against fresh signed GET projections. Only the external reviewer handles App authentication. Require separate policy, admission, review and provider keys. Missing, stale or mismatched evidence stops before mutation. Keep the existing protected job and original lease. BG169 remains separate and V2 cannot carry workflows or migrations.
-
-## PR's van de Actions-token (26 december 2026)
-
-GitHub houdt controles op een PR van `github-actions[bot]` vast als `action_required`. De workflow die de PR opent, start daarom zelf elke verplichte controle uit de branchbescherming op dezelfde commit (`test`, `hygiene / admission` en beide CodeQL-controles) en werkt de branch bij als main verder is. Auto-merge doet dat niet.

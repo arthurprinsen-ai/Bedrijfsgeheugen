@@ -1,14 +1,13 @@
 {
-  "fingerprint": "content|daily-blog|topic-memory-and-required-codeql|20261226-v1",
+  "fingerprint": "content|daily-blog|topic-memory|20261226-v1",
   "date": "2026-12-26",
   "compiler": {
-    "failure_class": "DAILY_SELECTION_WITHOUT_MEMORY_AND_UNDISPATCHED_REQUIRED_CHECK"
+    "failure_class": "DAILY_SELECTION_WITHOUT_MEMORY"
   },
-  "root_cause": "1) The generator ranked the same best forecasts first every day and the orchestrator took the top one, so one forecast supplied the blog subject on every run from 9 to 26 December; three subjects in 60 days. 2) Main requires both CodeQL checks and an up-to-date branch. The hourly publisher dispatched only Required test for its own pull request, GitHub held CodeQL as action_required, and nothing updated the branch, so a green blog never merged on its own.",
-  "prevention_rule": "Every daily selection reads what the channel used in the last 60 days and compares subjects by words, not by key. A pull request opened with the Actions token must dispatch every required check itself and catch up with main. Compare the dispatched checks with branch protection, not with memory.",
+  "root_cause": "The generator ranked the same best forecasts first every day and the orchestrator took the top one, so one forecast supplied the blog subject on every run from 9 to 26 December; three subjects in 60 days.",
+  "prevention_rule": "Every daily selection reads what the channel used in the last 60 days and compares subjects by words, not by key.",
   "skill_targets": [
-    "powerhouse-social-cro-funnel",
-    "powerhouse-delivery-concurrency"
+    "powerhouse-social-cro-funnel"
   ],
   "evaluation": {
     "historical_replay": [
@@ -16,8 +15,8 @@
     ]
   },
   "experiment": {
-    "hypothesis": "The blog covers a new subject every day and merges without a manual push.",
-    "metric": "distinct blog subjects per 14 days, baseline 1, target at least 8; daily blog pull requests merged on their own date, baseline 0 of 8, target at least 10 of 14.",
+    "hypothesis": "The blog covers a new subject every day.",
+    "metric": "distinct blog subjects per 14 days, baseline 1, target at least 8.",
     "review_date": "2027-01-09"
   },
   "evidence": {
