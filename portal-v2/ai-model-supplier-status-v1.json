@@ -3,6 +3,22 @@
   "as_of": "2026-10-15",
   "scope": "Supplier evidence accounting; not customer entitlement, residency attestation, AI Act compliance, or runtime approval",
   "source": "public.ai_model_supplier_verification_v1",
+  "additions": {
+    "as_of": "2026-12-26",
+    "note": "Read from supplier documentation after the snapshot; not in the database view named as source.",
+    "model_ids": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "claude-fable-5-2",
+      "claude-opus-5-6",
+      "claude-sonnet-5-6",
+      "claude-haiku-5-5",
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-4-hydrogen",
+      "mistral-large-4"
+    ]
+  },
   "records": {
     "amazon-nova-2-lite": "PARTIAL",
     "amazon-nova-2-sonic": "PARTIAL",
@@ -113,6 +129,16 @@
     "voxtral-small": "VERIFIED",
     "voxtral-tts": "VERIFIED",
     "zai-glm-5.2": "VERIFIED",
-    "zai-glm-5.3": "VERIFIED"
+    "zai-glm-5.3": "VERIFIED",
+    "claude-fable-5-2": "PARTIAL",
+    "claude-opus-5-6": "PARTIAL",
+    "claude-sonnet-5-6": "PARTIAL",
+    "claude-haiku-5-5": "PARTIAL",
+    "gpt-6.3-astra": "PARTIAL",
+    "gpt-6.2-sol": "PARTIAL",
+    "gemini-4-carbon": "PARTIAL",
+    "gemini-4-neon": "PARTIAL",
+    "gemini-4-hydrogen": "PARTIAL",
+    "mistral-large-4": "PARTIAL"
   }
 }

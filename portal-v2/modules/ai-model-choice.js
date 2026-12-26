@@ -1,5 +1,5 @@
 /*
- * POWERHOUSE customer model shortlist. ALL 110 catalogue records can be requested,
+ * POWERHOUSE customer model shortlist. ALL catalogue records can be requested,
  * but this module cannot grant API access, change live inference routes or waive governance.
  * Authentication + portal-domain-state are required to persist a tenant preference.
  */
@@ -74,9 +74,9 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
    getJson('/data/ai-provider-governance-v1.json'),
    getJson('/portal-v2/ai-model-supplier-status-v1.json')
   ]);
-  if(!Array.isArray(catalog.models)||catalog.models.length!==110||
-     new Set(catalog.models.map(m=>m.id)).size!==110||
-     Object.keys(snapshot.records||{}).length!==110||catalog.models.some(m=>!Object.hasOwn(snapshot.records,m.id)))throw new Error('MODEL_CATALOG_INCOMPLETE');
+  if(!Array.isArray(catalog.models)||catalog.models.length!==catalog.coverage?.model_count||
+     new Set(catalog.models.map(m=>m.id)).size!==catalog.models.length||
+     Object.keys(snapshot.records||{}).length!==catalog.models.length||catalog.models.some(m=>!Object.hasOwn(snapshot.records,m.id)))throw new Error('MODEL_CATALOG_INCOMPLETE');
  }catch(error){
   root.replaceChildren(el('p','warn','De actuele volledige modelcatalogus of bewijsstatus is niet beschikbaar. Keuzes blijven uitgeschakeld; geen onbewezen modellen worden geactiveerd.'));
   return {ready:false,error:String(error)};

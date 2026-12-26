@@ -139,6 +139,13 @@ Required:
 - After changing evidence, run `reconcileSupplierEvidenceCatalog` from `tests/ai-model-supplier-evidence-reconcile.mjs`; do not edit the derived audit counts by hand.
 - The daily audit is red when a recommendable model is stale or the record contract is broken. Research-only stale records give `RESEARCH_ONLY_STALE` with a warning (product decision 15 October 2026).
 
+## Adding models (26 December 2026)
+
+- Read a live supplier page before adding a model. Gemini 4 Argon was still "new" in a stored November copy, while Google already routed it to Gemini 4 Carbon.
+- Set `score_basis` when scores are carried over from a predecessor, and say so in `limitations`. A new record starts as `PARTIAL` and is never recommendable.
+- Put retention duties in `limitations`: Claude Opus 5.6 and Fable 5.2 require 30-day retention by default.
+- Update `coverage.model_count`, the portal status file and its `additions`, and the page description together. The portal compares the files with each other, not with a fixed number.
+
 ## Working together (17 December 2026)
 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
