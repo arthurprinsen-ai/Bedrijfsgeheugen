@@ -135,7 +135,8 @@ button:disabled{opacity:.55;cursor:wait}
 
   function uitHash(){
     var h=location.hash||''; if(h.indexOf('access_token=')<0) return null;
-    var p=Object.create(null); h.replace(/^#/,'').split('&').forEach(function(deel){var i=deel.indexOf('=');if(i>0)p[deel.slice(0,i)]=decodeURIComponent(deel.slice(i+1));});
+    var q=new URLSearchParams(h.replace(/^#/,'').replace(/\+/g,'%2B'));
+    var p={access_token:q.get('access_token')||'',refresh_token:q.get('refresh_token')||'',expires_in:q.get('expires_in')||'',token_type:q.get('token_type')||''};
     return p.access_token?{access_token:p.access_token,refresh_token:p.refresh_token||'',expires_in:+p.expires_in||3600,token_type:p.token_type||'bearer',user:null}:null;
   }
 

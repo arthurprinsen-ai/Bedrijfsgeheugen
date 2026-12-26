@@ -29,10 +29,15 @@ test('a report link can only carry text, figures and known colours',()=>{
  assert.throws(()=>render({...base,lvl:EVIL}),/ONGELDIG_RAPPORT/);
  assert.match(source,/renderRapportFromSnapshot\(veiligeSnapshot\(snap\)\)/);
 });
-test('sign-in fragments never write to object prototypes',()=>{
+test('sign-in fragments are read by known field name only',()=>{
  for(const file of ['klant-login.html','assets/js/portaalslot.js','klantportaal.html']){
   const source=read(file);
-  assert.match(source,/var p\s?=\s?Object\.create\(null\)/,file);
-  assert.doesNotMatch(source,/var p\s?=\s?\{\};\s*h\.replace\(\/\^#\//,file);
+  assert.match(source,/new URLSearchParams\(h\.replace\(\/\^#\//,file);
+  assert.doesNotMatch(source,/p\[deel\.slice/,file);
  }
+ const login=cut(read('klant-login.html'),'function uitHash(){','var hashSessie');
+ const parse=hash=>vm.runInNewContext(login+';uitHash()',{location:{hash},URLSearchParams});
+ const session=parse('#access_token=a.b-c_d%2Be&refresh_token=r+1&expires_in=60&token_type=bearer&__proto__=x');
+ assert.deepEqual([session.access_token,session.refresh_token,session.expires_in,session.token_type],['a.b-c_d+e','r+1',60,'bearer']);
+ assert.equal(parse('#anders=1'),null);
 });
