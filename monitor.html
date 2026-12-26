@@ -302,7 +302,7 @@ table.tab tr:last-child td{border-bottom:0}
   </div>
 </div></footer>
 <script src="/assets/js/techniekscan.js" defer></script>
-<script>
+<script data-bg-page-runtime="monitor-v1">
 (function(){
  var V=[
   {k:'grootte',v:'Hoeveel mensen werken er bij jullie?',o:['1-3','4-10','11-25','26-50','51-250','250 of meer']},
@@ -369,8 +369,8 @@ table.tab tr:last-child td{border-bottom:0}
       +' uur per week, over '+d.benchmark.n+' bedrijven. '
       +(d.benchmark.percentiel!==null?'Je zit hoger dan '+d.benchmark.percentiel+' procent van de deelnemers.':'')+'</p></div>';
     } else {
-     x+='<div class="mblok"><b>Nog geen vergelijking</b><p>Er zijn '+d.deelnemers+' inzendingen. Vanaf '+d.drempel
-      +' laten we het gemiddelde zien. Daaronder is het geen gemiddelde maar toeval.</p></div>';
+     x+='<div class="mblok"><b>Nog geen vergelijking</b><p>'+(Number.isFinite(d.deelnemers)?'Er zijn '+d.deelnemers+' inzendingen. ':'')+'Vanaf '+d.drempel
+      +' inzendingen laten we het gemiddelde zien. Daaronder is het geen gemiddelde maar toeval.</p></div>';
     }
     x+='<div class="mblok"><b>Wat nu</b><p>Wil je weten welke koppeling bij jou het meeste zou schelen: dat komt uit de bedrijfsscan. '
      +'<a href="/contact">Plan een gesprek</a>.</p></div>'

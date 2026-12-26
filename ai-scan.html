@@ -276,7 +276,7 @@ table.tab tr:last-child td{border-bottom:0}
         <div class="kaart"><h3>Waar de kansen zitten</h3>
           <svg id="asKaart" viewBox="0 0 480 380" role="img" aria-label="Kansenkaart: opbrengst tegen haalbaarheid"></svg>
           <div class="sub">Rechtsboven is waar je begint: veel op te halen, weinig weerstand.</div></div>
-        <div class="kaart"><h3>Wat dit betekent</h3><div id="asDuiding"></div></div>
+        <div class="kaart"><h3>Wat dit betekent</h3><div id="asDuiding"><!-- gevuld door script --></div></div>
       </div>
 
       <div class="kaart" style="margin-top:1rem"><h3>Per taak: wat het oplevert en wanneer</h3>
@@ -292,23 +292,23 @@ table.tab tr:last-child td{border-bottom:0}
     <label>Branche
       <select id="bmBranche">
         <option value="">Kies&hellip;</option>
-        <option>Productie</option><option>Groothandel</option>
-        <option>Zakelijke dienstverlening</option><option>Bouw en installatie</option>
-        <option>Retail en e-commerce</option><option>Zorg</option>
-        <option>Transport en logistiek</option><option>Overig</option>
+        <option value="Productie">Productie</option><option value="Groothandel">Groothandel</option>
+        <option value="Zakelijke dienstverlening">Zakelijke dienstverlening</option><option value="Bouw en installatie">Bouw en installatie</option>
+        <option value="Retail en e-commerce">Retail en e-commerce</option><option value="Zorg">Zorg</option>
+        <option value="Transport en logistiek">Transport en logistiek</option><option value="Overig">Overig</option>
       </select></label>
     <label>Aantal medewerkers
       <select id="bmOmvang">
         <option value="">Kies&hellip;</option>
-        <option>3 tot 10</option><option>10 tot 25</option><option>25 tot 50</option>
-        <option>50 tot 100</option><option>100 tot 250</option>
+        <option value="3 tot 10">3 tot 10</option><option value="10 tot 25">10 tot 25</option><option value="25 tot 50">25 tot 50</option>
+        <option value="50 tot 100">50 tot 100</option><option value="100 tot 250">100 tot 250</option>
       </select></label>
     <button class="knop" id="bmVerstuur" type="button" disabled>Anoniem meedoen</button>
   </div>
   <p class="sub bm-privacy">Wat er wordt verstuurd: <b>branche, omvangklasse en de berekende uren per jaar</b>. Verder niets &mdash; geen bedrijfsnaam, geen taaknamen, geen bedragen, geen contactgegevens. Je kunt dit niet ongedaan maken, dus doe het pas als je tevreden bent met wat je hebt ingevuld.</p>
-  <div id="bmUitkomst"></div>
+  <div id="bmUitkomst"><!-- gevuld door script --></div>
 </div>
-<div class="kaart" style="margin-top:1rem"><h3>De volgorde</h3><div id="asVolgorde"></div></div>
+<div class="kaart" style="margin-top:1rem"><h3>De volgorde</h3><div id="asVolgorde"><!-- gevuld door script --></div></div>
     </div>
 </div></section>
 
@@ -393,7 +393,7 @@ table.tab tr:last-child td{border-bottom:0}
     <span class="bgvoet-links"><a href="mailto:arthur@bedrijfsgeheugen.nl">arthur@bedrijfsgeheugen.nl</a><a href="tel:+31627483345">06 2748 3345</a></span>
   </div>
 </div></footer>
-<script>
+<script data-bg-page-runtime="ai-scan-v1">
 /* ══ AI-SCAN: kansenkaart ══════════════════════════════════════════════════
    Vier assen per taak. Tijd en herhaling bepalen wat er te halen valt;
    gegevens en risico bepalen of het haalbaar is. */
@@ -524,7 +524,10 @@ table.tab tr:last-child td{border-bottom:0}
     }
   }
 
-  function teken(){ var t=taken(); 
+  // Ongewijzigde voorbeeldtaken mogen niet als inzending in de benchmark komen.
+  function merkVoorbeeld(t){ document.documentElement.toggleAttribute('data-as-voorbeeld', JSON.stringify(t)===JSON.stringify(VOORBEELD)); }
+
+  function teken(){ var t=taken(); merkVoorbeeld(t);
     var b=document.getElementById('asRijen');
     if(b) b.innerHTML=t.map(rijHtml).join('') || '<tr><td colspan="7" class="sub">Nog geen taken. Voeg er een toe of vul de voorbeelden in.</td></tr>';
     tekenKaart(t); tekenUitkomst(t);
@@ -537,13 +540,13 @@ table.tab tr:last-child td{border-bottom:0}
     var t=taken(), i=+el.dataset.i, k=+el.dataset.k;
     if(!t[i]) return;
     t[i][k]= (k===2? (+el.value||0) : el.value);
-    bewaar(t);
+    bewaar(t); merkVoorbeeld(t);
     tekenKaart(t); tekenUitkomst(t);
   });
   document.addEventListener('change',function(e){
     var el=e.target;
     if(el.classList&&el.classList.contains('as-in')&&el.tagName==='SELECT'){
-      var t=taken(); t[+el.dataset.i][+el.dataset.k]=el.value; bewaar(t); tekenKaart(t); tekenUitkomst(t);
+      var t=taken(); t[+el.dataset.i][+el.dataset.k]=el.value; bewaar(t); merkVoorbeeld(t); tekenKaart(t); tekenUitkomst(t);
     }
   });
   document.addEventListener('click',function(e){
@@ -583,20 +586,23 @@ table.tab tr:last-child td{border-bottom:0}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tekenEnOpschonen); else tekenEnOpschonen();
 })();
 </script>
-<script>
+<script data-bg-page-runtime="ai-scan-benchmark-v1">
 /* ══ BENCHMARK: anoniem meedoen ═══════════════════════════════════════════
    Verstuurt alleen branche, omvangklasse en de uitkomst. Nooit taaknamen of
    bedragen — die blijven op het apparaat van de bezoeker. */
 (function(){
   var HAAK='https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/bg-benchmark-intake';
+  var bezig=false;
   function el(i){ return document.getElementById(i); }
+  function gedaan(){ try{ return localStorage.getItem('bg_bm_gedaan')==='1'; }catch(e){ return false; } }
   function klaar(){
     var b=el('bmBranche'), o=el('bmOmvang'), k=el('bmVerstuur');
-    if(!b||!o||!k) return;
+    if(!b||!o||!k||bezig||gedaan()) return;
     var urenEl=document.getElementById('asUitkomst');
     var heeftScan=urenEl && /Samen/.test(urenEl.textContent||'');
-    k.disabled = !(b.value && o.value && heeftScan);
-    k.textContent = heeftScan ? 'Anoniem meedoen' : 'Vul eerst de scan in';
+    var voorbeeld=document.documentElement.hasAttribute('data-as-voorbeeld');
+    k.disabled = !(b.value && o.value && heeftScan) || voorbeeld;
+    k.textContent = voorbeeld ? 'Vul eerst je eigen taken in' : (heeftScan ? 'Anoniem meedoen' : 'Vul eerst de scan in');
   }
   function urenUitScan(){
     var rij=document.querySelector('#asUitkomst tbody tr:last-child');
@@ -610,7 +616,7 @@ table.tab tr:last-child td{border-bottom:0}
       bron:'AI-scan', uren:urenUitScan(), compleet:'ja',
       knelpunt:'', gemiddelde:'', kennisborging:'', koppelingen:'',
       dataai:'', processen:'', mensen:'' };
-    k.disabled=true; k.textContent='Bezig\u2026';
+    bezig=true; k.disabled=true; k.textContent='Bezig\u2026';
     fetch(HAAK,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(lading)})
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
@@ -623,7 +629,7 @@ table.tab tr:last-child td{border-bottom:0}
           +'we hebben je adres niet.</p>';
       })
       .catch(function(){
-        k.disabled=false; k.textContent='Opnieuw proberen';
+        bezig=false; k.disabled=false; k.textContent='Opnieuw proberen';
         el('bmUitkomst').innerHTML='<p class="sub">Versturen lukte niet. Probeer het zo nog eens.</p>';
       });
   }
