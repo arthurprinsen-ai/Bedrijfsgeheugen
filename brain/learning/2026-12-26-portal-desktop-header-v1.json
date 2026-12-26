@@ -1,0 +1,33 @@
+{
+  "fingerprint": "portal|desktop-header|overlapping-tools-and-dark-menu-headings|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Older layout rules placed the greeting and a growing row of tools side by side in columns that were too narrow. The search field slid over the sidebar and buttons stacked. The menu headings kept colours made for a light sidebar.",
+  "prevention_rule": "Check the portal header at 768, 1024, 1280 and 1440px after adding a tool, and give the greeting and the tools each their own row.",
+  "skill_targets": [
+    "portal-living-interface"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-desktop-header-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-desktop-header-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-desktop-header-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "live_before": "Header 572px high at 768px. At 1280px the search field started at 126px, over the 224px sidebar.",
+    "local": "Header 268 to 280px from 768 to 1440px, no horizontal overflow, phone layout unchanged.",
+    "readback_ssl_error": "One run failed on net::ERR_SSL_PROTOCOL_ERROR before any response; cause UNKNOWN.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
