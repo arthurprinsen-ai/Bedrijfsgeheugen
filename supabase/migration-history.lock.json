@@ -3792,8 +3792,12 @@
     {
       "version": "20261226180000",
       "name": "runtime_error_real_causes_v1"
+    },
+    {
+      "version": "20261226190000",
+      "name": "not_measurable_end_state_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T14:03:30.000000Z"
+  "captured_at": "2026-12-26T15:35:27.000000Z"
 }
