@@ -1,0 +1,32 @@
+{
+  "fingerprint": "website|ai-modelwijzer|build-drops-page-script-and-output-elements|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "apply-shell keeps only inline scripts labelled data-bg-page-runtime, and ruimLeegOp removes empty elements. The advisor script had no label and its output elements were empty, so the live page had neither.",
+  "prevention_rule": "Label the page script, keep output elements non-empty in the source, and test that every element the script writes to survives the build cleanup.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-ai-modelwijzer-survives-build-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-ai-modelwijzer-survives-build-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-ai-modelwijzer-survives-build-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "live_before": "No advise function and no catalogue request on the live page on 2026-12-26.",
+    "local_build": "Full site build passed; all 12 goals return an answer in Dutch and English at 390px without page errors.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
