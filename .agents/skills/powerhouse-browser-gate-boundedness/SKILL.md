@@ -100,5 +100,5 @@ De post-merge originele `Canonical brand shell live readback` run #43299724834 o
 
 - A provider 403 in one readback step must not skip independent steps: run them with `!cancelled()` and keep the job red.
 - When a readback stays red, compare several runs. Different failing steps can mean different defects.
-- Space page loads in long production sweeps. Never disguise the browser, retry a 403 or relax provider security.
+- Run long page sweeps on the exact copy from `tools/ci/portal-exact-source-copy.sh` and keep a short live readback. Never disguise the browser, tune timing to avoid a block, retry a 403 or relax provider security.
 - New phone header actions go in the More sheet; the header limit is 260px.

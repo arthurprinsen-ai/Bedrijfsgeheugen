@@ -1,0 +1,33 @@
+{
+  "fingerprint": "ci|portal-readback|provider-challenge-blocks-long-sweep|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "NETLIFY_SECURITY_CHALLENGE_READBACK",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 6,
+    "security_sensitive": false
+  },
+  "root_cause": "The readback made about 40 page loads on production from one runner, and Netlify answered some with a security challenge (HTTP 403). The exact trigger is UNKNOWN. Spacing the loads by 2.5 seconds moved the block but did not remove it.",
+  "prevention_rule": "Run long page sweeps on a byte-checked copy of the published source and keep a short live readback. Do not tune timing to stay under provider security.",
+  "skill_targets": [
+    "powerhouse-browser-gate-boundedness"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-readback-exact-copy-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-readback-exact-copy-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-readback-exact-copy-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "approval": "Arthur approved the copy with a short live check on 26 December 2026.",
+    "local": "Copy of live commit 9646e12b matched production; the sweep passed in 12.6s. An older commit was refused.",
+    "limit": "index.html differs from production because the site build adds language and shell parts; live tests cover it.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

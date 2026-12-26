@@ -28,7 +28,7 @@ test('a failed desktop readback cannot hide the mobile readback, and the job sta
 
 test('the 28-page sweep spaces its page loads and still fails on a provider block',async()=>{
  const spec=await load('tests/integration/portal-v2-production-full-parity.spec.js');
- const pause=Number(spec.match(/PAGE_LOAD_PAUSE_MS=([\d_]+)/)?.[1].replaceAll('_',''));
+ const pause=Number(spec.match(/PAGE_LOAD_PAUSE_MS=SWEEP_URL===BASE_URL\?([\d_]+):0/)?.[1].replaceAll('_',''));
  assert.ok(pause>=2000);
  assert.match(spec,/waitForTimeout\(PAGE_LOAD_PAUSE_MS\);\s+await gotoPortalPage\(page,pageId\)/);
  assert.match(spec,/await requirePortalReadbackResponse\(response,pageId\)/);
