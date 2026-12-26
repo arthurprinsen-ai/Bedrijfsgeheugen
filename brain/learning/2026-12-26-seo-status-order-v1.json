@@ -1,0 +1,32 @@
+{
+  "fingerprint": "seo|page-check|hand-added-order-opens-candidate-every-run|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 16,
+    "security_sensitive": false
+  },
+  "root_cause": "On 23 December three keywords were added by hand at the end of seo-status.json. The page check writes them sorted, so every site change opened a new candidate with the same content in another order.",
+  "prevention_rule": "seo-status.json always has the order and format of the page check. A test fails on any other order.",
+  "skill_targets": [
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-seo-status-order-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-seo-status-order-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-seo-status-order-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "open_candidates": 16,
+    "content_compared": "Same keywords, owners and pillars; only order and date differ.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
