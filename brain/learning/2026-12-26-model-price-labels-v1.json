@@ -1,0 +1,35 @@
+{
+  "fingerprint": "website|modelwijzer|known-prices-not-shown|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The Modelwijzer showed only token prices, prices per audio minute and unit_price. Prices stored as text or only in a receipt were invisible, so 44 active models told visitors to check the price themselves.",
+  "prevention_rule": "A model without input and output token prices gets a price_label in Dutch and English, with the date and source of a supplier receipt that contains every amount.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-ai-model-price-labels-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-ai-model-price-labels-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-ai-model-price-labels-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "labels": 59,
+    "without_price": [
+      "mai-code-2-flash"
+    ],
+    "sources": "Supplier pages only: Google, OpenAI, xAI, Mistral, Cohere, AWS.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

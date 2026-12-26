@@ -6934,6 +6934,12 @@
         "customer_residency_verified": false,
         "production_release_approved": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis binnen limieten; eigen omgeving vanaf $17.50 per uur",
+        "en": "Free within limits; private environment from $17.50 per hour",
+        "checked_on": "2026-10-14",
+        "source": "https://docs.cohere.com/docs/model-vault/standard/pricing"
       }
     },
     {
@@ -8420,6 +8426,12 @@
         "reviewed_scope": "supplier-model licensed weight distribution, not tenant runtime or contract",
         "customer_verified": false,
         "approved_for_production_release": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct"
       }
     },
     {
@@ -8768,6 +8780,12 @@
         "reviewed_scope": "supplier-model licensed weight distribution, not tenant runtime or contract",
         "customer_verified": false,
         "approved_for_production_release": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/Qwen/Qwen3-32B"
       }
     },
     {
@@ -9399,6 +9417,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://developers.openai.com/api/docs/pricing",
+            "locator": "Multimodal models > Images",
+            "observed_value": "Not listed; the page lists the 2.6 versions",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://developers.openai.com/api/docs/models/all",
             "locator": "Image",
@@ -9566,6 +9591,12 @@
         "image_cached_input": 2,
         "image_output": 30,
         "image_output_batch": 15
+      },
+      "price_label": {
+        "nl": "Niet meer op de prijspagina van OpenAI; versie 2.6 wel",
+        "en": "No longer on the OpenAI pricing page; version 2.6 is",
+        "checked_on": "2026-12-26",
+        "source": "https://developers.openai.com/api/docs/pricing"
       }
     },
     {
@@ -9648,6 +9679,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://developers.openai.com/api/docs/pricing",
+            "locator": "Multimodal models > Images",
+            "observed_value": "Not listed; the page lists the 2.6 versions",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://developers.openai.com/api/docs/models/all",
@@ -9816,6 +9854,12 @@
         "image_cached_input": 2,
         "image_output": 30,
         "image_output_batch": 15
+      },
+      "price_label": {
+        "nl": "Niet meer op de prijspagina van OpenAI; versie 2.6 wel",
+        "en": "No longer on the OpenAI pricing page; version 2.6 is",
+        "checked_on": "2026-12-26",
+        "source": "https://developers.openai.com/api/docs/pricing"
       }
     },
     {
@@ -10517,6 +10561,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "Audio $32 in, $64 uit; tekst $4 in, $24 uit per 1M tokens",
+        "en": "Audio $32 in, $64 out; text $4 in, $24 out per 1M tokens",
+        "checked_on": "2026-12-24",
+        "source": "https://developers.openai.com/api/docs/pricing"
       }
     },
     {
@@ -10741,6 +10791,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "Audio $10 in, $20 uit; tekst $0.60 in, $2.40 uit per 1M tokens",
+        "en": "Audio $10 in, $20 out; text $0.60 in, $2.40 out per 1M tokens",
+        "checked_on": "2026-12-24",
+        "source": "https://developers.openai.com/api/docs/pricing"
       }
     },
     {
@@ -12106,6 +12162,12 @@
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff",
         "last_specific_source_check": "2026-10-14",
         "last_specific_source_url": "https://developers.openai.com/api/docs/guides/your-data"
+      },
+      "price_label": {
+        "nl": "$0.13 in per 1M tokens; geen kosten voor uitvoer",
+        "en": "$0.13 in per 1M tokens; no charge for output",
+        "checked_on": "2026-10-27",
+        "source": "https://developers.openai.com/api/docs/models/text-embedding-3-large"
       }
     },
     {
@@ -12341,6 +12403,12 @@
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff",
         "last_specific_source_check": "2026-10-14",
         "last_specific_source_url": "https://developers.openai.com/api/docs/guides/your-data"
+      },
+      "price_label": {
+        "nl": "$0.02 in per 1M tokens; geen kosten voor uitvoer",
+        "en": "$0.02 in per 1M tokens; no charge for output",
+        "checked_on": "2026-10-14",
+        "source": "https://developers.openai.com/api/docs/models/text-embedding-3-small"
       }
     },
     {
@@ -12851,6 +12919,12 @@
         "pricing_model": "NO_OPENAI_API_TOKEN_PRICING_WEIGHTS_FREE",
         "host_cost": "UNVERIFIED_DEPENDS_ON_CHOSEN_HOSTING",
         "customer_runtime_verified": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://help.openai.com/en/articles/11870455-openai-open-weight-models-gpt-oss"
       }
     },
     {
@@ -13105,6 +13179,12 @@
         "pricing_model": "NO_OPENAI_API_TOKEN_PRICING_WEIGHTS_FREE",
         "host_cost": "UNVERIFIED_DEPENDS_ON_CHOSEN_HOSTING",
         "customer_runtime_verified": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://help.openai.com/en/articles/11870455-openai-open-weight-models-gpt-oss"
       }
     },
     {
@@ -14011,7 +14091,13 @@
       "replaces": [
         "gpt-live-1"
       ],
-      "pricing_basis": "$0.05 per minute active audio; $0.07 with video; $0.02 standby"
+      "pricing_basis": "$0.05 per minute active audio; $0.07 with video; $0.02 standby",
+      "price_label": {
+        "nl": "$0.05 per minuut gesprek; $0.07 met video; $0.02 stand-by",
+        "en": "$0.05 per minute of active audio; $0.07 with video; $0.02 standby",
+        "checked_on": "2026-12-26",
+        "source": "https://developers.openai.com/api/docs/pricing"
+      }
     },
     {
       "id": "gpt-transcribe",
@@ -14090,6 +14176,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://developers.openai.com/api/docs/models/gpt-transcribe",
+            "locator": "Transcription audio duration",
+            "observed_value": "$0.0045 per minute",
+            "checked_on": "2026-12-22"
+          },
+          {
             "claim": "model_id",
             "url": "https://developers.openai.com/api/docs/models",
             "locator": "Models list",
@@ -14143,6 +14236,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "$0.0045 per minuut audio",
+        "en": "$0.0045 per minute of audio",
+        "checked_on": "2026-12-22",
+        "source": "https://developers.openai.com/api/docs/models/gpt-transcribe"
       }
     },
     {
@@ -17256,6 +17355,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "Tekst $0.50 in, audio $9 uit per 1M tokens; vanaf 1 januari 2027 $1 en $18",
+        "en": "Text $0.50 in, audio $9 out per 1M tokens; $1 and $18 from 1 January 2027",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
       }
     },
     {
@@ -22241,7 +22346,13 @@
         "gemini-3.8-live",
         "gemini-3.8-live-extended-thinking"
       ],
-      "pricing_basis": "Text $0.75 in, $4.50 out; audio $3 in, $12 out; image/video $1 in per 1M tokens"
+      "pricing_basis": "Text $0.75 in, $4.50 out; audio $3 in, $12 out; image/video $1 in per 1M tokens",
+      "price_label": {
+        "nl": "Tekst $0.75 in, $4.50 uit; audio $3 in, $12 uit per 1M tokens",
+        "en": "Text $0.75 in, $4.50 out; audio $3 in, $12 out per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
+      }
     },
     {
       "id": "gemini-4-live-translate",
@@ -22382,7 +22493,13 @@
       "replaces": [
         "gemini-3.5-live-translate-preview"
       ],
-      "pricing_basis": "Audio $3.50 in; $21 out per 1M tokens"
+      "pricing_basis": "Audio $3.50 in; $21 out per 1M tokens",
+      "price_label": {
+        "nl": "Audio $3.50 in, $21 uit per 1M tokens",
+        "en": "Audio $3.50 in, $21 out per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
+      }
     },
     {
       "id": "gemini-transcribe-1",
@@ -22524,7 +22641,13 @@
       "replaces": [
         "gemini-3.5-transcribe"
       ],
-      "pricing_basis": "Audio $1.25 in; text $7.50 out per 1M tokens"
+      "pricing_basis": "Audio $1.25 in; text $7.50 out per 1M tokens",
+      "price_label": {
+        "nl": "Audio $1.25 in, tekst $7.50 uit per 1M tokens",
+        "en": "Audio $1.25 in, text $7.50 out per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
+      }
     },
     {
       "id": "gemini-transcribe-live-1",
@@ -22663,7 +22786,13 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "pricing_basis": "Audio $2.50 in; text $15 out per 1M tokens"
+      "pricing_basis": "Audio $2.50 in; text $15 out per 1M tokens",
+      "price_label": {
+        "nl": "Audio $2.50 in, tekst $15 uit per 1M tokens",
+        "en": "Audio $2.50 in, text $15 out per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
+      }
     },
     {
       "id": "gemini-nano-banana-3",
@@ -23094,7 +23223,13 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "pricing_basis": "Input $1.50; output $9 text, $17.50 video per 1M tokens"
+      "pricing_basis": "Input $1.50; output $9 text, $17.50 video per 1M tokens",
+      "price_label": {
+        "nl": "$1.50 in; $9 tekst of $17.50 video uit per 1M tokens",
+        "en": "$1.50 in; $9 text or $17.50 video out per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
+      }
     },
     {
       "id": "gemini-embedding-2",
@@ -23153,10 +23288,10 @@
         "checked_on": "2026-12-26",
         "verified_claims": [
           "model_id",
-          "status"
+          "status",
+          "pricing"
         ],
         "not_verified": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
@@ -23173,6 +23308,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard",
+            "observed_value": "Text $0.20 in; image $0.45 in; audio $6.50 in; video $12.00 in per 1M tokens; no output price listed",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -23204,18 +23346,17 @@
         "claim_evidence_classification": {
           "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
-          "pricing": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "capabilities": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "deployment": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
         },
         "missing_claim_receipts": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
         ],
-        "missing_receipt_count": 4,
+        "missing_receipt_count": 3,
         "review_required_claims": [
           "model_id",
           "status",
@@ -23227,6 +23368,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Tekst $0.20, beeld $0.45, audio $6.50, video $12 in per 1M tokens",
+        "en": "Text $0.20, image $0.45, audio $6.50, video $12 in per 1M tokens",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
       }
     },
     {
@@ -23286,10 +23433,10 @@
         "checked_on": "2026-12-26",
         "verified_claims": [
           "model_id",
-          "status"
+          "status",
+          "pricing"
         ],
         "not_verified": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
@@ -23306,6 +23453,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard",
+            "observed_value": "$0.10 in per 1M tokens; output not applicable (0 output tokens)",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -23337,18 +23491,17 @@
         "claim_evidence_classification": {
           "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
-          "pricing": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "capabilities": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "deployment": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
         },
         "missing_claim_receipts": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
         ],
-        "missing_receipt_count": 4,
+        "missing_receipt_count": 3,
         "review_required_claims": [
           "model_id",
           "status",
@@ -23360,6 +23513,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "$0.10 in per 1M tokens; geen kosten voor uitvoer",
+        "en": "$0.10 in per 1M tokens; no charge for output",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
       }
     },
     {
@@ -23417,10 +23576,10 @@
         "checked_on": "2026-12-26",
         "verified_claims": [
           "model_id",
-          "status"
+          "status",
+          "pricing"
         ],
         "not_verified": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
@@ -23437,6 +23596,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier",
+            "observed_value": "$0.10 per song (full song)",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -23468,18 +23634,17 @@
         "claim_evidence_classification": {
           "model_id": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "status": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
-          "pricing": "NO_USABLE_MODEL_SOURCE_RECEIPT",
+          "pricing": "MODEL_SOURCE_RECEIPT_PRESENT_REVIEW_REQUIRED",
           "capabilities": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "deployment": "NO_USABLE_MODEL_SOURCE_RECEIPT",
           "governance": "NO_USABLE_MODEL_SOURCE_RECEIPT"
         },
         "missing_claim_receipts": [
-          "pricing",
           "capabilities",
           "deployment",
           "governance"
         ],
-        "missing_receipt_count": 4,
+        "missing_receipt_count": 3,
         "review_required_claims": [
           "model_id",
           "status",
@@ -23491,6 +23656,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "$0.10 per nummer",
+        "en": "$0.10 per song",
+        "checked_on": "2026-12-26",
+        "source": "https://aistudio.google.com/docs/pricing"
       }
     },
     {
@@ -24247,6 +24418,12 @@
         "limitations": "This is a provider/API and endpoint eligibility statement; it is not proof that this model uses an eligible endpoint, that ZDR was approved, or that customer contracts or residency settings are active.",
         "checked_on": "2026-10-14",
         "scope": "Mistral provider-level public policy context only; per-model and tenant settings UNVERIFIED"
+      },
+      "price_label": {
+        "nl": "$2 per 1.000 pagina's",
+        "en": "$2 per 1,000 pages",
+        "checked_on": "2026-12-24",
+        "source": "https://docs.mistral.ai/inference/pricing"
       }
     },
     {
@@ -25461,6 +25638,12 @@
         "limitations": "This is a provider/API and endpoint eligibility statement; it is not proof that this model uses an eligible endpoint, that ZDR was approved, or that customer contracts or residency settings are active.",
         "checked_on": "2026-10-14",
         "scope": "Mistral provider-level public policy context only; per-model and tenant settings UNVERIFIED"
+      },
+      "price_label": {
+        "nl": "$0.15 in per 1M tokens; geen kosten voor uitvoer",
+        "en": "$0.15 in per 1M tokens; no charge for output",
+        "checked_on": "2026-12-24",
+        "source": "https://docs.mistral.ai/inference/pricing"
       }
     },
     {
@@ -25702,7 +25885,13 @@
         "checked_on": "2026-10-14",
         "scope": "Mistral provider-level public policy context only; per-model and tenant settings UNVERIFIED"
       },
-      "provider_api_id": "mistral-embed-2312"
+      "provider_api_id": "mistral-embed-2312",
+      "price_label": {
+        "nl": "$0.10 in per 1M tokens; geen kosten voor uitvoer",
+        "en": "$0.10 in per 1M tokens; no charge for output",
+        "checked_on": "2026-12-24",
+        "source": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     {
       "tier": "open-weight",
@@ -26253,6 +26442,12 @@
         "limitations": "This is a provider/API and endpoint eligibility statement; it is not proof that this model uses an eligible endpoint, that ZDR was approved, or that customer contracts or residency settings are active.",
         "checked_on": "2026-10-14",
         "scope": "Mistral provider-level public policy context only; per-model and tenant settings UNVERIFIED"
+      },
+      "price_label": {
+        "nl": "Gratis",
+        "en": "Free",
+        "checked_on": "2026-12-24",
+        "source": "https://docs.mistral.ai/inference/pricing"
       }
     },
     {
@@ -27629,6 +27824,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "$0.10 per uur audio; $0.20 per uur live",
+        "en": "$0.10 per hour of audio; $0.20 per hour live",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/models/speech-to-text"
       }
     },
     {
@@ -27708,6 +27909,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://docs.grok.com/developers/pricing",
+            "locator": "Image generation",
+            "observed_value": "$0.01 per input image; per generated image $0.04 (1K low) to $0.08 (2K medium)",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.grok.com/developers/models",
@@ -27867,6 +28075,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "$0.04 tot $0.08 per beeld; $0.01 per invoerbeeld",
+        "en": "$0.04 to $0.08 per image; $0.01 per input image",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/pricing"
       }
     },
     {
@@ -28111,6 +28325,12 @@
           "governance"
         ],
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
+      },
+      "price_label": {
+        "nl": "$0.05 per seconde (480p); $0.07 (720p)",
+        "en": "$0.05 per second (480p); $0.07 (720p)",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/pricing"
       }
     },
     {
@@ -28392,7 +28612,13 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "pricing_basis": "$0.08 per minute; $0.004 per text input"
+      "pricing_basis": "$0.08 per minute; $0.004 per text input",
+      "price_label": {
+        "nl": "$0.08 per minuut; $0.004 per tekstinvoer",
+        "en": "$0.08 per minute; $0.004 per text input",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/pricing"
+      }
     },
     {
       "id": "grok-imagine-video-1.5",
@@ -28531,7 +28757,13 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "pricing_basis": "$0.08 per second at 480p; $0.14 at 720p; $0.25 at 1080p"
+      "pricing_basis": "$0.08 per second at 480p; $0.14 at 720p; $0.25 at 1080p",
+      "price_label": {
+        "nl": "$0.08 per seconde (480p); $0.14 (720p); $0.25 (1080p)",
+        "en": "$0.08 per second (480p); $0.14 (720p); $0.25 (1080p)",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/pricing"
+      }
     },
     {
       "id": "grok-imagine-video-1.5-lite",
@@ -28670,7 +28902,13 @@
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
       },
-      "pricing_basis": "$0.02 per second at 480p; $0.03 at 720p; $0.14 at 1080p"
+      "pricing_basis": "$0.02 per second at 480p; $0.03 at 720p; $0.14 at 1080p",
+      "price_label": {
+        "nl": "$0.02 per seconde (480p); $0.03 (720p); $0.14 (1080p)",
+        "en": "$0.02 per second (480p); $0.03 (720p); $0.14 (1080p)",
+        "checked_on": "2026-12-26",
+        "source": "https://docs.grok.com/developers/pricing"
+      }
     },
     {
       "tier": "frontier",
@@ -29015,7 +29253,13 @@
       },
       "provider_api_id": "command-a-plus-05-2026",
       "api_model_id": "command-a-plus-05-2026",
-      "max_output_tokens": 64000
+      "max_output_tokens": 64000,
+      "price_label": {
+        "nl": "Gratis binnen limieten; eigen omgeving vanaf $17.50 per uur",
+        "en": "Free within limits; private environment from $17.50 per hour",
+        "checked_on": "2026-10-14",
+        "source": "https://docs.cohere.com/docs/model-vault/standard/pricing"
+      }
     },
     {
       "tier": "specialist",
@@ -29255,7 +29499,13 @@
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
       },
       "provider_api_id": "command-a-reasoning-08-2025",
-      "max_output_tokens": 32000
+      "max_output_tokens": 32000,
+      "price_label": {
+        "nl": "Gratis binnen limieten; eigen omgeving op aanvraag",
+        "en": "Free within limits; private environment on request",
+        "checked_on": "2026-10-14",
+        "source": "https://docs.cohere.com/docs/command-a-reasoning"
+      }
     },
     {
       "tier": "specialist",
@@ -29336,6 +29586,13 @@
           "status"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://cohere.com/pricing",
+            "locator": "Pricing page",
+            "observed_value": "Not listed; no public price for this model",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.cohere.com/docs/models",
@@ -29578,7 +29835,13 @@
         }
       },
       "embedding_dimensions": 1024,
-      "provider_api_id": "embed-multilingual-v3.0"
+      "provider_api_id": "embed-multilingual-v3.0",
+      "price_label": {
+        "nl": "Cohere publiceert geen prijs voor dit model; vraag die op",
+        "en": "Cohere publishes no price for this model; request a quote",
+        "checked_on": "2026-12-26",
+        "source": "https://cohere.com/pricing"
+      }
     },
     {
       "id": "embed-v5.0-pro",
@@ -29662,6 +29925,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://cohere.com/pricing",
+            "locator": "Pricing page",
+            "observed_value": "Not listed; no public price for this model",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.cohere.com/docs/models",
             "locator": "Model table",
@@ -29724,7 +29994,13 @@
       },
       "replaces": [
         "embed-4"
-      ]
+      ],
+      "price_label": {
+        "nl": "Cohere publiceert geen prijs voor dit model; vraag die op",
+        "en": "Cohere publishes no price for this model; request a quote",
+        "checked_on": "2026-12-26",
+        "source": "https://cohere.com/pricing"
+      }
     },
     {
       "id": "embed-v5.0-fast",
@@ -29808,6 +30084,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://cohere.com/pricing",
+            "locator": "Pricing page",
+            "observed_value": "Not listed; no public price for this model",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.cohere.com/docs/models",
             "locator": "Model table",
@@ -29867,6 +30150,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Cohere publiceert geen prijs voor dit model; vraag die op",
+        "en": "Cohere publishes no price for this model; request a quote",
+        "checked_on": "2026-12-26",
+        "source": "https://cohere.com/pricing"
       }
     },
     {
@@ -29950,6 +30239,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://cohere.com/pricing",
+            "locator": "Pricing page",
+            "observed_value": "Not listed; no public price for this model",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.cohere.com/docs/models",
             "locator": "Model table",
@@ -30012,7 +30308,13 @@
       },
       "replaces": [
         "rerank-4-pro"
-      ]
+      ],
+      "price_label": {
+        "nl": "Cohere publiceert geen prijs voor dit model; vraag die op",
+        "en": "Cohere publishes no price for this model; request a quote",
+        "checked_on": "2026-12-26",
+        "source": "https://cohere.com/pricing"
+      }
     },
     {
       "id": "rerank-v5.0-fast",
@@ -30095,6 +30397,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://cohere.com/pricing",
+            "locator": "Pricing page",
+            "observed_value": "Not listed; no public price for this model",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.cohere.com/docs/models",
             "locator": "Model table",
@@ -30154,6 +30463,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Cohere publiceert geen prijs voor dit model; vraag die op",
+        "en": "Cohere publishes no price for this model; request a quote",
+        "checked_on": "2026-12-26",
+        "source": "https://cohere.com/pricing"
       }
     },
     {
@@ -30235,6 +30550,13 @@
           "status"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
@@ -30512,6 +30834,12 @@
         "customer_enabled": false,
         "customer_region_verified": false,
         "eu_storage_verified": false
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -30591,6 +30919,13 @@
           "status"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
@@ -30844,7 +31179,13 @@
         "live_rate_verified": false
       },
       "provider_api_id": "amazon.nova-2-sonic-v1:0",
-      "max_output_tokens": 64000
+      "max_output_tokens": 64000,
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
+      }
     },
     {
       "tier": "frontier",
@@ -31292,6 +31633,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
             "locator": "Amazon model cards index",
@@ -31520,6 +31868,12 @@
         "regional_lifecycle_verified": false,
         "regional_pricing_verified": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -31600,6 +31954,13 @@
           "status"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
@@ -31854,6 +32215,12 @@
         "regional_lifecycle_verified": false,
         "regional_pricing_verified": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -31933,6 +32300,13 @@
           "status"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
           {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
@@ -32212,7 +32586,13 @@
         "customer_region_verified": false
       },
       "provider_api_id": "amazon.nova-micro-v1:0",
-      "max_output_tokens": 10000
+      "max_output_tokens": 10000,
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
+      }
     },
     {
       "tier": "specialist",
@@ -32598,6 +32978,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
             "locator": "Amazon model cards index",
@@ -32853,6 +33240,12 @@
         "geo_cross_region_supported": false,
         "global_cross_region_supported": false,
         "source_scope": "Official public model card only; not account-specific access, invoice or tenant residency proof"
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -33568,6 +33961,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
             "locator": "Amazon model cards index",
@@ -33824,6 +34224,12 @@
         "account_pricing_verified": false,
         "customer_contract_verified": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -34243,6 +34649,13 @@
         ],
         "claim_evidence": [
           {
+            "claim": "pricing",
+            "url": "https://aws.amazon.com/bedrock/pricing/",
+            "locator": "Amazon Nova / Amazon Titan",
+            "observed_value": "Price tables depend on the selected region and were not readable in the retrieved page",
+            "checked_on": "2026-12-26"
+          },
+          {
             "claim": "model_id",
             "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html",
             "locator": "Amazon model cards index",
@@ -34475,6 +34888,12 @@
         "account_pricing_verified": false,
         "customer_contract_verified": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Prijs verschilt per regio; zie de prijspagina van AWS",
+        "en": "Price differs per region; see the AWS pricing page",
+        "checked_on": "2026-12-26",
+        "source": "https://aws.amazon.com/bedrock/pricing/"
       }
     },
     {
@@ -34899,6 +35318,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1-0.5B-Instruct"
       }
     },
     {
@@ -35321,6 +35746,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1-1.5B-Instruct"
       }
     },
     {
@@ -35743,6 +36174,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct"
       }
     },
     {
@@ -36166,6 +36603,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct"
       }
     },
     {
@@ -36589,6 +37032,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1-34B-Instruct"
       }
     },
     {
@@ -37019,6 +37468,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-H1R-7B"
       }
     },
     {
@@ -37343,6 +37798,12 @@
         "tenant_verified": false,
         "approved_for_production_release": false,
         "automatic_recommendation_eligible": false
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-10-14",
+        "source": "https://huggingface.co/tiiuae/Falcon-OCR"
       }
     },
     {
@@ -37786,6 +38247,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-12-26",
+        "source": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard"
       }
     },
     {
@@ -37930,6 +38397,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-12-26",
+        "source": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/modelcard"
       }
     },
     {
@@ -38074,6 +38547,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-12-26",
+        "source": "https://huggingface.co/ibm-granite/granite-4.2-30b"
       }
     },
     {
@@ -38218,6 +38697,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-12-26",
+        "source": "https://huggingface.co/ibm-granite/granite-4.2-8b"
       }
     },
     {
@@ -38362,6 +38847,12 @@
         "pending_independent_claim_reviews": 6,
         "automatic_recommendation_eligible": false,
         "independent_verification_required": true
+      },
+      "price_label": {
+        "nl": "Gratis te downloaden; je betaalt alleen je eigen server of hostingpartij",
+        "en": "Free to download; you only pay for your own server or hosting provider",
+        "checked_on": "2026-12-26",
+        "source": "https://huggingface.co/ibm-granite/granite-4.2-3b"
       }
     },
     {
