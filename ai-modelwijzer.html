@@ -283,7 +283,11 @@ function simpleProfile(){
  if(deployment==='eu-preferred'||deployment==='eu-required') textParts.push('EU verwerking europa');
  if(deployment==='own') textParts.push('self-host on-prem eigen cloud soevereiniteit');
  const summary=$('profileSummary');
- if(summary) summary.innerHTML=T("<b>Jouw profiel:</b> ","<b>Your profile:</b> ")+(labels[cadence]||cadence)+T(' · circa ',' · about ')+estimated.toLocaleString(LOCALE)+T(' taken per maand · ',' tasks per month · ')+(people||1)+T(' gebruiker(s) als rekenbasis · ',' user(s) as basis · ')+(sensitivity==='public'?T("openbare data","public data"):sensitivity==='internal'?T("interne bedrijfsdata","internal company data"):sensitivity==='personal'?T("persoons-/klantdata","personal/customer data"):sensitivity==='strategic'?T("zeer vertrouwelijke data","highly confidential data"):T("datagevoeligheid nog onbekend","data sensitivity not known yet"))+T(' · impact bij fouten: ',' · impact of errors: ')+(impact==='low'?T('laag','low'):impact==='high'?T('hoog','high'):T('middel','medium'))+'.';
+ if(summary){
+  // Written as text, so a form value can never become HTML.
+  const title=document.createElement('b');title.textContent=T('Jouw profiel:','Your profile:');
+  summary.replaceChildren(title,' '+(labels[cadence]||cadence)+T(' · circa ',' · about ')+estimated.toLocaleString(LOCALE)+T(' taken per maand · ',' tasks per month · ')+(people||1)+T(' gebruiker(s) als rekenbasis · ',' user(s) as basis · ')+(sensitivity==='public'?T("openbare data","public data"):sensitivity==='internal'?T("interne bedrijfsdata","internal company data"):sensitivity==='personal'?T("persoons-/klantdata","personal/customer data"):sensitivity==='strategic'?T("zeer vertrouwelijke data","highly confidential data"):T("datagevoeligheid nog onbekend","data sensitivity not known yet"))+T(' · impact bij fouten: ',' · impact of errors: ')+(impact==='low'?T('laag','low'):impact==='high'?T('hoog','high'):T('middel','medium'))+'.');
+ }
  return {cadence,people,estimated,sensitivity,impact,integration,deployment,budget,extra:textParts.join(' ')};
 }
 function scoreModel(m,text,priority){
