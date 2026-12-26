@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { authorizePowerhouseScheduler } from '../_shared/powerhouse-scheduler-auth.ts';
 import {extractVisibleEmailReply,isExplicitUnsubscribeReply} from '../_shared/email-reply-visible-text.mjs';
-import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody} from '../_shared/composio-gmail-request.mjs';
+import {gmailAccountIdentity,gmailErrorCode,gmailExecuteBody,gmailSourceObservation,gmailSourceReadDue,GMAIL_SOURCE_PROBE} from '../_shared/composio-gmail-request.mjs';
 
 const CONTRACT='powerhouse-email-reply-learning-v1';
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
@@ -40,6 +40,16 @@ async function gmailFetch(apiKey:string,account:{id:string,userId:string},query:
   if(!r.ok||b?.successful!==true)throw new Error(['GMAIL_FETCH_FAILED_'+r.status,gmailErrorCode(b)].filter(Boolean).join(':'));
   const d=b?.data||b;
   return Array.isArray(d?.messages)?d.messages:[];
+}
+// Read-only reachability proof for hours without a recent sent mail to follow up.
+// Asks for at most one message id, without payload; nothing from the mailbox is stored.
+async function gmailProbe(apiKey:string,account:{id:string,userId:string}){
+  const r=await fetch(COMPOSIO_BASE+'/tools/execute/GMAIL_FETCH_EMAILS',{
+    method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey},
+    body:JSON.stringify(gmailExecuteBody(account,GMAIL_SOURCE_PROBE)),signal:AbortSignal.timeout(20000)
+  });
+  const b:any=await r.json().catch(()=>({}));
+  if(!r.ok||b?.successful!==true)throw new Error(['GMAIL_PROBE_FAILED_'+r.status,gmailErrorCode(b)].filter(Boolean).join(':'));
 }
 function emailOf(v:unknown){
   const s=clean(v).toLowerCase();
@@ -115,6 +125,15 @@ Deno.serve(async(req:Request)=>{
     const inbox:any[]=[];
     for(const senderEmail of emails){
       inbox.push(...await gmailFetch(apiKey,account,`after:${isoAfterDays(14)} from:${senderEmail}`));
+    }
+
+    // An ACTIVE connection is no proof; only a successful Gmail read refreshes the source.
+    const readAt=new Date();
+    const probed=emails.length===0&&gmailSourceReadDue(readAt);
+    if(probed)await gmailProbe(apiKey,account);
+    if(probed||emails.length>0){
+      const {error:obsErr}=await db.rpc('powerhouse_record_source_observation_v1',gmailSourceObservation(readAt,probed?'probe':'reply_search'));
+      if(obsErr)throw new Error('GMAIL_SOURCE_OBSERVATION:'+obsErr.message);
     }
 
     let ingested=0,duplicates=0,followups=0,suppressions=0,quotedOnlySkipped=0;
