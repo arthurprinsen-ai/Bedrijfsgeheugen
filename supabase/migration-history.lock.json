@@ -3808,8 +3808,12 @@
     {
       "version": "20261226220000",
       "name": "not_measurable_handoff_stays_open_v1"
+    },
+    {
+      "version": "20261226230000",
+      "name": "public_calibration_requeue_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T21:31:55.000000Z"
+  "captured_at": "2026-12-26T22:11:10.000000Z"
 }
