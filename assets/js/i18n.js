@@ -38,16 +38,18 @@
   // Exact original public utility is intentionally not translated into a missing /en route.
   const NL_ONLY_UTILITY_ROUTES = new Set(['/behoeftecheck']);
   const normalizeRouteKey = route => route.replace(/\/+$/,'') || '/';
+  // The current address ends up inside link markup, so quotes and brackets stay encoded.
+  const encodeMarkup = value => value.replace(/[<>"]/g, char => encodeURIComponent(char));
   const localizedHref = target => {
     const normalized = normalizeLocale(target);
     const stripped = location.pathname.replace(/^\/(nl|en)(?=\/|$)/i,'') || '/';
     const key = normalizeRouteKey(stripped);
-    if (NL_ONLY_UTILITY_ROUTES.has(key)) return 'https://www.bedrijfsgeheugen.nl/behoeftecheck' + location.search + location.hash;
+    if (NL_ONLY_UTILITY_ROUTES.has(key)) return encodeMarkup('https://www.bedrijfsgeheugen.nl/behoeftecheck' + location.search + location.hash);
     const pathname = normalized === 'en'
       ? NL_ONLY_AI_MODEL_ROUTES.has(key) ? '/en/ai-modelwijzer'
         : '/en' + (stripped === '/' ? '/' : stripped)
       : (stripped === '/' ? '/' : stripped);
-    return pathname.replace(/\/+/g,'/') + location.search + location.hash;
+    return encodeMarkup(pathname.replace(/\/+/g,'/') + location.search + location.hash);
   };
 
   // Keep the chosen public-site language across navigation. Static /en/* routes

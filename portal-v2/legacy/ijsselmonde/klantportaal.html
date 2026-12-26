@@ -1097,9 +1097,49 @@ const KLEUR=['#2742D6','#FF4F17','#1F9D55','#E8A200','#7A5BD6','#0E9F6E'];
 let S={niveaus:{},mw:24,uur:52,taken:[],start:null,branche:'Gemiddeld NL-bedrijf',omzet:0,mensen:{},cijfers:{},bc:{},eigen:{},beleid:{},fin:{},modellen:{},uitvoering:{},kto:{},metingen:[],esg:{},eigenCaps:{},prod:{},beheer:{},besluiten:[],docs:[],log:[]};
 let sleutel='bg_portaal_anoniem';
 
+/* BG_INVOER_START
+   Teruggezette en bewaarde gegevens komen van buiten. Tekens waarmee tekst HTML
+   kan worden, vervangen we door leesbare gelijken; de inhoud blijft gelijk. */
+function schoneInvoer(v){
+  if(typeof v==='string') return v.replace(/</g,'\u2039').replace(/>/g,'\u203a').replace(/"/g,'\u201d').replace(/&(?=#|[a-z0-9]+;)/gi,'& ');
+  if(Array.isArray(v)) return v.map(schoneInvoer);
+  if(v&&typeof v==='object') return Object.fromEntries(Object.keys(v).filter(function(k){return k!=='__proto__';})
+    .map(function(k){return [schoneInvoer(k),schoneInvoer(v[k])];}));
+  return v;
+}
+function schoonPakket(p){
+  const s=schoneInvoer(p&&typeof p==='object'&&!Array.isArray(p)?p:{});
+  if(s.niveaus) s.niveaus=Object.fromEntries(DIM.filter(function(d){return s.niveaus[d.k];})
+    .map(function(d){return [d.k,Math.max(1,Math.min(5,Math.round(parseFloat(s.niveaus[d.k])||2)))];}));
+  if(s.branche&&!Object.prototype.hasOwnProperty.call(BRANCHE,s.branche)) delete s.branche;
+  return s;
+}
+/* Zet uitleg met een paar vaste opmaaktekens op het scherm zonder HTML te laten
+   verwerken: alleen deze elementen bestaan, al het andere blijft gewone tekst. */
+function zetUitleg(doel,tekst){
+  const TEKENS={amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",nbsp:'\u00a0'};
+  const patroon=/<(\/?)(b|br|h4|p|div|span)( class="(?:sub|doen)"| style='opacity:\.7')?\s*\/?>/g;
+  const stapel=[document.createDocumentFragment()];
+  const schrijf=function(t){ if(t) stapel[stapel.length-1].appendChild(document.createTextNode(
+    t.replace(/&(amp|lt|gt|quot|#39|nbsp);/g,function(_,n){return TEKENS[n];}))); };
+  let vanaf=0,m; tekst=String(tekst==null?'':tekst);
+  while((m=patroon.exec(tekst))){
+    schrijf(tekst.slice(vanaf,m.index)); vanaf=patroon.lastIndex;
+    if(m[1]){ if(stapel.length>1) stapel.pop(); continue; }
+    const el=document.createElement(m[2]);
+    if(m[3]&&m[3].indexOf('class')>0) el.className=m[3].indexOf('doen')>0?'doen':'sub';
+    if(m[3]&&m[3].indexOf('opacity')>0) el.style.opacity='.7';
+    stapel[stapel.length-1].appendChild(el);
+    if(m[2]!=='br') stapel.push(el);
+  }
+  schrijf(tekst.slice(vanaf));
+  doel.appendChild(stapel[0]);
+}
+/* BG_INVOER_EINDE */
+
 /* ---------- opslag ---------- */
 function laad(){
-  try{const r=localStorage.getItem(sleutel); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+  try{const r=localStorage.getItem(sleutel); if(r) S=Object.assign(S,schoonPakket(JSON.parse(r)));}catch(e){}
   DIM.forEach(d=>{ if(!S.niveaus[d.k]) S.niveaus[d.k]=2; });
   // scanresultaat overnemen als het nieuwer is dan wat hier al staat
   try{
@@ -1347,7 +1387,7 @@ function importeer(bestand){
   const r=new FileReader();
   r.onload=()=>{
     try{
-      const p=JSON.parse(r.result);
+      const p=schoonPakket(JSON.parse(r.result));
       if(p.niveaus) S.niveaus=Object.assign(S.niveaus,p.niveaus);
       if(p.medewerkers) S.mw=+p.medewerkers;
       if(p.uurkosten) S.uur=+p.uurkosten;
@@ -4853,7 +4893,7 @@ function tekenBeleid(){
 (function(){
   const tip=document.getElementById('tip'); if(!tip) return;
   function toon(e,tekst){
-    tip.innerHTML=tekst; tip.classList.add('aan');
+    tip.replaceChildren(); zetUitleg(tip,tekst); tip.classList.add('aan');
     const x=(e.touches?e.touches[0].clientX:e.clientX), y=(e.touches?e.touches[0].clientY:e.clientY);
     const b=tip.getBoundingClientRect();
     tip.style.left=Math.min(Math.max(10,x+14),window.innerWidth-b.width-10)+'px';
@@ -5532,7 +5572,7 @@ function vraagToegang(daarna){
   function zet(){
     document.querySelectorAll('svg[data-bron]').forEach(function(sv){
       if(sv.dataset.bronGezet) return; sv.dataset.bronGezet='1';
-      const d=document.createElement('div'); d.className='bron'; d.innerHTML=sv.getAttribute('data-bron');
+      const d=document.createElement('div'); d.className='bron'; zetUitleg(d,sv.getAttribute('data-bron'));
       sv.parentNode.insertBefore(d, sv.nextSibling);
     });
   }
@@ -5548,7 +5588,7 @@ function vraagToegang(daarna){
     if(vak && vak.dataset.bron===el.getAttribute('data-detail')){ vak.remove(); return; }
     if(!vak){ vak=document.createElement('div'); vak.className='detailvak'; kaart.appendChild(vak); }
     vak.dataset.bron=el.getAttribute('data-detail');
-    vak.innerHTML='<button class="sluit" aria-label="Sluiten">\u00d7</button>'+inhoud;
+    vak.innerHTML='<button class="sluit" aria-label="Sluiten">\u00d7</button>'; zetUitleg(vak,inhoud);
     vak.querySelector('.sluit').addEventListener('click',function(){ vak.remove(); });
   });
 })();
