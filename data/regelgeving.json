@@ -1,47 +1,37 @@
 {
-  "peildatum": "30 november 2026",
-  "peildatumISO": "2026-11-30",
-  "omnibusStatus": "De Digital Omnibus op AI (Verordening (EU) 2026/1744) is op 8 juli 2026 vastgesteld, op 24 juli 2026 gepubliceerd in het Publicatieblad van de EU en sinds 27 juli 2026 in werking.",
+  "peildatum": "21 december 2026",
+  "peildatumISO": "2026-12-21",
+  "omnibusStatus": "De Digital Omnibus on AI is definitief aangenomen en op 27 juli 2026 in werking getreden.",
   "deadlines": [
     {
-      "date": "2025-02-02",
-      "label": "Verboden AI-praktijken (art. 5) en AI-geletterdheidsplicht (art. 4) van kracht; reeds verstreken",
-      "kort": "Verboden & AI-literacy"
-    },
-    {
-      "date": "2025-08-02",
-      "label": "GPAI-verplichtingen (art. 53-55) van kracht voor nieuw op de markt gebrachte modellen; reeds verstreken",
-      "kort": "GPAI-verplichtingen nieuw"
-    },
-    {
       "date": "2026-08-02",
-      "label": "Transparantieverplichtingen van art. 50 en GPAI-handhavingsbevoegdheden zijn van toepassing; reeds verstreken",
-      "kort": "Art. 50 & GPAI-handhaving"
+      "label": "AI Act artikel 50 is van toepassing, inclusief transparantie over AI-interactie en deepfakes en machineleesbare markering van AI-output; de Commissie kan GPAI-verplichtingen handhaven.",
+      "kort": "Transparantie en handhaving"
     },
     {
       "date": "2026-08-15",
-      "label": "Nederlandse Cyberbeveiligingswet (implementatie NIS2) in werking getreden",
-      "kort": "NIS2/Cbw NL van kracht"
+      "label": "De Nederlandse Cyberbeveiligingswet is in werking getreden na aanneming door de Tweede en Eerste Kamer.",
+      "kort": "Cyberbeveiligingswet van kracht"
     },
     {
       "date": "2026-12-02",
-      "label": "Overgangsperiode art. 50 lid 2 voor vóór 2 augustus 2026 op de markt gebrachte systemen eindigt; aanvullende art. 5-bepalingen gaan gelden",
-      "kort": "Art. 50 overgang & nieuwe verboden"
+      "label": "Uiterste datum voor machineleesbare markering, bijvoorbeeld via een watermerk, van AI-output door aanbieders van vóór 2 augustus 2026 op de markt gebrachte systemen; ook gelden de nieuwe verboden op bepaalde AI-systemen voor niet-consensueel intiem materiaal en materiaal van seksueel kindermisbruik.",
+      "kort": "Markering en verboden"
     },
     {
       "date": "2027-08-02",
-      "label": "Ten minste één nationale AI-regulatory sandbox moet operationeel zijn; tevens deadline voor bestaande GPAI-modellen om aan hoofdstuk V te voldoen",
-      "kort": "Sandboxen & GPAI bestaand"
+      "label": "Aanbieders van vóór 2 augustus 2025 op de markt gebrachte GPAI-modellen moeten aan de GPAI-verplichtingen voldoen.",
+      "kort": "Bestaande GPAI-modellen"
     },
     {
       "date": "2027-12-02",
-      "label": "Hoog-risico AI-systemen op grond van art. 6 lid 2 en Annex III: hoofdstuk III afdelingen 1-3 van toepassing",
-      "kort": "Hoog-risico Annex III"
+      "label": "Uitgestelde toepassing van hoogrisicoverplichtingen voor AI-systemen in de toepassingsgebieden van bijlage III.",
+      "kort": "Hoog risico bijlage III"
     },
     {
       "date": "2028-08-02",
-      "label": "Hoog-risico AI-systemen op grond van art. 6 lid 1 en Annex I: hoofdstuk III afdelingen 1-3 van toepassing",
-      "kort": "Hoog-risico Annex I"
+      "label": "Uitgestelde toepassing van hoogrisicoverplichtingen voor bepaalde AI-systemen die onder productwetgeving van bijlage I vallen.",
+      "kort": "Hoog risico bijlage I"
     }
   ],
   "fines": {
@@ -62,30 +52,30 @@
       "framework": "EU_AI_ACT",
       "authority": "EUR-Lex",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-      "contentSha256": "17725e14a10617f42b358d782edf99feba9672a3018a8c64e974a78b5f0c52f5",
-      "checkedAt": "2026-09-24T08:23:53.925624Z"
+      "contentSha256": "ecb7e9fc78bfc6bf5dd13a18951b5f67b4c47a3b3ddbb79d13dccf14ba30723a",
+      "checkedAt": "2026-12-05T11:49:49.285576Z"
     },
     "eu-nis2-directive": {
       "framework": "NIS2_CBW",
       "authority": "EUR-Lex",
       "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
-      "contentSha256": "9e63f50652a9cfc977f575e6f15ffd92a5bfa5f973af9b04a19c24b7faf26f65",
-      "checkedAt": "2026-09-24T08:23:53.925624Z"
+      "contentSha256": "418fbe6b8b59abdb1418e50d76e0f3a6a9ce13178e9690af5547351f2085d1e4",
+      "checkedAt": "2026-12-05T11:49:49.285576Z"
     },
     "nl-cyberbeveiligingswet": {
       "framework": "NIS2_CBW",
       "authority": "NCSC",
       "url": "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
-      "contentSha256": "df14d1852c52418eb69cc5360b3d56f9687eef52759849c74e84fda5bd3dd311",
-      "checkedAt": "2026-11-27T12:07:56.753929Z"
+      "contentSha256": "ee08292600e872f492abb87134f4afc1918d2eae965b085a69ab1488c6af058e",
+      "checkedAt": "2026-12-05T11:49:49.285576Z"
     },
     "eu-gdpr": {
       "framework": "GDPR_DATA",
       "authority": "EUR-Lex",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
-      "contentSha256": "e2fdbeba5863df70ff98e8f4042eb41b8277c15751625f64a6a660068433ef57",
-      "checkedAt": "2026-09-24T08:23:53.925624Z"
+      "contentSha256": "f39166d899377c850657a96ce8398c3a90e0683f2cbaa9b2ca7610d82c50f4c9",
+      "checkedAt": "2026-12-05T11:49:49.285576Z"
     }
   },
-  "interpretationStatus": "official_source_verified_2026-11-30"
+  "interpretationStatus": "candidate_evidence_review"
 }
