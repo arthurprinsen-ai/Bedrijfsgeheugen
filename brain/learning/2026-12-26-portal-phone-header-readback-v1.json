@@ -1,0 +1,33 @@
+{
+  "fingerprint": "portal|phone-header|defect-hidden-behind-readback-block|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 3,
+    "security_sensitive": false
+  },
+  "root_cause": "The CSV launcher added a row to the phone header (305px, limit 260px). The mobile readback found it on 16 and 17 December, but in later runs a Netlify 403 in the earlier 28-page sweep stopped the job first. The demo shell also still added the word Vandaag behind the greeting.",
+  "prevention_rule": "Run independent readback steps after an earlier failure, keep the job red, and add new phone header actions to the More sheet.",
+  "skill_targets": [
+    "powerhouse-browser-gate-boundedness"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-phone-header-readback-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-phone-header-readback-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-phone-header-readback-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "live_before": "Header 305px at 390px and title 'Welkom terug, SanneVandaag' on 2026-12-26.",
+    "local_build": "Mobile shell and full parity specs: 5 passed. Header 252 to 258px at 320, 390 and 430px; the import dialog opens from More.",
+    "netlify_403": "Trigger UNKNOWN. Spacing page loads lowers the burst; its effect is not yet proven.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

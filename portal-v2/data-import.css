@@ -66,3 +66,6 @@
 .bg-import-remove:hover{background:#fff3f1}
 .bg-import-remove:focus-visible{outline:3px solid #126b67;outline-offset:2px}
 .bg-import-remove:disabled{opacity:.55;cursor:not-allowed}
+
+/* Op telefoons staat CSV/Excel-import in het menu Meer, zodat de kop compact blijft. */
+@media(max-width:760px){body .topactions .actionrow>.bg-import-launch{display:none!important}}
