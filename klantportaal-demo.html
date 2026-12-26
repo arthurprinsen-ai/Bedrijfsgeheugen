@@ -495,7 +495,7 @@ function tekenKladbalk(){var b=document.getElementById('kladbalk'),kl=klad();
    +'<span class="knoppen"><button class="knop blauw" id="kStart">Wijzigingen maken</button></span>';
   b.querySelector('#kStart').addEventListener('click',startKlad);return;}
  b.innerHTML='<span class="aand"><span class="punt"></span>Klad van '+vnaam(IK)+':</span>'
-  +'<input class="naam" id="kladNaam" value="'+kl.naam.replace(/"/g,'&quot;')+'" aria-label="Naam van deze wijzigingen">'
+  +'<input class="naam" id="kladNaam" value="'+kl.naam.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'" aria-label="Naam van deze wijzigingen">'
   +'<span><b>'+kl.w.length+'</b> wijziging'+(kl.w.length===1?'':'en')+'</span>'
   +'<span class="knoppen"><button class="knop" id="kBek"'+(kl.w.length?'':' disabled')+'>Bekijk wat u veranderd hebt</button>'
   +'<button class="knop blauw" id="kDien"'+(kl.w.length?'':' disabled')+'>Indienen</button>'

@@ -3095,7 +3095,7 @@ function tekenDNAv3(caps, K){
       const bak=[c.n].concat(c.afd,c.proc,c.data,c.sys,c.ai,c.gov,c.kpi,c.proj).join(' ').toLowerCase();
       return bak.indexOf(dnaZoekterm)>-1;
     });
-    bieb.innerHTML='<p class="sub" style="margin-bottom:.5rem">'+gefilterd.length+' van de '+alles.length+' capabilities'+(dnaZoekterm?' met "'+dnaZoekterm+'"':'')+'.</p>'
+    bieb.innerHTML='<p class="sub" style="margin-bottom:.5rem">'+gefilterd.length+' van de '+alles.length+' capabilities'+(dnaZoekterm?' met "'+scanTekst(dnaZoekterm)+'"':'')+'.</p>'
      + gefilterd.map(function(c){
         const themas=Object.keys(THEMA).filter(function(t){return THEMA[t].caps.indexOf(c.k)>-1;});
         const niv=g(c.dim);
@@ -5439,6 +5439,8 @@ function tekenModelKeuze(A){
     });
   });
 }
+/* Scaninhoud komt uit de browser of een geopend bestand: altijd als tekst tonen. */
+function scanTekst(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function tekenAntwoorden(){
   const box=document.getElementById('antwLijst'); if(!box) return;
   let pak=null;
@@ -5451,13 +5453,13 @@ function tekenAntwoorden(){
   const groep={};
   A.forEach(function(x){ const k=x.ctx?'Context':((DIM.find(function(d){return d.k===x.dim;})||{n:'Overig'}).n);
     (groep[k]=groep[k]||[]).push(x); });
-  box.innerHTML='<p class="sub" style="margin-bottom:.6rem">'+A.length+' vragen beantwoord op '+(pak.datum||'')+'.</p>'
+  box.innerHTML='<p class="sub" style="margin-bottom:.6rem">'+A.length+' vragen beantwoord op '+scanTekst(pak.datum)+'.</p>'
    + Object.keys(groep).map(function(k){
       return '<div style="margin-bottom:1rem"><div class="sub" style="margin-bottom:.25rem">'+k+'</div>'
        + groep[k].map(function(x){
            return '<div style="display:grid;grid-template-columns:1fr auto;gap:.8rem;padding:.45rem 0;border-bottom:1px solid var(--lijn);align-items:baseline">'
-            +'<span style="font-size:.88rem">'+x.vraag+'</span>'
-            +'<b style="font-size:.85rem;text-align:right;max-width:16rem">'+x.antwoord+'</b></div>';
+            +'<span style="font-size:.88rem">'+scanTekst(x.vraag)+'</span>'
+            +'<b style="font-size:.85rem;text-align:right;max-width:16rem">'+scanTekst(x.antwoord)+'</b></div>';
          }).join('')
        +'</div>';
      }).join('');
@@ -6403,7 +6405,7 @@ body{background:var(--np-vlak)}
    var naam=wieNaam();
    var initialen=naam.split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
    var g=document.createElement('div'); g.className='np-gebr';
-   g.innerHTML='<span class="np-av">'+initialen+'</span><span><span class="np-nm"></span><span class="np-rl">Beheerder</span></span>';
+   g.innerHTML='<span class="np-av">'+scanTekst(initialen)+'</span><span><span class="np-nm"></span><span class="np-rl">Beheerder</span></span>';
    g.querySelector('.np-nm').textContent=naam;
    var b=document.createElement('button'); b.className='np-bedrijf';
    b.innerHTML='Bedrijf: <b></b>';

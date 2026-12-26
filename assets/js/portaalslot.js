@@ -58,12 +58,7 @@
   function uitHash() {
     var h = location.hash || '';
     if (h.indexOf('access_token=') < 0) return null;
-    var p = {};
-    h.replace(/^#/, '').split('&').forEach(function (deel) {
-      var i = deel.indexOf('=');
-      if (i > 0) p[deel.slice(0, i)] = decodeURIComponent(deel.slice(i + 1));
-    });
-    return p.access_token || null;
+    return new URLSearchParams(h.replace(/^#/, '').replace(/\+/g, '%2B')).get('access_token') || null;
   }
 
   function inloggen(email, wachtwoord) {

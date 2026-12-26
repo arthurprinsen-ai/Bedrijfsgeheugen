@@ -1903,6 +1903,20 @@ async function onBooked(via,providerSignal=null){
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
 /* ═══ Adviseursmodus: #rpt=<snapshot> (staat alleen in de mail aan de adviseur) rendert het volledige rapport ═══ */
+/* De inhoud van de link is van buiten: alleen tekst, cijfers en bekende kleuren gaan door. */
+function veiligeSnapshot(ruw){
+  const lvl=Number(ruw&&ruw.lvl);
+  if(!Number.isInteger(lvl)||!LEVELS[lvl-1]||!ROADMAPS[lvl]||!USECASES[lvl]) throw new Error('ONGELDIG_RAPPORT');
+  const s={lvl:lvl,sec:Number(ruw.sec),afas:ruw.afas===true,lead:Object(ruw.lead),verdict:ruw.verdict};
+  ['score','ahead','slLvl','kNet','kBreak','kInv','kWait','slDel','iFte','iUur'].forEach(function(k){s[k]=esc(ruw[k]==null?'':ruw[k]).slice(0,80);});
+  s.iOmz=Number(ruw.iOmz)||0;
+  s.dims=(Array.isArray(ruw.dims)?ruw.dims:[]).slice(0,20).map(function(d){
+    d=Object(d);
+    return {n:d.n==null?'':d.n,p:/^\d{1,3}(\.\d+)?%$/.test(d.p)?d.p:'0%',
+      c:/^(#[0-9a-f]{3,8}|rgba?\([\d.,% ]+\)|var\(--[a-z0-9-]+\))$/i.test(d.c)?d.c:'#F59E0B'};
+  });
+  return s;
+}
 function renderRapportFromSnapshot(s){
   const L=LEVELS[s.lvl-1], S=SECTORS[s.sec]||SECTORS[SECTORS.length-1];
   const datum=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
@@ -1960,7 +1974,7 @@ if(location.hash.indexOf('#rpt=')===0){
   document.addEventListener('DOMContentLoaded',function(){
     try{
       const snap=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(5)))));
-      const html=renderRapportFromSnapshot(snap);
+      const html=renderRapportFromSnapshot(veiligeSnapshot(snap));
       document.open();document.write(html);document.close();
     }catch(e){/* ongeldige link → normale cockpit */}
   });
