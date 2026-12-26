@@ -212,6 +212,8 @@ jobs:
           set -euo pipefail
           node tools/ci/portal-canonical-browser-release-fence.mjs --verify
           echo "PORTAL_BROWSER_READBACK_URL=https://www.bedrijfsgeheugen.nl" >> "$GITHUB_ENV"
+      - name: Serve the exact published portal source for the long page sweep
+        run: bash tools/ci/portal-exact-source-copy.sh
       - name: Read back Portal V2 DOM, standalone routing and CSRD assets
         env:
           PRODUCTION_URL: ${{ env.PORTAL_BROWSER_READBACK_URL }}

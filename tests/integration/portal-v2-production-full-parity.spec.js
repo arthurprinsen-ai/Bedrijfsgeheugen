@@ -5,8 +5,11 @@ import { getCapabilityContract } from '../../portal-v2/capability-contracts.js';
 import { isProtectedTrustPage } from '../../portal-v2/page-shell.js';
 
 const BASE_URL=process.env.PRODUCTION_URL||process.env.PREVIEW_URL||'https://www.bedrijfsgeheugen.nl';
+// The 28-page sweep and the three phone widths run on a byte-checked copy of the published source
+// when CI provides one (tools/ci/portal-exact-source-copy.sh). All other tests stay on production.
+const SWEEP_URL=process.env.PORTAL_EXACT_COPY_URL||BASE_URL;
 const uniquePages=[...new Set(LEGACY_PARITY_ITEMS.flatMap(item=>item.v2Pages))];
-const PAGE_LOAD_PAUSE_MS=2_500;
+const PAGE_LOAD_PAUSE_MS=SWEEP_URL===BASE_URL?2_500:0;
 const PHONE_VIEWPORTS=[[320,720],[390,844],[430,932]];
 
 const CAPABILITY_PROBES=Object.freeze({
@@ -42,20 +45,20 @@ async function hideNetlifyChrome(page){
  await page.addInitScript(()=>{const style=document.createElement('style');style.textContent='iframe[title="Netlify Drawer"],[data-netlify-deploy-id]{display:none!important;pointer-events:none!important}';const attach=()=>document.documentElement?.appendChild(style);if(document.documentElement)attach();else document.addEventListener('DOMContentLoaded',attach,{once:true});});
 }
 
-async function bootDemo(page,width=1440,height=1000){
+async function bootDemo(page,width=1440,height=1000,baseUrl=BASE_URL){
  await page.setViewportSize({width,height});
  const retryableStatuses=new Set([408,425,429,500,502,503,504]);
  let lastError;
  for(let attempt=1;attempt<=3;attempt++){
   // Test the original canonical V2 demo entry, not a redirecting legacy alias.
   // Repeated 301 redirects from /klantportaal can overlap after transient retries.
-  const response=await page.goto(`${BASE_URL}/portaal/demo?klant=demoAI&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'domcontentloaded',timeout:45_000});
+  const response=await page.goto(`${baseUrl}/portaal/demo?klant=demoAI&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'domcontentloaded',timeout:45_000});
   const status=response?.status()??null;
   if(Number.isInteger(status)&&status>=200&&status<400){
    await page.waitForFunction(()=>Boolean(document.querySelector('.app'))&&Boolean(globalThis.__BG_PORTAL_DOMAIN_STATE__?.initialized?.()),{timeout:30_000});
    return;
   }
-  lastError=new Error(`demoAI preview readback HTTP ${status??'no response'} (attempt ${attempt}/3): ${BASE_URL}`);
+  lastError=new Error(`demoAI preview readback HTTP ${status??'no response'} (attempt ${attempt}/3): ${baseUrl}`);
   if(!retryableStatuses.has(status))await requirePortalReadbackResponse(response,'demoAI');
   if(attempt<3)await page.waitForTimeout(attempt*1500);
  }
@@ -67,7 +70,7 @@ async function gotoPortalPage(page,pageId){
  for(let attempt=1;attempt<=2;attempt++){
   let response;
   try{
-   response=await page.goto(`${BASE_URL}/portal-v2/?page=${encodeURIComponent(pageId)}&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'commit',timeout:45_000});
+   response=await page.goto(`${SWEEP_URL}/portal-v2/?page=${encodeURIComponent(pageId)}&bg_full_parity=${Date.now()}-${attempt}`,{waitUntil:'commit',timeout:45_000});
   }catch(error){
    lastError=error;
    if(attempt<2) await page.waitForTimeout(750);
@@ -131,7 +134,7 @@ test('all 24 protected capabilities honor the declared 320, 390 and 430 mobile b
  test.setTimeout(240_000);
  await hideNetlifyChrome(page);
  for(const [width,height] of PHONE_VIEWPORTS){
-  await bootDemo(page,width,height);
+  await bootDemo(page,width,height,SWEEP_URL);
   for(const item of LEGACY_PARITY_ITEMS){
    const contract=getCapabilityContract(item.v2Pages[0]);
    expect(contract?.browserContract?.mobileWidths,`${item.legacyId} mobile contract`).toEqual([320,390,430]);
