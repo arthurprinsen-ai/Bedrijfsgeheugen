@@ -3772,8 +3772,12 @@
     {
       "version": "20261226100000",
       "name": "self_improvement_obligation_identity_v1"
+    },
+    {
+      "version": "20261226120000",
+      "name": "untestable_forecast_closure_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T09:40:00.000000Z"
+  "captured_at": "2026-12-26T10:07:00.000000Z"
 }
