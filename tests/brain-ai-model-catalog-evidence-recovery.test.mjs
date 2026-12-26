@@ -248,6 +248,7 @@ test('audio price display is unit-aware in both catalog and advisor, without tok
  const end=html.indexOf('function governanceBadges(m){',start);
  assert.ok(start>=0&&end>start,'Modelwijzer pricing functions must be present');
  const scope={
+  T:nl=>nl, // the page's text helper; Dutch here
   $:id=>({tasks:{value:'100'},inputTokens:{value:'1000'},outputTokens:{value:'1000'}}[id]),
  };
  runInNewContext(html.slice(start,end),scope,{timeout:1000});
