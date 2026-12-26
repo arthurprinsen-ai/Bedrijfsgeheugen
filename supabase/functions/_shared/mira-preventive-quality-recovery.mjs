@@ -1,4 +1,4 @@
-import {MIRA_START_FRAME_URL} from './mira-canonical-face.mjs';
+import {MIRA_START_FRAME_URL,MIRA_END_FRAME_URL} from './mira-canonical-face.mjs';
 // Source-led Mira: tell the original producer HOW to recover from a measured quality
 // rejection before spending more OpenArt credits. This is not an approval or a
 // publisher. Only independent exact-media verification can promote a candidate.
@@ -112,7 +112,7 @@ export function assessMiraProviderBeforeSpend({model,mode,params,masterReference
   if(name==='veo3-1'&&kind==='image2video'&&p.mode==='lite'&&
      p.aspectRatio==='9:16'&&p.generateAudio===false&&
      p.startFrameUrl===MIRA_START_FRAME_URL&&
-     (p.endFrameUrl==null||p.endFrameUrl===''||p.endFrameUrl===MIRA_START_FRAME_URL)){
+     (p.endFrameUrl==null||p.endFrameUrl===''||p.endFrameUrl===MIRA_START_FRAME_URL||p.endFrameUrl===MIRA_END_FRAME_URL)){
     // 20 Dec 2026 (Arthur): start frame ONLY, no end frame. A last frame equal to the first
     // read as a looped still to the temporal verifier. An end frame, when sent, must still be the master crop.
     return {...base,ok:true,code:'PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY',

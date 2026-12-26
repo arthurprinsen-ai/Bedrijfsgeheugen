@@ -7,6 +7,9 @@ export const MIRA_IDENTITY_MIN_CONFIDENCE=0.90;
 // Exact 9:16 crop of the master above (crop=648:1152:262:0, scaled to 1080x1920).
 // Used as first AND last frame so identity cannot drift at those checkpoints.
 export const MIRA_START_FRAME_URL='https://www.bedrijfsgeheugen.nl/assets/mira-master-9x16-v1.jpg';
+// 27 Dec 2026: optional END frame = the same master, 90% centre crop (slight push-in) so it anchors identity
+// at the end without being a byte-identical copy of the start frame (which reads as a looped still).
+export const MIRA_END_FRAME_URL='https://www.bedrijfsgeheugen.nl/assets/mira-master-9x16-v1-end.jpg';
 // OpenArt element2video uses the immutable master as an identity reference for a NEW scene.
 // Keep legacy image2video for literal first-frame animation; reject free-text-only video.
 export const MIRA_ALLOWED_REFERENCE_VIDEO_MODES=Object.freeze(['image2video','element2video']);

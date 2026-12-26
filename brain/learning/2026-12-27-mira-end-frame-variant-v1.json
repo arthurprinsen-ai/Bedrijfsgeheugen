@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|middle-frame-identity-drift-start-frame-only|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 5, "security_sensitive": false},
+  "root_cause": "With only a start frame, Veo 3.1 has no identity anchor after the first frame; the middle frame drifted on 19, 23, 24, 25 and 26 December (0.30 to 0.88). An end frame byte-identical to the start frame was rejected on 20 December because it read as a looped still.",
+  "prevention_rule": "The preflight additionally accepts one end frame: the same master, 90% centre crop. Start/end frames anchor identity at both ends while the end frame is not a copy of the start frame. Face threshold 0.90, same person, three frames and temporal proof are unchanged.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-literal-start-frame-20261217.test.mjs"],
+    "shadow": ["tests/brain-mira-end-frame-variant-20261227.test.mjs"],
+    "canary": ["tests/brain-mira-end-frame-variant-20261227.test.mjs"]
+  },
+  "evidence": {"production_readback": "NOT_YET_PROVEN", "provider_id": null, "source": "Veo 3.1 first/last frame guidance, 26 Dec 2026 research"}
+}
