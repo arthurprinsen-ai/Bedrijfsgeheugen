@@ -102,3 +102,4 @@ De post-merge originele `Canonical brand shell live readback` run #43299724834 o
 - When a readback stays red, compare several runs. Different failing steps can mean different defects.
 - Run long page sweeps on the exact copy from `tools/ci/portal-exact-source-copy.sh` and keep a short live readback. Never disguise the browser, tune timing to avoid a block, retry a 403 or relax provider security.
 - New phone header actions go in the More sheet; the header limit is 260px.
+- Retry a readback request only when no response arrived, at most twice, and log the cause code. Every HTTP answer is final.

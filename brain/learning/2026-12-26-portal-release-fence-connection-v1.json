@@ -1,0 +1,32 @@
+{
+  "fingerprint": "ci|portal-readback|broken-connection-fails-final-release-check|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "TRANSPORT",
+    "scope": "CI",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": false
+  },
+  "root_cause": "A single connection without any response failed the final release check, although all browser tests passed and production still served the same release. Why the connection breaks is UNKNOWN; the cause code was not logged.",
+  "prevention_rule": "Retry only when no response arrived, at most twice, and log the cause code. Every HTTP answer stays final.",
+  "skill_targets": [
+    "powerhouse-browser-gate-boundedness"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-release-fence-connection-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-release-fence-connection-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-release-fence-connection-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "failed_run": "52006521229",
+    "browser_tests": "17 passed",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
