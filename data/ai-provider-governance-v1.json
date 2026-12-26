@@ -306,6 +306,106 @@
           "source": "https://huggingface.co/tiiuae/models"
         }
       ]
+    },
+    {
+      "provider": "Moonshot AI",
+      "provider_jurisdiction": "China",
+      "paths": [
+        {
+          "id": "kimi-api",
+          "label": "Kimi API Platform",
+          "storage_residency": "not established from the pages read on 2026-12-26",
+          "inference_residency": "not established from the pages read on 2026-12-26",
+          "training_on_api_data": null,
+          "default_content_retention": "not established from the pages read on 2026-12-26",
+          "zero_data_retention": "not established from the pages read on 2026-12-26",
+          "customer_managed_keys": null,
+          "private_networking": null,
+          "self_host": false,
+          "sovereignty_level": "managed-verify-before-sensitive-use",
+          "source": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart"
+        }
+      ]
+    },
+    {
+      "provider": "Z.ai",
+      "provider_jurisdiction": "China",
+      "paths": [
+        {
+          "id": "zai-api",
+          "label": "Z.ai API",
+          "storage_residency": "not established from the pages read on 2026-12-26",
+          "inference_residency": "not established from the pages read on 2026-12-26",
+          "training_on_api_data": null,
+          "default_content_retention": "not established from the pages read on 2026-12-26",
+          "zero_data_retention": "not established from the pages read on 2026-12-26",
+          "customer_managed_keys": null,
+          "private_networking": null,
+          "self_host": false,
+          "sovereignty_level": "managed-verify-before-sensitive-use",
+          "source": "https://docs.z.ai/guides/overview/overview"
+        }
+      ]
+    },
+    {
+      "provider": "NVIDIA",
+      "provider_jurisdiction": "US",
+      "paths": [
+        {
+          "id": "nemotron-self-host",
+          "label": "Nemotron self-host",
+          "storage_residency": "customer-controlled when self-hosted",
+          "inference_residency": "customer-controlled when self-hosted",
+          "training_on_api_data": null,
+          "default_content_retention": "customer-controlled",
+          "zero_data_retention": "customer-controlled",
+          "customer_managed_keys": null,
+          "private_networking": null,
+          "self_host": true,
+          "sovereignty_level": "customer-controlled",
+          "source": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard"
+        }
+      ]
+    },
+    {
+      "provider": "IBM",
+      "provider_jurisdiction": "US",
+      "paths": [
+        {
+          "id": "granite-self-host",
+          "label": "Granite self-host",
+          "storage_residency": "customer-controlled when self-hosted",
+          "inference_residency": "customer-controlled when self-hosted",
+          "training_on_api_data": null,
+          "default_content_retention": "customer-controlled",
+          "zero_data_retention": "customer-controlled",
+          "customer_managed_keys": null,
+          "private_networking": null,
+          "self_host": true,
+          "sovereignty_level": "customer-controlled",
+          "source": "https://huggingface.co/ibm-granite/granite-4.2-30b"
+        }
+      ]
+    },
+    {
+      "provider": "Microsoft",
+      "provider_jurisdiction": "US",
+      "paths": [
+        {
+          "id": "microsoft-foundry",
+          "label": "Microsoft Foundry",
+          "storage_residency": "not established from the pages read on 2026-12-26",
+          "inference_residency": "not established from the pages read on 2026-12-26",
+          "training_on_api_data": null,
+          "default_content_retention": "not established from the pages read on 2026-12-26",
+          "zero_data_retention": "not established from the pages read on 2026-12-26",
+          "customer_managed_keys": null,
+          "private_networking": null,
+          "self_host": false,
+          "sovereignty_level": "managed-verify-before-sensitive-use",
+          "source": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image"
+        }
+      ]
     }
   ]
 }

@@ -8,17 +8,17 @@ const catalog=parse('data/ai-model-catalog-v1.json');
 const supplier=parse('portal-v2/ai-model-supplier-status-v1.json');
 const governance=parse('data/ai-provider-governance-v1.json');
 
-test('all 120 supplier statuses match individual catalog identities, with no synthetic approval',()=>{
- assert.equal(catalog.models.length,120);
+test('all supplier statuses match individual catalog identities, with no synthetic approval',()=>{
+ assert.equal(catalog.models.length,catalog.coverage.model_count);
  const ids=catalog.models.map(model=>model.id);
- assert.equal(new Set(ids).size,120);
+ assert.equal(new Set(ids).size,catalog.coverage.model_count);
  assert.deepEqual(Object.keys(supplier.records).sort(),[...ids].sort());
- assert.equal(Object.keys(supplier.records).length,120);
+ assert.equal(Object.keys(supplier.records).length,catalog.coverage.model_count);
  assert.equal(Object.values(supplier.records).filter(x=>x==='VERIFIED').length,83);
- assert.equal(Object.values(supplier.records).filter(x=>x==='PARTIAL').length,36);
+ assert.equal(Object.values(supplier.records).filter(x=>x==='PARTIAL').length,26+supplier.additions.model_ids.length);
  assert.equal(Object.values(supplier.records).filter(x=>x==='CONFLICT').length,1);
  const unresolved=catalog.models.filter(x=>supplier.records[x.id]!=='VERIFIED');
- assert.equal(unresolved.length,37);
+ assert.equal(unresolved.length,27+supplier.additions.model_ids.length);
  for(const model of unresolved)assert.notEqual(model.supplier_audit?.automatic_recommendation_eligible,true,model.id);
 });
 

@@ -25,5 +25,5 @@ const totals={model_records:catalog.models.length,required_claims_per_model:REQU
  declared_full_scope_models:review.fully_verified_models};
 if(totals.model_source_receipts_for_independent_review+totals.still_lacking_model_scoped_source!==totals.total_claims)
  throw new Error('EVIDENCE_CLASSIFICATION_TOTAL_MISMATCH');
-if(rows.length!==120)throw new Error('MODEL_COUNT_MISMATCH');
+if(rows.length!==catalog.coverage.model_count)throw new Error('MODEL_COUNT_MISMATCH');
 console.log(JSON.stringify({summary:totals,note:'A dated model source receipt is only a review candidate. General supplier policies never attest to a specific model or customer. CI and production acceptance remain blocked until independently verified.',models:rows},null,2));

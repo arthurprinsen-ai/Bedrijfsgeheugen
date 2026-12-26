@@ -22,10 +22,10 @@ test('supplier claim flags never contradict the evidence ledger',()=>{
  assert.deepEqual(problems,[]);
 });
 
-test('all 120 supplier audit summaries reconcile with claim source classifications',()=>{
+test('all supplier audit summaries reconcile with claim source classifications',()=>{
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
  const required=['model_id','status','pricing','capabilities','deployment','governance'];
- assert.equal(c.models.length,120);
+ assert.equal(c.models.length,c.coverage.model_count);
  const invalid=[];
  for(const m of c.models){
   const e=m.verification_evidence||{}, a=m.supplier_audit||{};
@@ -44,8 +44,8 @@ test('all 120 supplier audit summaries reconcile with claim source classificatio
 
 test('Third-party model directory remains source-labeled; only auto-eligible models require full fresh supplier approval',()=>{
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(c.models.length,120);
- assert.equal(new Set(c.models.map(m=>m.id)).size,120);
+ assert.equal(c.models.length,c.coverage.model_count);
+ assert.equal(new Set(c.models.map(m=>m.id)).size,c.coverage.model_count);
  assert.ok(new Set(c.models.map(m=>m.provider)).size>=10);
  const failures=[];
  const required=['model_id','status','pricing','capabilities','deployment','governance'];

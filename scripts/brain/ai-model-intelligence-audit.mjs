@@ -57,5 +57,5 @@ const report={
 fs.mkdirSync(path.join('artifacts','quality'),{recursive:true});
 fs.writeFileSync(path.join('artifacts','quality','ai-model-intelligence-audit.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));
-if(report.state==='RESEARCH_ONLY_STALE')console.log(`::warning::${staleSupplierCheck.length} of ${catalog.models.length} model records have no supplier check within ${staleAfter} days. None can be recommended; re-verify them at the supplier.`);
+if(report.state==='RESEARCH_ONLY_STALE'&&staleSupplierCheck.length)console.log(`::warning::${staleSupplierCheck.length} of ${catalog.models.length} model records have no supplier check within ${staleAfter} days. None can be recommended; re-verify them at the supplier.`);
 if(report.state==='REFRESH_REQUIRED') process.exitCode=1;

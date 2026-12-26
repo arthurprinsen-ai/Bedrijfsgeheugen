@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 test('AI model catalog recovery is evidence-scoped and avoids false verification', () => {
  const c=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(c.models.length,120);
+ assert.equal(c.models.length,c.coverage.model_count);
  assert.equal(new Set(c.models.map(m=>m.id)).size,c.models.length);
  for(const m of c.models){
   assert.match(m.source,/^https:\/\//);
@@ -59,7 +59,7 @@ test('supplier source classifications remain fail-closed across all model record
   assert.deepEqual(m.supplier_audit.missing_claim_receipts,pending,m.id+' evidence needs reconciliation');
   assert.equal(m.supplier_audit.automatic_recommendation_eligible,false);
  }
- assert.equal(count,720);
+ assert.equal(count,6*c.coverage.model_count);
 });
 
 test('public advisor cannot recommend catalog-full models without independent audit approval',()=>{
@@ -121,7 +121,7 @@ test('advisor does not recommend aliases with a separate canonical API model rec
 
 test('Cohere remaining official API mappings remain fail-closed',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,120);
+ assert.equal(catalog.models.length,catalog.coverage.model_count);
  const byId=new Map(catalog.models.map(m=>[m.id,m]));
  const expected={
   'command-a':'command-a-03-2025',
@@ -186,9 +186,9 @@ test('Nova Premier official API ID remains separate from authenticated lifecycle
 });
 
 
-test('120 catalog records with explicit aliases must not be presented as 120 independent model offerings',()=>{
+test('catalog records with explicit aliases must not be presented as independent model offerings',()=>{
  const catalog=JSON.parse(fs.readFileSync('data/ai-model-catalog-v1.json','utf8'));
- assert.equal(catalog.models.length,120);
+ assert.equal(catalog.models.length,catalog.coverage.model_count);
  const offerings=new Map();
  for(const m of catalog.models){
   const canonical=m.provider_api_id||m.canonical_model_id||m.id;
@@ -203,7 +203,7 @@ test('120 catalog records with explicit aliases must not be presented as 120 ind
   'command-a-plus|command-a-plus-05-2026',
   'mistral-medium-3-5|mistral-medium-3.5'
  ],'Unexpected canonical provider/API identity collision must be reviewed, not silently double-counted');
- assert.equal(offerings.size,118,'120 catalog records include two explicit aliases, not 120 distinct model offerings');
+ assert.equal(offerings.size,catalog.models.length-2,'catalog records include two explicit aliases, not only distinct model offerings');
  for(const group of duplicated){
   const canonical=group.find(m=>m.id===(m.provider_api_id||m.canonical_model_id||m.id));
   assert.ok(canonical,'A duplicate group must contain its canonical API model record');
