@@ -14,9 +14,9 @@ const headers=new Headers({'x-content-type-options':'nosniff','strict-transport-
 const businessHeaders=new Headers({...Object.fromEntries(headers.entries()),'x-frame-options':'SAMEORIGIN',
  'content-security-policy':"object-src 'none'; base-uri 'self'; frame-ancestors 'self'"});
 const fakeResponse=(status,url='https://pw-mo14-1.netlify.app/zaalplanner/',h=headers)=>({status,ok:status>=200&&status<300,url,headers:h,body:null});
-test('all 16 owned Netlify sites and both PW routes have strict read-only inventory with no SSRF',()=>{
- assert.equal(validateInventory(cfg).sites.length,17);
- assert.equal(cfg.expected_projects,16);
+test('all 17 owned Netlify sites and both PW routes have strict read-only inventory with no SSRF',()=>{
+ assert.equal(validateInventory(cfg).sites.length,18);
+ assert.equal(cfg.expected_projects,17);
  for(const s of cfg.sites)assert.match(s.url,/^https:\/\//);
  assert.throws(()=>validateInventory({...cfg,sites:[...cfg.sites,{id:'local',url:'http://localhost/',mode:'standard'}]}),/INCOMPLETE_SECURITY_INVENTORY|INVALID_SITE/);
  assert.throws(()=>validateInventory({...cfg,sites:cfg.sites.slice(1)}),/INCOMPLETE|REQUIRED/);
@@ -72,7 +72,7 @@ test('all-site report only green with every exact response and all private sourc
   return fakeResponse(200,u,mode==='coach'?headers:businessHeaders);
  };
  const report=await runSecurityGuardian({fetcher,config:cfg,now:new Date(now)});
- assert.equal(report.total,21);
+ assert.equal(report.total,22);
  assert.equal(report.status,'VERIFIED');
  assert.equal(report.failed,0);assert.equal(report.warning,0);
  assert.equal(Date.parse(report.expiresAt)-Date.parse(report.checkedAt),45*60000);
@@ -121,10 +121,10 @@ test('portal indicator blinks only with independently current evidence; stale, W
 });
 test('ingest rejects forged green status and incomplete site sets',()=>{
  const good={schemaVersion:1,checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+45*60000).toISOString(),
- status:'VERIFIED',total:21,verified:21,warning:0,failed:0,evidenceAvailable:true,
+ status:'VERIFIED',total:22,verified:22,warning:0,failed:0,evidenceAvailable:true,
  sites:[...cfg.sites.map(s=>({id:s.id,status:'VERIFIED',code:'BOUNDED_HTTP_CHECK_PASSED'})),...Array.from({length:4},()=>({id:'bedrijfsgeheugen',status:'VERIFIED',code:'BOUNDED_HTTP_CHECK_PASSED'}))],issues:[]};
  assert.doesNotThrow(()=>validateSecurityGuardianReport(good,now+1000));
- assert.throws(()=>validateSecurityGuardianReport({...good,verified:20},now+1000));
+ assert.throws(()=>validateSecurityGuardianReport({...good,verified:21},now+1000));
  assert.throws(()=>validateSecurityGuardianReport({...good,expiresAt:new Date(now+86400000).toISOString()},now+1000));
 });
 

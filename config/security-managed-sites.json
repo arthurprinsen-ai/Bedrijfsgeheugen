@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "source": "Netlify management-plane inventory, 2026-11-20",
+  "source": "Netlify management-plane inventory, 2026-12-26",
   "owner": "Security Operations / ONE BRAIN",
-  "expected_projects": 16,
+  "expected_projects": 17,
   "monitor_interval_minutes": 15,
   "expiry_minutes": 45,
   "sites": [
@@ -37,6 +37,12 @@
       "risk": "normal"
     },
     {
+      "id": "postvak-gezin",
+      "url": "https://postvak-gezin.netlify.app/",
+      "mode": "standard",
+      "risk": "sensitive"
+    },
+    {
       "id": "bg-portaal-bronsync",
       "url": "https://bg-portaal-bronsync.netlify.app/",
       "mode": "protected",
@@ -45,50 +51,50 @@
     {
       "id": "fascinating-kataifi-09fd89",
       "url": "https://fascinating-kataifi-09fd89.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "earnest-vacherin-acf2ba",
       "url": "https://earnest-vacherin-acf2ba.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "elegant-melomakarona-56ed6f",
       "url": "https://elegant-melomakarona-56ed6f.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "funny-monstera-c53f35",
       "url": "https://funny-monstera-c53f35.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "magnificent-bonbon-0b87fc",
       "url": "https://magnificent-bonbon-0b87fc.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "lively-chebakia-fd7569",
       "url": "https://lively-chebakia-fd7569.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "stupendous-cocada-04bc27",
       "url": "https://stupendous-cocada-04bc27.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "dashing-faun-ad16d3",
       "url": "https://dashing-faun-ad16d3.netlify.app/",
-      "mode": "standard",
-      "risk": "normal"
+      "mode": "archive",
+      "risk": "review"
     },
     {
       "id": "archive-bg-portaal-wijzigingen",

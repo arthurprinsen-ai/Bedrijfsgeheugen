@@ -23,6 +23,8 @@ on:
       - 'tools/security/site-guardian.mjs'
       - 'tools/security/security-guardian-incidents.mjs'
       - 'config/security-managed-sites.json'
+      - 'tools/security/platform-vulnerability-sweep.mjs'
+      - 'tests/brain-security-sweep-repair-loop-20261226.test.mjs'
       - 'tests/brain-security-guardian-continuous-20261120.test.mjs'
       - 'netlify/functions/_security-guardian-oidc.mjs'
       - 'netlify/functions/security-guardian-ingest.mjs'
@@ -104,8 +106,45 @@ jobs:
         if: ${{ (github.event_name == 'schedule' && github.event.schedule == '17 5 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.require_live) }}
         run: node scripts/security-operations-proof.mjs --require-live
 
+  vulnerability_sweep:
+    name: Daily vulnerability sweep — code, dependencies and private evidence
+    # Reuses the existing four-times-daily cadence, so one skipped GitHub slot never costs a day.
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && github.event.schedule == '47 1,7,13,19 * * *') || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Verify sweep, repair and learning contract
+        run: node --test tests/brain-security-sweep-repair-loop-20261226.test.mjs
+      - name: Read open code alerts and audit the real dependency tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/security/platform-vulnerability-sweep.mjs --output "$RUNNER_TEMP/vulnerability-sweep.json"
+      - name: Store private evidence and require independent readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          audience='https%3A%2F%2Fwww.bedrijfsgeheugen.nl%2Fapi%2Fsecurity-guardian-ingest'
+          jwt="$(curl -fsS --max-time 15 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$audience" | jq -r '.value // empty')"
+          test -n "$jwt" || { echo "::error::OIDC_UNAVAILABLE"; exit 1; }
+          echo "::add-mask::$jwt"
+          curl -fsS --max-time 60 -X POST 'https://www.bedrijfsgeheugen.nl/api/security-guardian-ingest' \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $jwt" \
+            --data-binary @"$RUNNER_TEMP/vulnerability-sweep.json" -o "$RUNNER_TEMP/vulnerability-ack.json"
+          jq -e '.stored==true and .readback==true and .controls==2' "$RUNNER_TEMP/vulnerability-ack.json" >/dev/null ||
+            { echo "::error::VULNERABILITY_SWEEP_READBACK_MISSING"; exit 1; }
+          echo "Vulnerability evidence stored and read back."
+
   guardian:
-    name: Security Guardian — 16 managed sites and platform proof
+    name: Security Guardian — 17 managed sites and platform proof
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *') || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -154,4 +193,3 @@ jobs:
             const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/security-guardian-report.json','utf8'));
             if(r.status!=='VERIFIED'){console.error('SECURITY_GUARDIAN_ACTION_REQUIRED: '+r.failed+' high, '+r.warning+' review');process.exit(1)}
           "
-
