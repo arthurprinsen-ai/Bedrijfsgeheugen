@@ -1,0 +1,28 @@
+{
+  "fingerprint": "delivery|daily-blog|required-codeql-and-branch-sync|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "REQUIRED_CHECK_NOT_DISPATCHED_FOR_ACTIONS_TOKEN_PR"
+  },
+  "root_cause": "Main requires both CodeQL checks and an up-to-date branch. The hourly publisher dispatched only Required test for its own pull request, GitHub held CodeQL as action_required, and nothing updated the branch, so a green blog never merged on its own.",
+  "prevention_rule": "A workflow that opens a pull request with the Actions token dispatches every check in branch protection itself and catches up with main.",
+  "skill_targets": [
+    "powerhouse-delivery-concurrency"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-required-codeql-20261226.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "The daily blog merges without a manual push.",
+    "metric": "daily blog pull requests merged on their own date, baseline 0 of 8, target at least 10 of 14.",
+    "review_date": "2027-01-09"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-blog-required-codeql-20261226.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
