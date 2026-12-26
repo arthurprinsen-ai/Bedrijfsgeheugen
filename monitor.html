@@ -316,20 +316,43 @@ table.tab tr:last-child td{border-bottom:0}
   {k:'abonnement',v:'Wist je dat er AI-functies in je bestaande abonnement zitten?',o:['Ja','Nee','Weet niet']},
   {k:'aiact',v:'Ken je de Europese AI Act?',o:['Ja en het geldt voor ons','Ja maar niet voor ons','Vaag','Nee']}
  ];
+ // De Engelse pagina toont Engelse teksten; verzonden antwoorden houden de Nederlandse waarden, zodat ze vergelijkbaar blijven.
+ var EN=document.documentElement.lang==='en';
+ function T(nl,en){return EN?en:nl;}
+ var VEN={
+  grootte:{v:'How many people work at your company?',o:['1-3','4-10','11-25','26-50','51-250','250 or more']},
+  sector:{v:'Which sector are you in?',o:['Construction and installation','Wholesale','Manufacturing','Business services','Healthcare','Transport and logistics','Retail and e-commerce','IT','Other']},
+  provincie:{v:'In which Dutch province?'},
+  uren:{v:'How many hours per week do you all spend moving data from one system to another?',hint:'An estimate is fine. Add up all employees.'},
+  systemen:{v:'How many of your systems do not talk to each other?',hint:'Systems between which something is transferred by hand.'},
+  pakket:{v:'What is your main software package?',o:['AFAS','Exact','Microsoft 365','Industry package','Mostly Excel','Other or not sure']},
+  uitval:{v:'If someone is absent for two weeks, does work come to a halt?',o:['Yes, several people','Yes, one person','No','Not sure']},
+  ai:{v:'Do you use AI in your work?',o:['Daily','Now and then','Experimented with it','No']},
+  abonnement:{v:'Did you know your existing subscription includes AI features?',o:['Yes','No','Not sure']},
+  aiact:{v:'Do you know the European AI Act?',o:['Yes, and it applies to us','Yes, but not to us','Vaguely','No']}
+ };
+ function fout(m){
+  if(!EN)return m;
+  var u=/^Vul een aantal uren in tussen 0 en (\d+)/.exec(m||'');
+  return u?'Enter a number of hours between 0 and '+u[1]+'.':'Your answers could not be saved. Please try again in a moment.';
+ }
+ function vraag(q){return EN?VEN[q.k].v:q.v;}
+ function optie(q,n){return EN&&VEN[q.k].o?VEN[q.k].o[n]:q.o[n];}
+ function hint(q){return EN?VEN[q.k].hint:q.hint;}
  var a={},i=0,h=document.getElementById('monitor');
  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
  function balk(){return '<div class="mbalk"><i style="width:'+Math.round(i/V.length*100)+'%"></i></div>';}
  function toon(){
   if(i>=V.length) return email();
-  var q=V[i],x=balk()+'<p class="tel">Vraag '+(i+1)+' van '+V.length+'</p><h2>'+esc(q.v)+'</h2>';
+  var q=V[i],x=balk()+'<p class="tel">'+T('Vraag ','Question ')+(i+1)+T(' van ',' of ')+V.length+'</p><h2>'+esc(vraag(q))+'</h2>';
   if(q.t==='getal'){
-   x+='<input type="number" min="0" max="200" step="1" id="mg" placeholder="Aantal">'
-    +(q.hint?'<p class="mklein" style="margin-top:.5rem">'+esc(q.hint)+'</p>':'')
-    +'<div class="rij"><button class="knop" type="button" id="mv">Volgende</button></div>';
+   x+='<input type="number" min="0" max="200" step="1" id="mg" placeholder="'+T('Aantal','Number')+'">'
+    +(q.hint?'<p class="mklein" style="margin-top:.5rem">'+esc(hint(q))+'</p>':'')
+    +'<div class="rij"><button class="knop" type="button" id="mv">'+T('Volgende','Next')+'</button></div>';
   } else {
-   x+='<div class="mo">'+q.o.map(function(o,n){return '<button type="button" data-n="'+n+'">'+esc(o)+'</button>';}).join('')+'</div>';
+   x+='<div class="mo">'+q.o.map(function(o,n){return '<button type="button" data-n="'+n+'">'+esc(optie(q,n))+'</button>';}).join('')+'</div>';
   }
-  if(i>0)x+='<button class="mterug" type="button" id="mt">Terug</button>';
+  if(i>0)x+='<button class="mterug" type="button" id="mt">'+T('Terug','Back')+'</button>';
   h.innerHTML=x;
   if(q.t==='getal'){
    var g=document.getElementById('mg'); g.value=a[q.k]!==undefined?a[q.k]:''; g.focus();
@@ -343,11 +366,11 @@ table.tab tr:last-child td{border-bottom:0}
   if(i>0)document.getElementById('mt').onclick=function(){i--;toon();};
  }
  function email(){
-  h.innerHTML=balk()+'<p class="tel">Bijna klaar</p><h2>Wil je het rapport ontvangen?</h2>'
-   +'<p style="color:var(--grijs);margin:0 0 1rem">Als het onderzoek af is sturen we je de uitkomsten, voordat ze openbaar worden. E&eacute;n mail, geen nieuwsbrief.</p>'
-   +'<input type="email" id="me" placeholder="jouw@bedrijf.nl">'
-   +'<div class="rij"><button class="knop" type="button" id="mja">Ja, stuur maar</button>'
-   +'<button class="mterug" type="button" id="mnee" style="margin:0">Nee, alleen mijn uitkomst</button></div>';
+  h.innerHTML=balk()+T('<p class="tel">Bijna klaar</p><h2>Wil je het rapport ontvangen?</h2>','<p class="tel">Almost done</p><h2>Would you like to receive the report?</h2>')
+   +'<p style="color:var(--grijs);margin:0 0 1rem">'+T('Als het onderzoek af is sturen we je de uitkomsten, voordat ze openbaar worden. E&eacute;n mail, geen nieuwsbrief.','When the research is finished we send you the results before they are published. One e-mail, no newsletter.')+'</p>'
+   +'<input type="email" id="me" placeholder="'+T('jouw@bedrijf.nl','you@company.com')+'">'
+   +'<div class="rij"><button class="knop" type="button" id="mja">'+T('Ja, stuur maar','Yes, send it')+'</button>'
+   +'<button class="mterug" type="button" id="mnee" style="margin:0">'+T('Nee, alleen mijn uitkomst','No, only my result')+'</button></div>';
   document.getElementById('mja').onclick=function(){
    var e=document.getElementById('me').value.trim();
    if(e.indexOf('@')<0){document.getElementById('me').focus();return;}
@@ -355,28 +378,28 @@ table.tab tr:last-child td{border-bottom:0}
   document.getElementById('mnee').onclick=function(){a.rapport=false;verstuur();};
  }
  function verstuur(){
-  h.innerHTML='<p>Bezig met opslaan&hellip;</p>';
+  h.innerHTML='<p>'+T('Bezig met opslaan','Saving')+'&hellip;</p>';
   try{var p=new URLSearchParams(location.search).get('bron'); if(p)a.bron=p;}catch(e){}
   fetch('/api/monitor',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a)})
    .then(function(r){return r.json();}).then(function(d){
-    if(d.fout){h.innerHTML='<h2>Dat ging mis</h2><p>'+esc(d.fout)+'</p>';return;}
-    var x='<div class="muit"><p class="tel">Jouw uitkomst</p>'
-     +'<p style="margin:0;color:var(--grijs)">Overtypen kost jullie</p>'
-     +'<p class="groot">'+d.eigen.urenPerJaar.toLocaleString('nl-NL')+' uur per jaar</p>'
-     +'<p style="color:var(--grijs);margin:.2rem 0 0">'+d.eigen.urenPerWeek+' uur per week, gerekend met 46 werkweken.</p>';
+    if(d.fout){h.innerHTML=T('<h2>Dat ging mis</h2>','<h2>Something went wrong</h2>')+'<p>'+esc(fout(d.fout))+'</p>';return;}
+    var x='<div class="muit"><p class="tel">'+T('Jouw uitkomst','Your result')+'</p>'
+     +'<p style="margin:0;color:var(--grijs)">'+T('Overtypen kost jullie','Retyping costs you')+'</p>'
+     +'<p class="groot">'+d.eigen.urenPerJaar.toLocaleString(T('nl-NL','en-GB'))+T(' uur per jaar',' hours per year')+'</p>'
+     +'<p style="color:var(--grijs);margin:.2rem 0 0">'+d.eigen.urenPerWeek+T(' uur per week, gerekend met 46 werkweken.',' hours per week, based on 46 working weeks.')+'</p>';
     if(d.benchmark){
-     x+='<div class="mblok"><b>Naast de rest</b><p>Het gemiddelde ligt op '+d.benchmark.gemiddeldeUren
-      +' uur per week, over '+d.benchmark.n+' bedrijven. '
-      +(d.benchmark.percentiel!==null?'Je zit hoger dan '+d.benchmark.percentiel+' procent van de deelnemers.':'')+'</p></div>';
+     x+='<div class="mblok"><b>'+T('Naast de rest','Compared with others')+'</b><p>'+T('Het gemiddelde ligt op ','The average is ')+d.benchmark.gemiddeldeUren
+      +T(' uur per week, over ',' hours per week, across ')+d.benchmark.n+T(' bedrijven. ',' companies. ')
+      +(d.benchmark.percentiel!==null?T('Je zit hoger dan ','You are higher than ')+d.benchmark.percentiel+T(' procent van de deelnemers.',' per cent of the participants.'):'')+'</p></div>';
     } else {
-     x+='<div class="mblok"><b>Nog geen vergelijking</b><p>'+(Number.isFinite(d.deelnemers)?'Er zijn '+d.deelnemers+' inzendingen. ':'')+'Vanaf '+d.drempel
-      +' inzendingen laten we het gemiddelde zien. Daaronder is het geen gemiddelde maar toeval.</p></div>';
+     x+='<div class="mblok"><b>'+T('Nog geen vergelijking','No comparison yet')+'</b><p>'+(Number.isFinite(d.deelnemers)?T('Er zijn ','There are ')+d.deelnemers+T(' inzendingen. ',' entries. '):'')+T('Vanaf ','From ')+d.drempel
+      +T(' inzendingen laten we het gemiddelde zien. Daaronder is het geen gemiddelde maar toeval.',' entries we show the average. Below that it is chance, not an average.')+'</p></div>';
     }
-    x+='<div class="mblok"><b>Wat nu</b><p>Wil je weten welke koppeling bij jou het meeste zou schelen: dat komt uit de bedrijfsscan. '
-     +'<a href="/contact">Plan een gesprek</a>.</p></div>'
-     +'<p class="mklein">Bedankt. Je antwoord telt mee in de Digitaliseringsmonitor.</p></div>';
+    x+='<div class="mblok"><b>'+T('Wat nu','What next')+'</b><p>'+T('Wil je weten welke koppeling bij jou het meeste zou schelen: dat komt uit de bedrijfsscan. ','Want to know which integration would save you the most? The company scan shows that. ')
+     +T('<a href="/contact">Plan een gesprek</a>','<a href="/en/contact">Book a call</a>')+'.</p></div>'
+     +'<p class="mklein">'+T('Bedankt. Je antwoord telt mee in de Digitaliseringsmonitor.','Thank you. Your answer counts in the Digitalisation Monitor.')+'</p></div>';
     h.innerHTML=x;
-   }).catch(function(){h.innerHTML='<h2>Dat ging mis</h2><p>Probeer het zo nog eens.</p>';});
+   }).catch(function(){h.innerHTML=T('<h2>Dat ging mis</h2><p>Probeer het zo nog eens.</p>','<h2>Something went wrong</h2><p>Please try again in a moment.</p>');});
  }
  toon();
 })();

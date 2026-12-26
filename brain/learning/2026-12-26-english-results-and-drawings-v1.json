@@ -1,0 +1,32 @@
+{
+  "fingerprint": "website|english-pages|script-output-still-dutch|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The static translation skips scripts, so texts written by page scripts stayed Dutch on /en pages. Separately, the icon size rule in the build also matched charts and drawings without width and height, and showed them about 23px wide.",
+  "prevention_rule": "Give every text a page script writes a Dutch and an English version, keep stored and submitted values identical, and mark charts and drawings with role=img so the icon rule skips them.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-english-results-20261226.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-english-results-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-english-results-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "live_before": "English pages showed Dutch results and six pages showed a drawing about 23px wide on 2026-12-26.",
+    "local_build": "Four pages used end to end in both languages at 390px without page errors or leftover Dutch; submitted values identical. Six drawings 256 to 294px wide at 390px.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

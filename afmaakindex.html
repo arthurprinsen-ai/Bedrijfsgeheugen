@@ -367,7 +367,22 @@ table.tab tr:last-child td{border-bottom:0}
    Acht vragen, vier onderdelen, één getal. Bewust simpel: een meetlat die je
    moet uitleggen wordt niet overgenomen. */
 (function(){
-  var ONDERDELEN=[
+  var EN=document.documentElement.lang==='en';
+  function T(nl,en){ return EN?en:nl; }
+  var ONDERDELEN=EN?[
+   ['Use', [
+     'Is this initiative still being used this week by the people it was meant for?',
+     'Would people keep using it if its creator went on holiday for a month?']],
+   ['Embedding', [
+     'Is it written down how it works, so a new colleague can take it over?',
+     'Does it also say what to do when something goes wrong?']],
+   ['Measurement', [
+     'Was it agreed beforehand how you would see whether it had succeeded?',
+     'Was that actually checked afterwards?']],
+   ['Ownership', [
+     'Is there one named person who maintains this?',
+     'Is there a date in the calendar to review it?']]
+  ]:[
    ['Gebruik', [
      'Wordt dit initiatief deze week nog gebruikt door de mensen voor wie het bedoeld was?',
      'Zou het gebruik doorgaan als de bedenker een maand op vakantie is?']],
@@ -391,7 +406,7 @@ table.tab tr:last-child td{border-bottom:0}
         h+='<div class="af-vraag"><p>'+v+'</p><div class="af-knoppen">'
          +['Ja','Deels','Nee'].map(function(a){
             return '<button type="button" data-v="'+id+'" data-a="'+a+'" aria-pressed="'
-              +(antw[id]===a)+'">'+a+'</button>'; }).join('')
+              +(antw[id]===a)+'">'+T(a,{Ja:'Yes',Deels:'Partly',Nee:'No'}[a])+'</button>'; }).join('')
          +'</div></div>';
         n++;
       });
@@ -415,7 +430,15 @@ table.tab tr:last-child td{border-bottom:0}
         w += a==='Ja'?2:(a==='Deels'?1:0); });
       if(w<laagstW){ laagstW=w; laagst=o[0]; }
     });
-    var t;
+    var t, zwak=laagst.toLowerCase();
+    if(EN){
+      t=score>=75?'<p><b>Finished.</b> This initiative runs, is documented, has been measured and has an owner. That is rarer than you think: about one in five AI projects in the Netherlands delivers a measurable result.</p>'
+       :score>=50?'<p><b>It runs, but depends on people.</b> It works as long as the right person is there. When someone leaves, falls ill or has a busy month, it fades. The weakest part is <b>'+zwak+'</b> &mdash; that is your next step.</p>'
+       :score>=25?'<p><b>Bought, but not adopted.</b> This is the best-known pattern in smaller companies: the tool is there, the use is not. The weakest part is <b>'+zwak+'</b>. Adding more technology does not solve this.</p>'
+       :'<p><b>Faded away.</b> Nothing is left of it, and probably nobody has said so out loud. That is not a failure to hide &mdash; it is the most common outcome, and the only real loss is that nothing was learned from it.</p>';
+      t+='<p class="sub">Do this measurement for three or four initiatives from the past year. The average says more than one score, and the pattern in the weakest part says the most.</p>';
+      document.getElementById('afDuiding').innerHTML=t; return;
+    }
     if(score>=75) t='<p><b>Afgemaakt.</b> Dit initiatief draait, staat vast, is gemeten en heeft een eigenaar. Dat is zeldzamer dan je denkt: van de AI-projecten in Nederland levert ongeveer een op de vijf een meetbaar resultaat op.</p>';
     else if(score>=50) t='<p><b>Draait, maar hangt aan mensen.</b> Het werkt zolang de juiste persoon er is. Bij vertrek, ziekte of een drukke maand zakt het in. Het zwakste onderdeel is <b>'+laagst.toLowerCase()+'</b> &mdash; daar zit je eerstvolgende stap.</p>';
     else if(score>=25) t='<p><b>Aangeschaft, niet ingedaald.</b> Dit is het bekendste patroon in het mkb: de tool is er, het gebruik niet. Het zwakste onderdeel is <b>'+laagst.toLowerCase()+'</b>. Meer techniek erbij lost dit niet op.</p>';

@@ -172,3 +172,4 @@ Required:
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+- Page scripts are not translated by the build: write each text as a Dutch and English pair, and keep stored and submitted values Dutch. A new `orientation_note_nl` needs an `orientation_note_en`.

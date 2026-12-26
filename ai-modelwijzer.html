@@ -232,7 +232,13 @@
 <script data-bg-page-runtime="ai-modelwijzer-advisor-v1">
 let catalog={models:[]},providerGovernance={providers:[]},lastAdvice=null;
 const $=id=>document.getElementById(id);
-const money=n=>n==null?'onbekend':new Intl.NumberFormat('nl-NL',{style:'currency',currency:'USD',maximumFractionDigits:n<10?2:0}).format(n);
+// The English page shows English texts; internal values and stored goals stay the same.
+const EN=document.documentElement.lang==='en',LOCALE=EN?'en-GB':'nl-NL';
+const T=(nl,en)=>EN?en:nl;
+// taskSignal() reads Dutch words, so English input gets the matching Dutch keyword.
+const ENGLISH_TASKS=[[/\b(writ|summar|translat|proposal|quote|report|letter|e-?mail)/,'schrijf tekst'],[/\b(legal|decision|decide|reason|analy[sz]|strateg)/,'analyse'],[/\b(speech|meeting|call recording|spoken)/,'spraak'],[/\b(invoice|receipt|extract)/,'factuur document extract'],[/\b(knowledge base|search (our|my|the)? ?documents?|find information)/,'kennisbank'],[/\b(generat|creat|mak|design)\w* (an? |the )?(\w+ )?(image|picture|photo|visual)/,'beeld maken'],[/\b(generat|creat|mak|edit)\w* (an? |the )?(\w+ )?video/,'video maken'],[/\b(cheap|cost|volume|thousand|million)/,'kosten'],[/\b(fast|quick|real-?time)/,'snel'],[/\b(automat|assistant)/,'workflow'],[/\b(own (cloud|server|gpu)|on-?prem|sovereign)/,'eigen cloud']];
+const englishTasks=text=>EN?ENGLISH_TASKS.filter(([r])=>r.test(text.toLowerCase())).map(x=>x[1]).join(' '):'';
+const money=n=>n==null?T('onbekend','unknown'):new Intl.NumberFormat(LOCALE,{style:'currency',currency:'USD',maximumFractionDigits:n<10?2:0}).format(n);
 function taskSignal(text){
  const t=text.toLowerCase();
  const signal={reasoning:0,code:0,writing:0,vision:0,agents:0,cost:0,speed:0,audio:0,ocr:0,embedding:0,imagegen:0,video:0,moderation:0,local:0};
@@ -263,7 +269,7 @@ function simpleProfile(){
  const integration=$('integration')?.value||'unknown';
  const deployment=$('deploymentPreference')?.value||'unknown';
  const budget=$('budget')?.value||'unknown';
- const labels={once:'eenmalig / af en toe',weekly:'wekelijks',daily:'dagelijks',continuous:'continu',unknown:'nog onbekend'};
+ const labels=EN?{once:'once / now and then',weekly:'weekly',daily:'daily',continuous:'continuous',unknown:'not known yet'}:{once:'eenmalig / af en toe',weekly:'wekelijks',daily:'dagelijks',continuous:'continu',unknown:'nog onbekend'};
  if($('tasks')) $('tasks').value=estimated;
  if($('euOnly')) $('euOnly').checked=deployment==='eu-required';
  if($('selfHost')) $('selfHost').checked=deployment==='own';
@@ -277,7 +283,11 @@ function simpleProfile(){
  if(deployment==='eu-preferred'||deployment==='eu-required') textParts.push('EU verwerking europa');
  if(deployment==='own') textParts.push('self-host on-prem eigen cloud soevereiniteit');
  const summary=$('profileSummary');
- if(summary) summary.innerHTML='<b>Jouw profiel:</b> '+(labels[cadence]||cadence)+' · circa '+estimated.toLocaleString('nl-NL')+' taken per maand · '+(people||1)+' gebruiker(s) als rekenbasis · '+(sensitivity==='public'?'openbare data':sensitivity==='internal'?'interne bedrijfsdata':sensitivity==='personal'?'persoons-/klantdata':sensitivity==='strategic'?'zeer vertrouwelijke data':'datagevoeligheid nog onbekend')+' · impact bij fouten: '+(impact==='low'?'laag':impact==='high'?'hoog':'middel')+'.';
+ if(summary){
+  // Written as text, so a form value can never become HTML.
+  const title=document.createElement('b');title.textContent=T('Jouw profiel:','Your profile:');
+  summary.replaceChildren(title,' '+(labels[cadence]||cadence)+T(' · circa ',' · about ')+estimated.toLocaleString(LOCALE)+T(' taken per maand · ',' tasks per month · ')+(people||1)+T(' gebruiker(s) als rekenbasis · ',' user(s) as basis · ')+(sensitivity==='public'?T("openbare data","public data"):sensitivity==='internal'?T("interne bedrijfsdata","internal company data"):sensitivity==='personal'?T("persoons-/klantdata","personal/customer data"):sensitivity==='strategic'?T("zeer vertrouwelijke data","highly confidential data"):T("datagevoeligheid nog onbekend","data sensitivity not known yet"))+T(' · impact bij fouten: ',' · impact of errors: ')+(impact==='low'?T('laag','low'):impact==='high'?T('hoog','high'):T('middel','medium'))+'.');
+ }
  return {cadence,people,estimated,sensitivity,impact,integration,deployment,budget,extra:textParts.join(' ')};
 }
 function scoreModel(m,text,priority){
@@ -314,8 +324,8 @@ function scoreModel(m,text,priority){
 function priceDescriptor(m){
  const basis=m.pricing_basis;
  if(basis&&basis.unit==='audio_minute'&&Number.isFinite(basis.usd_per_minute)&&basis.usd_per_minute>0)
-   return 'USD '+basis.usd_per_minute.toFixed(3)+' per audiominuut (publiek API-tarief; klantvoorwaarden controleren)';
- return m.unit_price||'Prijs: actuele endpoint/contractprijs controleren';
+   return 'USD '+basis.usd_per_minute.toFixed(3)+T(' per audiominuut (publiek API-tarief; klantvoorwaarden controleren)',' per audio minute (public API rate; check your own terms)');
+ return m.unit_price||T("Prijs: actuele endpoint/contractprijs controleren","Price: check the current endpoint/contract price");
 }
 function monthlyCost(m){
  if(m.input_usd_m==null||m.output_usd_m==null)return null;
@@ -324,11 +334,11 @@ function monthlyCost(m){
 }
 function governanceBadges(m){
  const b=[];
- b.push(m.eu_processing===true?'<span class="badge good">EU-inferentie mogelijk; klantregio niet bevestigd</span>':m.eu_processing===false?'<span class="badge risk">Geen EU-inferentie in dit pad</span>':'<span class="badge warn">EU-inferentie onbekend</span>');
- if(m.self_host)b.push('<span class="badge good">Self-host mogelijk</span>');
+ b.push(m.eu_processing===true?T("<span class=\"badge good\">EU-inferentie mogelijk; klantregio niet bevestigd</span>","<span class=\"badge good\">EU inference possible; customer region not confirmed</span>"):m.eu_processing===false?T("<span class=\"badge risk\">Geen EU-inferentie in dit pad</span>","<span class=\"badge risk\">No EU inference on this route</span>"):T("<span class=\"badge warn\">EU-inferentie onbekend</span>","<span class=\"badge warn\">EU inference unknown</span>"));
+ if(m.self_host)b.push(T("<span class=\"badge good\">Self-host mogelijk</span>","<span class=\"badge good\">Self-hosting possible</span>"));
  if(m.open_weights)b.push('<span class="badge good">Open weights</span>');
- if(supportsZdr(m))b.push('<span class="badge good">ZDR mogelijk; niet aantoonbaar ingeschakeld</span>');
- if(customerControlled(m))b.push('<span class="badge good">Customer-controlled mogelijk; niet gevalideerd</span>');
+ if(supportsZdr(m))b.push(T("<span class=\"badge good\">ZDR mogelijk; niet aantoonbaar ingeschakeld</span>","<span class=\"badge good\">ZDR possible; not shown to be enabled</span>"));
+ if(customerControlled(m))b.push(T("<span class=\"badge good\">Customer-controlled mogelijk; niet gevalideerd</span>","<span class=\"badge good\">Customer-controlled possible; not validated</span>"));
  b.push('<span class="badge">'+m.jurisdiction+'</span>');
  return b.join('');
 }
@@ -347,31 +357,31 @@ function bestGovernancePath(m){
 }
 function governancePathHtml(m){
  const g=bestGovernancePath(m);
- if(!g)return '<div class="badge warn">Deployment-governance: geen klantgebonden contract/configuratie bevestigd</div>';
- const val=x=>x==null?'onbekend':String(x);
- return '<div class="why"><strong>Deploymentpad:</strong> '+g.label+
-   '<br><strong>Opslag:</strong> '+val(g.storage_residency)+
-   '<br><strong>Inferentie:</strong> '+val(g.inference_residency)+
+ if(!g)return T("<div class=\"badge warn\">Deployment-governance: geen klantgebonden contract/configuratie bevestigd</div>","<div class=\"badge warn\">Deployment governance: no customer-specific contract/configuration confirmed</div>");
+ const val=x=>x==null?T('onbekend','unknown'):String(x);
+ return '<div class="why">'+T('<strong>Deploymentpad:</strong> ','<strong>Deployment route:</strong> ')+g.label+
+   T('<br><strong>Opslag:</strong> ','<br><strong>Storage:</strong> ')+val(g.storage_residency)+
+   T('<br><strong>Inferentie:</strong> ','<br><strong>Inference:</strong> ')+val(g.inference_residency)+
    '<br><strong>Training:</strong> '+val(g.training_on_api_data)+
-   '<br><strong>Retentie:</strong> '+val(g.default_content_retention)+
+   T('<br><strong>Retentie:</strong> ','<br><strong>Retention:</strong> ')+val(g.default_content_retention)+
    '<br><strong>ZDR:</strong> '+val(g.zero_data_retention)+
-   '<br><strong>Soevereiniteit:</strong> '+val(g.sovereignty_level)+
-   ' · <a href="'+g.source+'" target="_blank" rel="noopener">leveranciersbeleid ↗</a><br><strong>Klantspecifieke afspraken en actieve instellingen:</strong> niet geverifieerd</div>';
+   T('<br><strong>Soevereiniteit:</strong> ','<br><strong>Sovereignty:</strong> ')+val(g.sovereignty_level)+
+   ' · <a href="'+g.source+'" target="_blank" rel="noopener">'+T('leveranciersbeleid ↗</a><br><strong>Klantspecifieke afspraken en actieve instellingen:</strong> niet geverifieerd','supplier policy ↗</a><br><strong>Customer-specific agreements and active settings:</strong> not verified')+'</div>';
 }
 function renderProviderGovernance(){
  const holder=$('providerGovernanceGrid'); if(!holder)return;
- holder.innerHTML=(providerGovernance.providers||[]).map(p=>'<article class="model"><h3>'+p.provider+'</h3><div class="meta">Jurisdictie: '+p.provider_jurisdiction+' · '+p.paths.length+' deploymentpad(en)</div>'+
- p.paths.map(x=>'<div class="price"><strong>'+x.label+'</strong><br>Opslag: '+(x.storage_residency??'onbekend')+'<br>Inferentie: '+(x.inference_residency??'onbekend')+'<br>Training: '+(x.training_on_api_data??'onbekend')+'<br>Retentie: '+(x.default_content_retention??'onbekend')+'<br>ZDR: '+(x.zero_data_retention??'onbekend')+'<br>CMK: '+(x.customer_managed_keys??'onbekend')+'<br>Private network: '+(x.private_networking??'onbekend')+'<br>Soevereiniteit: '+(x.sovereignty_level??'onbekend')+'<br><a href="'+x.source+'" target="_blank" rel="noopener">officiële bron ↗</a></div>').join('')+'</article>').join('');
+ holder.innerHTML=(providerGovernance.providers||[]).map(p=>'<article class="model"><h3>'+p.provider+'</h3><div class="meta">'+T('Jurisdictie: ','Jurisdiction: ')+p.provider_jurisdiction+' · '+p.paths.length+T(' deploymentpad(en)',' deployment route(s)')+'</div>'+
+ p.paths.map(x=>'<div class="price"><strong>'+x.label+'</strong><br>'+T('Opslag: ','Storage: ')+(x.storage_residency??T('onbekend','unknown'))+T('<br>Inferentie: ','<br>Inference: ')+(x.inference_residency??T('onbekend','unknown'))+'<br>Training: '+(x.training_on_api_data??T('onbekend','unknown'))+T('<br>Retentie: ','<br>Retention: ')+(x.default_content_retention??T('onbekend','unknown'))+'<br>ZDR: '+(x.zero_data_retention??T('onbekend','unknown'))+'<br>CMK: '+(x.customer_managed_keys??T('onbekend','unknown'))+'<br>Private network: '+(x.private_networking??T('onbekend','unknown'))+T('<br>Soevereiniteit: ','<br>Sovereignty: ')+(x.sovereignty_level??T('onbekend','unknown'))+'<br><a href="'+x.source+'" target="_blank" rel="noopener">'+T('officiële bron ↗','official source ↗')+'</a></div>').join('')+'</article>').join('');
 }
 function why(m,text){
  const sig=taskSignal(text), reasons=[];
- if(sig.code&&m.scores.code>=9)reasons.push('sterk voor coding');
- if(sig.reasoning&&m.scores.reasoning>=9)reasons.push('sterk voor complexe reasoning');
- if(sig.writing&&m.scores.writing>=9)reasons.push('sterk voor kenniswerk en schrijven');
- if(sig.vision&&m.scores.vision>=9)reasons.push('sterk multimodaal');
- if(sig.agents&&m.scores.agents>=9)reasons.push('sterk voor agents/tool-use');
- if(m.scores.cost>=9)reasons.push('gunstige prijs/volume');
- if(m.self_host)reasons.push('meer deploymentcontrole mogelijk');
+ if(sig.code&&m.scores.code>=9)reasons.push(T("sterk voor coding","strong at coding"));
+ if(sig.reasoning&&m.scores.reasoning>=9)reasons.push(T("sterk voor complexe reasoning","strong at complex reasoning"));
+ if(sig.writing&&m.scores.writing>=9)reasons.push(T("sterk voor kenniswerk en schrijven","strong at knowledge work and writing"));
+ if(sig.vision&&m.scores.vision>=9)reasons.push(T("sterk multimodaal","strong multimodal"));
+ if(sig.agents&&m.scores.agents>=9)reasons.push(T("sterk voor agents/tool-use","strong at agents/tool use"));
+ if(m.scores.cost>=9)reasons.push(T("gunstige prijs/volume","good price/volume"));
+ if(m.self_host)reasons.push(T("meer deploymentcontrole mogelijk","more deployment control possible"));
  return reasons.slice(0,3).join(' · ')||m.strengths.slice(0,3).join(' · ');
 }
 function fullSupplierEvidence(m){
@@ -425,40 +435,40 @@ function orientationList(text,priority){
  return catalog.models.filter(orientationEligible).filter(m=>!makes||makes.test((m.strengths||[]).join(' ').toLowerCase())).map(m=>({...m,_score:scoreModel(m,text,priority),_cost:monthlyCost(m)})).sort((a,b)=>b._score-a._score).filter(m=>!seen.has(m.provider)&&seen.add(m.provider)).slice(0,3);
 }
 function renderOrientation(list,text,profile){
- $('recommendations').innerHTML='<div class="rec"><h3>Ter oriëntatie, niet onafhankelijk goedgekeurd</h3><p class="why">Per leverancier het model dat het best bij je antwoorden past. Prijs en status zijn in de laatste 14 dagen bij de leverancier gecontroleerd. De geschiktheidsscores zijn onze eigen inschatting, geen meting.</p></div>'+
- list.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · gecontroleerd op ${m.verification_evidence.checked_on}</div></div></div><p class="why">${why(m,text)}</p><p class="why"><strong>Let op:</strong> ${m.orientation_note_nl||'lees de beperkingen van dit model in het register hieronder en bij de leverancier.'}</p><div class="money">${/(image|video) generation/.test((m.strengths||[]).join(' ').toLowerCase())?'Prijs per beeld of video: zie de bron':money(m._cost)+' / maand indicatief'}</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">Officiële bron ↗</a></div></article>`).join('');
+ $('recommendations').innerHTML='<div class="rec"><h3>'+T('Ter oriëntatie, niet onafhankelijk goedgekeurd','For orientation, not independently approved')+'</h3><p class="why">'+T('Per leverancier het model dat het best bij je antwoorden past. Prijs en status zijn in de laatste 14 dagen bij de leverancier gecontroleerd. De geschiktheidsscores zijn onze eigen inschatting, geen meting.','For each supplier, the model that fits your answers best. Price and status were checked with the supplier in the past 14 days. The suitability scores are our own estimate, not a measurement.')+'</p></div>'+
+ list.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · ${T('gecontroleerd op','checked on')} ${m.verification_evidence.checked_on}</div></div></div><p class="why">${why(m,text)}</p><p class="why"><strong>${T('Let op:','Please note:')}</strong> ${(EN?m.orientation_note_en:m.orientation_note_nl)||T('lees de beperkingen van dit model in het register hieronder en bij de leverancier.','read the limitations of this model in the register below and at the supplier.')}</p><div class="money">${/(image|video) generation/.test((m.strengths||[]).join(' ').toLowerCase())?T("Prijs per beeld of video: zie de bron","Price per image or video: see the source"):money(m._cost)+T(' / maand indicatief',' / month, indicative')}</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">${T('Officiële bron ↗','Official source ↗')}</a></div></article>`).join('');
  const sensitive=profile.sensitivity==='personal'||profile.sensitivity==='strategic';
- $('route').innerHTML='<h3>Zo gebruik je deze lijst</h3><p>Test twee modellen met tien echte voorbeelden uit je eigen werk en vergelijk kwaliteit en kosten.</p>'+
- (sensitive?'<p><strong>Gevoelige informatie:</strong> gebruik geen van deze modellen hiervoor voordat verwerkersovereenkomst, bewaartermijn en verwerkingsregio voor jouw account zijn vastgelegd.</p>':'<p>Leg verwerkersovereenkomst, bewaartermijn en verwerkingsregio vast voordat er persoonsgegevens in gaan.</p>');
+ $('route').innerHTML=T("<h3>Zo gebruik je deze lijst</h3><p>Test twee modellen met tien echte voorbeelden uit je eigen werk en vergelijk kwaliteit en kosten.</p>","<h3>How to use this list</h3><p>Test two models with ten real examples from your own work and compare quality and cost.</p>")+
+ (sensitive?T("<p><strong>Gevoelige informatie:</strong> gebruik geen van deze modellen hiervoor voordat verwerkersovereenkomst, bewaartermijn en verwerkingsregio voor jouw account zijn vastgelegd.</p>","<p><strong>Sensitive information:</strong> do not use any of these models for it until the data processing agreement, retention period and processing region are settled for your account.</p>"):T("<p>Leg verwerkersovereenkomst, bewaartermijn en verwerkingsregio vast voordat er persoonsgegevens in gaan.</p>","<p>Settle the data processing agreement, retention period and processing region before any personal data goes in.</p>"));
  lastAdvice={model:list[0].id,goal:'orientatie: '+text};
  $('result').classList.add('on');$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function advise(){
  const profile=simpleProfile();
  const selected=[...document.querySelectorAll('.goalCard.active')].map(x=>x.dataset.goal).join(' ');
- const text=($('goalInput').value.trim()+' '+selected+' '+profile.extra).trim();
+ const text=($('goalInput').value.trim()+' '+englishTasks($('goalInput').value)+' '+selected+' '+profile.extra).trim();
  const priority=$('priority').value;
  const allRanked=catalog.models.filter(eligible).map(m=>({...m,_score:scoreModel(m,text,priority),_cost:monthlyCost(m)})).sort((a,b)=>b._score-a._score);
  const ranked=allRanked.slice(0,3);
  const holder=$('recommendations');
  const orientation=ranked.length?[]:orientationList(text,priority);
  if(orientation.length){renderOrientation(orientation,text,profile);return;}
- if(!ranked.length){holder.innerHTML='<div class="rec"><h3>Geen automatisch geverifieerde aanbeveling beschikbaar.</h3><p class="why">De onafhankelijke leveranciersaudit is nog niet volledig afgerond of de gekozen eisen zijn nog niet aantoonbaar voldaan. EU-residentie, ZDR of klantbeheer vereisen bovendien een afzonderlijke geauthenticeerde klantacceptatie; publieke leveranciersgegevens zijn hiervoor onvoldoende. Gebruik het register ter oriëntatie, niet als productieautorisatie.</p></div>';$('route').innerHTML='<h3>Fail-closed</h3><p>De advisor gaat geen residency- of governance-eigenschap verzinnen om toch een uitkomst te tonen.</p>';$('result').classList.add('on');return;}
- holder.innerHTML=ranked.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · ${m.tier} · ${m.status}</div></div></div><div class="badges">${governanceBadges(m)}</div><p class="why">${why(m,text)}</p>${governancePathHtml(m)}<div class="money">${m._cost==null?priceDescriptor(m):`${money(m._cost)} / maand indicatief`}</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">Officiële bron ↗</a></div></article>`).join('');
+ if(!ranked.length){holder.innerHTML='<div class="rec">'+T('<h3>Geen automatisch geverifieerde aanbeveling beschikbaar.</h3><p class="why">De onafhankelijke leveranciersaudit is nog niet volledig afgerond of de gekozen eisen zijn nog niet aantoonbaar voldaan. EU-residentie, ZDR of klantbeheer vereisen bovendien een afzonderlijke geauthenticeerde klantacceptatie; publieke leveranciersgegevens zijn hiervoor onvoldoende. Gebruik het register ter oriëntatie, niet als productieautorisatie.</p>','<h3>No automatically verified recommendation available.</h3><p class="why">The independent supplier audit is not complete yet, or the chosen requirements have not been demonstrably met. EU residency, ZDR or customer control also need a separate authenticated customer acceptance; public supplier data is not enough for that. Use the register for orientation, not as approval for production.</p>')+'</div>';$('route').innerHTML=T("<h3>Fail-closed</h3><p>De advisor gaat geen residency- of governance-eigenschap verzinnen om toch een uitkomst te tonen.</p>","<h3>No guess</h3><p>The advisor does not invent a residency or governance property just to show a result.</p>");$('result').classList.add('on');return;}
+ holder.innerHTML=ranked.map((m,i)=>`<article class="rec"><div class="recHead"><span class="rank">${i+1}</span><div><h3>${m.id}</h3><div class="provider">${m.provider} · ${m.tier} · ${m.status}</div></div></div><div class="badges">${governanceBadges(m)}</div><p class="why">${why(m,text)}</p>${governancePathHtml(m)}<div class="money">${m._cost==null?priceDescriptor(m):`${money(m._cost)}${T(' / maand indicatief',' / month, indicative')}`}</div><div class="source"><a href="${m.source}" target="_blank" rel="noopener">${T('Officiële bron ↗','Official source ↗')}</a></div></article>`).join('');
  const top=ranked[0];
  const qualityFloor=Math.max(1,top._score*.68);
  const lightCandidates=allRanked.filter(m=>m._cost!=null&&m._score>=qualityFloor);
  const light=(lightCandidates.sort((a,b)=>(a._cost??1e9)-(b._cost??1e9))[0])||top;
  const escalation=ranked.find(m=>m.id!==light.id)||top;
  const routingUseful=profile.cadence==='continuous'||profile.cadence==='daily'||profile.estimated>=1000||profile.people>=30||priority==='cost'||profile.impact==='high';
- const routeTitle=routingUseful?'Advies: modelmix + slimme routering':'Advies: één model kan, modelmix blijft optioneel';
+ const routeTitle=routingUseful?T("Advies: modelmix + slimme routering","Advice: a mix of models with smart routing"):T("Advies: één model kan, modelmix blijft optioneel","Advice: one model is enough, a mix remains optional");
  const routeLogic=routingUseful
-   ?`Laat <strong>${light.id}</strong> standaardverzoeken afhandelen. Routeer alleen door naar <strong>${escalation.id}</strong> wanneer de taak complex, foutgevoelig, lang, ambigu of bedrijfskritisch is. Bij hoge impact blijft menselijke goedkeuring de laatste stap.`
-   :`Start met <strong>${top.id}</strong>. Als volume of kosten later oplopen, kun je standaardwerk naar <strong>${light.id}</strong> routeren en <strong>${top.id}</strong> alleen voor de moeilijke gevallen houden.`;
+   ?EN?`Let <strong>${light.id}</strong> handle standard requests. Only pass a request on to <strong>${escalation.id}</strong> when the task is complex, error-prone, long, ambiguous or business-critical. With high impact, human approval remains the last step.`:`Laat <strong>${light.id}</strong> standaardverzoeken afhandelen. Routeer alleen door naar <strong>${escalation.id}</strong> wanneer de taak complex, foutgevoelig, lang, ambigu of bedrijfskritisch is. Bij hoge impact blijft menselijke goedkeuring de laatste stap.`
+   :EN?`Start with <strong>${top.id}</strong>. If volume or cost rises later, you can route standard work to <strong>${light.id}</strong> and keep <strong>${top.id}</strong> for the difficult cases only.`:`Start met <strong>${top.id}</strong>. Als volume of kosten later oplopen, kun je standaardwerk naar <strong>${light.id}</strong> routeren en <strong>${top.id}</strong> alleen voor de moeilijke gevallen houden.`;
  const costLine=(light._cost!=null&&top._cost!=null&&light.id!==top.id)
-   ?`Indicatief kost het lichte pad ${money(light._cost)} per maand versus ${money(top._cost)} als alles via het zwaarste aanbevolen model loopt. Werkelijke besparing hangt af van het percentage verzoeken dat kan worden afgehandeld zonder escalatie.`
-   :'Kostenbesparing hangt af van taakverdeling, tokengebruik en providerprijzen; de Modelwijzer toont daarom geen fictief besparingspercentage.';
- $('route').innerHTML=`<h3>${routeTitle}</h3><p><strong>Gebruik:</strong> ongeveer ${profile.estimated.toLocaleString('nl-NL')} taken per maand. ${profile.cadence==='continuous'?'Dit is een doorlopend proces; betrouwbaarheid, capaciteit en kosten tellen dus zwaar mee.':profile.cadence==='once'?'Dit is vooral een eenmalige/af-en-toe taak; eenvoud en kwaliteit wegen zwaarder dan schaal.':'Dit is terugkerend gebruik; kosten per succesvolle taak worden belangrijk.'}</p><p><strong>Modelrouter:</strong> ${routeLogic}</p><p><strong>Waarom:</strong> een goedkoper/licht model kan het grootste deel van repetitief werk doen; zwaardere modellen worden alleen ingezet waar extra reasoning, kwaliteit of risicobeheersing waarde toevoegt.</p><p><strong>Kosten:</strong> ${costLine}</p><p><strong>Controle:</strong> ${profile.impact==='high'?'Laat een mens kritieke uitkomsten goedkeuren voordat ze een klant, betaling of besluit raken.':'Automatiseer pas volledig nadat je een set echte voorbeelden hebt getest.'}</p><p><strong>Data:</strong> ${profile.sensitivity==='strategic'?'kies bij voorkeur een customer-controlled/eigen deploymentpad en leg retentie en toegang contractueel vast.':profile.sensitivity==='personal'?'controleer EU-verwerking, retentie, training op klantdata en verwerkersafspraken vóór productie.':'controleer het gekozen deploymentpad zodra interne bedrijfsdata wordt gebruikt.'}</p>`;
+   ?EN?`As an indication, the light route costs ${money(light._cost)} per month versus ${money(top._cost)} if everything runs through the heaviest recommended model. The real saving depends on the share of requests that can be handled without escalation.`:`Indicatief kost het lichte pad ${money(light._cost)} per maand versus ${money(top._cost)} als alles via het zwaarste aanbevolen model loopt. Werkelijke besparing hangt af van het percentage verzoeken dat kan worden afgehandeld zonder escalatie.`
+   :T("Kostenbesparing hangt af van taakverdeling, tokengebruik en providerprijzen; de Modelwijzer toont daarom geen fictief besparingspercentage.","Savings depend on the mix of tasks, token use and provider prices; the Model Advisor therefore shows no made-up percentage.");
+ $('route').innerHTML=`<h3>${routeTitle}</h3><p><strong>${T('Gebruik:','Use:')}</strong> ${T('ongeveer','about')} ${profile.estimated.toLocaleString(LOCALE)} ${T('taken per maand.','tasks per month.')} ${profile.cadence==='continuous'?T("Dit is een doorlopend proces; betrouwbaarheid, capaciteit en kosten tellen dus zwaar mee.","This is a continuous process, so reliability, capacity and cost weigh heavily."):profile.cadence==='once'?T("Dit is vooral een eenmalige/af-en-toe taak; eenvoud en kwaliteit wegen zwaarder dan schaal.","This is mainly an occasional task; simplicity and quality matter more than scale."):T("Dit is terugkerend gebruik; kosten per succesvolle taak worden belangrijk.","This is recurring use; cost per successful task becomes important.")}</p><p><strong>${T('Modelrouter:','Model router:')}</strong> ${routeLogic}</p><p>${T('<strong>Waarom:</strong> een goedkoper/licht model kan het grootste deel van repetitief werk doen; zwaardere modellen worden alleen ingezet waar extra reasoning, kwaliteit of risicobeheersing waarde toevoegt.','<strong>Why:</strong> a cheaper, lighter model can do most of the repetitive work; heavier models are only used where extra reasoning, quality or risk control adds value.')}</p><p><strong>${T('Kosten:','Cost:')}</strong> ${costLine}</p><p><strong>${T('Controle:','Checks:')}</strong> ${profile.impact==='high'?T("Laat een mens kritieke uitkomsten goedkeuren voordat ze een klant, betaling of besluit raken.","Have a person approve critical results before they affect a customer, payment or decision."):T("Automatiseer pas volledig nadat je een set echte voorbeelden hebt getest.","Only automate fully after testing a set of real examples.")}</p><p><strong>Data:</strong> ${profile.sensitivity==='strategic'?T("kies bij voorkeur een customer-controlled/eigen deploymentpad en leg retentie en toegang contractueel vast.","preferably choose your own or a customer-controlled deployment and settle retention and access by contract."):profile.sensitivity==='personal'?T("controleer EU-verwerking, retentie, training op klantdata en verwerkersafspraken vóór productie.","check EU processing, retention, training on customer data and processing agreements before production."):T("controleer het gekozen deploymentpad zodra interne bedrijfsdata wordt gebruikt.","check the chosen deployment route as soon as internal company data is used.")}</p>`;
  lastAdvice={model:ranked[0].id,goal:text};
  $('result').classList.add('on');$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -475,19 +485,19 @@ function renderModels(){
  $('modelGrid').innerHTML=rows.map(m=>{
    const gov=m.governance||{};
    const unknowns=['storage_residency','inference_residency','training_on_customer_data','retention','zero_data_retention','subprocessors'].filter(k=>!gov[k]||String(gov[k]).toLowerCase().includes('unknown')||String(gov[k]).toLowerCase().includes('verify'));
-   return `<article class="model"><h3>${m.id}</h3><div class="meta">${m.provider} · ${m.status} · context ${m.context_k?m.context_k+'k':'n.v.t./onbekend'} · ${(m.modalities||[]).join(', ')}</div><div class="badges">${governanceBadges(m)}</div>${['reasoning','code','writing','speed','cost'].map(k=>`<div class="scoreRow"><span>${k}</span><span class="bar"><i style="width:${m.scores[k]*10}%"></i></span><b>${m.scores[k]}</b></div>`).join('')}<div class="price">${m.input_usd_m!=null?`Input ${money(m.input_usd_m)}/M · Output ${money(m.output_usd_m)}/M`:priceDescriptor(m)}<br>Deployment: ${(m.deployment||[]).join(', ')||'onbekend'}</div><p class="why"><strong>Sterk:</strong> ${(m.strengths||[]).join(' · ')||'nog te classificeren'}</p><p class="why"><strong>Minder geschikt / valkuilen:</strong> ${(m.limitations||[]).join(' · ')||'geen specifieke beperking vastgelegd'}</p><p class="why"><strong>Governance:</strong> opslag=${gov.storage_residency||'onbekend'} · inferentie=${gov.inference_residency||'onbekend'} · training=${gov.training_on_customer_data||'onbekend'} · retentie=${gov.retention||'onbekend'}</p>${unknowns.length?`<div class="badge warn">${unknowns.length} governancevelden te verifiëren</div>`:''}<div class="source"><a href="${m.source}" target="_blank" rel="noopener">officiële bron ↗</a> · ${fullSupplierEvidence(m)?'volledig geverifieerd '+m.verified_at:'gedeeltelijk/onvoldoende geverifieerd; laatste historische datum '+(m.verified_at||catalog.verified_at)}</div></article>`;
+   return `<article class="model"><h3>${m.id}</h3><div class="meta">${m.provider} · ${m.status} · context ${m.context_k?m.context_k+'k':T('n.v.t./onbekend','n/a or unknown')} · ${(m.modalities||[]).join(', ')}</div><div class="badges">${governanceBadges(m)}</div>${['reasoning','code','writing','speed','cost'].map(k=>`<div class="scoreRow"><span>${k}</span><span class="bar"><i style="width:${m.scores[k]*10}%"></i></span><b>${m.scores[k]}</b></div>`).join('')}<div class="price">${m.input_usd_m!=null?`Input ${money(m.input_usd_m)}/M · Output ${money(m.output_usd_m)}/M`:priceDescriptor(m)}<br>Deployment: ${(m.deployment||[]).join(', ')||T('onbekend','unknown')}</div><p class="why"><strong>${T('Sterk:','Strong at:')}</strong> ${(m.strengths||[]).join(' · ')||T("nog te classificeren","not classified yet")}</p><p class="why"><strong>${T('Minder geschikt / valkuilen:','Less suitable / pitfalls:')}</strong> ${(m.limitations||[]).join(' · ')||T("geen specifieke beperking vastgelegd","no specific limitation recorded")}</p><p class="why"><strong>Governance:</strong> ${T('opslag','storage')}=${gov.storage_residency||T('onbekend','unknown')} · ${T('inferentie','inference')}=${gov.inference_residency||T('onbekend','unknown')} · training=${gov.training_on_customer_data||T('onbekend','unknown')} · ${T('retentie','retention')}=${gov.retention||T('onbekend','unknown')}</p>${unknowns.length?`<div class="badge warn">${unknowns.length} ${T('governancevelden te verifiëren','governance fields to verify')}</div>`:''}<div class="source"><a href="${m.source}" target="_blank" rel="noopener">${T('officiële bron ↗','official source ↗')}</a> · ${fullSupplierEvidence(m)?T('volledig geverifieerd ','fully verified ')+m.verified_at:T('gedeeltelijk/onvoldoende geverifieerd; laatste historische datum ','partly or insufficiently verified; last recorded date ')+(m.verified_at||catalog.verified_at)}</div></article>`;
  }).join('');
  $('modelCount').textContent=rows.length===catalog.models.length?catalog.models.length:`${rows.length}/${catalog.models.length}`;
 }
 async function init(){
  try{const r=await fetch('/data/ai-model-catalog-v1.json',{cache:'no-store'});catalog=await r.json();}
- catch{try{const r=await fetch('/data/ai-model-catalog-v1.json',{cache:'reload'});catalog=await r.json();}catch(e){$('modelGrid').innerHTML='<p>Modelregister kon niet worden geladen.</p>';return}}
+ catch{try{const r=await fetch('/data/ai-model-catalog-v1.json',{cache:'reload'});catalog=await r.json();}catch(e){$('modelGrid').innerHTML=T("<p>Modelregister kon niet worden geladen.</p>","<p>The model register could not be loaded.</p>");return}}
  try{const g=await fetch('/data/ai-provider-governance-v1.json',{cache:'no-store'});providerGovernance=await g.json();}catch{providerGovernance={providers:[]};}
  $('modelCount').textContent=catalog.models.length;$('providerCount').textContent=new Set(catalog.models.map(m=>m.provider)).size;
  const dates=catalog.models.map(m=>m.verification_evidence?.checked_on).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x));
  const latest=dates.sort().at(-1);
- $('catalogEvidenceDate').textContent=latest?new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(latest+'T12:00:00Z')):'onbekend';
- const providers=[...new Set(catalog.models.map(m=>m.provider))].sort();$('providerFilter').innerHTML='<option value="">Alle providers</option>'+providers.map(p=>`<option>${p}</option>`).join('');
+ $('catalogEvidenceDate').textContent=latest?new Intl.DateTimeFormat(LOCALE,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(latest+'T12:00:00Z')):T('onbekend','unknown');
+ const providers=[...new Set(catalog.models.map(m=>m.provider))].sort();$('providerFilter').innerHTML=T('<option value="">Alle providers</option>','<option value="">All providers</option>')+providers.map(p=>`<option>${p}</option>`).join('');
  renderModels();renderProviderGovernance();simpleProfile();
 }
 document.querySelectorAll('.goalCard').forEach(card=>card.addEventListener('click',()=>{
@@ -498,7 +508,7 @@ document.querySelectorAll('.goalCard').forEach(card=>card.addEventListener('clic
 ['cadence','people','volume','dataSensitivity','errorImpact','integration','priority','budget','deploymentPreference'].forEach(id=>$(id)?.addEventListener('change',simpleProfile));
 $('advise').addEventListener('click',advise);
 ['search','providerFilter','tierFilter','governanceFilter','modalityFilter','taskFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderModels));
-$('leadForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),status=$('leadStatus');status.textContent='Opslaan…';const advice=lastAdvice||{model:'not-selected',goal:$('goalInput').value.trim()};const idempotencyKey='ai-modelwijzer:'+email.toLowerCase()+':'+advice.model;try{const r=await fetch('/api/ai-modelwijzer-lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,model:advice.model,goal:advice.goal,idempotencyKey})});const j=await r.json();status.textContent=j.ok?'Opgeslagen. Je modelkeuze zit nu in de vervolgstap.':'Opslaan lukte niet. Gebruik de Bedrijfslek of contactroute.';}catch{status.textContent='Opslaan lukte niet. Gebruik de Bedrijfslek of contactroute.';}});
+$('leadForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),status=$('leadStatus');status.textContent=T('Opslaan…','Saving…');const advice=lastAdvice||{model:'not-selected',goal:$('goalInput').value.trim()};const idempotencyKey='ai-modelwijzer:'+email.toLowerCase()+':'+advice.model;try{const r=await fetch('/api/ai-modelwijzer-lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,model:advice.model,goal:advice.goal,idempotencyKey})});const j=await r.json();status.textContent=j.ok?T("Opgeslagen. Je modelkeuze zit nu in de vervolgstap.","Saved. Your model choice is now part of the next step."):T("Opslaan lukte niet. Gebruik de Bedrijfslek of contactroute.","Saving failed. Please use the contact page.");}catch{status.textContent=T("Opslaan lukte niet. Gebruik de Bedrijfslek of contactroute.","Saving failed. Please use the contact page.");}});
 init();
 </script>
 <script data-bg-page-runtime="modelwijzer-flow-autoplay-v1">
