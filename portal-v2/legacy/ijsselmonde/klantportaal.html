@@ -1118,6 +1118,7 @@ function schoonPakket(p){
    verwerken: alleen deze elementen bestaan, al het andere blijft gewone tekst. */
 function zetUitleg(doel,tekst){
   const TEKENS={amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",nbsp:'\u00a0'};
+  const SOORTEN={b:'b',br:'br',h4:'h4',p:'p',div:'div',span:'span'};
   const patroon=/<(\/?)(b|br|h4|p|div|span)( class="(?:sub|doen)"| style='opacity:\.7')?\s*\/?>/g;
   const stapel=[document.createDocumentFragment()];
   const schrijf=function(t){ if(t) stapel[stapel.length-1].appendChild(document.createTextNode(
@@ -1126,7 +1127,7 @@ function zetUitleg(doel,tekst){
   while((m=patroon.exec(tekst))){
     schrijf(tekst.slice(vanaf,m.index)); vanaf=patroon.lastIndex;
     if(m[1]){ if(stapel.length>1) stapel.pop(); continue; }
-    const el=document.createElement(m[2]);
+    const el=document.createElement(SOORTEN[m[2]]);
     if(m[3]&&m[3].indexOf('class')>0) el.className=m[3].indexOf('doen')>0?'doen':'sub';
     if(m[3]&&m[3].indexOf('opacity')>0) el.style.opacity='.7';
     stapel[stapel.length-1].appendChild(el);
