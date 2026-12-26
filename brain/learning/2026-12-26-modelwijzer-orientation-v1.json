@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|ai-model-intelligence|advisor-gives-no-answer-without-approval|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The public advisor only answers with independently approved models. No model has that approval, so every visitor got an empty result.",
+  "prevention_rule": "Keep approval unchanged and show a separate, labelled orientation list based on supplier receipts of at most 14 days old; stay empty for requirements that public data cannot prove.",
+  "skill_targets": [
+    "powerhouse-ai-model-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-ai-modelwijzer-orientation-20261226.test.mjs",
+      "tests/brain-ai-model-catalog-evidence-recovery.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-ai-modelwijzer-orientation-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-ai-modelwijzer-orientation-20261226.test.mjs"
+    ]
+  },
+  "evidence": {
+    "browser_check": "Six visitor profiles tried in Chrome at 390 px on 2026-12-26; no page errors.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
