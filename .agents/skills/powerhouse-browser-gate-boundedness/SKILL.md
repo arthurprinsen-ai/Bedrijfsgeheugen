@@ -95,3 +95,10 @@ De post-merge originele `Canonical brand shell live readback` run #43299724834 o
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Hidden defects behind a blocked readback (26 December 2026)
+
+- A provider 403 in one readback step must not skip independent steps: run them with `!cancelled()` and keep the job red.
+- When a readback stays red, compare several runs. Different failing steps can mean different defects.
+- Space page loads in long production sweeps. Never disguise the browser, retry a 403 or relax provider security.
+- New phone header actions go in the More sheet; the header limit is 260px.
