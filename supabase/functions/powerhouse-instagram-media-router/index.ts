@@ -253,7 +253,9 @@ Deno.serve(async req=>{
        clean(input.openart_reference_url)!==MIRA_MASTER_REFERENCE_URL||
        !ready('openart')||clean(config.code)!=='PROVIDER_MODEL_CONTROLS_PRESENT_TEST_ONLY'||
        !Number.isFinite(quote)||quote<=0||quote>640||
-       clean(ob?.status)!=='BLOCKED'||clean(ob?.last_error)!=='MEDIA_ASSET_REQUIRED'||
+       clean(ob?.status)!=='BLOCKED'||
+       (clean(ob?.last_error)!=='MEDIA_ASSET_REQUIRED'&&
+        !(retryClaim&&/^(?:VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH|MIRA_CONTINUOUS_VIDEO_PROOF_REQUIRED|MIRA_NATIVE_VIDEO_DIMENSIONS_MISMATCH):/.test(clean(ob?.last_error))))||
        ob?.evidence?.veto?.active===true||ob?.evidence?.mira_source_veto_active===true||
        clean(lineage?.state)!=='WINNER_FROZEN')
        return json({ok:false,error:'ORIGINAL_EXACT_CLAIM_PREFLIGHT_REQUIRED',ready:false},422);

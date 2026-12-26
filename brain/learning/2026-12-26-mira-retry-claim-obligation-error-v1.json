@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|retry-claim-refused-by-rejection-error-on-obligation|20261226-v1",
+  "date": "2026-12-26",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The new second-attempt claim in the router still required the publication obligation to carry MEDIA_ASSET_REQUIRED. After the first take was rejected, the obligation holds the rejection error, so the live claim answered ORIGINAL_EXACT_CLAIM_PREFLIGHT_REQUIRED (422) and nothing was spent.",
+  "prevention_rule": "A path that continues after a rejection must be tested against the state a rejection leaves behind, in the router and in the database function, not against the pristine state.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs"],
+    "shadow": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs"],
+    "canary": ["tests/brain-mira-second-attempt-claim-20261226.test.mjs"]
+  },
+  "evidence": {"production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}

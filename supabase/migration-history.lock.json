@@ -3780,8 +3780,12 @@
     {
       "version": "20261226140000",
       "name": "blog_topic_memory_v1"
+    },
+    {
+      "version": "20261226150000",
+      "name": "mira_second_generation_attempt_claim_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T10:47:00.000000Z"
+  "captured_at": "2026-12-26T13:20:00.000000Z"
 }
