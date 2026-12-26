@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {assessMiraOriginalGenerationReceipt} from '../supabase/functions/powerhouse-instagram-media-router/pin-generation-history.mjs';
 
-const sql=readFileSync('supabase/migrations/20261226100000_mira_second_generation_attempt_claim_v1.sql','utf8').replace(/--.*$/gm,'');
+const sql=readFileSync('supabase/migrations/20261226150000_mira_second_generation_attempt_claim_v1.sql','utf8').replace(/--.*$/gm,'');
 const router=readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
 
 test('retry claim RPC: exact job, one rejected attempt, 500 credit day cap, service role only',()=>{
