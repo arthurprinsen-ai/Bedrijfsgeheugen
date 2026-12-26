@@ -195,7 +195,13 @@ def _seo_title_raw(title, focus):
         "", title
     ).strip()
     compact = substantive[:61].rsplit(" ", 1)[0].rstrip(" ,.;:-")
-    while compact and re.search(r"(?i)\s+(?:en|of|tussen|voor|met|in|op|de|het|een)$", compact):
+    # "over", "van", "naar" ... can never end a Dutch title; the 17, 23 and 24
+    # December 2026 articles shipped as "...zo houd je controle over".
+    dangling = (
+        r"(?i)\s+(?:en|of|tussen|voor|met|in|op|de|het|een|over|van|naar|bij|door|om|uit|tot|zonder)$",
+        r"(?i)\s+(?:over|van|naar|bij|door|om|uit|tot|zonder|voor|met|op|in|aan)\s+(?:je|jouw|uw|de|het|een)$",
+    )
+    while compact and any(re.search(pattern, compact) for pattern in dangling):
         compact = compact.rsplit(" ", 1)[0]
     if 30 <= len(compact) <= 60 and focus.casefold() in compact.casefold():
         return compact
