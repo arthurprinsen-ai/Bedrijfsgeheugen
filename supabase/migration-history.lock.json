@@ -3804,8 +3804,12 @@
     {
       "version": "20261226210000",
       "name": "security_sweep_quiet_slot_v1"
+    },
+    {
+      "version": "20261226220000",
+      "name": "not_measurable_handoff_stays_open_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-26T18:41:28.000000Z"
+  "captured_at": "2026-12-26T21:31:55.000000Z"
 }
