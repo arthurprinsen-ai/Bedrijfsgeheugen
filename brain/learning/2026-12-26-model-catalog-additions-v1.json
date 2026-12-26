@@ -16,7 +16,7 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-ai-model-catalog-additions-20261226.test.mjs",
-      "tests/portal-ai-model-choice.test.mjs"
+      "tests/brain-ai-model-choice-sovereignty.test.mjs"
     ],
     "shadow": [
       "tests/brain-ai-model-catalog-additions-20261226.test.mjs"
