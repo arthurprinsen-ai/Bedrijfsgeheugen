@@ -59,6 +59,7 @@
 .mw-powerhouse-flow small{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--yellow);font-weight:800;margin-bottom:8px}
 .mw-powerhouse-flow b,.mw-powerhouse-flow span{display:block}.mw-powerhouse-flow span{font-size:.78rem;color:var(--muted);margin-top:4px}.mw-powerhouse-flow>i{display:grid;place-items:center;font-style:normal;color:var(--blue);font-weight:800}
 @media(max-width:900px){.mw-powerhouse-flow{grid-template-columns:1fr}.mw-powerhouse-flow>i{transform:rotate(90deg);height:14px}}
+.recommendations .rec p,.recommendations .rec .why,.recommendations .rec .provider,.modelGrid .model p,.modelGrid .model .why,.modelGrid .model .meta{color:#3b434e!important}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Bedrijfsgeheugen AI Modelwijzer","url":"https://www.bedrijfsgeheugen.nl/ai-modelwijzer","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Vergelijk AI-modellen op taak, kosten, kwaliteit, privacy, governance en data-soevereiniteit."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat is het beste AI-model?","acceptedAnswer":{"@type":"Answer","text":"Er is geen universeel beste AI-model. De beste keuze hangt af van taak, kwaliteit, volume, snelheid, governance, privacy, dataresidentie en kosten."}},{"@type":"Question","name":"Is EU data residency hetzelfde als data-soevereiniteit?","acceptedAnswer":{"@type":"Answer","text":"Nee. Dataresidentie beschrijft waar data wordt opgeslagen of verwerkt. Data-soevereiniteit omvat daarnaast onder meer providerjurisdictie, subprocessors, contractuele controle, sleutelbeheer en de mogelijkheid om in eigen cloud of on-premise te draaien."}}]}]}</script>
 </head>
@@ -155,7 +156,7 @@
 
 <button class="adviceBtn" id="advise">Geef mij een begrijpelijk advies →</button>
 <div class="micro">De wijzer maakt eerst een praktische shortlist en adviseert daarna ook of één model genoeg is of dat een <strong>modelmix met routering</strong> slimmer is: licht/goedkoop voor standaardwerk, zwaarder alleen bij complexiteit of risico. Kosten blijven indicatief: werkelijk gebruik, retries, tooling en contractprijzen kunnen afwijken.</div>
-<div class="result" id="result"><div class="resultTop"><div class="recommendations" id="recommendations"></div><aside class="route" id="route"></aside></div></div>
+<div class="result" id="result"><div class="resultTop"><div class="recommendations" id="recommendations"><!-- gevuld door script --></div><aside class="route" id="route"><!-- gevuld door script --></aside></div></div>
 </div>
 </section>
 
@@ -183,7 +184,7 @@
 <select id="modalityFilter"><option value="">Alle modalities</option><option value="text">Tekst</option><option value="vision">Vision</option><option value="image">Image generatie</option><option value="audio">Audio / voice</option><option value="video">Video</option><option value="document">Document / OCR</option><option value="code">Code</option></select>
 <select id="taskFilter"><option value="">Alle doeleinden</option><option value="coding">Programmeren</option><option value="reasoning">Complex redeneren</option><option value="writing">Schrijven</option><option value="agents">Agents / tools</option><option value="high volume">Hoog volume</option><option value="ocr">OCR / documenten</option><option value="embedding">RAG / embeddings</option><option value="transcription">Transcriptie</option><option value="image generation">Afbeeldingen</option><option value="video generation">Video</option><option value="moderation">Moderatie / safety</option><option value="self-host">Self-host / soevereiniteit</option></select>
 </div>
-<div class="modelGrid" id="modelGrid"></div>
+<div class="modelGrid" id="modelGrid"><!-- gevuld door script --></div>
 <p class="compareNote">Bronnen zijn leverancier-documentatie. Onbekende waarden worden als onbekend getoond; de Modelwijzer verzint geen residency- of prijsclaim.</p>
 <p class="compareNote">Uitleg per aanbieder: <a href="/openai-ai-modellen/">OpenAI-modellen</a> &middot; <a href="/claude-ai-modellen/">Claude-modellen</a> &middot; <a href="/gemini-ai-modellen/">Gemini-modellen</a> &middot; <a href="/mistral-ai-modellen/">Mistral-modellen</a> &middot; <a href="/amazon-ai-modellen/">Amazon-modellen</a> &middot; <a href="/chatgpt-vs-claude/">ChatGPT vs Claude</a> &middot; <a href="/chatgpt-vs-gemini/">ChatGPT vs Gemini</a> &middot; <a href="/claude-vs-gemini/">Claude vs Gemini</a></p>
 </div></section>
@@ -207,7 +208,7 @@
 <section class="section"><div class="wrap">
 <div class="leadBox">
 <div><div class="eyebrow" style="color:#ffe86b">Van modelkeuze naar werkende AI</div><h2>Wil je deze keuze vertalen naar jouw processen en data?</h2><p>De Modelwijzer geeft eerst gratis de inhoudelijke vergelijking. Laat daarna je e-mailadres achter als je de gekozen modelrichting wilt bewaren en als uitgangspunt wilt gebruiken voor een concrete AI-/automatiseringsroute.</p><p><a href="https://www.bedrijfsgeheugen.nl/zelfscan" style="color:white;font-weight:800">Of doe eerst de Bedrijfslek →</a></p></div>
-<form class="leadForm" id="leadForm"><strong>Bewaar mijn modeladvies</strong><p style="font-size:.82rem;color:#616975">We sturen geen “benchmarkrapport” dat niet bestaat. Je keuze wordt als commerciële context gekoppeld aan de bestaande Bedrijfsgeheugen-leadloop.</p><input id="email" type="email" autocomplete="email" placeholder="jouw@bedrijf.nl" required><button type="submit">Bewaar advies & vervolgstap →</button><div class="leadStatus" id="leadStatus"></div></form>
+<form class="leadForm" id="leadForm"><strong>Bewaar mijn modeladvies</strong><p style="font-size:.82rem;color:#616975">We sturen geen “benchmarkrapport” dat niet bestaat. Je keuze wordt als commerciële context gekoppeld aan de bestaande Bedrijfsgeheugen-leadloop.</p><input id="email" type="email" autocomplete="email" placeholder="jouw@bedrijf.nl" required><button type="submit">Bewaar advies & vervolgstap →</button><div class="leadStatus" id="leadStatus"><!-- gevuld door script --></div></form>
 </div>
 </div></section>
 
@@ -223,12 +224,12 @@
 </div></section>
 <section class="section" id="provider-governance"><div class="wrap">
   <div class="sectionHead"><div><span class="ey">Deployment governance</span><h2>Waar draait je model — en wie houdt de controle?</h2><p>Providernaam alleen zegt te weinig. Bekijk per deploymentpad opslag, inferentie, training, retentie, zero-data-retention, sleutels, private networking en self-hosting.</p></div></div>
-  <div id="providerGovernanceGrid" class="modelGrid" data-bg-no-translate></div>
+  <div id="providerGovernanceGrid" class="modelGrid" data-bg-no-translate><!-- gevuld door script --></div>
   <p class="source">Governancevelden zijn deployment- en contractafhankelijk. Onbekend blijft onbekend; controleer de officiële bron vóór gevoelige productie-inzet.</p>
 </div></section>
 </main>
 <footer class="footer"><div class="wrap">Bedrijfsgeheugen · AI-gedreven. Menselijk gericht. · <a href="https://www.bedrijfsgeheugen.nl/privacy">Privacy</a> · <a href="https://www.bedrijfsgeheugen.nl/contact">Contact</a></div></footer>
-<script>
+<script data-bg-page-runtime="ai-modelwijzer-advisor-v1">
 let catalog={models:[]},providerGovernance={providers:[]},lastAdvice=null;
 const $=id=>document.getElementById(id);
 const money=n=>n==null?'onbekend':new Intl.NumberFormat('nl-NL',{style:'currency',currency:'USD',maximumFractionDigits:n<10?2:0}).format(n);

@@ -161,6 +161,11 @@ Required:
 - Models from China that can appear in the list need a Dutch `orientation_note_nl` warning.
 - Google raises prices of Gemini 3.8 Flash, 3.6 Flash and the 3.8 TTS models on 1 January 2027. Update the price fields that day.
 
+## A page can lose its script in the build (26 December 2026)
+
+- The build drops inline scripts without `data-bg-page-runtime` and removes empty elements. The Modelwijzer lost both and did nothing on the live site, while source tests passed.
+- After a change, open the live page in a browser, choose a goal and read the answer. A source test or a matching catalogue file does not prove that the page works.
+
 ## Working together (17 December 2026)
 
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
