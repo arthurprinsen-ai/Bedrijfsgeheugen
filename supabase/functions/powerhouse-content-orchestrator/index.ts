@@ -26,6 +26,7 @@ const proposeBoundedCreativeExploration:(...args:any[])=>any=proposeBoundedCreat
 const selectMeasuredNextPostTest:(...args:any[])=>any=selectMeasuredNextPostTest_raw;
 import {assertMeasurementSourceReadOnly,assertObservedSnapshotFloor} from '../_shared/measured-provider-db-policy.mjs';
 import {classifyCurrentSource} from '../_shared/content-source-freshness.mjs';
+import {blogHistoryDates,markRepeatedBlogTopics} from '../_shared/blog-topic-repeat-guard.mjs';
 import {selectNextContentChannel,contentGenerationCooldown} from '../_shared/content-generation-fairness.mjs';
 import {incompleteStructuredArtifactReason as incompleteStructuredArtifactReason_raw,largerArtifactTokenBudget,retryIncompleteEditorialDraft as retryIncompleteEditorialDraft_raw} from '../_shared/content-artifact-incomplete-retry.mjs';
 const retryIncompleteEditorialDraft:(...args:any[])=>any=retryIncompleteEditorialDraft_raw;
@@ -383,6 +384,8 @@ async function rotateFailedEnglishSource(db:any,runDate:string,evidence:any){
     english_source_rotated_from:current,content_brief:null};
 }
 const DEVELOPER_INTENT=/\b(api|sdk|github|developer|developers|rest|oauth|webhook|python|php|javascript)\b/i;
+// Internal learning topics ("website", "social_components") are no subject for a reader.
+const INTERNAL_BLOG_TYPES=/^(commercial_reinforcement|reinforce_proven_topic|latent_problem_activation)$/;
 function recommendationScore(row:any, channel:string) {
   const topic = clean(row?.topic_key).toLowerCase();
   const target = clean(row?.target_channel).toLowerCase();
@@ -412,6 +415,8 @@ function recommendationEligible(row:any, channel:string) {
     return !target || target === 'cross-channel' || target === 'linkedin' || target === 'linkedin_company' || target === 'company';
   }
   if (channel === 'blog') {
+    if (row?.blog_topic_recent === true) return false;
+    if (INTERNAL_BLOG_TYPES.test(clean(row?.recommendation_type)) && evidence?.source_backed !== true) return false;
     // Zoekwoorden met ontwikkelaarsintentie (api, sdk, github) passen niet bij de directeur van een mkb-bedrijf.
     if (clean(row?.recommendation_type) === 'seo_first_mover_intent_gap' && DEVELOPER_INTENT.test(clean(evidence?.keyword || row?.topic_key))) return false;
     return !target || target === 'cross-channel' || target === 'blog';
@@ -678,6 +683,13 @@ Deno.serve(async (req) => {
       .filter((c:any)=>!!c.consumed_at&&!c.revoked_at).map((c:any)=>clean(c.channel)));
     const existing = existingResult.data || [], obligations = obligationsResult.data || [], mediaProof = mediaProofResult.data || null;
     if (!run) throw new Error('DAILY_RUN_MISSING');
+    if (!channelScope || channelScope==='blog') {
+      const {data:blogHistory,error:blogHistoryError}=await db.from('powerhouse_channel_decisions').select('run_date,topic_key')
+        .eq('channel','blog').eq('decision','publish').in('run_date',blogHistoryDates(runDate));
+      // Unknown history holds the blog lane only; a repeat costs more than a missed day.
+      if (blogHistoryError) console.warn('BLOG_TOPIC_HISTORY_UNAVAILABLE',clean(blogHistoryError.message).slice(0,120));
+      recs.splice(0,recs.length,...(blogHistoryError?recs.map((rec:any)=>({...rec,blog_topic_recent:true})):markRepeatedBlogTopics(recs,blogHistory||[])));
+    }
     if (!gov || gov.approved !== true || gov.lifecycle_status !== 'ACTIVE' || gov.provider !== 'OpenAI') throw new Error('AI_GOVERNANCE_UNAVAILABLE');
     const apiKey = clean((await db.rpc('bg_geheim',{p_naam:'OPENAI_API_KEY'})).data);
 

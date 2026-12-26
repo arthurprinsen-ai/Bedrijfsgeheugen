@@ -352,6 +352,31 @@ jobs:
           # END BLOG_REFRESH_RELEASE_FENCE
           body="$(node -e 'const x=JSON.parse(process.argv[1]);process.stdout.write(x.body||"")' "$pr_json")"
           labels="$(node -e 'const x=JSON.parse(process.argv[1]);process.stdout.write(JSON.stringify((x.labels||[]).map(v=>v.name)))' "$pr_json")"
+          # Main accepts only an up-to-date branch and nothing else catches this candidate up,
+          # so auto-merge waited forever once main moved. A conflict stays visible.
+          if [ "${QUALITY_REFRESH:-false}" != true ]; then
+            main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+            behind="$(gh api "repos/$GITHUB_REPOSITORY/compare/$main_sha...$head_sha" --jq '.behind_by')"
+            if [ "$behind" -gt 0 ]; then
+              if gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/update-branch" -f expected_head_sha="$head_sha" >/dev/null; then
+                previous_head="$head_sha"
+                for attempt in $(seq 1 15); do
+                  head_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '.head.sha')"
+                  [ "$head_sha" != "$previous_head" ] && break
+                  sleep 2
+                done
+                [ "$head_sha" != "$previous_head" ] || { echo "::error::DAILY_BLOG_BRANCH_UPDATE_NOT_OBSERVED:$pr"; exit 1; }
+                base_sha="$main_sha"
+                PR_BODY="$body" BASE_SHA="$base_sha" node -e 'const fs=require("fs");fs.writeFileSync("/tmp/blog-synced-body.md",process.env.PR_BODY.replace(/^Base-SHA:.*$/m,"Base-SHA: "+process.env.BASE_SHA));'
+                gh pr edit "$pr" --body-file /tmp/blog-synced-body.md
+                body="$(cat /tmp/blog-synced-body.md)"
+                echo "DAILY_BLOG_BRANCH_SYNCED:$pr:$head_sha"
+              else
+                echo "::error::DAILY_BLOG_CONFLICTS_WITH_MAIN:$pr"
+                exit 1
+              fi
+            fi
+          fi
           if [ "${QUALITY_REFRESH:-false}" = true ]; then
             PR_BODY="$body" BASE_SHA="$base_sha" node -e 'const fs=require("fs");fs.writeFileSync("/tmp/blog-refresh-body.md",process.env.PR_BODY.replace(/^Base-SHA:.*$/m,"Base-SHA: "+process.env.BASE_SHA));'
             gh pr edit "$pr" --body-file /tmp/blog-refresh-body.md
@@ -370,6 +395,13 @@ jobs:
               gh workflow run required-test.yml --ref "$branch"                 -f pr_number="$pr"                 -f base_sha="$base_sha"                 -f head_sha="$head_sha"                 -f candidate_branch="$branch"                 -f pr_body="$body"                 -f pr_labels_json="$labels"
               ;;
           esac
+          # Both CodeQL checks are required too. On a pull request opened by the Actions token
+          # GitHub holds them as action_required, so they run on the same head by dispatch.
+          codeql_ready="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head_sha/check-runs?per_page=100" --jq '[.check_runs[] | select(.name=="CodeQL javascript-typescript" or .name=="CodeQL python") | select(.conclusion=="success" or .status!="completed") | .name] | unique | length')"
+          if [ "$codeql_ready" -lt 2 ]; then
+            echo "REQUIRED_CODEQL_DISPATCH:$pr:$head_sha:ready=$codeql_ready"
+            gh workflow run codeql.yml --ref "$branch"
+          fi
           if [ "${QUALITY_REFRESH:-false}" = true ]; then
             expected_title="BRAIN delivery PR #$pr $head_sha"
             brain_query="repos/$GITHUB_REPOSITORY/actions/workflows/unified-brain-delivery.yml/runs?branch=main&event=workflow_dispatch&per_page=100"
