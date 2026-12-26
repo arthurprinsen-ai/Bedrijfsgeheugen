@@ -13,6 +13,11 @@
 (function () {
   'use strict';
 
+  /* klantportaal.html heeft dezelfde inlogcode al in de pagina staan. Draaien ze
+     allebei, dan bewaren ze om beurten een net andere offerte en herlaadt de
+     pagina zonder einde. De versie in de pagina gaat voor. */
+  if (typeof window !== 'undefined' && window.__BG_GETEKEND__) return;
+
   var URL_BASIS = 'https://adhjwmvyoixzjtmiroln.supabase.co';
   var SLEUTEL = 'sb_publishable_W5aGMsfbZE4H7GraIR4oMQ_gV-x0xWL';
   var BEWAAR = 'bg_klant_';
@@ -75,11 +80,16 @@
     return api('/rest/v1/organisaties?slug=eq.' + encodeURIComponent(s) + '&select=id,naam', { headers: kop })
       .then(function (orgs) {
         if (!orgs.length) return Promise.reject({ message: 'onbekend portaal' });
-        return api('/rest/v1/offertes?organisatie_id=eq.' + orgs[0].id + '&select=inhoud,nummer,status&order=aangemaakt_op.desc&limit=1', { headers: kop })
+        return api('/rest/v1/offertes?organisatie_id=eq.' + orgs[0].id + '&select=inhoud,nummer,status,akkoord_op,akkoord_naam,akkoord_functie&order=aangemaakt_op.desc&limit=1', { headers: kop })
           .then(function (off) {
             if (!off.length) return Promise.reject({ message: 'geen toegang' });
             var k = off[0].inhoud || {};
             k.naam = k.naam || orgs[0].naam;
+            /* De handtekening komt uit de database, net als in klantportaal.html. */
+            k.getekend = off[0].akkoord_op
+              ? { naam: off[0].akkoord_naam || '', functie: off[0].akkoord_functie || '',
+                  datum: String(off[0].akkoord_op).slice(0, 10) }
+              : (k.getekend || null);
             return k;
           });
       });
