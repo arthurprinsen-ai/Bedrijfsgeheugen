@@ -181,3 +181,4 @@ Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`. Same agen
 - **Blind is not clean:** missing evidence, evidence older than 36 hours, or an audit with too few packages is a failure.
 - **Public repository:** keep counts, paths and rule names of open findings out of logs, issues, docs and PRs. Read them in `bg_gezondheid` and `security_management_observation_v1`.
 - **New Netlify project:** add it to `config/security-managed-sites.json`, `AUTHORIZED_SITE_URLS` and the counts in `security-guardian-ingest.mjs` in one change.
+- **Slot:** the sweep runs in the quiet minute 48. Before adding a scheduler task, measure the duration per minute in `cron.job_run_details`; minutes 4, 19, 34 and 49 reach the 30 second limit.

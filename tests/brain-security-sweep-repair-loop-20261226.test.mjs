@@ -65,3 +65,10 @@ test('one agent, one cadence: the sweep lives in the original mux and workflow',
  const quality=readFileSync('.github/workflows/powerhouse-quality-intelligence.yml','utf8');
  assert.ok(quality.indexOf('--package-lock-only')<quality.indexOf('aquasec/trivy'));
 });
+test('the sweep uses a quiet scheduler slot and keeps every earlier mux branch',()=>{
+ const sql=readFileSync('supabase/migrations/20261226210000_security_sweep_quiet_slot_v1.sql','utf8');
+ const slot=Number(sql.match(/if v_utc_minute = (\d+)\s+and extract\(hour/)[1]);
+ assert.ok([1,3,4].includes(slot%5),'slot must exist in the original schedule');
+ assert.ok(![4,19,34,49].includes(slot),'slot must not share the 30 second limit');
+ for(const kept of [/external-intelligence-universe/,/POWERHOUSE_INFINITY_CURRENT_SIGNAL_REQUIRED/,/security-sweep-and-repair/,/MUX_V3_SOURCE_DRIFT/])assert.match(sql,kept);
+});
