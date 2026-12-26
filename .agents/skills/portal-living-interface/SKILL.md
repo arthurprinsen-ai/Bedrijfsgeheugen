@@ -485,3 +485,7 @@ Een echte providerverbinding is ook toegestaan als **CONNECTION_ONLY**. De klant
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Header check (26 December 2026)
+
+After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440px in the demo and the normal portal. Header layout rules live in `portal-v2/rituals-belevenis.css`, which loads last.
