@@ -41,6 +41,8 @@ export function mountGlobalActions({stateClient,identityProvider=()=>window.netl
   if(!sheet||!groups||!['more','portal'].includes(sheet.dataset.hub)||groups.querySelector('[data-mobile-global-actions]'))return;
   const section=document.createElement('section');section.className='group v2mobileutilities';section.dataset.mobileGlobalActions='true';
   const heading=document.createElement('h4');heading.textContent='Portaalacties';section.appendChild(heading);
+  // The CSV/Excel launcher is hidden in the phone top bar, so the More sheet opens the same dialog.
+  if(document.getElementById('portalDataImportButton')){const launch=document.createElement('button');launch.type='button';launch.className='smallbtn';launch.dataset.mobileDataImport='true';launch.textContent='CSV / Excel importeren';launch.addEventListener('click',()=>document.getElementById('portalDataImportButton')?.click());section.appendChild(launch)}
   for(const [label,capability] of MOBILE_ACTIONS){const proxy=document.createElement('button');proxy.type='button';proxy.className='smallbtn';proxy.dataset.mobileCapability=capability;proxy.textContent=label;proxy.addEventListener('click',()=>wrap.querySelector(`[data-capability="${capability}"]`)?.click());section.appendChild(proxy)}
   const mirror=document.createElement('div');mirror.className='v2mobileglobalstatus';mirror.dataset.mobileGlobalStatus='true';mirror.setAttribute('role','status');mirror.setAttribute('aria-live','polite');section.appendChild(mirror);groups.appendChild(section);syncMobileStatus();
  };
