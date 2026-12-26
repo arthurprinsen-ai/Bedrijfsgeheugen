@@ -18,6 +18,6 @@
     "tests": [
       "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
     ],
-    "production_readback": "2026-12-26 18:46 UTC: 20261226210000 applied; the original mux uses minute 48."
+    "production_readback": "2026-12-26 18:41 UTC: 20261226210000 applied; the original mux uses minute 48."
   }
 }
