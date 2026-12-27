@@ -77,7 +77,10 @@ export function buildVerifiedCompanyMetricSnapshots({observations=[],publication
    if(impressions===null||likes===null||comments===null||clicks===null)continue;
    const videoViews=nonneg(metrics.share_video_views);
    const ageHours=(observed-published)/3600000;
-   const windowHours=measurementWindowsOnly?[24,48,72].find(hours=>Math.abs(ageHours-hours)<=6):null;
+   // The experiment judge counts the first observation at 24-36 hours. A 24-hour window
+   // that opened at 18 hours always kept one that was too young, because only the first is kept.
+   const windowHours=measurementWindowsOnly?[24,48,72].find(hours=>
+     ageHours>=(hours===24?24:hours-6)&&ageHours<=hours+6):null;
    if(measurementWindowsOnly&&!windowHours)continue;
    const identity='windsor:linkedin-company:'+urn+':'+(windowHours?'window:'+windowHours+'h':dateKey);
    const next={

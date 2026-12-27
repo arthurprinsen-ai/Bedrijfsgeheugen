@@ -502,3 +502,7 @@ Require consent at collection and delivery. A later grant never upgrades a prior
 ## Onderwerpgeheugen van de dagblog (26 december 2026)
 
 Kies nooit een blogonderwerp alleen op score. Vergelijk het op woorden met de blogonderwerpen van de laatste 60 dagen (`_shared/blog-topic-repeat-guard.mjs`, SQL-tweeling `powerhouse_same_blog_topic_v1`) en houd beide gelijk. Is er geen nieuw onderwerp, zet dan de blog stil en vul het aanbod aan. Publiceer geen variant op hetzelfde onderwerp.
+
+## Measurement window must match the judge (27 Dec 2026)
+
+Fingerprint `powerhouse|social-learning|writer-window-opens-before-judge-window|20261227-v1`. The collector keeps only the first observation of a window. If that window opens before the judge accepts it, a too young measurement blocks the valid one, and every experiment ends as insufficient evidence. Before blaming a small sample, compare the age of the stored measurements with the bounds in `bg_social_lus_beoordelen`. Fix the producer; never widen the judge to fit old data.
