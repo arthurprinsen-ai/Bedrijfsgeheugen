@@ -54,7 +54,8 @@ export function calibrationRejection(verdict,payload) {
   const allowed=new Set([...payload.external_signals,...payload.search_signals].map(s=>s.ref));
   if(!Array.isArray(refs)||new Set(refs).size<2)return 'TOO_FEW_REFERENCES';
   if(refs.some(ref=>!allowed.has(ref)))return 'UNKNOWN_REFERENCE';
-  if(typeof verdict.actual_event_at!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)?$/.test(verdict.actual_event_at))return 'EVENT_DATE_FORMAT';
+  // The database writes UTC as +00:00 and the model copies that. It is the same instant as Z.
+  if(typeof verdict.actual_event_at!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00))?$/.test(verdict.actual_event_at))return 'EVENT_DATE_FORMAT';
   const event=Date.parse(verdict.actual_event_at),start=Date.parse(payload.forecast.created_at);
   const horizon=Date.parse(payload.forecast.horizon_end||payload.forecast.expected_by);
   const end=/^\d{4}-\d{2}-\d{2}$/.test(payload.forecast.horizon_end||payload.forecast.expected_by||'')?horizon+86400000-1:horizon;
