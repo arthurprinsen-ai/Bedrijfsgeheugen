@@ -3828,8 +3828,12 @@
     {
       "version": "20261227210000",
       "name": "private_forecast_review_v1"
+    },
+    {
+      "version": "20261227213000",
+      "name": "repeated_evaluation_repair_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-27T19:19:32.000000Z"
+  "captured_at": "2026-12-27T19:34:41.000000Z"
 }
