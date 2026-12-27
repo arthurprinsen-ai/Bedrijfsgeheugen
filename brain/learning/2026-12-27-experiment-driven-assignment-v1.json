@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|evidence-health|assignment-demanded-outside-experiments|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "MEASUREMENT_BROADER_THAN_CONTRACT"
+  },
+  "root_cause": "powerhouse_full_cycle_evidence_v2 marked every executed action without an experiment assignment as missing_assignment, while the contract asks for one only when the action is experiment-driven. 2,037 of 2,038 rows were internal research or contact outside an experiment, so the one real gap was invisible.",
+  "prevention_rule": "Before repairing a large counter, compare its query with the written contract and split the rows by kind. Never add assignments, outcomes or economics afterwards to lower a count.",
+  "skill_targets": [
+    "powerhouse-green-assurance"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-experiment-driven-assignment-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-experiment-driven-assignment-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay with 13 cases; the same rule read on production gives 1 real gap and 2,037 actions outside an experiment",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

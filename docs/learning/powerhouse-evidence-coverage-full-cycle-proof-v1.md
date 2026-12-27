@@ -48,7 +48,8 @@ Zo wordt geen menselijke edit vereist wanneer niemand iets edit, en geen experim
 Het evidence-first experimentcontract werd productie-actief op **2026-09-15 19:21:18 UTC**. Uitgevoerde acties van vóór dit tijdstip zonder assignment worden aangeduid als `legacy_pre_contract_unassigned`. Ze tellen als historische observatie, maar blokkeren de nieuwe causaliteitsketen niet. Ze worden nadrukkelijk niet retrospectief toegewezen, omdat dat causale bewijs zou vervalsen.
 
 Post-contract acties kunnen onder andere deze proof states krijgen:
-- `missing_assignment`
+- `missing_assignment` (alleen bij een experimentgedreven actie)
+- `not_experiment_driven` (geen toewijzing vereist, zoals intern onderzoek)
 - `missing_economics`
 - `awaiting_mature_outcome`
 - `win_without_realized_revenue`
