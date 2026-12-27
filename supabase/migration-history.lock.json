@@ -3840,6 +3840,10 @@
     {
       "version": "20261227223000",
       "name": "social_loop_judgeable_experiments_v1"
+    },
+    {
+      "version": "20261227233000",
+      "name": "email_preparation_requires_permission_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
