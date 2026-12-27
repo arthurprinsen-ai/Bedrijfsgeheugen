@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|social-learning|experiment-started-that-cannot-be-judged|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "UNJUDGEABLE_EXPERIMENT_STARTED"
+  },
+  "root_cause": "The LinkedIn loop started experiments without checking the judge's needs. Personal experiments were never passed to the writer and the judge accepts company posts only. Company experiments started with fewer than four measured baseline posts. Both could only expire as insufficient evidence after 14 days.",
+  "prevention_rule": "Start an experiment only when the variant is applied, the treatment can be measured and the baseline already meets the judge's minimum.",
+  "skill_targets": [
+    "powerhouse-social-cro-funnel"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-judgeable-social-experiments-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-judgeable-social-experiments-20261227.test.mjs"
+    ],
+    "production_signal": "1 of 22 company posts in 28 days usable as baseline; personal treatment count is always zero by definition",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

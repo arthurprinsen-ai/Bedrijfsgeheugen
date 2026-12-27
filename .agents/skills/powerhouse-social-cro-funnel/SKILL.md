@@ -506,3 +506,7 @@ Kies nooit een blogonderwerp alleen op score. Vergelijk het op woorden met de bl
 ## Measurement window must match the judge (27 Dec 2026)
 
 Fingerprint `powerhouse|social-learning|writer-window-opens-before-judge-window|20261227-v1`. The collector keeps only the first observation of a window. If that window opens before the judge accepts it, a too young measurement blocks the valid one, and every experiment ends as insufficient evidence. Before blaming a small sample, compare the age of the stored measurements with the bounds in `bg_social_lus_beoordelen`. Fix the producer; never widen the judge to fit old data.
+
+## Start only what the judge can decide (27 Dec 2026)
+
+Fingerprint `powerhouse|social-learning|experiment-started-that-cannot-be-judged|20261227-v1`. `bg_social_lus_cyclus` returns `ALLEEN_OBSERVATIE` for personal posts, because the writer never applies the variant and the judge accepts company posts only. It returns `BASISLIJN_ONVOLDOENDE` until four company posts are measured with a median above zero. Do not count posts that happen to match a variant as treatment, and do not lower the minimum. To enable personal experiments, first pass the variant to the writer and record an exact receipt per post.
