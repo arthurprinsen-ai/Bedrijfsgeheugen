@@ -356,6 +356,7 @@ Deno.serve(async(req:Request)=>{
       personal_readback_scope_required:personalReadbackReady?null:'r_member_social',
       company_ready:companyReady,
       company_author_urns:orgUrns,
+      company_author_urn:adminAclVerified?configuredOrg:null,
       company_count:orgUrns.length,
       company_scope_required:companyReady?null:['r_organization_admin','w_organization_social'],
       company_admin_read_ready:companyAdminReadReady,

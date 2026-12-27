@@ -13,7 +13,7 @@ import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_
 import {linkedinDispatchReadiness} from '../_shared/social-publication-schedule.mjs';
 import {isTransientPrePublishReviewFailure} from '../_shared/social-prepublish-retry.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { findAdministeredOrganization } from '../_shared/linkedin-organization-acl.mjs';
+import { findAdministeredOrganization, selectCompanyAuthor } from '../_shared/linkedin-organization-acl.mjs';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,miraFaceProofValid} from '../_shared/mira-canonical-face.mjs';
 import {selectMiraProblem} from '../_shared/mira-entrepreneur-caption.mjs';
 import {validateResolvedMiraCaptionForDelivery,resolveMiraFrozenWinner,MIRA_GROWTH_EXPERIMENT_CONTRACT} from '../_shared/mira-frozen-winner-contract.mjs';
@@ -886,12 +886,10 @@ async function linkedinCompanyAuthorUrn(db:any):Promise<string>{
     .eq('record_id','linkedin-composio-setup-current-state-v1')
     .maybeSingle();
   if(error)throw new Error('COMPOSIO_LINKEDIN_COMPANY_STATE_READ:'+error.message);
-  const urns=Array.isArray(data?.result?.company_author_urns)
-    ? [...new Set(data.result.company_author_urns.map((v:any)=>clean(v)).filter((v:string)=>/^urn:li:organization:[A-Za-z0-9_-]+$/.test(v)))]
-    : [];
-  if(urns.length===0)throw new Error('COMPOSIO_LINKEDIN_COMPANY_AUTHOR_UNVERIFIED');
-  if(urns.length!==1)throw new Error('COMPOSIO_LINKEDIN_COMPANY_AUTHOR_AMBIGUOUS');
-  return urns[0] as string;
+  // Fails with COMPOSIO_LINKEDIN_COMPANY_AUTHOR_UNVERIFIED or COMPOSIO_LINKEDIN_COMPANY_AUTHOR_AMBIGUOUS.
+  const selected=selectCompanyAuthor(jsonObject(data?.result));
+  if(!selected.author)throw new Error(selected.error||'COMPOSIO_LINKEDIN_COMPANY_AUTHOR_UNVERIFIED');
+  return selected.author;
 }
 function assertLinkedInCompanyContentPolicy(commentary:string){
   const normalized=clean(commentary).toLowerCase();

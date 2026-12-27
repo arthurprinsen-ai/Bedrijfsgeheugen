@@ -34,3 +34,17 @@ export async function findAdministeredOrganization({first,targetOrg,readPage,pas
   }
   return {verified:false,page:first,reads};
 }
+
+/** Which page may be the author? The configured page, and only after its own live
+ * administrator check. More administered pages do not make that ambiguous; without
+ * that check, more than one candidate still is. */
+export function selectCompanyAuthor(state){
+  const valid=value=>typeof value==='string'&&/^urn:li:organization:[A-Za-z0-9_-]+$/.test(value.trim());
+  const urns=[...new Set((Array.isArray(state?.company_author_urns)?state.company_author_urns:[])
+    .filter(valid).map(value=>value.trim()))];
+  const verified=state?.company_author_urn;
+  if(state?.company_ready===true&&state?.company_author_source==='live_org_acl'
+    &&valid(verified)&&urns.includes(verified.trim()))return {author:verified.trim(),error:null};
+  if(urns.length===1)return {author:urns[0],error:null};
+  return {author:null,error:urns.length?'COMPOSIO_LINKEDIN_COMPANY_AUTHOR_AMBIGUOUS':'COMPOSIO_LINKEDIN_COMPANY_AUTHOR_UNVERIFIED'};
+}
