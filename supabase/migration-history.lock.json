@@ -3836,6 +3836,10 @@
     {
       "version": "20261227220000",
       "name": "private_forecast_refusal_review_v1"
+    },
+    {
+      "version": "20261227223000",
+      "name": "social_loop_judgeable_experiments_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
