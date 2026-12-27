@@ -383,6 +383,12 @@ jobs:
             body="$(cat /tmp/blog-refresh-body.md)"
           fi
           test_state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head_sha/check-runs" --jq '[.check_runs[] | select(.name=="test")] | sort_by(.started_at) | last | (.conclusion // .status // "missing")' 2>/dev/null || echo missing)"
+          # The check named "test" appears only at the end of a run. Until then it looks missing, and a
+          # second start would cancel the running one, also when a person started or approved it.
+          if [ "$test_state" != success ]; then
+            active_test="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/required-test.yml/runs?head_sha=$head_sha&per_page=50" --jq '[.workflow_runs[] | select(.status!="completed")] | length')"
+            if [ "$active_test" -gt 0 ]; then test_state=in_progress; fi
+          fi
           case "$test_state" in
             success)
               echo "REQUIRED_TEST_ALREADY_GREEN:$pr:$head_sha"

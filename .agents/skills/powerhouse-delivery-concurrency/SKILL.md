@@ -609,3 +609,5 @@ Default to the existing human route. Only an external policy pinned to one oblig
 GitHub houdt controles op een PR van `github-actions[bot]` vast als `action_required`. De workflow die de PR opent, start daarom zelf elke verplichte controle uit de branchbescherming op dezelfde commit (`test`, `hygiene / admission` en beide CodeQL-controles) en werkt de branch bij als main verder is. Auto-merge doet dat niet.
 
 Staan de gewone PR-controles op `action_required`, dan wacht GitHub op goedkeuring door een persoon. Groene, zelf gestarte controles heffen dat niet op. Vraag om die goedkeuring en bouw er niet omheen. Lees bij een geweigerde samenvoeging eerst de foutmelding van GitHub.
+
+Kijk voor het starten van een controle of er al een run loopt op dezelfde commit. De eindcontrole `test` verschijnt pas aan het eind; een tweede start breekt de lopende run af.
