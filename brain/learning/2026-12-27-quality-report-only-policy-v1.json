@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|quality|report-only-policy-counted-as-failure|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "CONTRADICTING_GATES"
+  },
+  "root_cause": "The security test requires a report-only script policy, while the daily quality audit counted every announcement of that policy as a runtime failure. The scheduled run failed every day, which hid real contrast defects.",
+  "prevention_rule": "When two gates contradict each other, name both, get the owner decision, and separate inventory from failure with an exact match. Never drop the header or silence a whole error class.",
+  "skill_targets": [
+    "powerhouse-green-assurance",
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-quality-report-only-policy-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-quality-report-only-policy-20261227.test.mjs"
+    ],
+    "owner_decision": "Arthur, 27 December 2026",
+    "baseline": "run 52094554735: 1162 console errors, all report-only; 27 contrast findings; 2 cancelled media requests",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
