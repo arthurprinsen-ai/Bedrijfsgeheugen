@@ -337,3 +337,8 @@ Fingerprint `netlify|production-i18n-translate|browser-recursive-429-burst|20261
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Hourly deploy evidence (27 December 2026)
+
+- `_shared/delivery-evidence.mjs` compares the public `release.json` with the same file on `https://<deploy_id>--bedrijfsgeheugen.netlify.app`. A mismatch writes no observation.
+- `latest_main_parity_proven: false` is not a fault by itself: changes without site impact do not deploy.

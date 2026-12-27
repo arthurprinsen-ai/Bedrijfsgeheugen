@@ -1,6 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { authorizePowerhouseScheduler } from '../_shared/powerhouse-scheduler-auth.ts';
+import { recordDeliveryEvidence } from '../_shared/delivery-evidence.mjs';
 
+declare const EdgeRuntime:{waitUntil(promise:Promise<unknown>):void};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const clean=(v:unknown)=>String(v??'').trim();
 const REPO='arthurprinsen-ai/Bedrijfsgeheugen';
@@ -29,6 +31,10 @@ Deno.serve(async(req)=>{
   const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
   if(!url||!service) return json({ok:false,error:'CONFIG'},500);
   const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+
+  // Runs after the response: the hourly caller waits 5 seconds and the visual loop reads that response.
+  EdgeRuntime.waitUntil(recordDeliveryEvidence({rpc:(name:string,args:Record<string,unknown>)=>db.rpc(name,args)})
+    .then(result=>console.log('DELIVERY_EVIDENCE '+JSON.stringify(result))));
 
   try{
     const runs=await gh('/repos/'+REPO+'/actions/workflows/'+WORKFLOW+'/runs?branch=main&status=completed&per_page=20');
