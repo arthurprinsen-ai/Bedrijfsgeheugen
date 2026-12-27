@@ -23,8 +23,8 @@ export function mayDeleteOrphanBranch({ branch, openHeads, aheadBy, policy }) {
   return aheadBy === 0;
 }
 
-function apiBase(repo) {
-  return `https://api.github.com/repos/${repo}`;
+export function isNotFound(err) {
+  return err?.status === 404;
 }
 
 async function gh(path, { method = "GET", body } = {}) {
@@ -39,7 +39,11 @@ async function gh(path, { method = "GET", body } = {}) {
     },
     body: body ? JSON.stringify(body) : undefined
   });
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const error = new Error(`${method} ${path} -> ${res.status}: ${await res.text()}`);
+    error.status = res.status;
+    throw error;
+  }
   if (res.status === 204) return null;
   return res.json();
 }
@@ -85,6 +89,7 @@ export async function buildPlan({ repo, policy, apply = false }) {
     families.set(family.id, list);
   }
 
+  const deletedInRun = new Set();
   const closedCandidates = [];
   const protectedCandidates = [];
   const deferredCandidates = [];
@@ -114,6 +119,7 @@ export async function buildPlan({ repo, policy, apply = false }) {
         await closePr(repo, pr.number);
         if (pr.head?.ref?.startsWith(family.branch_prefix)) {
           await deleteBranch(repo, pr.head.ref);
+          deletedInRun.add(pr.head.ref);
           item.branch_deleted = true;
         }
       }
@@ -125,17 +131,30 @@ export async function buildPlan({ repo, policy, apply = false }) {
   const orphanBranches = [];
   const retainedUniqueBranches = [];
   const deferredOrphanBranches = [];
+  const goneBranches = [];
   let branchEvaluations = 0;
   let branchDeletes = 0;
   for (const b of branches) {
     const name = b.name;
     if (!isControlledWriterBranch(name, policy) || openHeads.has(name)) continue;
+    // The branch list was read before the candidate loop; a branch deleted there must not be compared again.
+    if (deletedInRun.has(name)) continue;
     if (branchEvaluations >= maxBranchEvaluations) {
       deferredOrphanBranches.push({ branch: name, reason: "evaluation-budget" });
       continue;
     }
     branchEvaluations += 1;
-    const cmp = await compare(repo, policy.default_branch, name);
+    let cmp;
+    try {
+      cmp = await compare(repo, policy.default_branch, name);
+    } catch (err) {
+      // A branch removed by someone else since the list was read is already clean: record it, keep going.
+      if (isNotFound(err)) {
+        goneBranches.push({ branch: name, reason: "removed-since-list-was-read" });
+        continue;
+      }
+      throw err;
+    }
     if (mayDeleteOrphanBranch({ branch: name, openHeads, aheadBy: cmp.ahead_by, policy })) {
       const item = { branch: name, ahead_by: cmp.ahead_by, behind_by: cmp.behind_by };
       if (apply && branchDeletes < maxBranchDeletes) {
@@ -162,6 +181,7 @@ export async function buildPlan({ repo, policy, apply = false }) {
       superseded_candidates: closedCandidates.length,
       removable_orphan_writer_branches: orphanBranches.length,
       retained_unique_writer_branches: retainedUniqueBranches.length,
+      branches_already_gone: goneBranches.length,
       deferred_candidates: deferredCandidates.length,
       deferred_orphan_writer_branches: deferredOrphanBranches.length,
       branch_evaluations: branchEvaluations,
@@ -183,6 +203,7 @@ export async function buildPlan({ repo, policy, apply = false }) {
     deferred_candidates: deferredCandidates,
     removable_orphan_writer_branches: orphanBranches,
     retained_unique_writer_branches: retainedUniqueBranches,
+    branches_already_gone: goneBranches,
     deferred_orphan_writer_branches: deferredOrphanBranches
   };
 
