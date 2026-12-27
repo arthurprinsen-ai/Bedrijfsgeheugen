@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|learning|private-forecast-kept-open-without-reviewer|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "OPEN_STATE_WITHOUT_OWNER"
+  },
+  "root_cause": "Overdue forecasts about a person or company with contact inside their period were kept open for review, but no component reviewed them. Forecasts still inside their agreed waiting period were counted as overdue from their last day on, so the counter could never reach zero.",
+  "prevention_rule": "A state that waits for review needs an owner that reviews it and records a next date. Never read silence as an answer on a channel whose inbox cannot be read.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-private-forecast-review-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-private-forecast-review-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay with 12 forecasts, stale and fresh mailbox, repeated run and privileges",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

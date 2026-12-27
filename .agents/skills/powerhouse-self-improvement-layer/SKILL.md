@@ -645,3 +645,10 @@ Sla bij elk afgekeurd oordeel het oordeel zelf en de regel die het tegenhield op
 Een vormcontrole op modeluitvoer accepteert de notatie die de invoer zelf gebruikt, zoals UTC als `+00:00`. Test zo'n controle met echte productie-uitvoer.
 
 Test een beslisregel altijd via dezelfde invoeropbouw als productie, met een echte databaserij. Een contactfilter hoort op vrije tekst, nooit op een gecontroleerd tijdstip.
+
+## Beoordelaar voor voorspellingen met contact (27 december 2026)
+
+- `powerhouse_review_private_forecasts_v1` draait in de bestaande uurtaak. Lees de aantallen in `bg_gezondheid` bij `powerhouse-forecast-expiry-v1`.
+- `needs_assessment`: er is een antwoord. Beoordeel de inhoud; sluit dit nooit automatisch.
+- `channel_not_readable`: herstel eerst het teruglezen van dat kanaal. Stilte op een onleesbaar kanaal is geen bewijs.
+- Een nieuwe wachtstatus krijgt altijd een eigenaar en een volgende controledatum.
