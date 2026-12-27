@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|publishing|daily-blog-held-for-person-approval|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "BOT_PULL_REQUEST_HELD_FOR_PERSON_APPROVAL"
+  },
+  "root_cause": "GitHub holds the pull_request checks of a branch last pushed by github-actions[bot] as action_required until a person approves them. Green copies of the same checks started by dispatch do not lift that hold. The merge step of #6702 assumed that auto-merge was only not re-evaluated; GitHub refused that merge four times. The compared blogs of 17, 23 and 24 December had checks started under the owner account.",
+  "prevention_rule": "Read the refusal of the protected merge before building around it. An action_required hold is a person's decision: ask for it, do not automate past it.",
+  "skill_targets": [
+    "powerhouse-delivery-concurrency"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-merge-step-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-blog-merge-step-20261227.test.mjs"
+    ],
+    "production_readback": "2026-12-27 17:34-17:40 UTC: merge refused four times on head 8d859600 with all four required checks green"
+  }
+}
