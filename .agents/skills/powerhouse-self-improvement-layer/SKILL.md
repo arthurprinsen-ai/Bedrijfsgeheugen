@@ -639,3 +639,5 @@ Maak geen nieuw soort voorspelling zonder vooraf vast te leggen hoe die sluit, e
 ## Een afkeuring bewaart altijd haar reden (27 december 2026)
 
 Sla bij elk afgekeurd oordeel het oordeel zelf en de regel die het tegenhield op (`last_verdict`, `last_rejection`). "Onzeker" zonder reden is geen uitkomst. Een sluittaak mag alleen sluiten op een expliciet toegestane reden, nooit op een voorspelling die het model bewezen vond.
+
+Een vormcontrole op modeluitvoer accepteert de notatie die de invoer zelf gebruikt, zoals UTC als `+00:00`. Test zo'n controle met echte productie-uitvoer.

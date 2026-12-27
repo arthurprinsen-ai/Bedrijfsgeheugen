@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|learning|calibration-utc-offset-rejected|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "EQUIVALENT_TIMESTAMP_NOTATION_REJECTED"
+  },
+  "root_cause": "The calibrator gives the model database timestamps ending in +00:00. The model copies that notation in actual_event_at, but the date rule accepted only Z, so proven forecasts were rejected. The model was also never told that two supporting sources are required.",
+  "prevention_rule": "A format rule on model output accepts the notation that the input itself uses. Test it with real production output, not only with handwritten values.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-calibration-utc-offset-20261227.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Proven forecasts with two sources get calibrated.",
+    "metric": "New rows in powerhouse_forecast_calibration, baseline 142; EVENT_DATE_FORMAT rejections, baseline 2 of 48.",
+    "review_date": "2026-12-29"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-calibration-utc-offset-20261227.test.mjs"
+    ],
+    "local_proof": "Replay of the two rejected production verdicts",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
