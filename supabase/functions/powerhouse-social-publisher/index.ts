@@ -13,6 +13,7 @@ import {canRecoverExpiredCompanyClaim,canRecoverExpiredPersonalClaim} from '../_
 import {linkedinDispatchReadiness} from '../_shared/social-publication-schedule.mjs';
 import {isTransientPrePublishReviewFailure} from '../_shared/social-prepublish-retry.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { findAdministeredOrganization } from '../_shared/linkedin-organization-acl.mjs';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,miraFaceProofValid} from '../_shared/mira-canonical-face.mjs';
 import {selectMiraProblem} from '../_shared/mira-entrepreneur-caption.mjs';
 import {validateResolvedMiraCaptionForDelivery,resolveMiraFrozenWinner,MIRA_GROWTH_EXPERIMENT_CONTRACT} from '../_shared/mira-frozen-winner-contract.mjs';
@@ -252,7 +253,12 @@ async function composioLinkedInCompanyContext(db:any){
   if(!personId)throw new Error('LINKEDIN_COMPANY_OAUTH_PRINCIPAL_MISMATCH');
 
   const companies=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_COMPANY_INFO',{role:'ADMINISTRATOR',count:100,start:0,state:'APPROVED'});
-  const raw=JSON.stringify(companies?.data||companies);
+  const organizationSearch=await findAdministeredOrganization({first:companies?.data||companies,targetOrg,
+    readPage:async(start:number)=>{
+      const page=await composioExecuteArgs(apiKey,accountId,userId,'LINKEDIN_GET_COMPANY_INFO',{role:'ADMINISTRATOR',count:100,start,state:'APPROVED'});
+      return page?.data||page;
+    }});
+  const raw=JSON.stringify(organizationSearch.page);
   const targetOrgId=targetOrg.replace(/^urn:li:organization:/,'');
   const organizationAdminVerified=raw.includes(targetOrg)||raw.includes(targetOrgId);
   if(!organizationAdminVerified)throw new Error('LINKEDIN_COMPANY_ADMIN_ROLE_REQUIRED');

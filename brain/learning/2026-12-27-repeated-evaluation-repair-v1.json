@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|runtime|same-evaluation-fails-every-run|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "UNCHANGED_FAILURE_REEVALUATED_WITHOUT_CAUSE"
+  },
+  "root_cause": "A provider tool returned only the first of two administered LinkedIn pages, in a changing order. The failed check overwrote the publication proof of a post already proven live, so its guard rejected the row and the whole daily reconciliation stopped on every run. Separately, a removed post, unprovable old identities and data not due yet were counted as failures on every run.",
+  "prevention_rule": "A later failed check is stored next to earlier proof, never over it. Read every page before reporting that a role is missing. Keep the provider error; separate gone, not due yet and failed. Write a new failure row only when the verdict changes.",
+  "skill_targets": [
+    "powerhouse-green-assurance"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-repeated-evaluation-repair-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-repeated-evaluation-repair-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay with the production definitions: reproduced before, resolved after; a row without proof is still rejected",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

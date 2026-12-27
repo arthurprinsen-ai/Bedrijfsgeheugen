@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { findAdministeredOrganization } from '../_shared/linkedin-organization-acl.mjs';
 
 const BASE='https://backend.composio.dev/api/v3.1';
 const EXEC_BASE='https://backend.composio.dev/api/v3.1';
@@ -295,9 +296,13 @@ Deno.serve(async(req:Request)=>{
     }catch(error){
       companyError=error instanceof Error?error.message:String(error);
     }
-    const rawOrgIds=companies?deepFindStrings(companies,['organization','organization_id','company_id','id','entity_urn','urn']):[];
-    const discoveredOrgUrns=[...new Set(rawOrgIds.map(normalizeOrganizationUrn).filter(v=>v&&v.startsWith('urn:li:organization:')))].slice(0,25);
     const configuredOrg=normalizeOrganizationUrn((await secret(db,'COMPOSIO_LINKEDIN_COMPANY_AUTHOR_URN'))||'urn:li:organization:18234216');
+    const organizationSearch=companies
+      ?await findAdministeredOrganization({first:companies,targetOrg:configuredOrg,
+        readPage:(start:number)=>execute(key,accountId,userId,'LINKEDIN_GET_COMPANY_INFO',{role:'ADMINISTRATOR',count:100,start,state:'APPROVED'})})
+      :null;
+    const rawOrgIds=organizationSearch?deepFindStrings([companies,organizationSearch.page],['organization','organization_id','company_id','id','entity_urn','urn']):[];
+    const discoveredOrgUrns=[...new Set(rawOrgIds.map(normalizeOrganizationUrn).filter(v=>v&&v.startsWith('urn:li:organization:')))].slice(0,25);
     const orgUrns=[...new Set([configuredOrg,...discoveredOrgUrns].filter(v=>/^urn:li:organization:[A-Za-z0-9_-]+$/.test(v)))];
 
     const personalReady=!!personAuthor;
@@ -364,6 +369,7 @@ Deno.serve(async(req:Request)=>{
       company_read_scope_present:hasOrgReadScope,
       company_readback_scope_required:companyReadbackReady?null:'r_organization_social',
       company_capability_error:companyError?companyError.slice(0,220):null,
+      company_acl_extra_reads:organizationSearch?.reads??null,
       company_acl_probe:companyError
         ? (/403|forbidden|scope/i.test(companyError)?'OAUTH_SCOPE_DENIED':'PROVIDER_ERROR')
         : (adminAclVerified?'AUTHORIZED':'ORGANIZATION_NOT_VERIFIED'),
