@@ -489,3 +489,9 @@ Een echte providerverbinding is ook toegestaan als **CONNECTION_ONLY**. De klant
 ## Header check (26 December 2026)
 
 After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440px in the demo and the normal portal. Header layout rules live in `portal-v2/rituals-belevenis.css`, which loads last.
+
+## Command Center (27 December 2026)
+
+- The live tab shows, in this order: loop totals, why it is not green, the next action, agent collaboration, owner decisions. Internal keys and codes stay secondary to plain Dutch.
+- Agent handoffs come from the stored result of `powerhouse-handoff-watch-v1`, never from `powerhouse_agent_handoff_status_v1` in a polling page: that view aggregates the full health log.
+- A decision that stops a route is added to `OWNER_DECISIONS` in the same change as `AGENTS.md`.

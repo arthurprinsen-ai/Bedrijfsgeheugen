@@ -19,6 +19,7 @@ const CODES=Object.freeze({
  REVENUE_NOT_VERIFIED:'Controleer betaalde providerorders en attributie; geen omzet of successen verzinnen.',
  UNHEALTHY_DATA_SOURCES:'Herstel de ongezonde bronintegraties via de originele Data Spine.',
  RUNTIME_ERRORS_OPEN:'Los bestaande runtimefouten op met oorzaak, regressie en onafhankelijk nieuw uitvoeringsbewijs.',
+ SEARCH_IMPROVEMENT_OUTCOME_DUE:'Voer de aanbevolen zoekverbetering uit via de bestaande route en meet daarna vertoningen en klikken.',
  SOURCE_EVIDENCE_SPARSE:'Vul bron- en uitkomstbewijs in dezelfde ONE BRAIN-lineage aan.',
  CONTENT_LOOP_GUARD_FAILED:'Controleer de oorspronkelijke publicatie- en providerreadback per kanaal.',
  FULL_CYCLE_SOURCE_UNHEALTHY:'Herstel de ontbrekende provider- of productie-readback binnen de originele Proof-lane.',
@@ -93,6 +94,8 @@ function collectGuardCodes(row,receipt){
   if(limit(e.unhealthy_sources)>0)add('UNHEALTHY_DATA_SOURCES');
  }else if(row.key==='daily-compound-learning'){
   if(limit(e.runtime_evidence?.control?.forecast_resolution_debt)>0)add('CALIBRATION_DEBT_OPEN');
+ }else if(row.key==='seo-opportunity-resolver'){
+  if(e.execution_proven===false||e.measurement_proven===false)add('SEARCH_IMPROVEMENT_OUTCOME_DUE');
  }else if(row.key==='full-cycle-production-proof'){
   if(e.proof?.healthy===false)add('FULL_CYCLE_SOURCE_UNHEALTHY');
  }
