@@ -607,3 +607,5 @@ Default to the existing human route. Only an external policy pinned to one oblig
 ## PR's van de Actions-token (26 december 2026)
 
 GitHub houdt controles op een PR van `github-actions[bot]` vast als `action_required`. De workflow die de PR opent, start daarom zelf elke verplichte controle uit de branchbescherming op dezelfde commit (`test`, `hygiene / admission` en beide CodeQL-controles) en werkt de branch bij als main verder is. Auto-merge doet dat niet.
+
+Start een workflow de verplichte controles zelf via `workflow_dispatch`, dan voegt GitHub daarna niet automatisch samen, ook niet als alles groen is. Laat die workflow zelf samenvoegen op de gecontroleerde commit, via het gewone beschermde pad (`tools/content-growth/merge-ready-daily-blog.mjs`).
