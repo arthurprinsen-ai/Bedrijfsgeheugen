@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|frame-step-decodes-clip-eight-times|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The frame extractor decoded the same MP4 once per sampled frame plus once for the every-frame measurement, so one of seven production calls ran into the platform time limit.",
+  "prevention_rule": "Open the clip once per request and derive the measurement and all sampled frames from that single decode. Before adding a step to a time-limited function, measure the total and compare output bytes.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-single-decode-20261227.test.mjs", "tests/brain-mira-start-pose-cut-evidence-20261227.test.mjs"],
+    "shadow": ["tests/brain-mira-single-decode-20261227.test.mjs"],
+    "canary": ["tests/brain-mira-single-decode-20261227.test.mjs"]
+  },
+  "evidence": {"production_readback": "NOT_YET_PROVEN", "source": "request 76621 (504) on 27 December 2026"}
+}

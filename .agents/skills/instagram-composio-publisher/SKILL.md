@@ -9,6 +9,8 @@ description: Canonical Powerhouse Instagram publishing and recovery skill. Use f
 
 Use `producer_prompt` from `generation_preflight` literally and send it as `prompt` with `claim_generation`. Keep the angle and framing of the start frame; put visible motion in the hands. Never ask for a frontal face, a close-up, a raised mug, a tripod, a format number or a strong expression. On an uninterrupted take that still fails, read the reason of the temporal judge and `every_frame_measured` before changing anything. Never lower a threshold.
 
+The continuity judge passed the published take of 7 October with 0.91 and rejects an almost still take. It needs clear body movement: lowering the mug, writing, typing. A 504 or 5xx from the frame step is a transport failure, not a rejection: submit the same history again, never buy a new take for it.
+
 ## Permanente originele OpenArt-asynchrone handoff (17 november 2026)
 
 De oorspronkelijke mediaservice heeft action **pin_generation** (alleen na beschermd uitgerolde PR #5936 of opvolger; verifieer productiebron exact). Dit is een ontvangstbewijs voor een door de BESTAANDE OpenArt MCP producer aangemaakte PENDING job, GEEN tweede uitvoerder, kostenopdracht of Meta-writer.
