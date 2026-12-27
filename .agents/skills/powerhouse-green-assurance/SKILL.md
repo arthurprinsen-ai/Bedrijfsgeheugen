@@ -272,3 +272,9 @@ Het tabblad Live Command Center in het Powerhouse Control Center toont per keten
 - Base the limit on the measured interval, not on the cron text. GitHub schedules in this repo leave gaps up to 21 hours; Supabase cron is hourly in practice.
 - `github-delivery` and `netlify-production` are written by `powerhouse-visual-assurance-sync` through `_shared/delivery-evidence.mjs`. Do not add rows by hand. When stale, read `DELIVERY_EVIDENCE` in the function log.
 - These two sources do not decide `powerhouse_full_cycle_production_proof`. Read the function that sets a status before you name a cause.
+
+## Compare a large counter with its contract (27 December 2026)
+
+- `missing_assignment` counts only experiment-driven actions. Internal research and contact outside an experiment are `not_experiment_driven`.
+- One known real gap stays: an assignment of 2 October 2026 whose email was created earlier. Do not link it afterwards; that would fake causal evidence.
+- Split a large count by kind before repairing rows. If the query is broader than the written contract, repair the query and prove that real gaps stay red.
