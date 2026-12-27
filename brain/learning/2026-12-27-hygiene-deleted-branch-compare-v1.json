@@ -1,0 +1,25 @@
+{
+  "fingerprint": "github|repository-hygiene|compare-on-branch-deleted-in-same-run|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {"failure_class": "CI_CONTROL_PLANE_STALE_LIST", "scope": "DELIVERY", "machine_enforceable": true, "repeat_count": 3, "security_sensitive": false},
+  "root_cause": "The daily repository hygiene run reads the branch list once, closes superseded page-check candidates and deletes their branches, then compares every writer branch that is no longer an open head. The branches it just deleted are still in the old list, so GitHub answers 404 and the run stops before it writes its report. All three runs that had closing work failed this way (2026-12-24, 2026-12-25, 2026-12-27); runs with nothing to close passed.",
+  "prevention_rule": "A cleanup run never compares or deletes a branch it already deleted in the same run, and a branch that is gone when it is compared is recorded as already gone; every other API error still fails the run.",
+  "skill_targets": ["powerhouse-innovation-opportunity"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-repository-hygiene.test.mjs"],
+    "shadow": ["tests/brain-repository-hygiene.test.mjs"],
+    "canary": ["tests/brain-repository-hygiene.test.mjs"]
+  },
+  "experiment": {
+    "hypothesis": "With the stale list handled, a hygiene run that closes superseded candidates ends green and writes its report.",
+    "metric": "share of scheduled repository-hygiene runs with closing work that end success (baseline 0 of 3)",
+    "review_date": "2027-01-11",
+    "decision": "pending"
+  },
+  "evidence": {
+    "baseline": "30 recent runs: 27 success, 3 failure; the 3 failures are exactly the runs that closed candidates",
+    "failing_log": "GET /repos/arthurprinsen-ai/Bedrijfsgeheugen/compare/main...writer%2Fpaginacontrole%2F... -> 404 (run 52062620265)",
+    "local_replay": "2 of 3 new tests fail on the old script, 7 of 7 pass on the fixed script",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

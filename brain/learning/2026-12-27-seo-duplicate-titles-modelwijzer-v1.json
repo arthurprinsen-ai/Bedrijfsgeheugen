@@ -1,0 +1,15 @@
+{
+  "fingerprint": "seo|technical|duplicate-blog-titles-and-modelwijzer-template-link|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {"failure_class": "SITE_CONTENT_CONTRACT", "scope": "SITE", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "Three daily blogs on one topic were published with the same title cut off at 'controle over', and the model guide holds a template href that a crawler reads as a page link. The live audit counted four duplicate titles and two broken internal links.",
+  "prevention_rule": "A daily blog title is complete and unique across the blog before it ships; a template link is never written as a literal href in static HTML.",
+  "skill_targets": ["powerhouse-technical-seo"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-seo-duplicate-titles-modelwijzer-20261227.test.mjs"],
+    "shadow": ["tests/brain-seo-duplicate-titles-modelwijzer-20261227.test.mjs"],
+    "canary": ["tests/brain-seo-duplicate-titles-modelwijzer-20261227.test.mjs"]
+  },
+  "experiment": {"hypothesis": "Distinct titles stop the three posts competing for one query and the clean link audit stays at 0 blocking issues.", "metric": "audit.mjs duplicate-title and broken-link count on the live site", "review_date": "2027-01-10", "decision": "pending"},
+  "evidence": {"audit_before": "4 duplicate-title, 2 broken internal links", "local_build": "SEO_TECHNICAL_GATE blocking=0", "production_readback": "NOT_YET_PROVEN"}
+}
