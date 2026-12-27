@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|publishing|daily-blog-cancels-running-required-test|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "SELF_HEAL_CANCELS_RUNNING_CHECK"
+  },
+  "root_cause": "The publisher decides on the check named test, which appears only at the end of a run. At 18:19 UTC on 27 December it saw no check, started a second run in the same concurrency group and cancelled the run that the owner account had started. The blog then stayed blocked.",
+  "prevention_rule": "Before starting a check, look for a running workflow on the same commit, not only for the final check name.",
+  "skill_targets": [
+    "powerhouse-delivery-concurrency"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-keep-active-check-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-blog-keep-active-check-20261227.test.mjs"
+    ],
+    "local_proof": "The real shell block runs with a stand-in for gh",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
