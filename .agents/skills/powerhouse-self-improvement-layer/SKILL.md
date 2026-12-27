@@ -652,3 +652,5 @@ Test een beslisregel altijd via dezelfde invoeropbouw als productie, met een ech
 - `needs_assessment`: er is een antwoord. Beoordeel de inhoud; sluit dit nooit automatisch.
 - `channel_not_readable`: herstel eerst het teruglezen van dat kanaal. Stilte op een onleesbaar kanaal is geen bewijs.
 - Een nieuwe wachtstatus krijgt altijd een eigenaar en een volgende controledatum.
+- Een uitdrukkelijke afwijzing in de periode is bewijs voor gemist, alleen bij `commercial_progression` en `commercial_buying_window`. Stilte is dat nooit.
+- Heeft Arthur zelf een onleesbare inbox gecontroleerd, leg dat vast bij bron `human_feedback` met contract `powerhouse-owner-inbox-check-v1`, `reply_observed` en de `action_ids`. Neem alleen op wat hij echt heeft gezegd.
