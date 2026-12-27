@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|commercial-email|prepared-for-recipient-the-sender-must-refuse|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "REVIEWED_SOURCE_NEVER_APPLIED"
+  },
+  "root_cause": "The database side of the recipient permission rule was reviewed in #6141 but stayed a document under docs/changes. The sender and composer enforced the rule; the producers kept preparing five emails a day that both had to refuse. The health row reported missing company evidence instead of missing permission.",
+  "prevention_rule": "A producer applies the same hard rule as its consumer. A reviewed SQL document is not delivered until its migration is applied and read back.",
+  "skill_targets": [
+    "powerhouse-relationship-revenue"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-email-preparation-requires-permission-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-email-preparation-requires-permission-20261227.test.mjs"
+    ],
+    "production_signal": "2026-12-27: 171 emails prepared since 23 November, all refused with RECIPIENT_AUTHORITY_UNVERIFIED; 0 of 605 contacts with an email address have a recorded permission",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
