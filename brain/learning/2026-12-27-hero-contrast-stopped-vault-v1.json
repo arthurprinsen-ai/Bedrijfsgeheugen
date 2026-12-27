@@ -1,0 +1,25 @@
+{
+  "fingerprint": "powerhouse|agents|paid-vault-route-reproposed|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "DECISION_NOT_IN_AGENT_INSTRUCTIONS"
+  },
+  "root_cause": "The 21 December decision against a Vault purchase stood only in an issue comment, so an agent prepared a paid Vault again. Separately, the light homepage hero kept the opacity and dark card of the old dark hero, which made 16 texts on a phone unreadable by WCAG AA.",
+  "prevention_rule": "A decision that stops a route is written in AGENTS.md and the owning skill in the same change. A theme switch is audited on a phone width with the real stylesheet loaded.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-delivery-concurrency"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-hero-contrast-stopped-vault-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-hero-contrast-stopped-vault-20261227.test.mjs"
+    ],
+    "local_proof": "Full site build with axe on 390, 1024 and 1440 px: homepage contrast nodes 16 to 0",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

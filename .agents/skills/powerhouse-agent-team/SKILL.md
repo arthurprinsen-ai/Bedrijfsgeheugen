@@ -45,6 +45,11 @@ A green cron is never evidence of an outcome. Report EMPTY, STALE and UNDATED as
 ## When a handoff is broken
 Repair the producer's existing owner first; then check that the receiver actually queries the relation. No second scheduler, queue, publisher or store.
 
+Name the cause before repairing an idle handoff (measured 2026-12-27):
+- `revenue>cfo`, `cfo>revenue` and `customer>sales` are EMPTY because there is no paid order or customer yet. That is the honest state: do not repair the plumbing, work on the first customer.
+- `innovation>engineering` is STALE because every usable learning already is a candidate, while 0 of 15 candidates has a measured outcome. Measure or close an existing candidate; do not add new ones to refresh the date.
+- `cro>*` is STALE because recent experiments ended without enough measurements. Run fewer experiments on the pages with the most human visitors.
+
 ## Boundaries
 - Before opening any pull request run `node tools/delivery/pr-admission-preflight.mjs --body-file <body.md>`; it reuses the real admission parsers and names metadata or scope errors before CI does. It replaces no required check.
 - No outreach without recipient authority, suppression and cooldown gates.
