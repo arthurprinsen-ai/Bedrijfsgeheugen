@@ -50,6 +50,8 @@ Name the cause before repairing an idle handoff (measured 2026-12-27):
 - `innovation>engineering` is STALE because every usable learning already is a candidate, while 0 of 15 candidates has a measured outcome. Measure or close an existing candidate; do not add new ones to refresh the date.
 - `cro>*` is STALE because recent experiments ended without enough measurements. Run fewer experiments on the pages with the most human visitors.
 
+The Command Center shows these causes to Arthur. If you prove a different cause, change it here and in `brain/observability/agent-collaboration-readback.mjs` together.
+
 ## Boundaries
 - Before opening any pull request run `node tools/delivery/pr-admission-preflight.mjs --body-file <body.md>`; it reuses the real admission parsers and names metadata or scope errors before CI does. It replaces no required check.
 - No outreach without recipient authority, suppression and cooldown gates.

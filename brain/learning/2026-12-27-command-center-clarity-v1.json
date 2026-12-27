@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|command-center|red-without-readable-cause|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "STATUS_WITHOUT_READABLE_CAUSE"
+  },
+  "root_cause": "The Command Center showed internal keys and one red status for a failure, a missing customer and a quality rejection alike. Agent handoffs and owner decisions were not visible, so waiting work was repaired as if it was broken.",
+  "prevention_rule": "A status surface names the kind of red in plain words, takes the cause from the existing readback and keeps an unknown cause unknown. Read the stored watch result, not a view that aggregates the full log on each poll.",
+  "skill_targets": [
+    "powerhouse-green-assurance",
+    "powerhouse-agent-team",
+    "portal-living-interface"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-command-center-clarity-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-command-center-clarity-20261227.test.mjs"
+    ],
+    "local_proof": "Rendered with production data at 390 and 1280 px: no overflow, axe 0 findings; watch query 0.2 ms against 1.2 s for the view",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

@@ -261,3 +261,7 @@ Deel elk rood punt eerst in; het herstel hangt daarvan af.
 | Tegenstrijdige controles | beveiligingstest eist een meldbeleid, kwaliteitscontrole keurde het af | beide noemen, besluit vragen, daarna exact scheiden; nooit een hele foutsoort dempen |
 
 Een teller die daalt is geen herstel: `current_runtime_errors` kijkt twee uur terug. Noem bij elke stand het meetmoment en het venster. Meld pas herstel als een natuurlijke of gerichte echte run slaagt.
+
+## Command Center spreekt dezelfde taal (27 december 2026)
+
+Het tabblad Live Command Center in het Powerhouse Control Center toont per keten de soort rood uit de tabel hierboven. De woorden staan in `portal-v2/modules/command-center-language.js`; de oorzaakcodes in `brain/observability/one-loop-guard-diagnostics.mjs`. Voeg je een code toe, geef hem dan in dezelfde PR een Nederlandse titel en een soort. Een storing gaat altijd voor een wachtende oorzaak. Weet je de oorzaak niet, kies `check`; maak er nooit "wacht op gegevens" van.

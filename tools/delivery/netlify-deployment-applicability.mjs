@@ -76,6 +76,7 @@ export const NETLIFY_RUNTIME_EXACT = Object.freeze(new Set([
   // portal displaying stale cause/action codes even while Supabase is current.
   'brain/observability/one-loop-guard-diagnostics.mjs',
   'brain/observability/one-loop-assurance-readback.mjs',
+  'brain/observability/agent-collaboration-readback.mjs',
   'brain/observability/failure-coverage-projection.mjs',
   'brain/observability/cycle-evidence-coverage.mjs',
 ]));
@@ -97,6 +98,7 @@ export function requiresBrainRuntimeAuthenticatedProof(changedPaths = []) {
     path === 'brain/observability/publication-evidence-readback.mjs' ||
     path === 'brain/observability/one-loop-guard-diagnostics.mjs' ||
     path === 'brain/observability/one-loop-assurance-readback.mjs' ||
+    path === 'brain/observability/agent-collaboration-readback.mjs' ||
     path === 'netlify/functions/powerhouse-one-loop-assurance.mjs' ||
     path === 'netlify/functions/powerhouse-observability.mjs'
   );
