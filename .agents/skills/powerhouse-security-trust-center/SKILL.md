@@ -182,3 +182,7 @@ Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`. Same agen
 - **Public repository:** keep counts, paths and rule names of open findings out of logs, issues, docs and PRs. Read them in `bg_gezondheid` and `security_management_observation_v1`.
 - **New Netlify project:** add it to `config/security-managed-sites.json`, `AUTHORIZED_SITE_URLS` and the counts in `security-guardian-ingest.mjs` in one change.
 - **Slot:** the sweep runs in the quiet minute 48. Before adding a scheduler task, measure the duration per minute in `cron.job_run_details`; minutes 4, 19, 34 and 49 reach the 30 second limit.
+
+## Report-only script policy (27 December 2026)
+
+`Content-Security-Policy-Report-Only` stays required until every public route has a script inventory. The daily frontend audit reports its messages as `report_only_policy_messages` and does not fail on them. A violation of the enforced policy still fails. Do not remove the header or widen the match in `scripts/brain/quality/report-only-policy.mjs` to get a green run.

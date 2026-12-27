@@ -248,3 +248,16 @@ The mobile menu has one button that opens and closes it. When a UI contract chan
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Rood lezen vóór herstellen (27 december 2026)
+
+Deel elk rood punt eerst in; het herstel hangt daarvan af.
+
+| Soort rood | Voorbeeld | Wat je doet |
+|---|---|---|
+| Storing | zelfverbeterrun stopte omdat een tijdstip als versie telde (#6696) | oorzaak herstellen, op productiedata bewijzen, live teruglezen |
+| Nog geen feiten | GA4 zonder bezoekers met toestemming, 0 orders | rood of leeg laten; de oorzaak melden, niets verzinnen |
+| Stopgezet door Arthur | Vault en de V2-patchroute | `STOPGEZET` melden; niet groen, geen open blokkade, niet opnieuw voorstellen |
+| Tegenstrijdige controles | beveiligingstest eist een meldbeleid, kwaliteitscontrole keurde het af | beide noemen, besluit vragen, daarna exact scheiden; nooit een hele foutsoort dempen |
+
+Een teller die daalt is geen herstel: `current_runtime_errors` kijkt twee uur terug. Noem bij elke stand het meetmoment en het venster. Meld pas herstel als een natuurlijke of gerichte echte run slaagt.
