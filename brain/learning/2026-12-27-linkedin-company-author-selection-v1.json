@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|linkedin|second-page-makes-author-ambiguous|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "VERIFIED_IDENTITY_DISCARDED_BY_CANDIDATE_COUNT"
+  },
+  "root_cause": "The publisher required exactly one known page. When LinkedIn listed another administered page first, two pages were stored and every read or publication failed, although our own page had passed its administrator check.",
+  "prevention_rule": "Choose the author by its own live verification, never by the number of pages found. Without that verification, more than one page stays ambiguous.",
+  "skill_targets": [
+    "powerhouse-green-assurance"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-company-author-selection-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-linkedin-company-author-selection-20261227.test.mjs"
+    ],
+    "production_signal": "2026-12-27 19:39 UTC: COMPOSIO_LINKEDIN_COMPANY_AUTHOR_AMBIGUOUS, visible since #6710 keeps the latest check",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
