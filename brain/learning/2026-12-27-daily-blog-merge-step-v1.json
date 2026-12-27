@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|publishing|daily-blog-auto-merge-ignores-dispatched-checks|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "AUTO_MERGE_NOT_EVALUATED_FOR_DISPATCHED_CHECKS"
+  },
+  "root_cause": "GitHub holds the pull_request checks of a bot-updated branch as action_required. The publisher starts the same checks by workflow_dispatch, but auto-merge is not evaluated when those finish. The blog of 27 December was fully green at 14:39:51 UTC and up to date until 14:45:29 UTC, yet was not merged. All five earlier merged blogs that were compared had pull_request checks and merged within seconds.",
+  "prevention_rule": "A workflow that starts required checks by dispatch also completes the merge itself on the exact verified head, through the protected endpoint.",
+  "skill_targets": [
+    "powerhouse-delivery-concurrency"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-merge-step-20261227.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "The daily blog goes live without a person.",
+    "metric": "Daily blog merged by its own workflow run, baseline 0.",
+    "review_date": "2026-12-30"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-blog-merge-step-20261227.test.mjs"
+    ],
+    "local_proof": "Decision replay with the real head and check names of 27 December",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
