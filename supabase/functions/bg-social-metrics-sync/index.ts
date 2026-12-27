@@ -6,6 +6,7 @@ import { buildVerifiedCompanyMetricSnapshots, evaluateCompanyExperimentHandoffs 
 import { stageOriginalWindsorCompanySources, originalCompanySourceProviderHealth, readOriginalWindsorCompanySourcePair } from '../_shared/original-windsor-company-stage.mjs';
 import { verifiedPersonalPostBatch } from '../_shared/verified-personal-publication-registry.mjs';
 import { identifyOriginalPublicationHandoff } from '../_shared/original-publication-metric-handoff.mjs';
+import {isLinkedInPostNotFound,classifyMissingPosts,isUnresolvableLegacyIdentity,settleMissingPostHandoffs} from '../_shared/provider-post-availability.mjs';
 import {selectOriginalInstagramPost,observedProviderMetricNumber,originalProviderPollReceiptIdentity,originalProviderPollAuditEvent,assertOriginalProviderPollReceipt,originalProviderMetricSnapshotIdentity,originalCompanySourceBrainFailureInput} from '../_shared/original-provider-poll-receipt.mjs';
 
 // Provider reader for the existing ONE BRAIN social_posts and social_metric_snapshots.
@@ -359,7 +360,7 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
    const age=(now.getTime()-Date.parse(ob.published_at))/3600000;
    const isOverdue=Number.isFinite(age)&&age>78&&result.reason!=='ALREADY_RECONCILED';
    if(isOverdue)overdue++;
-   stages.push({day:ob.publication_date,channel:ob.channel,
+   stages.push({day:ob.publication_date,channel:ob.channel,external_id:ob.external_id,
      stage:isOverdue?'PROVIDER_MEASUREMENT_HANDOFF_OVERDUE':result.reason});continue;
   }
   const proof=result.patch.metrics.original_provider_metric_handoff;
@@ -505,7 +506,7 @@ async function instagram(db:any,apiKey:string,slotStart:string){
     ig_user_id:'me',limit:12,fields:'id,timestamp,permalink,media_type,media_product_type,like_count,comments_count,view_count'
   });
   const posts=Array.isArray(response?.data)?response.data:[];
-  let observed=0;const failures:string[]=[];
+  let observed=0;const failures:string[]=[],unresolvedLegacy:string[]=[];
   for(const media of posts){
     try{
       const id=clean(media.id);
@@ -526,9 +527,12 @@ async function instagram(db:any,apiKey:string,slotStart:string){
       const post=await resolveInstagram(db,media);
       await snapshot(db,post.tenant_id,post.post_id,'instagram',id,slotStart,metrics,'OBSERVED');
       observed++;
-    }catch(e){failures.push(clean((e as Error).message).slice(0,120));}
+    }catch(e){
+      if(isUnresolvableLegacyIdentity({error:e,publishedAt:media.timestamp}))unresolvedLegacy.push(clean(media.id));
+      else failures.push(clean((e as Error).message).slice(0,120));
+    }
   }
-  return {status:observed>0?'OBSERVED':'UNAVAILABLE',media_examined:posts.length,snapshots:observed,failures:failures.slice(0,12)};
+  return {status:observed>0?'OBSERVED':'UNAVAILABLE',media_examined:posts.length,snapshots:observed,unresolved_legacy_media:unresolvedLegacy,failures:failures.slice(0,12)};
 }
 async function linkedin(db:any,apiKey:string,slotStart:string){
   const chosen=await verifiedBoundAccount(db,apiKey,'linkedin');
@@ -538,13 +542,14 @@ async function linkedin(db:any,apiKey:string,slotStart:string){
     .not('published_at','is',null).order('published_at',{ascending:false}).limit(8);
   if(error)throw new Error('LINKEDIN_CANONICAL_POST_READ:'+error.message);
   const analytics:Record<string,number>={};
-  let observed=0;const failures:string[]=[];
+  let observed=0;const failures:string[]=[],missing:string[]=[];
   for(const post of posts||[]){
     const urn=clean(post.external_post_id);
     if(!/^urn:li:(share|ugcPost):\d+$/.test(urn))continue;
+    let reactionError:unknown=null;
     try{
       const [reaction,extra]=await Promise.all([
-        execute(apiKey,chosen,'LINKEDIN_LIST_REACTIONS',{entity:urn,count:100,start:0}).catch(()=>null),
+        execute(apiKey,chosen,'LINKEDIN_LIST_REACTIONS',{entity:urn,count:100,start:0}).catch((e)=>{reactionError=e;return null;}),
         memberTotals(chosen,post,(body:any)=>request(apiKey,'/tools/execute/proxy',{method:'POST',body:JSON.stringify(body)}))
       ]);
       analytics[extra.state]=(analytics[extra.state]||0)+1;
@@ -559,9 +564,14 @@ async function linkedin(db:any,apiKey:string,slotStart:string){
       metrics.views_unavailable=true;
       await snapshot(db,post.tenant_id,post.post_id,'linkedin',urn,slotStart,metrics,'OBSERVED_PARTIAL_SCOPE');
       observed++;
-    }catch(e){failures.push(clean((e as Error).message).slice(0,130));}
+    }catch(e){
+      if(isLinkedInPostNotFound(reactionError))missing.push(urn);
+      else failures.push(clean((e as Error).message+(reactionError?':'+(reactionError as Error).message:'')).slice(0,130));
+    }
   }
-  return {status:observed>0?'PARTIAL_SCOPE_OBSERVED':'UNAVAILABLE',posts_examined:(posts||[]).length,snapshots:observed,member_analytics:analytics,unsupported:'company_analytics',failures:failures.slice(0,8)};
+  const classified=classifyMissingPosts({candidates:missing,observed});
+  failures.push(...classified.failures);
+  return {status:observed>0?'PARTIAL_SCOPE_OBSERVED':'UNAVAILABLE',posts_examined:(posts||[]).length,snapshots:observed,posts_not_found:classified.notFound,member_analytics:analytics,unsupported:'company_analytics',failures:failures.slice(0,8)};
 }
 Deno.serve(async(req:Request)=>{
   if(req.method!=='POST')return json({ok:false,error:'METHOD_NOT_ALLOWED'},405);
@@ -619,6 +629,7 @@ Deno.serve(async(req:Request)=>{
       originalMetricHandoff={state:'ORIGINAL_PUBLICATION_HANDOFF_ERROR',
         error:clean((e as Error).message).slice(0,125),learning_proven:false};
     }
+    originalMetricHandoff=settleMissingPostHandoffs(originalMetricHandoff,li?.posts_not_found||[]);
     let companyState:any;
     try{companyState=await companyAnalyticsState(db);}catch(e){companyState={state:'WINDSOR_READBACK_ERROR',error:clean((e as Error).message).slice(0,100)};}
     const total=(ig?.snapshots||0)+(li?.snapshots||0);

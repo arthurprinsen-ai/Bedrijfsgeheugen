@@ -278,3 +278,11 @@ Het tabblad Live Command Center in het Powerhouse Control Center toont per keten
 - `missing_assignment` counts only experiment-driven actions. Internal research and contact outside an experiment are `not_experiment_driven`.
 - One known real gap stays: an assignment of 2 October 2026 whose email was created earlier. Do not link it afterwards; that would fake causal evidence.
 - Split a large count by kind before repairing rows. If the query is broader than the written contract, repair the query and prove that real gaps stay red.
+
+## Evaluations that fail on every run (27 December 2026)
+
+- Read the first provider answer before changing a counter. `LINKEDIN_GET_COMPANY_INFO` returns one organization per page and the order changes: use `_shared/linkedin-organization-acl.mjs`.
+- Never store a later failed check over proof from publication. Record it as `latest_provider_check`.
+- Keep three classes apart: gone at the provider, not due yet, and failed. Only failed is an error. A missing number never becomes zero.
+- A missing post counts as gone only if the same account reads another post in the same run.
+- An unchanged verdict refreshes its row; a changed verdict writes a new one.
