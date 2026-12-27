@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|learning|calibration-timestamp-redacted-as-phone|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "PRIVACY_FILTER_DESTROYS_TIMESTAMP"
+  },
+  "root_cause": "The contact filter for the model payload also ran over timestamps. Six decimal digits after the seconds look like a phone number, so created_at became unreadable and every proven forecast with a full database timestamp failed the window check.",
+  "prevention_rule": "Validate a decision through the same payload builder that production uses, with a real database row. A contact filter runs on free text, not on a validated timestamp.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-calibration-timestamp-redaction-20261227.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Proven forecasts with two sources get calibrated.",
+    "metric": "New rows in powerhouse_forecast_calibration, baseline 142; FORECAST_WINDOW_INVALID, baseline 2, target 0.",
+    "review_date": "2026-12-29"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-calibration-timestamp-redaction-20261227.test.mjs"
+    ],
+    "local_proof": "The production rejection is reproduced locally before the fix and absent after it",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

@@ -1,5 +1,8 @@
 const text=(value,max=650)=>String(value??'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[REDACTED_EMAIL]').replace(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,}\d{3,}/g,'[REDACTED_PHONE]').slice(0,max);
-const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>['string','number'].includes(typeof value?.[k])).map(k=>[k,typeof value[k]==='string'?text(value[k]):value[k]]));
+// The seconds and microseconds of a timestamp look like a phone number to the contact filter,
+// which made the forecast window unreadable. Only a complete, valid UTC time skips that filter.
+const timestamp=value=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)&&Number.isFinite(Date.parse(value));
+const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>['string','number'].includes(typeof value?.[k])).map(k=>[k,typeof value[k]==='string'?(timestamp(value[k])?value[k]:text(value[k])):value[k]]));
 function sources({external_signals=[],search_signals=[]}) {
   const seen=new Set(), mapping=new Map();
   const refs=(rows,fields,kind)=>rows.slice(0,20).flatMap((row,index)=>{
@@ -41,16 +44,30 @@ export function resolveCalibrationReferences(refs,context) {
   if(refs.some(ref=>!mapping.has(ref)))throw new Error('CALIBRATION_UNKNOWN_REFERENCE');
   return refs.map(ref=>mapping.get(ref));
 }
-export function canCommitCalibration(verdict,payload) {
+// Names the first rule that stops a verdict. Without it a proven forecast that fails a
+// source or date rule looks identical to a forecast the model itself found unproven.
+export function calibrationRejection(verdict,payload) {
   // Public observations cannot prove an event never happened. Missed requires an
   // independently verified negative-evidence process; keep it unresolved here.
-  if(verdict?.outcome!=='materialized'||!Number.isFinite(verdict.confidence)||verdict.confidence<0.6||verdict.confidence>1)return false;
+  if(verdict?.outcome==='uncertain')return 'MODEL_UNCERTAIN';
+  if(verdict?.outcome==='missed')return 'MODEL_MISSED_UNPROVEN';
+  if(verdict?.outcome!=='materialized')return 'OUTCOME_INVALID';
+  if(!Number.isFinite(verdict.confidence)||verdict.confidence<0.6||verdict.confidence>1)return 'CONFIDENCE_TOO_LOW';
   const refs=verdict.evidence_refs;
   const allowed=new Set([...payload.external_signals,...payload.search_signals].map(s=>s.ref));
-  if(!Array.isArray(refs)||new Set(refs).size<2||refs.some(ref=>!allowed.has(ref)))return false;
-  if(typeof verdict.actual_event_at!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)?$/.test(verdict.actual_event_at))return false;
+  if(!Array.isArray(refs)||new Set(refs).size<2)return 'TOO_FEW_REFERENCES';
+  if(refs.some(ref=>!allowed.has(ref)))return 'UNKNOWN_REFERENCE';
+  // The database writes UTC as +00:00 and the model copies that. It is the same instant as Z.
+  if(typeof verdict.actual_event_at!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00))?$/.test(verdict.actual_event_at))return 'EVENT_DATE_FORMAT';
   const event=Date.parse(verdict.actual_event_at),start=Date.parse(payload.forecast.created_at);
   const horizon=Date.parse(payload.forecast.horizon_end||payload.forecast.expected_by);
   const end=/^\d{4}-\d{2}-\d{2}$/.test(payload.forecast.horizon_end||payload.forecast.expected_by||'')?horizon+86400000-1:horizon;
-  return Number.isFinite(event)&&new Date(event).toISOString().slice(0,10)===verdict.actual_event_at.slice(0,10)&&Number.isFinite(start)&&Number.isFinite(end)&&event>=start&&event<=end&&event<=Date.now();
+  if(!Number.isFinite(event)||new Date(event).toISOString().slice(0,10)!==verdict.actual_event_at.slice(0,10))return 'EVENT_DATE_INVALID';
+  if(!Number.isFinite(start)||!Number.isFinite(end))return 'FORECAST_WINDOW_INVALID';
+  if(event<start)return 'EVENT_BEFORE_FORECAST';
+  if(event>end||event>Date.now())return 'EVENT_AFTER_HORIZON';
+  return null;
+}
+export function canCommitCalibration(verdict,payload) {
+  return calibrationRejection(verdict,payload)===null;
 }

@@ -635,3 +635,11 @@ Regressie: `tests/brain-daily-learning-run-admission-v1.test.mjs` met exact de p
 ## Elke voorspelling heeft een sluitroute (26 december 2026)
 
 Maak geen nieuw soort voorspelling zonder vooraf vast te leggen hoe die sluit, en houd per onderwerp en gebeurtenis één voorspelling open. Een voorspelling over een persoon of bedrijf zonder enig contact is niet toetsbaar: status `invalidated`, uitkomst `not_testable`, geen kalibratieregel. Tel dit nooit als gemist.
+
+## Een afkeuring bewaart altijd haar reden (27 december 2026)
+
+Sla bij elk afgekeurd oordeel het oordeel zelf en de regel die het tegenhield op (`last_verdict`, `last_rejection`). "Onzeker" zonder reden is geen uitkomst. Een sluittaak mag alleen sluiten op een expliciet toegestane reden, nooit op een voorspelling die het model bewezen vond.
+
+Een vormcontrole op modeluitvoer accepteert de notatie die de invoer zelf gebruikt, zoals UTC als `+00:00`. Test zo'n controle met echte productie-uitvoer.
+
+Test een beslisregel altijd via dezelfde invoeropbouw als productie, met een echte databaserij. Een contactfilter hoort op vrije tekst, nooit op een gecontroleerd tijdstip.
