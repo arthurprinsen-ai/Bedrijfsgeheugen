@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import {verifierProbeAuthorizesToken} from './_instagram-frame-auth-contract.mjs';
 import {instagramFrameSamplePoints,instagramTemporalContextSamplePoints} from './_instagram-frame-sampling.mjs';
-import {cutMeasurementArgs,parseCutMeasurement} from './_instagram-cut-measurement.mjs';
+import {singlePassArgs,parseCutMeasurement} from './_instagram-cut-measurement.mjs';
 import {parseNativeVideoDimensions,checkNativeMiraReelDimensions} from './_instagram-native-reel-probe.mjs';
 
 const execFileAsync=promisify(execFile);
@@ -40,15 +40,6 @@ function safeOpenArtUrl(raw){
   if(!u.pathname.toLowerCase().endsWith('.mp4'))throw new Error('OPENART_MP4_REQUIRED');
   return u;
 }
-async function extractFrame(input,output,seconds,size=[1080,1920]){
-  await execFileAsync(ffmpegPath,[
-    '-hide_banner','-loglevel','error','-ss',String(seconds),'-i',input,
-    '-frames:v','1','-vf',`scale=${size[0]}:${size[1]}:force_original_aspect_ratio=decrease,pad=${size[0]}:${size[1]}:(ow-iw)/2:(oh-ih)/2`,
-    '-q:v','2','-y',output
-  ],{timeout:20000,maxBuffer:1024*1024});
-  return readFile(output);
-}
-
 export default async (request)=>{
   if(request.method!=='POST')return json({ok:false,error:'POST_ONLY'},405);
   const token=clean(request.headers.get('x-powerhouse-token'));
@@ -90,22 +81,17 @@ export default async (request)=>{
         frames:[]});
     }
     const points=instagramFrameSamplePoints(duration);
-    const frames=[];
-    for(const [position,seconds] of points){
-      const out=join(dir,`${position}.jpg`);
-      const frame=await extractFrame(input,out,seconds);
-      frames.push({position,seconds,mediaType:'image/jpeg',imageBase64:frame.toString('base64')});
-    }
     // Temporal-only context frames (downscaled); not part of `frames`, so face gating is unchanged.
-    const context_frames=[];
-    for(const [position,seconds] of instagramTemporalContextSamplePoints(duration)){
-      const out=join(dir,`${position}.jpg`);
-      const frame=await extractFrame(input,out,seconds,[540,960]);
-      context_frames.push({position,seconds,mediaType:'image/jpeg',imageBase64:frame.toString('base64')});
-    }
-    // Evidence for the temporal judge; when it fails the judge simply gets no measurement.
-    const cut_measurement=await execFileAsync(ffmpegPath,cutMeasurementArgs(input),{timeout:15000,maxBuffer:4*1024*1024})
-      .then(r=>parseCutMeasurement(r.stdout,duration)).catch(()=>null);
+    const contextPoints=instagramTemporalContextSamplePoints(duration);
+    const pass=await execFileAsync(ffmpegPath,singlePassArgs(input,{
+      fullSeconds:points.map(p=>p[1]),fullPattern:join(dir,'full-%d.jpg'),
+      contextSeconds:contextPoints.map(p=>p[1]),contextPattern:join(dir,'context-%d.jpg')
+    }),{timeout:20000,maxBuffer:4*1024*1024});
+    const load=(list,name)=>Promise.all(list.map(async([position,seconds],i)=>({position,seconds,mediaType:'image/jpeg',
+      imageBase64:(await readFile(join(dir,`${name}-${i+1}.jpg`))).toString('base64')})));
+    const frames=await load(points,'full'),context_frames=await load(contextPoints,'context');
+    // Evidence for the temporal judge; an incomplete decode yields null, never a guess.
+    const cut_measurement=parseCutMeasurement(pass.stdout,duration);
     return json({ok:true,cut_measurement,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames,context_frames});
   }catch(error){
     return json({ok:false,error:clean(error?.message||error).slice(0,200)},422);

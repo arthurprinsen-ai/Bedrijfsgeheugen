@@ -17,7 +17,7 @@ test('temporal context frames are extra, in-range and never named like face-gate
 test('extractor returns context frames separately from the face-gated frames',()=>{
  const s=readFileSync('netlify/functions/instagram-video-frames.mjs','utf8');
  assert.match(s,/mediaUrl,duration,frames,context_frames\}/);
- assert.match(s,/for\(const \[position,seconds\] of points\)/);
+ assert.match(s,/frames=await load\(points,'full'\),context_frames=await load\(contextPoints,'context'\)/);
 });
 
 test('router face loop is unchanged and context frames only go to the temporal verifier',()=>{
