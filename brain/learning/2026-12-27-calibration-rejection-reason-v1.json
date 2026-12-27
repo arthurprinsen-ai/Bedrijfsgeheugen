@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|learning|calibration-verdict-stored-without-rejection-reason|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "REJECTED_VERDICT_WITHOUT_REASON"
+  },
+  "root_cause": "The calibrator stored every verdict that could not be committed as uncertain, without the model outcome or the rule that rejected it. 391 judged public forecasts gave 0 calibrations while at least 24 reasons described evidence inside the horizon, and the hourly closure ended them as not_testable.",
+  "prevention_rule": "A gate that can reject for several reasons stores the exact reason with the rejected input. A closing job may only act on an explicitly allowed reason, never on a generic uncertain result.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-calibration-rejection-reason-20261227.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "The stored reasons show which rule stops proven forecasts.",
+    "metric": "Judged forecasts with last_rejection, baseline 0; share by reason.",
+    "review_date": "2026-12-29"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-calibration-rejection-reason-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay of reopening and closing",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
