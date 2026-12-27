@@ -23,7 +23,7 @@ test('extractor returns context frames separately from the face-gated frames',()
 test('router face loop is unchanged and context frames only go to the temporal verifier',()=>{
  const s=readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
  assert.match(s,/for\(const f of frames\)\{/);
- assert.match(s,/temporal-verifier',\{publicationDate:runDate,videoSha256:final\.sha256,frames,contextFrames\}/);
+ assert.match(s,/temporal-verifier',\{publicationDate:runDate,videoSha256:final\.sha256,frames,contextFrames,cutMeasurement:fb\.cut_measurement\?\?null\}/);
  assert.match(s,/\['start','middle','end'\]\.every\(position=>fps\.some/);
 });
 
