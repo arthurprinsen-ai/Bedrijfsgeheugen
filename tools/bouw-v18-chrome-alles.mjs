@@ -420,6 +420,7 @@ async function allePaginas() {
   function start(){
     if (navigator.connection && navigator.connection.saveData) return;
     document.querySelectorAll('video[data-bg-defer-video]').forEach(function(video){
+      if (!video.getClientRects().length) return; // hidden on this screen: keep the poster, skip 2.9 MB
       video.querySelectorAll('source[data-src]').forEach(function(source){ source.src = source.getAttribute('data-src'); source.removeAttribute('data-src'); });
       video.autoplay = true;
       video.load();
