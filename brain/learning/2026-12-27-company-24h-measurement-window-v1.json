@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|social-learning|writer-window-opens-before-judge-window|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "PRODUCER_CONSUMER_WINDOW_MISMATCH"
+  },
+  "root_cause": "The collector kept the first observation between 18 and 30 hours as the 24-hour measurement. The experiment judge only counts 24 to 36 hours. Posts go live around 07:05 UTC, so the 06:18 run was always first at 23.2 hours and blocked the valid 12:18 run.",
+  "prevention_rule": "When only the first observation of a window is kept, the window may not open before the consumer accepts it. Test the producer on the real schedule against the consumer's own bounds.",
+  "skill_targets": [
+    "powerhouse-social-cro-funnel"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-company-24h-measurement-window-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-company-24h-measurement-window-20261227.test.mjs"
+    ],
+    "production_signal": "17 of 17 stored 24-hour measurements were younger than 24 hours; 1 of 22 company posts in 28 days was usable as a baseline",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
