@@ -1,9 +1,8 @@
 const text=(value,max=650)=>String(value??'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[REDACTED_EMAIL]').replace(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,}\d{3,}/g,'[REDACTED_PHONE]').slice(0,max);
 // The seconds and microseconds of a timestamp look like a phone number to the contact filter,
 // which made the forecast window unreadable. Only a complete, valid UTC time skips that filter.
-const timestamp=value=>/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00(?::00)?)$/.test(value)
-  &&Number.isFinite(Date.parse(value.replace(' ','T').replace(/\+00$/,'Z')))?new Date(value.replace(' ','T').replace(/\+00$/,'Z')).toISOString():null;
-const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>['string','number'].includes(typeof value?.[k])).map(k=>[k,typeof value[k]==='string'?timestamp(value[k])??text(value[k]):value[k]]));
+const timestamp=value=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)&&Number.isFinite(Date.parse(value));
+const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>['string','number'].includes(typeof value?.[k])).map(k=>[k,typeof value[k]==='string'?(timestamp(value[k])?value[k]:text(value[k])):value[k]]));
 function sources({external_signals=[],search_signals=[]}) {
   const seen=new Set(), mapping=new Map();
   const refs=(rows,fields,kind)=>rows.slice(0,20).flatMap((row,index)=>{

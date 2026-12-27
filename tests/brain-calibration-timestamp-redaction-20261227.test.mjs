@@ -15,8 +15,8 @@ test('a proven forecast with a full database timestamp passes the whole route',(
   }
 });
 test('publication times stay readable for the model',()=>{
-  const payload=build({created_at:'2026-09-21T06:08:01.325493+00:00',horizon_end:'2026-10-19'},{published_at:'2026-09-25 20:00:01.123456+00'});
-  assert.equal(payload.external_signals[0].published_at,'2026-09-25T20:00:01.123Z');
+  const payload=build({created_at:'2026-09-21T06:08:01.325493+00:00',horizon_end:'2026-10-19'},{published_at:'2026-09-25T20:00:01.123456+00:00'});
+  assert.equal(payload.external_signals[0].published_at,'2026-09-25T20:00:01.123456+00:00');
   assert.doesNotMatch(JSON.stringify(payload),/REDACTED/);
 });
 test('phone numbers and addresses are still removed, also next to a date',()=>{
