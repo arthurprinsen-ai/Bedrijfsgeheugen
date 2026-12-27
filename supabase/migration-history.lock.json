@@ -3820,8 +3820,12 @@
     {
       "version": "20261227153000",
       "name": "innovation_source_revision_content_v1"
+    },
+    {
+      "version": "20261227200000",
+      "name": "assignment_only_when_experiment_driven_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-27T14:50:49.000000Z"
+  "captured_at": "2026-12-27T18:59:34.000000Z"
 }
