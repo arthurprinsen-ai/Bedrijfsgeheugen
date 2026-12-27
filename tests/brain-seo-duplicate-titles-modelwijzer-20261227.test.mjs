@@ -23,4 +23,5 @@ test('the model guide has no raw template href that a crawler reads as a broken 
   const html = fs.readFileSync('ai-modelwijzer.html', 'utf8');
   assert.ok(!html.includes('href="${'));
   assert.equal(html.split('data-ext="${m.source}"').length - 1, 3);
+  assert.ok(html.includes("u.protocol==='https:'"));
 });

@@ -517,6 +517,6 @@ init();
 <script data-bg-page-runtime="modelwijzer-flow-autoplay-v1">
 (function(){const nodes=[...document.querySelectorAll('[data-mw-flow]')];if(!nodes.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let i=0;function step(){nodes.forEach((n,x)=>n.classList.toggle('is-live',x===i));i=(i+1)%nodes.length}step();setInterval(step,2200)})();
 </script><script>
-(function(){function fix(){document.querySelectorAll('a[data-ext]').forEach(function(a){a.href=a.getAttribute('data-ext');a.removeAttribute('data-ext');});}new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',fix);})();
+(function(){function fix(){document.querySelectorAll('a[data-ext]').forEach(function(a){var u;try{u=new URL(a.getAttribute('data-ext'),location.href);}catch(e){u=null;}if(u&&(u.protocol==='https:'||u.protocol==='http:')){a.setAttribute('href',u.href);}a.removeAttribute('data-ext');});}new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',fix);})();
 </script>
 </body></html>
