@@ -22,9 +22,9 @@ test('existing extractor retains auth, OpenArt-only input and verifiable frame p
  const source=readFileSync('netlify/functions/instagram-video-frames.mjs','utf8');
  assert.match(source,/import \{instagramFrameSamplePoints,instagramTemporalContextSamplePoints\} from '\.\/_instagram-frame-sampling\.mjs';/);
  assert.match(source,/const points=instagramFrameSamplePoints\(duration\)/);
- assert.match(source,/'-ss',String\(seconds\),'-i',input/);
+ assert.match(source,/singlePassArgs\(input,\{\s*fullSeconds:points\.map\(p=>p\[1\]\)/);
  assert.match(source,/if\(!\(await tokenIsValid\(token\)\)\)/);
  assert.match(source,/safeOpenArtUrl\(mediaUrl\)/);
- assert.match(source,/for\(const \[position,seconds\] of points\)/);
- assert.match(source,/imageBase64:frame\.toString\('base64'\)/);
+ assert.match(source,/const frames=await load\(points,'full'\)/);
+ assert.match(source,/imageBase64:\(await readFile\([\s\S]{0,60}toString\('base64'\)/);
 });
