@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import {verifierProbeAuthorizesToken} from './_instagram-frame-auth-contract.mjs';
 import {instagramFrameSamplePoints,instagramTemporalContextSamplePoints} from './_instagram-frame-sampling.mjs';
+import {cutMeasurementArgs,parseCutMeasurement} from './_instagram-cut-measurement.mjs';
 import {parseNativeVideoDimensions,checkNativeMiraReelDimensions} from './_instagram-native-reel-probe.mjs';
 
 const execFileAsync=promisify(execFile);
@@ -102,7 +103,10 @@ export default async (request)=>{
       const frame=await extractFrame(input,out,seconds,[540,960]);
       context_frames.push({position,seconds,mediaType:'image/jpeg',imageBase64:frame.toString('base64')});
     }
-    return json({ok:true,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames,context_frames});
+    // Evidence for the temporal judge; when it fails the judge simply gets no measurement.
+    const cut_measurement=await execFileAsync(ffmpegPath,cutMeasurementArgs(input),{timeout:15000,maxBuffer:4*1024*1024})
+      .then(r=>parseCutMeasurement(r.stdout,duration)).catch(()=>null);
+    return json({ok:true,cut_measurement,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames,context_frames});
   }catch(error){
     return json({ok:false,error:clean(error?.message||error).slice(0,200)},422);
   }finally{

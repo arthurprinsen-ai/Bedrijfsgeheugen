@@ -1,4 +1,5 @@
 import {requestMiraVision} from '../_shared/mira-openai-vision.mjs';
+import {assessMiraCutEvidence} from '../_shared/mira-cut-evidence.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const USE_CASE='supabase-powerhouse-instagram-media-verifier-v1';
@@ -42,19 +43,21 @@ Deno.serve(async(req)=>{
     }};
     const seq:any[]=[...ordered.map((f:any,i:number)=>({f,label:['START','MIDDLE','END'][i],t:Number(f.seconds)||0})),...ctx.map((f:any)=>({f,label:'CONTEXT',t:Number(f.seconds)}))].sort((a,b)=>a.t-b.t);
     const content:any[]=[{type:'text',text:'The next '+seq.length+' images are chronologically ordered frames (labelled START, MIDDLE, END and CONTEXT) from the exact same short vertical Reel. Judge only visible evidence across the sequence. Pass continuity fields only when the same woman, same scene and natural progression of human pose/expression/object interaction are visible. realistic_camera_motion means subtle natural perspective/framing change consistent with a real handheld or stable live camera, not a requirement for large movement. Mark slideshow/still-image animation true if the sequence looks like independent stills, crossfades, static pan/zoom, or an animated single photo. Be conservative.'}];
+    const cut=assessMiraCutEvidence(body.cutMeasurement);
+    if(cut.text)content.push({type:'text',text:cut.text});
     for(const {f,label,t} of seq){
       content.push({type:'text',text:label+' (t='+t+'s)'});
       content.push({type:'image',source:{type:'base64',media_type:mime(f),data:b64(f)}});
     }
     const v=await requestMiraVision({apiKey,model:gov.data.model_id,name:tool.name,schema:tool.input_schema,content});
-    const pass=v.single_continuous_take===true&&v.continuous_motion_verified===true&&v.scene_continuity_verified===true&&v.identity_continuity_verified===true
+    const pass=!cut.hard_cut&&v.single_continuous_take===true&&v.continuous_motion_verified===true&&v.scene_continuity_verified===true&&v.identity_continuity_verified===true
       &&v.human_motion_verified===true&&v.realistic_camera_motion===true&&v.slideshow_detected===false&&v.still_image_animation_detected===false&&Number(v.confidence)>=0.9;
     const evidenceHash=await sha256(videoSha256+'|'+ordered.map((f:any)=>clean(f.position)+':'+clean(f.seconds)).join('|'));
     const temporal_proof={
       contract:CONTRACT,verified:pass,single_continuous_take:v.single_continuous_take===true,continuous_motion_verified:v.continuous_motion_verified===true,
       scene_continuity_verified:v.scene_continuity_verified===true,identity_continuity_verified:v.identity_continuity_verified===true,human_motion_verified:v.human_motion_verified===true,
       realistic_camera_motion:v.realistic_camera_motion===true,slideshow_detected:v.slideshow_detected===true,still_image_animation_detected:v.still_image_animation_detected===true,
-      evidence_method:'vision',confidence:Number(v.confidence)||0,reason:clean(v.reason).slice(0,700),video_sha256:videoSha256,
+      evidence_method:'vision',every_frame_measured:cut.available,hard_cut_detected:cut.hard_cut,confidence:Number(v.confidence)||0,reason:clean(v.reason).slice(0,700),video_sha256:videoSha256,
       evidence_refs:[`temporal:openai:${gov.data.model_id}:${evidenceHash.slice(0,20)}`]
     };
     return json({ok:true,pass,publicationDate,temporal_proof});

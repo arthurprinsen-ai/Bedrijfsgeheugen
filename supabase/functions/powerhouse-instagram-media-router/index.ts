@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {buildMiraStartPosePrompt,checkMiraStartPosePrompt} from '../_shared/mira-start-pose-brief.mjs';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,MIRA_FACE_CONSISTENCY_POLICY,MIRA_ALLOWED_REFERENCE_VIDEO_MODES,validMiraGenerationReference,miraFaceProofValid} from '../_shared/mira-canonical-face.mjs';
 import {MIRA_ENTREPRENEUR_CAPTION_CONTRACT} from '../_shared/mira-entrepreneur-caption.mjs';
 import {resolveMiraFrozenWinner as resolveMiraFrozenWinner_raw,MIRA_SOURCE_LED_CAPTION_CONTRACT,sourceLedAutoVerifyCandidate as sourceLedAutoVerifyCandidate_raw,sourceLedRecoverableProofRetry as sourceLedRecoverableProofRetry_raw,eligibleSourceLedMediaReplacement,eligibleFrozenLibraryMediaGeneration,eligibleInitialFrozenLibraryMediaGeneration} from '../_shared/mira-frozen-winner-contract.mjs';
@@ -231,6 +232,11 @@ Deno.serve(async req=>{
      // immutable original master is pinned in source; caller cannot override it.
      masterReferenceId:frozenLibraryRecovery?MIRA_MASTER_REFERENCE_ID:initialFrozenLibrary?MIRA_MASTER_REFERENCE_ID:clean(job?.asset_manifest?.openart_reference_id)
    });
+   // A supplied prompt that contradicts the fixed start frame is a known, paid failure.
+   const posePrompt=clean(input.prompt)?checkMiraStartPosePrompt(input.prompt):null;
+   if(posePrompt&&!posePrompt.ok)
+     return json({ok:false,error:'MIRA_PROMPT_CONTRADICTS_START_FRAME',ready:false,violations:posePrompt.violations,
+       producer_prompt:buildMiraStartPosePrompt(Number(job?.attempts||0)+1)},422);
    const derivedInput=input.derivedReference
      ?await checkDerivedProducerInput(input.derivedReference):null;
    const eligible=config.ok&&(derivedInput===null||derivedInput.ok===true);
@@ -277,7 +283,7 @@ Deno.serve(async req=>{
    }
    return json({ok:eligible,runDate,postType,source_recommendation_id:winnerContract.winner_recommendation_id,
      original_master_id:clean(job?.asset_manifest?.openart_reference_id),
-     provider_generation_preflight:config,derived_reference_proof:derivedInput,
+     provider_generation_preflight:config,producer_prompt:buildMiraStartPosePrompt(Number(job?.attempts||0)+1),derived_reference_proof:derivedInput,
      next_action:derivedInput?.ok
        ?'Provider input verified by independent original-master face proof; still require cost budget, actual OpenArt input readback, native MP4 and real three-frame/temporal/Meta checks.'
        :'Only an original-master-anchored, proven provider format is eligible; do not spend on unsupported derived source inputs.',
@@ -399,7 +405,7 @@ Deno.serve(async req=>{
      fps.push({position:f.position,seconds:Number(f.seconds||0),...fv.body.visual,sha256:fv.body.sha256});
    }
    const contextFrames=Array.isArray(fb.context_frames)?fb.context_frames:[];
-   const temporalCheck=await invoke(base,token,'powerhouse-instagram-temporal-verifier',{publicationDate:runDate,videoSha256:final.sha256,frames,contextFrames});
+   const temporalCheck=await invoke(base,token,'powerhouse-instagram-temporal-verifier',{publicationDate:runDate,videoSha256:final.sha256,frames,contextFrames,cutMeasurement:fb.cut_measurement??null});
    if(!temporalCheck.body?.pass){
      // A transport error is not a measured temporal quality failure.
      // Preserve genuine rejected candidate history under the existing Brain.
