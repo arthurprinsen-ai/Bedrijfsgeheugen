@@ -5,6 +5,7 @@ import { deriveReleaseStatus } from '../../tools/netlify/release-status.mjs';
 import { ensureIdentityWidget } from '../portal-state.js';
 import { agentIntelligenceMarkup } from './agent-intelligence-analytics.js';
 import { experimentChangesMarkup } from './experiment-changes.js';
+import { LOOP_LABELS,STATUS_WORDS,STAGE_WORDS,RED_KINDS,AGENT_LABELS,HANDOFF_CAUSES,OWNER_DECISIONS,explainCause,redKind } from './command-center-language.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const arr=value=>Array.isArray(value)?value:[];
 const lower=value=>String(value??'').toLowerCase();
@@ -139,6 +140,36 @@ const ORIGINAL_LOOP_REPAIR_LABELS=Object.freeze({
  VERIFY_ORIGINAL_SIGNAL_TAXONOMY_CORRELATION:'Controleer de oorspronkelijke signaalclassificatie',
  VERIFY_AUTHORIZED_SOURCE_BACKED_OUTBOUND:'Controleer brongebonden outreach en providerresultaat'
 });
+function redKindSummary(loops,byKey){
+  const counts={};
+  for(const row of arr(loops).filter(x=>x.status!=='GREEN')){
+    const kind=redKind(arr(byKey.get(row.key)?.reasons).map(x=>x.code));
+    counts[kind]=(counts[kind]||0)+1;
+  }
+  const items=Object.entries(RED_KINDS).filter(([kind])=>counts[kind]).map(([kind,copy])=>
+    '<li data-red-kind-count="'+esc(kind)+'"><b>'+counts[kind]+' × '+esc(copy.label)+'</b><small>'+esc(copy.help)+'</small></li>').join('');
+  return items?'<div class="poc-kinds"><h5>Waarom nog niet groen?</h5><ul>'+items+'</ul></div>':'';
+}
+function agentCollaborationView(collaboration){
+  const source=collaboration||{};
+  if(source.status!=='READBACK_COMPLETE'||source.contract!=='agent-collaboration-readback-v1'){
+    return `<section class="poc-panel" data-agent-collaboration data-evidence-status="UNVERIFIED"><div class="poc-panelhead"><h4>Samenwerking tussen agents</h4><span class="poc-badge bad">Niet geverifieerd</span></div><p class="poc-note">De laatste meting van de overdrachten kon niet worden gelezen of is te oud. Reden: ${esc(source.reason||'BRONBEWIJS_ONTBREEKT')}.</p></section>`;
+  }
+  const name=id=>AGENT_LABELS[id]||id;
+  const {counts}=source;
+  const broken=counts.stopped>0||arr(source.idle).some(x=>x.cause==='CAUSE_NOT_ESTABLISHED');
+  const stopped=arr(source.stopped).map(x=>`<article class="poc-component" data-handoff="${esc(x.from+'>'+x.to)}"><div><b>${esc(name(x.from))} → ${esc(name(x.to))}</b><small>De overdracht is gestopt. Herstel de zendende agent.</small></div><span class="poc-badge bad">Gestopt</span></article>`).join('');
+  const groups=new Map();
+  for(const item of arr(source.idle))groups.set(item.cause,[...(groups.get(item.cause)||[]),item]);
+  const idle=[...groups].map(([cause,items])=>{
+    const [title,help]=HANDOFF_CAUSES[cause]||HANDOFF_CAUSES.CAUSE_NOT_ESTABLISHED;
+    return `<article class="poc-component" data-handoff-cause="${esc(cause)}"><div><b>${esc(title)}</b><small>${esc(help)}</small><small>${items.map(x=>esc(name(x.from)+' → '+name(x.to))).join(' · ')}</small></div><span class="poc-badge ${cause==='CAUSE_NOT_ESTABLISHED'?'bad':'warn'}">${items.length}</span></article>`;
+  }).join('');
+  return `<section class="poc-panel" data-agent-collaboration data-evidence-status="READBACK_COMPLETE"><div class="poc-panelhead"><h4>Samenwerking tussen agents</h4><span class="poc-badge ${broken?'bad':counts.idle?'warn':'good'}">${esc(counts.producing)} van ${esc(counts.total)} leveren</span></div><p class="poc-note">Een overdracht telt als er de laatste zeven dagen iets is doorgegeven. Dat bewijst nog geen resultaat. Gemeten: ${esc(fmtTime(source.measuredAt))}.</p>${stopped}${idle}</section>`;
+}
+function ownerDecisionsView(){
+  return `<section class="poc-panel" data-owner-decisions><h4>Vaste besluiten</h4>${OWNER_DECISIONS.map(x=>`<article class="poc-component"><div><b>${esc(x.title)}</b><small>${esc(x.text)}</small><small>Besluit van ${esc(new Intl.DateTimeFormat('nl-NL',{dateStyle:'long',timeZone:'Europe/Amsterdam'}).format(new Date(x.date)))}</small></div><span class="poc-badge neutral">${esc(x.status)}</span></article>`).join('')}</section>`;
+}
 function oneLoopAssuranceView(assurance){
   const source=assurance||{},complete=source.status==='READBACK_COMPLETE' &&
     source.contract==='one-brain-original-loop-assurance-readback-v1' &&
@@ -185,29 +216,31 @@ function oneLoopAssuranceView(assurance){
     ||arr(source.loops).find(row=>row.status!=='GREEN'&&row.recoveryOwner&&row.recoveryAction);
   const priorityText=priority&&ORIGINAL_LOOP_REPAIR_LABELS[priority.recoveryAction];
   const priorityPanel=priority&&priorityText?
-    '<article class="poc-component" data-primary-loop-action="'+esc(priority.key)+'"><div><b>Belangrijkste volgende actie</b>'+
+    '<article class="poc-component" data-primary-loop-action="'+esc(priority.key)+'"><div><b>Belangrijkste volgende actie · '+esc(LOOP_LABELS[priority.key]||priority.key)+'</b>'+
     '<small>'+esc(priorityText)+'</small><small>Verantwoordelijk: '+esc(priority.recoveryOwner)+
-    ' · Status: '+esc(priority.status)+'</small></div><span class="poc-badge bad">Opvolgen</span></article>'
+    ' · Status: '+esc(STATUS_WORDS[priority.status]||priority.status)+'</small></div><span class="poc-badge bad">Opvolgen</span></article>'
     :'<p class="poc-note" data-primary-loop-action="OWNER_ROUTE_EVIDENCE_DUE">Nog geen geverifieerde luseigenaar en herstelactie beschikbaar.</p>';
   const list=arr(source.loops).map(row=>{
     const t={RED:'bad',AMBER:'warn',GREEN:'good'}[row.status]||'bad';
-    const reason=row.guard==='FAILED'?'Originele guard faalt':row.missingStages?.length?
-      'Ontbrekende fasen: '+row.missingStages.join(', '):row.status==='GREEN'?
-      'Stadia en guard-status actueel':'Uitvoerings- of externe bewijscontrole ontbreekt';
+    const reason=row.guard==='FAILED'?'De controle faalt':row.missingStages?.length?
+      'Ontbrekende stappen: '+row.missingStages.map(x=>STAGE_WORDS[x]||x).join(', '):row.status==='GREEN'?
+      'Alle stappen en de controle zijn actueel':'Bewijs van uitvoering ontbreekt';
     const ownerDetail=row.status!=='GREEN'&&row.recoveryOwner?
       '<small>Verantwoordelijke: '+esc(row.recoveryOwner)+'</small>':'';
     const actionDetail=row.status!=='GREEN'&&ORIGINAL_LOOP_REPAIR_LABELS[row.recoveryAction]?
       '<small>Volgende actie: '+esc(ORIGINAL_LOOP_REPAIR_LABELS[row.recoveryAction])+'</small>':'';
     const caseInfo=byKey.get(row.key);
     const remediation=caseInfo&&row.status!=='GREEN'?
-      arr(caseInfo.reasons).map(x=>'<div><b>'+esc(x.code)+'</b><small>Herstel via oorspronkelijke luseigenaar: '+esc(x.nextAction)+'</small></div>').join(''):'';
-    return `<article class="poc-component" data-loop-key="${esc(row.key)}" data-loop-status="${esc(row.status)}"><div><b>${esc(row.key)}</b><small>${esc(reason)} · ${esc(row.freshStages)}/${esc(row.requiredStages)} fasen · ${esc(fmtTime(row.checkedAt))}</small>${ownerDetail}${actionDetail}${remediation}</div><span class="poc-badge ${t}">${esc(row.status)}</span></article>`;
+      arr(caseInfo.reasons).map(x=>'<div data-cause-code="'+esc(x.code)+'"><b>'+esc(explainCause(x.code).title)+'</b><small>'+esc(x.nextAction)+' <span class="poc-code">'+esc(x.code)+'</span></small></div>').join(''):'';
+    const kind=row.status==='GREEN'?null:redKind(arr(caseInfo?.reasons).map(x=>x.code));
+    const kindDetail=kind?'<small data-red-kind="'+esc(kind)+'"><b>'+esc(RED_KINDS[kind].label)+'</b> · '+esc(RED_KINDS[kind].help)+'</small>':'';
+    return `<article class="poc-component" data-loop-key="${esc(row.key)}" data-loop-status="${esc(row.status)}"><div><b>${esc(LOOP_LABELS[row.key]||row.key)}</b>${kindDetail}<small>${esc(reason)} · ${esc(row.freshStages)}/${esc(row.requiredStages)} stappen · ${esc(fmtTime(row.checkedAt))}</small>${ownerDetail}${actionDetail}${remediation}</div><span class="poc-badge ${t}">${esc(STATUS_WORDS[row.status]||row.status)}</span></article>`;
   }).join('');
   return `<section class="poc-panel" data-one-loop-assurance data-evidence-status="READBACK_COMPLETE" data-overall-status="${esc(status)}">
     <div class="poc-panelhead"><h4>ONE BRAIN + Powerhouse + Heartbeat · één meetlus</h4><span class="poc-badge ${toneStatus}">${esc(label[status]||'Niet bewezen')}</span></div>
     <p class="poc-note">Eén bestaande uitvoeringsarchitectuur; dit is uitsluitend onafhankelijke broncontrole van de 15 bestaande lussen, géén tweede executor. Een succesvolle job is geen bewezen klantresultaat. Laatste controle: ${esc(fmtTime(source.observedAt))}.</p>
     <div class="poc-kpis compact">${kpi('Lussen',counts.total,'bestaande canonieke inventaris')}${kpi('Groen',counts.green,'bron-gates voldoen')}${kpi('Oranje',counts.amber,'nog ontbrekend bewijs')}${kpi('Rood',counts.red,'guard of outcome faalt')}</div>
-    ${priorityPanel}${publicationPanel}<p class="poc-note" data-original-guard-proof="${esc(diagnosis?.status||'UNAVAILABLE')}">${esc(diagnosticState)}</p><details><summary><b>Open alle 15 lussen en oorzaken</b></summary>${list}</details>
+    ${redKindSummary(source.loops,byKey)}${priorityPanel}${publicationPanel}<p class="poc-note" data-original-guard-proof="${esc(diagnosis?.status||'UNAVAILABLE')}">${esc(diagnosticState)}</p><details><summary><b>Open alle 15 lussen en oorzaken</b></summary>${list}</details>
     <p class="poc-note">Eén overkoepelende status wordt ROOD zodra één originele lus rood is. Publicatie, OAuth-toestemming, omzet en agentleereffect worden nooit kunstmatig afgetekend.</p>
   </section>`;
 }
@@ -236,7 +269,7 @@ function liveView(events,observability,refreshError=''){
   const recent=latest.filter(e=>isDelivery(e)||/email|linkedin|instagram|social|lead|commercial|heartbeat|agent/i.test([e.layer,e.source,e.title].join(' '))).slice(0,40);
   const eventLine=e=>`<article class="poc-error"><div><span class="poc-badge ${readEvent(e).tone}">${esc(e.status||e.severity||'onbekend')}</span><b>${esc(e.title||e.rawType||'Activiteit')}</b></div><p>${esc(e.detail||e.subjectId||'Geen nadere oorzaak of actie vastgelegd.')}</p><small>${esc(fmtTime(e.occurredAt))} · ${esc(e.actor||'Onbekend')} · ${esc(e.source||'Onbekend')}${e.referenceUrl?` · <a href="${esc(e.referenceUrl)}" target="_blank" rel="noopener noreferrer">Open bronbewijs ↗</a>`:''}</small></article>`;
 
-  return `${oneLoopAssuranceView(observability.oneLoopAssurance)}<section class="poc-panel"><div class="poc-panelhead"><h4>POWERHOUSE ∞ · Live Command Center</h4><span class="poc-badge ${refreshError||outdated?'bad':'good'}">${refreshError?'Vernieuwen mislukt':outdated?'Geen actueel bewijs':'Recente waarnemingen'}</span></div><p class="poc-note">De kaarten tonen de laatste melding per onderdeel. Controleer bij een bevestigde stap ook het bronbewijs. Een geslaagde bouw bewijst bijvoorbeeld nog geen publicatie. Laatste observatie: ${esc(fmtTime(time))}.</p></section>
+  return `${oneLoopAssuranceView(observability.oneLoopAssurance)}<div class="poc-grid2">${agentCollaborationView(observability.oneLoopAssurance?.agentCollaboration)}${ownerDecisionsView()}</div><section class="poc-panel"><div class="poc-panelhead"><h4>POWERHOUSE ∞ · Live Command Center</h4><span class="poc-badge ${refreshError||outdated?'bad':'good'}">${refreshError?'Vernieuwen mislukt':outdated?'Geen actueel bewijs':'Recente waarnemingen'}</span></div><p class="poc-note">De kaarten tonen de laatste melding per onderdeel. Controleer bij een bevestigde stap ook het bronbewijs. Een geslaagde bouw bewijst bijvoorbeeld nog geen publicatie. Laatste observatie: ${esc(fmtTime(time))}.</p></section>
   <div class="poc-grid3">${blocks}</div>
   <div class="poc-grid2"><section class="poc-panel"><h4>Blokkades en herstel</h4>${blockers.length?blockers.map(eventLine).join(''):empty('Geen blokkades geregistreerd in deze selectie; dit bewijst niet dat alle externe systemen probleemloos draaien.')}</section>
   <section class="poc-panel"><h4>Actuele werkstroom en bewijslinks</h4>${recent.length?recent.map(eventLine).join(''):empty('Geen actuele uitvoering in de canonieke projectie. Er worden geen werkzaamheden gesuggereerd.')}</section></div>`;
@@ -580,6 +613,7 @@ function accessState(root,status,onLogin){
   });
 }
 
+export { liveView as commandCenterLiveView };
 export function mountPowerhouseObservability(container,{fetchImpl=globalThis.fetch}={}){
   const state={period:'week',actor:'all',layer:'all',status:'all',source:'all',q:'',tab:'live',refreshError:'',composio:{loading:false,data:null,error:null,polling:false,resumed:false}};
   const root=document.createElement('section');root.className='poc';container.innerHTML='';container.appendChild(root);

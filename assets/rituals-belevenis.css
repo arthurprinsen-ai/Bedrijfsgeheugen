@@ -231,3 +231,8 @@ html body .v18-case-scene:first-child{border-top:0!important}
 html body .v18-case-scene>b{display:block!important;font:500 11px/1 var(--rit-sans)!important;letter-spacing:.22em!important;text-transform:uppercase!important;color:var(--rit-zacht)!important;margin:0 0 14px!important}
 /* The author line sits at the wrapping boundary; its date gets a fixed own line so the web font swap cannot move the article. */
 .bg-order-author time{display:block}
+/* Contrast (WCAG 2.2 AA): the light hero kept the dark hero's opacity and dark card. */
+html body section.hero-video.hero-inspiration .handline,html body section.hero-video.hero-inspiration .rb-adem-knop{opacity:1!important}
+html body section.hero-video.hero-inspiration .rb-adem-knop{color:var(--rit-inkt)!important}
+html body section.hero-video.hero-inspiration .hero-economics{background:#fff!important;border:1px solid var(--rit-lijn)!important;box-shadow:none!important;backdrop-filter:none!important}
+html body section.hero-video.hero-inspiration .hero-economics .hero-metric:nth-child(even){border-left-color:var(--rit-lijn)!important}

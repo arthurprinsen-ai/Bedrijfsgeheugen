@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { serveHeavyMediaLocally } from '../../../tools/ci/serve-heavy-media-locally.mjs';
+import { isReportOnlyPolicyMessage } from './report-only-policy.mjs';
 
 const baseUrl = (process.env.QUALITY_BASE_URL || 'https://www.bedrijfsgeheugen.nl').replace(/\/$/, '');
 const browserNames = (process.env.QUALITY_BROWSERS || 'chromium,firefox,webkit').split(',').map(x => x.trim()).filter(Boolean);
@@ -43,7 +44,12 @@ async function main() {
         for (const route of routes) {
           const page = await context.newPage();
           const localFailures = [];
-          page.on('console', message => { if (message.type() === 'error') localFailures.push({ type: 'console_error', text: message.text() }); });
+          let reportOnlyMessages = 0;
+          page.on('console', message => {
+            if (message.type() !== 'error') return;
+            if (isReportOnlyPolicyMessage(message.text())) reportOnlyMessages += 1;
+            else localFailures.push({ type: 'console_error', text: message.text() });
+          });
           page.on('pageerror', error => localFailures.push({ type: 'page_error', text: error.message }));
           page.on('requestfailed', request => localFailures.push({ type: 'request_failed', url: request.url(), text: request.failure()?.errorText || 'failed' }));
           page.on('response', response => {
@@ -81,7 +87,7 @@ async function main() {
             await page.screenshot({ path: path.join(artifactDir, `${safe}.png`), fullPage: true }).catch(() => {});
             failures.push(...localFailures.map(item => ({ browser: browserName, viewport: viewport.name, route, ...item })));
           }
-          evidence.push({ browser: browserName, viewport: viewport.name, route, navigation_ms: navigationMs, failures: localFailures.length });
+          evidence.push({ browser: browserName, viewport: viewport.name, route, navigation_ms: navigationMs, failures: localFailures.length, report_only_policy_messages: reportOnlyMessages });
           await page.close();
         }
         await context.close();
@@ -91,7 +97,7 @@ async function main() {
     }
   }
 
-  const report = { fingerprint: 'powerhouse-frontend-deep-audit-v1', base_url: baseUrl, generated_at: new Date().toISOString(), failures, evidence };
+  const report = { fingerprint: 'powerhouse-frontend-deep-audit-v1', base_url: baseUrl, generated_at: new Date().toISOString(), failures, report_only_policy_messages: evidence.reduce((sum, item) => sum + item.report_only_policy_messages, 0), evidence };
   fs.writeFileSync(path.join(artifactDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   if (failures.length) process.exitCode = 1;

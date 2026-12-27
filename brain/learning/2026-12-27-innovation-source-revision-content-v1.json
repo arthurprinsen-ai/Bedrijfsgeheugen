@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|innovation|source-revision-is-row-touch-not-content|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "TIMESTAMP_USED_AS_CONTENT_VERSION"
+  },
+  "root_cause": "The source revision of an innovation candidate was its updated_at. A touch without content change moved the revision of 12 of 15 candidates, so every existing review and decision stopped matching and the daily self-evolution run failed.",
+  "prevention_rule": "A revision that reviews are bound to is derived from the reviewed content, never from a row timestamp. Test an upsert with a touched row, a changed row and a repeat.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-innovation-source-revision-content-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-innovation-source-revision-content-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay and planner simulation on production data",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

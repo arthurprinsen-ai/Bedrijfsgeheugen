@@ -8,6 +8,7 @@ import {resolveIdentityTenant} from '../../platform/read-models/portal-server-st
 // applicability MUST require a new production build if either imported module
 // changes; a Supabase Edge deployment alone cannot update these portal replies.
 import {loadOneLoopAssuranceWithDiagnostics} from '../../brain/observability/one-loop-guard-diagnostics.mjs';
+import {loadAgentCollaboration} from '../../brain/observability/agent-collaboration-readback.mjs';
 
 const reply=(body,status=200)=>Response.json(body,{status,headers:{
   'cache-control':'private, no-store','pragma':'no-cache','vary':'authorization, cookie',
@@ -25,7 +26,8 @@ export default async request=>{
   if(!tenantId)return reply({error:'TENANT_UNRESOLVED'},403);
   const baseUrl=String(Netlify.env.get('SUPABASE_URL')||Netlify.env.get('BG_PORTAL_EU_SUPABASE_URL')||'').trim();
   const key=String(Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY')||'').trim();
-  const assurance=await loadOneLoopAssuranceWithDiagnostics({baseUrl,key});
-  return reply(assurance,200);
+  const [assurance,agentCollaboration]=await Promise.all([
+    loadOneLoopAssuranceWithDiagnostics({baseUrl,key}),loadAgentCollaboration({baseUrl,key})]);
+  return reply({...assurance,agentCollaboration},200);
 };
 export const config={path:'/api/powerhouse-one-loop-assurance'};

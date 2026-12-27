@@ -36,6 +36,8 @@ Bij RED/PENDING/autorisatiegebrek: houd dezelfde originele verplichting OPEN, vi
 | Rood of melding | Betekenis | Vaste fix |
 | --- | --- | --- |
 | `test` en `hygiene / admission` samen rood | Eén oorzaak, `test` hangt aan de hygiene-uitkomst | Learning-record meenemen (`NO_CHANGED_BRAIN_LEARNING`, `INTEGRATION_BUNDLE_CLOSURE_INCOMPLETE`); Scope-Budget kloppend maken |
+| Kwaliteitscontrole rood op `[Report Only]` of `Report-Only policy` | Meldbeleid blokkeert niets, maar telde als consolefout | Sinds 27 december 2026 apart geteld als `report_only_policy_messages`; header laten staan, alleen exacte meldingen scheiden |
+| `ORIGINAL_INNOVATION_REVIEW_PRIOR_REVIEW_CONFLICT` | Beoordeling hoort bij een andere bronversie | Vergelijk eerst de inhoud met de digests in de beoordeling; gelijke inhoud mag geen nieuwe versie geven (#6696) |
 | `LEARNING_FAILURE_CLASS_REQUIRED` | Learning-JSON mist `compiler.failure_class` of `evaluation.historical_replay` | Velden toevoegen; gate nooit versoepelen |
 | Admission: `Cannot find package 'parse5'` | Evaluatie draait zonder npm-pakketten | Verwijs in een learning-record alleen naar dependency-vrije tests onder `tests/brain-*` |
 | "unclassified delivery path" | Nieuw bestand valt buiten `config/brain-delivery-system.json` | Bestand een naam geven die op een bestaande lane-prefix past |

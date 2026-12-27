@@ -301,7 +301,7 @@ if (fouten.length) {
   // het gelinkte stylesheet in de browsercheck van productie komt en dus nog niet de
   // nieuwste versie heeft; zo klopt het contract op dezelfde build.
   const megamenuContract = '<style data-rb-megamenu>html body header.v17-header a[data-bg-megamenu-link][href],html body header.v17-header a[data-bg-megamenu-link][href] *{color:#000!important;font-weight:700!important}html body header.v17-header :is(.mega,.bgkop-paneel) h3:not([data-bg-megamenu-heading]){color:#fff!important;font-weight:700!important}</style>';
-  const link = '<link rel="stylesheet" href="/assets/rituals-belevenis.css?v=20261217d">' + megamenuContract;
+  const link = '<link rel="stylesheet" href="/assets/rituals-belevenis.css?v=20261227a">' + megamenuContract;
   for (const pad of await allePaginas()) {
     let h = await readFile(pad, 'utf8');
     if (!h.includes('</head>') || h.includes('rituals-belevenis.css')) continue;
@@ -420,6 +420,7 @@ async function allePaginas() {
   function start(){
     if (navigator.connection && navigator.connection.saveData) return;
     document.querySelectorAll('video[data-bg-defer-video]').forEach(function(video){
+      if (!video.getClientRects().length) return; // hidden on this screen: keep the poster, skip 2.9 MB
       video.querySelectorAll('source[data-src]').forEach(function(source){ source.src = source.getAttribute('data-src'); source.removeAttribute('data-src'); });
       video.autoplay = true;
       video.load();
