@@ -366,3 +366,7 @@ Een draaiende commerciële scheduler en live Edge Function vormen nog geen geslo
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## 27 december 2026 — voorbereiding volgt de toestemmingsregel
+
+Fingerprint `powerhouse|commercial-email|prepared-for-recipient-the-sender-must-refuse|20261227-v1`. `powerhouse_has_commercial_email_permission_v1` is de databasekant van `hasDocumentedCommercialEmailAuthority`; wijzig ze altijd samen. Zonder vastgelegde toestemming bereidt de keten niets voor en meldt `NO_NEW_AUTHORIZED_PREPARED_RECIPIENT`. Dat is geen storing en geen succes: de status blijft een waarschuwing met `authorized_recipients`. Alleen echt bewijs per ontvanger opent de keten.
