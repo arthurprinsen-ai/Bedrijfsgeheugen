@@ -21,10 +21,6 @@ on:
         description: 'Europe/Amsterdam business date (YYYY-MM-DD); empty=today'
         required: false
         default: ''
-      merge_attempt:
-        description: 'Internal: how often this candidate was restarted because main moved'
-        required: false
-        default: '0'
       security_probe_only:
         description: 'Read-only blog export authorization matrix; no publication'
         type: boolean
@@ -428,26 +424,6 @@ jobs:
             gh pr ready "$pr"
           fi
           gh pr merge "$pr" --auto --squash
-
-      - name: Merge the candidate after its own green required checks
-        id: merge
-        # Auto-merge stays on, but GitHub does not evaluate it for checks started by dispatch.
-        if: steps.day.outputs.run == 'true' && steps.i18n.outcome == 'success' && env.QUALITY_REFRESH != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DATE: ${{ steps.day.outputs.date }}
-          ATTEMPT: ${{ github.event.inputs.merge_attempt || '0' }}
-        run: |
-          set -euo pipefail
-          pr="$(gh pr list --head "automation/powerhouse-blog-$DATE" --base main --state open --json number --jq '.[0].number // empty')"
-          if [ -z "$pr" ]; then echo "NO_OPEN_DAILY_CANDIDATE:$DATE"; exit 0; fi
-          git show "$GITHUB_SHA:tools/content-growth/merge-ready-daily-blog.mjs" > /tmp/merge-ready-daily-blog.mjs
-          node /tmp/merge-ready-daily-blog.mjs "$pr" "$DATE" | tee /tmp/daily-blog-merge.log
-          # Main moved while the checks ran: start this same workflow again, at most three times.
-          if grep -qE ':(BEHIND|MERGE_REFUSED)$' /tmp/daily-blog-merge.log; then
-            case "$ATTEMPT" in 0|1|2) ;; *) echo "::error::DAILY_BLOG_MAIN_KEEPS_MOVING:$pr"; exit 1 ;; esac
-            gh workflow run powerhouse-daily-blog.yml --ref main -f business_date="$DATE" -f merge_attempt="$((ATTEMPT + 1))"
-          fi
 
       - name: Reconcile merged daily blog only after production HTTP and immutable release proof
         if: always() && steps.day.outputs.run == 'true'
