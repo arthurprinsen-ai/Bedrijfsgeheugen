@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|learning|refusal-and-owner-check-not-usable-as-proof|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "AVAILABLE_PROOF_WITHOUT_ROUTE"
+  },
+  "root_cause": "The private forecast review could not use two kinds of proof that existed: an explicit refusal inside the period, and a check by the owner of an inbox that no connected tool can read.",
+  "prevention_rule": "Record an owner check as a dated observation that names the actions it covers. An explicit refusal may count as a miss for a forecast of a positive reply or commercial conversation; silence never does.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-private-forecast-refusal-review-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-private-forecast-refusal-review-20261227.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay with 16 forecasts, including a check that was too early and a refusal followed by a positive reply",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
