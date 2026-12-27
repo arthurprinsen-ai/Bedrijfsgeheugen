@@ -1,0 +1,24 @@
+{
+  "fingerprint": "website|performance|hidden-hero-video-downloaded-on-mobile|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "HIDDEN_MEDIA_DOWNLOADED"
+  },
+  "root_cause": "The deferred loader started every hero video, also where the style hides it on small screens. Visitors on a phone downloaded 2.9 MB they never saw, and WebKit cancelled the request, which failed the daily quality audit.",
+  "prevention_rule": "A deferred media loader first checks that the element is rendered. Treat a cancelled media request in the audit as a lead, not as noise.",
+  "skill_targets": [
+    "powerhouse-green-assurance"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-hidden-hero-video-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-hidden-hero-video-20261227.test.mjs"
+    ],
+    "baseline": "run 52135092815: 2 cancelled video requests on /due-diligence (WebKit, phone and tablet), no other findings",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
