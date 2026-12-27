@@ -265,3 +265,10 @@ Een teller die daalt is geen herstel: `current_runtime_errors` kijkt twee uur te
 ## Command Center spreekt dezelfde taal (27 december 2026)
 
 Het tabblad Live Command Center in het Powerhouse Control Center toont per keten de soort rood uit de tabel hierboven. De woorden staan in `portal-v2/modules/command-center-language.js`; de oorzaakcodes in `brain/observability/one-loop-guard-diagnostics.mjs`. Voeg je een code toe, geef hem dan in dezelfde PR een Nederlandse titel en een soort. Een storing gaat altijd voor een wachtende oorzaak. Weet je de oorzaak niet, kies `check`; maak er nooit "wacht op gegevens" van.
+
+## Evidence sources need a writer (27 December 2026)
+
+- A required source in `powerhouse_evidence_sources` without automatic writer always turns stale. Find the writer before you look for a broken job.
+- Base the limit on the measured interval, not on the cron text. GitHub schedules in this repo leave gaps up to 21 hours; Supabase cron is hourly in practice.
+- `github-delivery` and `netlify-production` are written by `powerhouse-visual-assurance-sync` through `_shared/delivery-evidence.mjs`. Do not add rows by hand. When stale, read `DELIVERY_EVIDENCE` in the function log.
+- These two sources do not decide `powerhouse_full_cycle_production_proof`. Read the function that sets a status before you name a cause.

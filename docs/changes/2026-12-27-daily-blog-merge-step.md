@@ -1,5 +1,7 @@
 # Dagblog voegt zichzelf samen — 27 december 2026
 
+> **Teruggedraaid op 27 december 2026.** De oorzaak hieronder klopt niet. Zie `2026-12-27-daily-blog-person-approval.md`.
+
 Parent #4198. Fingerprint `powerhouse|publishing|daily-blog-auto-merge-ignores-dispatched-checks|20261227-v1`. Vervolg op #6633.
 
 **Gemeten:** de blog van 27 december (PR #6690) was om 14:39:51 UTC volledig groen en tot 14:45:29 UTC bij met main, maar werd niet samengevoegd. Automatisch samenvoegen stond aan.

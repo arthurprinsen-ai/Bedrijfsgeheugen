@@ -1,0 +1,25 @@
+{
+  "fingerprint": "powerhouse|delivery-evidence|registered-source-without-writer|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {
+    "failure_class": "REGISTERED_SOURCE_WITHOUT_WRITER"
+  },
+  "root_cause": "The required evidence sources github-delivery and netlify-production were registered on 18 September with a 6 hour limit, but no code ever wrote them. All 27 rows came from agent sessions by hand, the last on 25 November.",
+  "prevention_rule": "Register a required evidence source only together with an automatic writer that runs well within its max_age. Measure the real interval of the scheduler: GitHub schedules in this repo leave gaps up to 21 hours, Supabase cron ran 168 of 168 hours.",
+  "skill_targets": [
+    "powerhouse-green-assurance",
+    "powerhouse-netlify-production-truth"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-delivery-evidence-20261227.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-delivery-evidence-20261227.test.mjs"
+    ],
+    "local_proof": "Both readbacks ran against the live GitHub and Netlify sources on main 80a724b without writing",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
