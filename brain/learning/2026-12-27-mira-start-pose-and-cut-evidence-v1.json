@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|prompt-contradicts-start-frame-and-sparse-temporal-evidence|20261227-v1",
+  "date": "2026-12-27",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 8, "security_sensitive": false},
+  "root_cause": "Generation prompts asked for a frontal close-up while the fixed start frame shows an angled face at desk distance, so the measured face score fell from 0.97-0.99 to 0.81-0.88. Independently, the temporal judge received 7 of 192 frames and stayed at 0.83-0.84 on uninterrupted takes because it could not exclude hidden cuts.",
+  "prevention_rule": "A Mira prompt continues the start frame and puts the motion in the hands; the router refuses a contradicting prompt before spending. The judge receives a measurement over every consecutive frame pair with its limits stated; a measured cut always rejects. All thresholds are unchanged.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-start-pose-cut-evidence-20261227.test.mjs", "tests/brain-mira-temporal-context-frames-20261223.test.mjs"],
+    "shadow": ["tests/brain-mira-start-pose-cut-evidence-20261227.test.mjs"],
+    "canary": ["tests/brain-mira-start-pose-cut-evidence-20261227.test.mjs"]
+  },
+  "evidence": {"production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}
