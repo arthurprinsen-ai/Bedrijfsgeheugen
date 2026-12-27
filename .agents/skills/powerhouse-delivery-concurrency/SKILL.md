@@ -600,6 +600,8 @@ For #4661, require the independent read-only App pins, exact-head independent re
 
 Default to the existing human route. Only an external policy pinned to one obligation and manifest digest can allow the independent signed App assessment when no human duty applies. Require a fresh challenge, pinned bot, installation and third Ed25519 public key. Preserve every native, security, owner and protected approval. Unknown requirements block App mode. Never submit a GitHub approval on behalf of the reviewer.
 
+**Stopped (Arthur, 2026-12-27):** the V2 reviewed patch route, its verification service and any paid Vault. Do not resume, provision keys or ask again; deliver through the normal PR, required checks and BG169. The rules below stay as reference and stay fail-closed.
+
 #4661 installation evidence is recorded in comment 7892967623. Match App 6315754 (bedrijfsgeheugen-review-4661), installation 195345752, bot 371556927 and sole repository 1303700955 against fresh signed GET projections. Only the external reviewer handles App authentication. Require separate policy, admission, review and provider keys. Missing, stale or mismatched evidence stops before mutation. Keep the existing protected job and original lease. BG169 remains separate and V2 cannot carry workflows or migrations.
 
 ## PR's van de Actions-token (26 december 2026)
