@@ -15,6 +15,7 @@ import {isTransientPrePublishReviewFailure} from '../_shared/social-prepublish-r
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { findAdministeredOrganization, selectCompanyAuthor } from '../_shared/linkedin-organization-acl.mjs';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,miraFaceProofValid} from '../_shared/mira-canonical-face.mjs';
+import {composioErrorText,readInstagramAccountCandidates,planInstagramReadFailureResume} from '../_shared/composio-instagram-account.mjs';
 import {selectMiraProblem} from '../_shared/mira-entrepreneur-caption.mjs';
 import {validateResolvedMiraCaptionForDelivery,resolveMiraFrozenWinner,MIRA_GROWTH_EXPERIMENT_CONTRACT} from '../_shared/mira-frozen-winner-contract.mjs';
 import {ORIGINAL_HISTORICAL_READBACK_BATCH,originalHistoricalProviderReference,originalProviderReadbackResult,originalProviderReadbackErrorCode} from '../_shared/original-skipped-provider-readback-selection.mjs';
@@ -107,21 +108,7 @@ async function composioExecuteArgs(apiKey:string,connectedAccountId:string,userI
   });
   const body:any=await response.json().catch(()=>({}));
   if(!response.ok||body?.successful!==true){
-    const err=clean(body?.error||body?.message||body?.data?.message||JSON.stringify(body));
-    const e:any=new Error('COMPOSIO_'+toolSlug+'_'+response.status+':'+err.slice(0,240));
-    e.http=response.status;e.composioBody=body;throw e;
-  }
-  return body;
-}
-async function composioExecuteArgsNoUser(apiKey:string,connectedAccountId:string,toolSlug:string,args:Record<string,unknown>){
-  const response=await fetch(COMPOSIO_BASE+'/tools/execute/'+toolSlug,{
-    method:'POST',
-    headers:{'content-type':'application/json','x-api-key':apiKey},
-    body:JSON.stringify({connected_account_id:connectedAccountId,version:'latest',arguments:args})
-  });
-  const body:any=await response.json().catch(()=>({}));
-  if(!response.ok||body?.successful!==true){
-    const err=clean(body?.error||body?.message||body?.data?.message||JSON.stringify(body));
+    const err=composioErrorText(body);
     const e:any=new Error('COMPOSIO_'+toolSlug+'_'+response.status+':'+err.slice(0,240));
     e.http=response.status;e.composioBody=body;throw e;
   }
@@ -591,8 +578,8 @@ async function runLinkedInCockpitAutopilot(db:any){
 }
 
 const INSTAGRAM_CANONICAL_USERNAME='bedrijfsgeheugen.nl';
-async function inspectInstagramComposioIdentity(apiKey:string,accountId:string){
-  const info=await composioExecuteArgsNoUser(apiKey,accountId,'INSTAGRAM_GET_USER_INFO',{ig_user_id:'me',fields:'id,user_id,username,name,account_type'});
+async function inspectInstagramComposioIdentity(apiKey:string,accountId:string,userId:string){
+  const info=await composioExecuteArgs(apiKey,accountId,userId,'INSTAGRAM_GET_USER_INFO',{ig_user_id:'me',fields:'id,user_id,username,name,account_type'});
   const data=info?.data||info;
   const providerUserId=deepPickString(data,['user_id']);
   const providerNodeId=deepPickString(data,['id']);
@@ -601,19 +588,19 @@ async function inspectInstagramComposioIdentity(apiKey:string,accountId:string){
   if(!providerUserId||!providerNodeId||!username)throw new Error('COMPOSIO_INSTAGRAM_IDENTITY_UNREADABLE');
   if(username!==INSTAGRAM_CANONICAL_USERNAME)throw new Error('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED');
   if(!['BUSINESS','CREATOR','MEDIA_CREATOR'].includes(accountType))throw new Error('COMPOSIO_INSTAGRAM_BUSINESS_OR_CREATOR_REQUIRED');
-  return {accountId,providerUserId,providerNodeId,username,accountType};
+  return {accountId,userId,providerUserId,providerNodeId,username,accountType};
 }
 async function resolveUniqueInstagramAccount(apiKey:string,active:any[]){
   const identities:any[]=[];
+  let transportError='';
   for(const item of active){
-    const id=clean(item?.id||item?.connected_account_id);if(!id)continue;
     try{
-      const identity=await inspectInstagramComposioIdentity(apiKey,id);
-      identities.push({...identity,isDefault:item?.is_default===true,alias:clean(item?.alias)});
-    }catch(_error){}
+      const identity=await inspectInstagramComposioIdentity(apiKey,item.accountId,item.userId);
+      identities.push({...identity,isDefault:item.isDefault===true,alias:item.alias});
+    }catch(error:any){if(error?.http)transportError=clean(error.message);}
   }
   const canonical=identities.filter(x=>x.username===INSTAGRAM_CANONICAL_USERNAME&&!!x.providerUserId&&['BUSINESS','CREATOR','MEDIA_CREATOR'].includes(x.accountType));
-  if(canonical.length===0)throw new Error('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED');
+  if(canonical.length===0)throw new Error('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED'+(transportError?':'+transportError:''));
   const providerIds=[...new Set(canonical.map(x=>x.providerUserId))];
   if(providerIds.length!==1)throw new Error('COMPOSIO_INSTAGRAM_CONNECTION_AMBIGUOUS');
   canonical.sort((a,b)=>Number(b.alias==='bedrijfsgeheugen-canonical')-Number(a.alias==='bedrijfsgeheugen-canonical')||Number(b.isDefault)-Number(a.isDefault)||a.accountId.localeCompare(b.accountId));
@@ -622,19 +609,9 @@ async function resolveUniqueInstagramAccount(apiKey:string,active:any[]){
 async function canonicalInstagramComposioContext(db:any){
   const apiKey=await secret(db,'COMPOSIO_API_KEY');
   if(!apiKey)throw new Error('COMPOSIO_INSTAGRAM_AUTH_REQUIRED');
-  const explicit=await secret(db,'COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID');
-  if(explicit){
-    const identity=await inspectInstagramComposioIdentity(apiKey,explicit);
-    if(identity.username!==INSTAGRAM_CANONICAL_USERNAME||!identity.providerUserId)throw new Error('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED');
-    return {apiKey,...identity};
-  }
-  const response=await fetch(`${COMPOSIO_BASE}/connected_accounts?toolkit_slugs=instagram&statuses=ACTIVE`,{headers:{'x-api-key':apiKey}});
-  const body:any=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(`COMPOSIO_INSTAGRAM_ACCOUNT_DISCOVERY_${response.status}`);
-  const items=Array.isArray(body?.items)?body.items:Array.isArray(body?.data?.items)?body.data.items:Array.isArray(body?.data)?body.data:[];
-  const active=items.filter((item:any)=>clean(item?.status).toUpperCase()==='ACTIVE'||!clean(item?.status));
-  if(active.length===0)throw new Error('COMPOSIO_INSTAGRAM_CONNECTION_REQUIRED');
-  return {apiKey,...await resolveUniqueInstagramAccount(apiKey,active)};
+  const explicitId=await secret(db,'COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID');
+  const {candidates,configuredAccountMissing}=await readInstagramAccountCandidates({apiKey,explicitId:explicitId||'',base:COMPOSIO_BASE});
+  return {apiKey,configuredAccountMissing,...await resolveUniqueInstagramAccount(apiKey,candidates)};
 }
 
 async function composioConnectedAccount(db:any,toolkit:string,secretName:string){
@@ -650,9 +627,6 @@ async function composioConnectedAccount(db:any,toolkit:string,secretName:string)
     if(active.length===0)throw new Error(`COMPOSIO_${toolkit.toUpperCase()}_CONNECTION_REQUIRED`);
     if(active.length===1){
       accountId=clean(active[0]?.id||active[0]?.connected_account_id);
-    } else if(toolkit==='instagram'){
-      const resolved=await resolveUniqueInstagramAccount(apiKey,active);
-      accountId=resolved.accountId;
     } else {
       throw new Error(`COMPOSIO_${toolkit.toUpperCase()}_CONNECTION_AMBIGUOUS`);
     }
@@ -1078,13 +1052,13 @@ async function publishInstagramViaComposio(db:any,art:any,runDate:string,preflig
   const ctx=preflight||await canonicalInstagramComposioContext(db);
   if(clean(ctx.username).toLowerCase()!==INSTAGRAM_CANONICAL_USERNAME||!clean(ctx.providerUserId))throw new Error('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED');
   const caption=clean(art.body);
-  const created=await composioExecuteArgsNoUser(ctx.apiKey,ctx.accountId,'INSTAGRAM_POST_IG_USER_MEDIA',{ig_user_id:ctx.providerUserId,video_url:mediaUrl,media_type:'REELS',caption,share_to_feed:true});
+  const created=await composioExecuteArgs(ctx.apiKey,ctx.accountId,ctx.userId,'INSTAGRAM_POST_IG_USER_MEDIA',{ig_user_id:ctx.providerUserId,video_url:mediaUrl,media_type:'REELS',caption,share_to_feed:true});
   const containerId=deepPickId(created?.data||created,['creation_id','container_id','id']);
   if(!containerId)throw new Error('COMPOSIO_MEDIA_CONTAINER_ID_MISSING');
-  const published=await composioExecuteArgsNoUser(ctx.apiKey,ctx.accountId,'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH',{ig_user_id:ctx.providerUserId,creation_id:containerId,max_wait_seconds:180,poll_interval_seconds:3});
+  const published=await composioExecuteArgs(ctx.apiKey,ctx.accountId,ctx.userId,'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH',{ig_user_id:ctx.providerUserId,creation_id:containerId,max_wait_seconds:180,poll_interval_seconds:3});
   const mediaId=deepPickId(published?.data||published,['ig_media_id','media_id','id']);
   if(!mediaId)throw new Error('COMPOSIO_PUBLISHED_MEDIA_ID_MISSING');
-  const readback=await composioExecuteArgsNoUser(ctx.apiKey,ctx.accountId,'INSTAGRAM_GET_IG_MEDIA',{ig_media_id:mediaId,fields:'id,username,permalink,media_type,media_product_type,caption,timestamp,media_url'});
+  const readback=await composioExecuteArgs(ctx.apiKey,ctx.accountId,ctx.userId,'INSTAGRAM_GET_IG_MEDIA',{ig_media_id:mediaId,fields:'id,username,permalink,media_type,media_product_type,caption,timestamp,media_url'});
   const rb=readback?.data||readback;
   const readbackId=deepPickId(rb,['ig_media_id','media_id','id']);
   const readbackUsername=deepPickString(rb,['username']).toLowerCase();
@@ -1577,6 +1551,27 @@ async function recoverExpiredOriginalLinkedInClaim(db:any,runDate:string,channel
 // Reuse the SAME provider-authority restoration for both LinkedIn lanes.
 // One channel's failure is isolated; every lease check remains scoped by date
 // and channel. No second publisher, no extra send, no cross-channel permission.
+async function resumeInstagramAfterAccountReadFailure(db:any,runDate:string){
+  const [{data:decision,error:de},{data:obligation,error:oe},{data:capabilities,error:ce}]=await Promise.all([
+    db.from('powerhouse_channel_decisions').select('channel,decision,state,delivery_ref,delivery_evidence,updated_at')
+      .eq('run_date',runDate).eq('channel','instagram_company').maybeSingle(),
+    db.from('content_publication_obligations').select('external_id,published_at,live_proven_at,evidence')
+      .eq('tenant_id','canonical').eq('publication_date',runDate).eq('channel','instagram').maybeSingle(),
+    db.from('powerhouse_social_publish_capabilities_v1').select('consumed_at')
+      .eq('run_date',runDate).eq('channel','instagram_company')
+  ]);
+  if(de||oe||ce)throw new Error('INSTAGRAM_RESUME_READ:'+(de?.message||oe?.message||ce?.message));
+  const plan=planInstagramReadFailureResume({runDate,currentDate:today(),decision,obligation,capabilities});
+  if(!plan.eligible)return {resumed:false,reason:plan.reason};
+  const now=new Date().toISOString(),{error:_error,...evidence}=jsonObject(decision.delivery_evidence);
+  const {data:resumed,error}=await db.from('powerhouse_channel_decisions')
+    .update({state:'content_ready',updated_at:now,delivery_evidence:{...evidence,recovery_reason:plan.reason,recovered_at:now}})
+    .eq('run_date',runDate).eq('channel','instagram_company').eq('decision','publish').eq('state','failed')
+    .eq('updated_at',decision.updated_at).is('delivery_ref',null).select('channel').maybeSingle();
+  if(error)throw new Error('INSTAGRAM_RESUME_CAS:'+error.message);
+  return {resumed:!!resumed,reason:resumed?plan.reason:'CLAIM_CHANGED'};
+}
+
 async function recoverExpiredLinkedInPublicationAuthority(db:any,runDate:string,channels:string[]) {
   const selected=[...new Set(channels.filter(c=>c==='linkedin_company'||c==='linkedin_personal'))];
   if(!selected.length)return {recovered:false,reason:'NO_LINKEDIN_LANE_SELECTED',channels:[]};
@@ -1624,7 +1619,7 @@ async function reconcileHistoricalSkippedProviderReferences(db:any){
     result={verified:false,reason:'INTERNAL_SOURCE_ID_REQUIRES_ORIGINAL_PROVIDER_LINKAGE'};
    }else if(target.kind==='instagram'){
     const ctx=await canonicalInstagramComposioContext(db);
-    const response=await composioExecuteArgsNoUser(ctx.apiKey,ctx.accountId,
+    const response=await composioExecuteArgs(ctx.apiKey,ctx.accountId,ctx.userId,
      'INSTAGRAM_GET_IG_MEDIA',{ig_media_id:target.ref,
       fields:'id,username,permalink,timestamp,media_type,media_product_type'});
     result=originalProviderReadbackResult(row,response?.data||response,
@@ -1733,6 +1728,8 @@ Deno.serve(async (req) => {
   const authority_recovery=prepareOnly
     ? {skipped:true,reason:'PREPARE_ONLY_NO_AUTHORITY_MUTATION'}
     : await recoverExpiredLinkedInPublicationAuthority(db,runDate,channels);
+  // Also during preparation: it sends nothing and uses no publish right.
+  if(channels.includes('instagram_company'))await resumeInstagramAfterAccountReadFailure(db,runDate);
   const cockpit_autopilot: any[] = []; // explicit cockpit_autopilot mode owns this work; publication never does
   const [{ data: rows, error: rowsError }, { data: artifacts, error: artifactsError }] = await Promise.all([
     db.from('powerhouse_channel_decisions')
@@ -2352,8 +2349,10 @@ Deno.serve(async (req) => {
     }
 
     if (row.channel === 'instagram_company') {
+      let publishRightTouched=false;
       try {
         const instagramContext=await canonicalInstagramComposioContext(db);
+        publishRightTouched=true;
         await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);
         const direct=await publishInstagramViaComposio(db,art,runDate,instagramContext);
         const evidence={...gatePassedEvidence,...direct,pre_publish_gate:'passed',final_text_hash:textHash,transport_contract:'instagram-composio-only-canonical-graph-id-v2',buffer_dependency:false,meta_direct_dependency:false,make_dependency:false,publication_authority:{capability_id:capability.capabilityId,policy_version:capability.policyVersion,issued:true,consumed:true}};
@@ -2365,7 +2364,8 @@ Deno.serve(async (req) => {
         continue;
       } catch(error) {
         const message=error instanceof Error?error.message:String(error);
-        const authOrIdentity=message.includes('AUTH_REQUIRED')||message.includes('CONNECTION_REQUIRED')||message.includes('CANONICAL_IDENTITY_REQUIRED')||message.includes('IDENTITY_UNREADABLE');
+        // Before the publish right is touched nothing was sent, so the same claim may continue.
+        const authOrIdentity=!publishRightTouched||message.includes('AUTH_REQUIRED')||message.includes('CONNECTION_REQUIRED')||message.includes('CANONICAL_IDENTITY_REQUIRED')||message.includes('IDENTITY_UNREADABLE');
         const evidence={...(row.delivery_evidence||{}),provider:'composio',provider_truth_verified:false,error:message,transport_contract:'instagram-composio-only-canonical-graph-id-v2',buffer_dependency:false,meta_direct_dependency:false,make_dependency:false};
         await db.from('powerhouse_channel_decisions').update({state:authOrIdentity?'content_ready':'failed',delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel).eq('state','dispatching');
         await recordObligation(db,runDate,row.channel,authOrIdentity?'APPROVED':'FAILED',null,evidence,authOrIdentity?'Repair canonical Composio Instagram identity for @bedrijfsgeheugen.nl; reuse the same proven Reel. No Buffer or Meta-direct fallback.':'Diagnose Composio transport/readback for this exact claim; never create a replacement post.',message);
