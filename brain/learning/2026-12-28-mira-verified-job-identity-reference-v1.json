@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|verified-take-cannot-be-stored|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The database guard requires asset_manifest.identity_reference_id on a verified job, but the router stored the caller manifest without it. The success path had never run, so rejections hid the defect.",
+  "prevention_rule": "Test the success path against the database guard, not only the rejection path. A gate that never passes hides every defect behind it.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-verified-job-identity-reference-20261228.test.mjs"],
+    "shadow": ["tests/brain-mira-verified-job-identity-reference-20261228.test.mjs"],
+    "canary": ["tests/brain-mira-verified-job-identity-reference-20261228.test.mjs"]
+  },
+  "evidence": {"source": "request 77208 (500) and 77209 (verified) on 28 December 2026", "production_readback": "NOT_YET_PROVEN"}
+}
