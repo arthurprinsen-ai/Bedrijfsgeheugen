@@ -17,7 +17,7 @@ test('retry claim RPC: exact job, one rejected attempt, 500 credit day cap, serv
   assert.match(sql,/GRANT EXECUTE ON FUNCTION[^;]*TO service_role/);
   assert.doesNotMatch(sql,/status='LIVE_PROVEN'|external_id\s*=/);
 });
-test('router: retry claim only for rejected first attempt within the cap; face gate untouched',()=>{
+test('router: retry claim only for rejected first attempt within the cap; face floor is the 28 Dec owner decision',()=>{
   assert.match(router,/retryClaim=frozenLibraryRecovery&&Number\(job\?\.attempts\)===1/);
   assert.match(router,/quoted_credits\)\+quote<=500/);
   assert.match(router,/powerhouse_claim_instagram_media_job_retry_v1/);
@@ -25,8 +25,8 @@ test('router: retry claim only for rejected first attempt within the cap; face g
   assert.match(router,/retryClaim&&\/\^\(\?:VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH/);
   assert.match(router,/eq\('attempts',Number\(job\.attempts\)\)/);
   const face=readFileSync('supabase/functions/_shared/mira-canonical-face.mjs','utf8');
-  assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE\s*=\s*0\.9\d*\b/);
-  assert.doesNotMatch(face,/MIRA_IDENTITY_MIN_CONFIDENCE\s*=\s*0\.[0-8]\d*\b/);
+  assert.match(face,/MIRA_IDENTITY_MIN_CONFIDENCE\s*=\s*0\.80\b/);
+  assert.doesNotMatch(face,/MIRA_IDENTITY_MIN_CONFIDENCE\s*=\s*0\.[0-7]\d*\b/);
 });
 const base=()=>({runDate:'2026-12-26',localDate:'2026-12-26',postType:'reel',
   winner:{run_date:'2026-12-26',recommendation_id:'w1'},lineage:{run_date:'2026-12-26',state:'WINNER_FROZEN',winner_recommendation_id:'w1'},

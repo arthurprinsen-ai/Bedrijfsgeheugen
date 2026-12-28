@@ -26,9 +26,9 @@ test('Kling needs mute, 9:16, pro tier and the original master',()=>{
  }
  assert.equal(assessMiraProviderBeforeSpend({...kling,masterReferenceId:'other'}).code,'MIRA_ORIGINAL_MASTER_REQUIRED');
 });
-test("'pro' is only accepted for Kling element2video; the face gate is 0.90",()=>{
+test("'pro' is only accepted for Kling element2video; the face floor is 0.80",()=>{
  const wan=assessMiraProviderBeforeSpend({model:'wan3-0',mode:'element2video',masterReferenceId,
   params:{resolution:'pro',duration:8,videoCount:1,aspectRatio:'9:16',audio:false}});
  assert.equal(wan.ok,false);
- assert.equal(MIRA_FACE_GATE_MIN,0.90);
+ assert.equal(MIRA_FACE_GATE_MIN,0.80);
 });

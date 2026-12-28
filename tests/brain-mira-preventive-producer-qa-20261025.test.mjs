@@ -14,7 +14,7 @@ test('real 0.920 face failure produces preventative ORIGINAL producer task, neve
  assert.equal(r.failure_class,'FACE_REFERENCE_OR_FRAMING_DRIFT');
  assert.equal(r.rejected_history_id,'oGeS7GbhttgNCxnq0tCg');
  assert.equal(r.observed_confidence,0.92);
- assert.equal(r.required_face_confidence,0.90);
+ assert.equal(r.required_face_confidence,0.80);
  assert.equal(r.meta_create_allowed_before_exact_media_pass,false);
  assert.match(r.producer_instructions,/black bars/);
  assert.match(r.producer_instructions,/literal start\/end/);
@@ -25,7 +25,7 @@ test('real 0.890 motion failure produces actual motion instructions without loos
  assert.equal(r.eligible,true);
  assert.equal(r.failure_class,'TEMPORAL_HUMAN_MOTION_INSUFFICIENT');
  assert.equal(r.rejected_history_id,'a6sdR46HDe58uRlardNl');
- assert.equal(r.required_temporal_confidence,0.90);
+ assert.equal(r.required_temporal_confidence,0.80);
  assert.match(r.producer_instructions,/human head, hand, blink/);
  assert.equal(r.never_lower_thresholds,true);
 });

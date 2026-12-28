@@ -5,6 +5,10 @@ description: Canonical Powerhouse Instagram publishing and recovery skill. Use f
 
 # Instagram Composio Publisher
 
+## Score floor (owner decision 28 December 2026, overrides 0.90 and 0.940 below)
+
+Face and motion floor is 0.80; motion needs 0.90 when `every_frame_measured` is false. Concrete defects reject at any score. A take rejected only by the old bar may be submitted again and is verified anew.
+
 ## Prompt follows the start frame (27 December 2026, overrides older prompt advice below)
 
 Use `producer_prompt` from `generation_preflight` literally and send it as `prompt` with `claim_generation`. Keep the angle and framing of the start frame; put visible motion in the hands. Never ask for a frontal face, a close-up, a raised mug, a tripod, a format number or a strong expression. On an uninterrupted take that still fails, read the reason of the temporal judge and `every_frame_measured` before changing anything. Never lower a threshold.

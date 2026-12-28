@@ -62,6 +62,6 @@ test('production router verifies immutable DB proof before new model spend or fi
 });
 test('original Mira face threshold and Reel truth checks stay unchanged',()=>{
  const s=readFileSync(new URL('../supabase/functions/_shared/mira-canonical-face.mjs',import.meta.url),'utf8');
- assert.match(s,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.90/);
+ assert.match(s,/MIRA_IDENTITY_MIN_CONFIDENCE=0\.80/);
  assert.match(s,/MIRA_MASTER_REFERENCE_ID='Yjqu4D7v76HABNPmQPj1'/);
 });

@@ -43,7 +43,7 @@ function mockedDatabase(calls){
  }
  return {from:t=>new Chain(t),rpc:async(name,args)=>{calls.push({rpc:name,args});return {error:null};}};
 }
-test('real temporal quality fail is persisted with immutable provider history, 0.900 minimum and Brain occurrence',async()=>{
+test('real temporal quality fail is persisted with immutable provider history, current minimum and Brain occurrence',async()=>{
  const calls=[],db=mockedDatabase(calls);
  const result=await recordMediaProofRejection(db,{job:{...job,last_error:'VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH:start:face=0.920:openart='+original},
   ob:{status:'BLOCKED',updated_at:'2026-10-25T12:14:00Z',external_id:null},
@@ -56,7 +56,7 @@ test('real temporal quality fail is persisted with immutable provider history, 0
  const brain=calls.find(x=>x.rpc==='brain_observe_failure');
  assert.equal(brain.args.p_evidence.openart_history_id,rejected);
  assert.equal(brain.args.p_evidence.temporal_confidence,0.89);
- assert.equal(brain.args.p_evidence.minimum_required_temporal_confidence,0.9);
+ assert.equal(brain.args.p_evidence.minimum_required_temporal_confidence,0.8);
  assert.equal(brain.args.p_evidence.outcome,'MIRA_CONTINUOUS_VIDEO_PROOF_REQUIRED');
  assert.match(brain.args.p_occurrence_id,/a6sdR46HDe58uRlardNl/);
 });
@@ -75,12 +75,12 @@ test('missing score, wrong existing provider side effect or repeated exact histo
  }
  assert.equal(calls.length,0);
 });
-test('router records only genuine successful HTTP verifier verdict and preserves >=0.90 threshold',()=>{
+test('router records only genuine successful HTTP verifier verdict and applies the owner-decided floor',()=>{
  const router=fs.readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
  const temporal=fs.readFileSync('supabase/functions/powerhouse-instagram-temporal-verifier/index.ts','utf8');
  assert.match(router,/temporalCheck.http===200&&temporalCheck.body\?\.ok===true/);
  assert.match(router,/code:'MIRA_CONTINUOUS_VIDEO_PROOF_REQUIRED'/);
  assert.match(router,/verdict\.verified===false/);
- assert.match(temporal,/Number\(v.confidence\)>=0\.9/);
+ assert.match(temporal,/Number\(v\.confidence\)>=\(cut\.available\?MIRA_TEMPORAL_MIN_CONFIDENCE:MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT\)/);
  assert.match(router,/if\(!temporalCheck.body\?\.pass\)/);
 });

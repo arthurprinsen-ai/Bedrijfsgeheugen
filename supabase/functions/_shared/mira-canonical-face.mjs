@@ -3,7 +3,13 @@
 export const MIRA_MASTER_REFERENCE_ID='Yjqu4D7v76HABNPmQPj1';
 export const MIRA_MASTER_REFERENCE_URL='https://cdn.openart.ai/openart-ai/production/2026-09/create-image/WZvuT1BzGx566fWaFo8F/image_1790665568080_41c2e10a_1790665568142_c6e526dd.jpg';
 export const MIRA_FACE_CONSISTENCY_POLICY='mira-master-two-image-face-continuity-v1';
-export const MIRA_IDENTITY_MIN_CONFIDENCE=0.90;
+// Owner decision Arthur, 28 Dec 2026 ("stop met afkeuren"): a good Mira video is no
+// longer rejected on a score. Concrete defects still reject at ANY score: another
+// person, covered face, cut, slideshow, animated still, dominant text, wrong format.
+export const MIRA_IDENTITY_MIN_CONFIDENCE=0.80;
+export const MIRA_TEMPORAL_MIN_CONFIDENCE=0.80;
+// Without the every-frame measurement a cut cannot be excluded: keep the old bar.
+export const MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT=0.90;
 // Exact 9:16 crop of the master above (crop=648:1152:262:0, scaled to 1080x1920).
 // Used as first AND last frame so identity cannot drift at those checkpoints.
 export const MIRA_START_FRAME_URL='https://www.bedrijfsgeheugen.nl/assets/mira-master-9x16-v1.jpg';
