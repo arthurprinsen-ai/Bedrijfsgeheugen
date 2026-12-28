@@ -25,7 +25,7 @@ test('rejects ALL known failed provider histories from durable Brain, not just l
     assert.equal(result.kind,'rejected',history);
     assert.equal(x.calls[0][1],'brain_failure_occurrences');
     assert.equal(x.calls.find(v=>v[0]==='like')[2],`router:openart:${history}:instagram:%`);
-    assert.deepEqual(x.calls.at(-1),['limit',1]);
+    assert.deepEqual(x.calls.at(-1),['limit',20]);
   }
 });
 test('different, not-yet-rejected history can reach independent ORIGINAL verifier',async()=>{

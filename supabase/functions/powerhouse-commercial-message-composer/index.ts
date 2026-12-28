@@ -3,6 +3,7 @@ import {loadContentFeedback as loadContentFeedback_raw,CONTENT_FEEDBACK_GUIDE} f
 import {composerQualityProvenance,composerSourcePreflight,relationshipFact} from '../_shared/composer-quality-provenance.mjs';
 import {sourceVerifiedComposerHandoff} from '../_shared/verified-research-composer-handoff.mjs';
 import {buildEditorialCouncilBrief} from '../_shared/editorial-council-context.mjs';
+import {selectCooledDownActionIds} from '../_shared/composer-failure-cooldown.mjs';
 const loadContentFeedback:(...args:any[])=>any=loadContentFeedback_raw;
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -217,7 +218,15 @@ Deno.serve(async(req:Request)=>{
     const apiKey=await secret(db,'OPENAI_API_KEY');if(!apiKey)throw new Error('OPENAI_API_KEY_MISSING');
     const {data:gov,error:gErr}=await db.from('brain_ai_governance_registry').select('model_id,provider,approved,lifecycle_status').eq('tenant_id','canonical').eq('use_case_id','supabase-bg-native-content-generate-v4').maybeSingle();
     if(gErr||!gov||gov.approved!==true||gov.lifecycle_status!=='ACTIVE'||gov.provider!=='OpenAI')throw new Error('AI_GOVERNANCE_UNAVAILABLE');
-    const {data,error}=await db.rpc('powerhouse_commercial_message_candidates_v1',{p_limit:limit,p_channels:channels.length?channels:null,p_action_ids:actionIds.length?actionIds:null});
+    // Actions that failed the quality gate 3+ times in 24h are skipped for the rest of
+    // the window so they stop using model calls and candidate slots. The gate is
+    // unchanged; an operator can still force an action through action_ids.
+    let cooled=new Set<string>();
+    if(actionIds.length===0){
+      const {data:qrows,error:qerr}=await db.from('powerhouse_message_quality_v1').select('action_id,passed,evaluated_at').gte('evaluated_at',new Date(Date.parse(now)-24*3600*1000).toISOString()).limit(5000);
+      if(!qerr)cooled=selectCooledDownActionIds(qrows||[],Date.parse(now));
+    }
+    const {data,error}=await db.rpc('powerhouse_commercial_message_candidates_v1',{p_limit:Math.min(50,limit+cooled.size),p_channels:channels.length?channels:null,p_action_ids:actionIds.length?actionIds:null});
     if(error)throw new Error('PLAN_READ:'+error.message);
     let rows=(data||[]);
     // SQL RPC is unchanged. Earlier quality-passed WAITING drafts are excluded
@@ -225,7 +234,7 @@ Deno.serve(async(req:Request)=>{
     // from the SAME original plan view before the normal composer evaluation.
     const sourceHeld=await originalVerifiedSourceHeldCandidates(db,limit,channels,actionIds,now);
     const known=new Set(sourceHeld.map((a:any)=>a.action_id));
-    rows=[...sourceHeld,...rows.filter((a:any)=>!known.has(a.action_id))].slice(0,limit);
+    rows=[...sourceHeld,...rows.filter((a:any)=>!known.has(a.action_id))].filter((a:any)=>!cooled.has(a.action_id)).slice(0,limit);
     rows=rows.filter((a:any)=>
       (a.status==='waiting' && a.evidence?.verified_research_composer_handoff?.contract==='POWERHOUSE_VERIFIED_RESEARCH_COMPOSER_HANDOFF_V1')
       || a.evidence?.commercial_intelligence?.composer?.contract!==CONTRACT
@@ -371,6 +380,6 @@ Deno.serve(async(req:Request)=>{
         out.push({action_id:action.action_id,channel:action.channel_norm,play_key:action.play_key,quality_passed:qv.passed,quality_score:qv.score,word_count:qv.checks.word_count,personalization_anchor:qv.checks.personalization_anchor});
       }catch(e:any){out.push({action_id:action.action_id,status:'error',error:clean(e?.message||e).slice(0,300)});}
     }
-    return json({ok:true,contract:CONTRACT,processed:out.length,passed:out.filter(x=>x.quality_passed).length,results:out});
+    return json({ok:true,contract:CONTRACT,processed:out.length,passed:out.filter(x=>x.quality_passed).length,cooldown:{status:'REPEATED_QUALITY_FAILURE_COOLDOWN',skipped_actions:cooled.size,model_generated:false},results:out});
   }catch(e:any){return json({ok:false,contract:CONTRACT,error:clean(e?.message||e).slice(0,500)},503);}
 });

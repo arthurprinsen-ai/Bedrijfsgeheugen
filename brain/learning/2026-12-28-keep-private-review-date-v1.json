@@ -1,0 +1,24 @@
+{
+  "fingerprint": "powerhouse|learning|private-review-date-reset-by-hourly-refresh|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {
+    "failure_class": "SECOND_WRITER_OVERWRITES_STATE"
+  },
+  "root_cause": "The private forecast review set a next review date, but the hourly refresh rebuilds the same row and only kept a later date of the public calibrator. The date was reset within minutes and the health row turned red every hour. The review was tested alone, never together with the refresh, and green was reported after one reading.",
+  "prevention_rule": "Before writing a field, find every other writer of that row and replay them in their real order. Report a health row as green only after a full cycle of all its writers.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-keep-private-review-date-20261228.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-keep-private-review-date-20261228.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay of review and refresh together: fault reproduced with the old merge, gone with the new one; 10 merge cases pass",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

@@ -5,6 +5,14 @@ description: Canonical Powerhouse Instagram publishing and recovery skill. Use f
 
 # Instagram Composio Publisher
 
+## Score floor (owner decision 28 December 2026, overrides 0.90 and 0.940 below)
+
+Face and motion floor is 0.80; motion needs 0.90 when `every_frame_measured` is false. Concrete defects reject at any score. A take rejected only by the old bar may be submitted again and is verified anew.
+
+A 500 from `submit_asset` after passing checks is a storage fault, not a rejection: read `postgres_logs` for the raised guard name.
+
+After `PROOF_VERIFIED` the hourly loop (minute 27) reopens the held day decision, writes the caption and hands over to the publisher. Not published an hour after the scheduled time: read `bg_gezondheid` for `powerhouse-content-orchestrator` first.
+
 ## Prompt follows the start frame (27 December 2026, overrides older prompt advice below)
 
 Use `producer_prompt` from `generation_preflight` literally and send it as `prompt` with `claim_generation`. Keep the angle and framing of the start frame; put visible motion in the hands. Never ask for a frontal face, a close-up, a raised mug, a tripod, a format number or a strong expression. On an uninterrupted take that still fails, read the reason of the temporal judge and `every_frame_measured` before changing anything. Never lower a threshold.
@@ -84,7 +92,7 @@ Use this skill for every Instagram publish, retry, recovery, transport incident,
 ## Authentication recovery
 
 - Runtime authority requires `COMPOSIO_API_KEY`.
-- `COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID` is optional when exactly one active Instagram connected account can be discovered.
+- `COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID` is optional when exactly one active Instagram connected account can be discovered. An ID that this API key cannot find (404) is ignored and discovery follows; the exact username stays required. IDs shown by a chat connector (`instagram_...`) belong to another Composio project. Every tool call needs the `user_id` of the connection.
 - Missing API key is `COMPOSIO_INSTAGRAM_AUTH_REQUIRED`.
 - No active account is `COMPOSIO_INSTAGRAM_CONNECTION_REQUIRED`.
 - Multiple active accounts without an explicit id is `COMPOSIO_INSTAGRAM_CONNECTION_AMBIGUOUS`.

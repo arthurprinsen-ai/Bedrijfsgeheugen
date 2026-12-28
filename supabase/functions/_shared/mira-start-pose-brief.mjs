@@ -20,7 +20,7 @@ export function checkMiraStartPosePrompt(prompt=''){
 
 const ACTIONS=[
   'in one relaxed movement she lowers the coffee mug onto the desk, lets go of it, then rests that hand on the laptop and types and scrolls at a normal pace',
-  'in one relaxed movement she lowers the coffee mug onto the desk, then her other hand turns a page of the notebook, picks up the pen and writes a short note'
+  'in one relaxed movement she lowers the coffee mug onto the desk, then pulls the laptop a little closer and types a short message with both hands'
 ];
 
 export function buildMiraStartPosePrompt(attempt=1){

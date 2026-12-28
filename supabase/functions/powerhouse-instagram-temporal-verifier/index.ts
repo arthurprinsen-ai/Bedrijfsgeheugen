@@ -1,4 +1,5 @@
 import {requestMiraVision} from '../_shared/mira-openai-vision.mjs';
+import {MIRA_TEMPORAL_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT} from '../_shared/mira-canonical-face.mjs';
 import {assessMiraCutEvidence} from '../_shared/mira-cut-evidence.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -51,7 +52,7 @@ Deno.serve(async(req)=>{
     }
     const v=await requestMiraVision({apiKey,model:gov.data.model_id,name:tool.name,schema:tool.input_schema,content});
     const pass=!cut.hard_cut&&v.single_continuous_take===true&&v.continuous_motion_verified===true&&v.scene_continuity_verified===true&&v.identity_continuity_verified===true
-      &&v.human_motion_verified===true&&v.realistic_camera_motion===true&&v.slideshow_detected===false&&v.still_image_animation_detected===false&&Number(v.confidence)>=0.9;
+      &&v.human_motion_verified===true&&v.realistic_camera_motion===true&&v.slideshow_detected===false&&v.still_image_animation_detected===false&&Number(v.confidence)>=(cut.available?MIRA_TEMPORAL_MIN_CONFIDENCE:MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT);
     const evidenceHash=await sha256(videoSha256+'|'+ordered.map((f:any)=>clean(f.position)+':'+clean(f.seconds)).join('|'));
     const temporal_proof={
       contract:CONTRACT,verified:pass,single_continuous_take:v.single_continuous_take===true,continuous_motion_verified:v.continuous_motion_verified===true,

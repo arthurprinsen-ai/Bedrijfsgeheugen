@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|good-take-rejected-on-score-only|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 3, "security_sensitive": false},
+  "root_cause": "A take that met every concrete check was rejected only because the judge reported 0.87 instead of 0.90 confidence; that number moves a few hundredths between identical runs.",
+  "prevention_rule": "Reject Mira media on concrete defects. Scores have an owner-decided floor of 0.80, and 0.90 for motion when not every frame was measured. Only the owner changes these floors.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-score-floor-080-20261228.test.mjs", "tests/brain-mira-face-gate-090-20261216.test.mjs"],
+    "shadow": ["tests/brain-mira-score-floor-080-20261228.test.mjs"],
+    "canary": ["tests/brain-mira-score-floor-080-20261228.test.mjs"]
+  },
+  "evidence": {"authority": "Arthur, 28 December 2026", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}

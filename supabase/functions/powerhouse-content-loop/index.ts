@@ -1,5 +1,6 @@
 import postgres from 'npm:postgres@3.4.7';
 import {hasVerifiedPersonalBuilderEvidence} from '../_shared/daily-social-recovery-invariants.mjs';
+import {planLateInstagramProofRebootstrap} from '../_shared/instagram-late-proof-rebootstrap.mjs';
 import {shouldRebootstrapHeldPersonalDuplicate,planVerifiedLatePersonalSourceRebootstrap,planMissingPersonalSourceRetry,planPersonalSourceTruthRecheck} from '../_shared/held-personal-duplicate-rebootstrap.mjs';
 import {assessDailyPublicationRecovery,assessPreventivePublicationReadiness} from '../_shared/daily-publication-recovery.mjs';
 import {planOriginalPublicationHandoffs} from '../_shared/publication-recovery-obligation-writeback.mjs';
@@ -557,9 +558,36 @@ Deno.serve(async (req) => {
           reason:recheck.reason,original_writer:'powerhouse-content-orchestrator'});
       }
     }
+    let retryableInstagramLateProof = false;
+    const instagramHeld = (initialDecisions || []).find((d:any) => clean(d.channel)==='instagram_company' &&
+      clean(d.state)==='blocked' && clean(d.decision)==='hold');
+    if (instagramHeld) {
+      const [obligationResult,jobResult,capabilityResult] = await Promise.all([
+        db.from('content_publication_obligations')
+          .select('channel,status,external_id,evidence,published_at,live_proven_at')
+          .eq('tenant_id','canonical').eq('publication_date',runDate).eq('channel','instagram').maybeSingle(),
+        db.from('powerhouse_instagram_media_jobs_v1')
+          .select('status,proof_manifest')
+          .eq('tenant_id','canonical').eq('publication_date',runDate).eq('channel','instagram').maybeSingle(),
+        db.from('powerhouse_social_publish_capabilities_v1')
+          .select('channel,consumed_at,revoked_at')
+          .eq('run_date',runDate).eq('channel','instagram_company').maybeSingle()
+      ]);
+      if (obligationResult.error || jobResult.error || capabilityResult.error) {
+        stepResults.push({name:'held-instagram-late-proof',ok:false,degraded:true,error:'INSTAGRAM_LATE_PROOF_READ_FAILED'});
+      } else {
+        const arrival=planLateInstagramProofRebootstrap({
+          decision:instagramHeld,obligation:obligationResult.data,job:jobResult.data,
+          capabilityConsumed:Boolean(capabilityResult.data?.consumed_at&&!capabilityResult.data?.revoked_at)
+        });
+        retryableInstagramLateProof=arrival.eligible;
+        stepResults.push({name:'held-instagram-late-proof',ok:true,skipped:!arrival.eligible,
+          reason:arrival.reason,original_writer:'powerhouse-content-orchestrator'});
+      }
+    }
     let bootstrapStillInFlight = false;
     // A completed bootstrap is one of the normal bounded generation rounds.
-    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableMissingPersonalSource || retryablePersonalSourceTruth || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
+    if (requiredDecisionChannels.some(channel => !existingDecisionChannels.has(channel)) || retryableInstagramLateProof || retryableMissingPersonalSource || retryablePersonalSourceTruth || retryableContentBlock || retryableHeldPersonalDuplicate || retryableVerifiedLatePersonalSource || retryableCompanyEditorialBlock || retryablePersonalObservationReview) {
       const seeded = await invoke(url, expected, 'powerhouse-content-orchestrator', { runDate });
       stepResults.push({ ...seeded, name: 'powerhouse-content-orchestrator:bootstrap', bootstrap: true });
       // When the child may still be running, do not invoke it a second time in

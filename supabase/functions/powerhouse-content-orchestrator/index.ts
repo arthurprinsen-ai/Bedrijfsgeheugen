@@ -108,7 +108,7 @@ const executor_capabilities: Record<string, { executable: boolean; executor: str
 
 const DB_REF='adhjwmvyoixzjtmiroln';
 const DB_POOLER_HOST='aws-0-eu-central-1.pooler.supabase.com';
-const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings","powerhouse_mira_problem_signals_v1","powerhouse_post_model_next_test_v1"]);
+const DIRECT_TABLES=new Set(["bg_gezondheid","powerhouse_daily_runs","powerhouse_content_recommendations","bg_schrijfregels","brain_ai_governance_registry","powerhouse_channel_decisions","content_publication_obligations","powerhouse_media_proof_evidence_v1","powerhouse_instagram_daily_winners_v1","bg_campaign_links","powerhouse_content_artifacts","powerhouse_social_publish_capabilities_v1","social_learnings","social_posts","social_metric_snapshots","revenue_learnings","powerhouse_mira_problem_signals_v1","powerhouse_post_model_next_test_v1","powerhouse_mira_problem_lineage_v1","powerhouse_instagram_media_jobs_v1"]);
 const DIRECT_RPCS=new Set(["bg_geheim","powerhouse_materialize_source_backed_channel_candidates_v2","bg_social_lus_cyclus"]);
 const DB_JSON_COLUMNS=new Set([
  'bg_gezondheid.gegevens','brain_records.result','brain_records.provenance','brain_records.payload',
@@ -117,7 +117,7 @@ const DB_JSON_COLUMNS=new Set([
  'powerhouse_content_artifacts.generation_evidence','powerhouse_content_recommendations.evidence',
  'powerhouse_daily_runs.evidence','powerhouse_instagram_daily_winners_v1.selector_evidence',
  'powerhouse_instagram_daily_winners_v1.outcome_evidence','powerhouse_instagram_media_jobs_v1.asset_manifest',
- 'powerhouse_instagram_media_jobs_v1.proof_manifest','powerhouse_media_proof_evidence_v1.proof_lineage',
+ 'powerhouse_instagram_media_jobs_v1.proof_manifest','powerhouse_mira_problem_lineage_v1.source_evidence','powerhouse_media_proof_evidence_v1.proof_lineage',
  'powerhouse_sales_actions.evidence', 'social_metric_snapshots.metrics', 'revenue_learnings.evidence_refs'
 ]);
 const DB_ARRAY_CASTS=new Map([
@@ -150,7 +150,7 @@ function normalizeRowJson(table:string,row:any){
  if(!row||typeof row!=='object'||Array.isArray(row))return row;
  // postgres@3.4.7 returns a selected SQL date as a Date. Preserve its stored calendar day before source gates and history windows inspect it.
  // Artifacts need it too: limited to recommendations, the post history window parsed NaN and was always empty.
- if((table==='powerhouse_content_recommendations'||table==='powerhouse_content_artifacts')&&row.run_date instanceof Date){
+ if((table==='powerhouse_content_recommendations'||table==='powerhouse_content_artifacts'||table==='powerhouse_mira_problem_lineage_v1'||table==='powerhouse_instagram_daily_winners_v1')&&row.run_date instanceof Date){
    row.run_date=Number.isFinite(row.run_date.getTime())?row.run_date.toISOString().slice(0,10):null;
  }
  const prefix=table+'.';
@@ -188,7 +188,7 @@ class DirectQuery{
  then(resolve:any,reject:any){return this.execute().then(resolve,reject);}
  where(values:any[]){const parts:string[]=[];for(const f of this.filters){const col=dbIdent(f.column);if(f.kind==='eq'){parts.push(f.value===null?col+' is null':col+' = '+scalarParam(f.value,values));}else if(f.kind==='in'){if(!f.values.length){parts.push('false');continue;}parts.push(col+' in ('+f.values.map((v:any)=>scalarParam(v,values)).join(',')+')');}else if(f.kind==='gte'){parts.push(col+' >= '+scalarParam(f.value,values,'timestamptz'));}else if(f.kind==='not'&&f.operator==='is'&&f.value===null){parts.push(col+' is not null');}else throw new Error('DB_FILTER_REJECTED');}return parts.length?' where '+parts.join(' and '):'';}
  selectList(raw:string){if(raw.trim()==='*')return '*';return raw.split(',').map(x=>dbIdent(x.trim())).join(',');}
- async execute(){try{if(this.table==='revenue_learnings'&&this.op!=='select')throw new Error('DB_FEEDBACK_SOURCE_READ_ONLY');assertMeasurementSourceReadOnly(this.table,this.op);const values:any[]=[];let q='';if(this.op==='select'){q='select '+this.selectList(this.columns)+' from public.'+dbIdent(this.table)+this.where(values);if(this.orders.length)q+=' order by '+this.orders.map(o=>dbIdent(o.column)+(o.ascending?' asc':' desc')).join(',');if(Number.isFinite(this.limitValue as number))q+=' limit '+Math.max(0,Math.trunc(this.limitValue as number));}
+ async execute(){try{if(this.table==='revenue_learnings'&&this.op!=='select')throw new Error('DB_FEEDBACK_SOURCE_READ_ONLY');if(['powerhouse_mira_problem_lineage_v1','powerhouse_instagram_media_jobs_v1'].includes(this.table)&&this.op!=='select')throw new Error('DB_READ_ONLY_TABLE_REJECTED:'+this.table);assertMeasurementSourceReadOnly(this.table,this.op);const values:any[]=[];let q='';if(this.op==='select'){q='select '+this.selectList(this.columns)+' from public.'+dbIdent(this.table)+this.where(values);if(this.orders.length)q+=' order by '+this.orders.map(o=>dbIdent(o.column)+(o.ascending?' asc':' desc')).join(',');if(Number.isFinite(this.limitValue as number))q+=' limit '+Math.max(0,Math.trunc(this.limitValue as number));}
  else if(this.op==='insert'){const items=Array.isArray(this.payload)?this.payload:[this.payload];if(!items.length||!items[0])throw new Error('DB_EMPTY_INSERT');const cols=Object.keys(items[0]);q='insert into public.'+dbIdent(this.table)+' ('+cols.map(dbIdent).join(',')+') values '+items.map((item:any)=>'('+cols.map(c=>valueExpr(this.table,c,item[c],values)).join(',')+')').join(',');if(this.returning)q+=' returning '+this.selectList(this.returning);}
  else if(this.op==='update'){const entries=Object.entries(this.payload||{});if(!entries.length)throw new Error('DB_EMPTY_UPDATE');q='update public.'+dbIdent(this.table)+' set '+entries.map(([k,v])=>dbIdent(k)+' = '+valueExpr(this.table,k,v,values)).join(',')+this.where(values);if(this.returning)q+=' returning '+this.selectList(this.returning);}
  else if(this.op==='upsert'){const entries=Object.entries(this.payload||{});if(!entries.length)throw new Error('DB_EMPTY_UPSERT');const cols=entries.map(([k])=>dbIdent(k));const vals=entries.map(([k,v])=>valueExpr(this.table,k,v,values));q='insert into public.'+dbIdent(this.table)+' ('+cols.join(',')+') values ('+vals.join(',')+')';const conflict=this.conflict.split(',').map(x=>x.trim()).filter(Boolean);if(!conflict.length)throw new Error('DB_UPSERT_CONFLICT_REQUIRED');q+=' on conflict ('+conflict.map(dbIdent).join(',')+') ';if(this.ignoreDuplicates)q+='do nothing';else{const set=new Set(conflict);const ups=entries.map(([k])=>k).filter(k=>!set.has(k));q+=ups.length?'do update set '+ups.map(k=>dbIdent(k)+' = excluded.'+dbIdent(k)).join(','):'do nothing';}if(this.returning)q+=' returning '+this.selectList(this.returning);}

@@ -1,3 +1,4 @@
+import {MIRA_IDENTITY_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_CONFIDENCE} from '../_shared/mira-canonical-face.mjs';
 // A read-only readiness check cannot revoke a producer's claim or overwrite a
 // newer verifier/worker result. A stale snapshot must be reread, never replayed.
 const sameValue = (a,b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -90,8 +91,8 @@ export async function recordMediaProofRejection(db,args){
   const next_action=nativeMismatch
     ? 'Actual original MP4 video stream is not native 1080x1920. Reject this exact history before AI image analysis; producer must create truly native portrait OpenArt output, not pad/crop images or misstate source resolution. Preserve original Mira and frozen winner.'
     :temporal
-      ? 'Independent temporal continuity verdict below 0.900; reject this exact OpenArt history and keep original frozen winner. Produce a genuinely different rights-cleared candidate with more natural continuous motion, then repeat all frame, temporal and publisher checks. No resend, override or threshold change.'
-      : 'Exact Mira video failed canonical face verification. Retain rejection evidence; create or select a genuinely different licensed OpenArt candidate, then verify all three frames at >=0.90 before canonical publishing. No duplicate dispatch.';
+      ? 'Independent temporal continuity verdict failed; reject this exact OpenArt history and keep original frozen winner. Produce a genuinely different rights-cleared candidate with more natural continuous motion, then repeat all frame, temporal and publisher checks. No resend, override or threshold change.'
+      : 'Exact Mira video failed canonical face verification. Retain rejection evidence; create or select a genuinely different licensed OpenArt candidate, then verify all three frames at >=0.80 before canonical publishing. No duplicate dispatch.';
   const updated_at=new Date().toISOString();
   // A completed exact-history provider result may arrive while the original
   // producer claim still says GENERATING. Convert only that CAS-matched job
@@ -141,8 +142,8 @@ export async function recordMediaProofRejection(db,args){
           ...(nativeMismatch
             ? {native_video_width:measuredWidth,native_video_height:measuredHeight,required_width:1080,required_height:1920}
             : temporal
-              ? {temporal_confidence:score,minimum_required_temporal_confidence:0.90}
-              : {face_identity_confidence:admissibleScore?score:null,minimum_required_face_confidence:0.90}),
+              ? {temporal_confidence:score,minimum_required_temporal_confidence:MIRA_TEMPORAL_MIN_CONFIDENCE}
+              : {face_identity_confidence:admissibleScore?score:null,minimum_required_face_confidence:MIRA_IDENTITY_MIN_CONFIDENCE}),
           outcome:code,
           media_job_id:String(job.id),publication_verified:false,
           regression_ref:'tests/brain-mira-preflight-verifier-rejection-retention.test.mjs'
@@ -157,6 +158,20 @@ export async function recordMediaProofRejection(db,args){
 }
 
 /**
+ * Owner decision 28 Dec 2026: a rejection recorded under the old 0.90 bar whose score
+ * meets the current floor may be VERIFIED AGAIN. This never approves: every check runs
+ * anew, and a rejection recorded under the current floor stays permanent.
+ */
+export function rejectedOnlyByOldScoreBar(evidence){
+  const temporal=evidence?.outcome==='MIRA_CONTINUOUS_VIDEO_PROOF_REQUIRED';
+  if(!temporal&&evidence?.outcome!=='VIDEO_FRAME_CANONICAL_MIRA_FACE_MISMATCH')return false;
+  const score=temporal?evidence.temporal_confidence:evidence.face_identity_confidence;
+  const bar=temporal?evidence.minimum_required_temporal_confidence:evidence.minimum_required_face_confidence;
+  const floor=temporal?MIRA_TEMPORAL_MIN_CONFIDENCE:MIRA_IDENTITY_MIN_CONFIDENCE;
+  return typeof score==='number'&&typeof bar==='number'&&bar>floor&&score>=floor&&score<bar;
+}
+
+/**
  * Canonical Brain rejects are permanent for exact OpenArt provider history.
  * A media candidate rejected on Monday cannot be quietly retried on Tuesday,
  * nor can alternating two rejected histories reset the verifier. Read-only.
@@ -168,10 +183,11 @@ export async function checkHistoricalMiraHistoryRejection(db,historyId){
   const prefix='router:openart:'+hist+':instagram:';
   try {
     const {data,error}=await db.from('brain_failure_occurrences')
-      .select('occurrence_id').like('occurrence_id',prefix+'%').limit(1);
+      .select('occurrence_id,evidence').like('occurrence_id',prefix+'%').limit(20);
     if(error)return {kind:'unavailable'};
     if(!Array.isArray(data))return {kind:'unavailable'};
-    return data.length>0?{kind:'rejected',historyId:hist}:{kind:'clear',historyId:hist};
+    const final=data.filter(x=>!rejectedOnlyByOldScoreBar(x?.evidence));
+    return final.length>0?{kind:'rejected',historyId:hist}:{kind:'clear',historyId:hist};
   }catch{return {kind:'unavailable'};}
 }
 

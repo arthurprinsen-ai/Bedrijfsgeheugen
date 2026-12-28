@@ -6,7 +6,7 @@ assert.match(p,/providerUserId/);
 assert.match(p,/const providerIds=\[\.\.\.new Set\(canonical\.map\(x=>x\.providerUserId\)\)\]/);
 assert.match(p,/if\(providerIds\.length!==1\)throw new Error\('COMPOSIO_INSTAGRAM_CONNECTION_AMBIGUOUS'\)/);
 assert.match(p,/credentialCount:canonical\.length/);
-assert.match(p,/await resolveUniqueInstagramAccount\(apiKey,active\)/);
+assert.match(p,/await resolveUniqueInstagramAccount\(apiKey,candidates\)/);
 console.log('duplicate credentials for one Instagram provider identity resolve canonically; distinct identities remain fail-closed');
 
 assert.ok(!p.includes("COMPOSIO_BASE.replace('/api/v3','')"),'v3.1 base must not be truncated before proxy calls');

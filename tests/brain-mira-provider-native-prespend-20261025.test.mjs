@@ -57,7 +57,7 @@ test('Wan 3.0 element2video is no longer face-evidence blocked at 0.92 >= 0.90, 
  assert.equal(evaluated.max_quote_credits,640);
  assert.equal(evaluated.approved_for_publish,false);
  assert.equal(evaluated.actual_media_verified,false);
- assert.equal(MIRA_FACE_GATE_MIN,0.90);
+ assert.equal(MIRA_FACE_GATE_MIN,0.80);
 });
 
 test('original router exposes read-only authorized generation_preflight BEFORE submit_asset',()=>{
@@ -81,5 +81,5 @@ test('veo3-1 passes the 0.90 evidence check but only as format-controls; caller 
   assert.equal(v.approved_for_publish,false);
  }
  assert.equal(assessMiraProviderBeforeSpend({...base,masterReferenceId:'other'}).ok,false);
- assert.equal(MIRA_FACE_GATE_MIN,0.90);
+ assert.equal(MIRA_FACE_GATE_MIN,0.80);
 });
