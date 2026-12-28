@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|mira|verified-video-never-reaches-publisher|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The Instagram success path had never run end to end: the midnight hold was final, two source tables were missing from the direct allowlist, and a SQL date object was compared with a text date.",
+  "prevention_rule": "Replay one real successful item through every step up to the provider before calling a chain repaired. Compare all tables used with the allowlist in a test. A decision held for missing proof is reconsidered when that proof arrives.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-mira-verified-video-reaches-publisher-20261228.test.mjs"],
+    "shadow": ["tests/brain-mira-verified-video-reaches-publisher-20261228.test.mjs"],
+    "canary": ["tests/brain-mira-verified-video-reaches-publisher-20261228.test.mjs"]
+  },
+  "evidence": {"source": "orchestrator error 2026-12-28 08:28:49 UTC", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}
