@@ -1,0 +1,31 @@
+{
+  "fingerprint": "engineering|migration-lock|append-planner-replaces-manual-lock-rows|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "After every applied migration someone writes the lock row by hand in a lock-only pull request. 11 such pull requests landed between 14 and 27 December 2026, and each gap turns lock parity red on other pull requests.",
+  "prevention_rule": "Generate the lock row from the provider readback with tools/delivery/migration-parity-report.mjs --append-lock. It appends only, and refuses when the SQL file is not in Git, a name differs, or a row would sit before the newest lock row.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-innovation-opportunity"
+  ],
+  "hypothesis": "A generated, append-only lock row removes hand edits and lowers the number of lock-only follow-up pull requests, because the row can land in the same change or be produced in one command.",
+  "baseline": "11 lock-only pull requests in the 14 days 14-27 December 2026 (git log, subject 'migration lock row').",
+  "metric": "Lock-only follow-up pull requests per 14 days, counted from git log on main.",
+  "review_date": "2027-01-12",
+  "decision": "PENDING",
+  "decision_rule": "KEEP if the count is clearly below 11 while migrations keep landing at a similar pace; fewer than 30 observations is directional only. NO_ACTION_EVIDENCE_INSUFFICIENT if too few migrations landed.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs",
+      "tests/brain-migration-parity-report-20261220.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ],
+    "limits": "The tool does not read the provider. The caller still reads production back and passes the rows. No effect is claimed before the review date."
+  }
+}

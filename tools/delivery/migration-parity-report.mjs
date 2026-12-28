@@ -1,7 +1,7 @@
 // Read-only parity report: Supabase provider migrations vs Git files vs lock.
 // Pure compare function plus a small CLI. It changes nothing and never
 // replays SQL; it only names the drift and the owner of the fix.
-import {readFileSync, readdirSync} from 'node:fs';
+import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
 
 const FILE = /^([0-9]{14})_([a-z0-9_]+)\.sql$/;
 
@@ -54,10 +54,44 @@ export function compareMigrationParity({provider, git, lock}) {
   };
 }
 
+// Plans the lock-only change after a migration was applied: the exact rows to
+// append, or a refusal. It appends only. It never edits or removes a lock row,
+// and it refuses unless the ONLY drift is "applied, file in Git, no lock row".
+export function planLockAppend({provider, git, lock}) {
+  const report = compareMigrationParity({provider, git, lock});
+  const blocking = report.findings.filter(f => f.code !== 'APPLIED_WITHOUT_LOCK_ROW');
+  if (blocking.length) throw new Error('MIGRATION_LOCK_APPEND_REFUSED:' + blocking.map(f => f.code + ':' + f.version).join(','));
+  const names = new Map(provider.map(r => [String(r.version), String(r.name)]));
+  const rows = report.findings.map(f => ({version: f.version, name: names.get(f.version)}));
+  const lockLatest = report.latest.lock || '';
+  const older = rows.filter(r => r.version < lockLatest);
+  if (older.length) throw new Error('MIGRATION_LOCK_APPEND_OUT_OF_ORDER:' + older.map(r => r.version).join(','));
+  return {rows, report};
+}
+
+export function appendLockRows(path, rows, capturedAt) {
+  if (!rows.length) return false;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(capturedAt || '')) throw new Error('MIGRATION_LOCK_CAPTURED_AT_REQUIRED');
+  const doc = JSON.parse(readFileSync(path, 'utf8'));
+  doc.applied.push(...rows.map(r => ({version: r.version, name: r.name})));
+  doc.captured_at = capturedAt;
+  writeFileSync(path, JSON.stringify(doc, null, 2) + '\n');
+  return true;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const file = process.argv[2];
-  if (!file) { console.error('usage: migration-parity-report.mjs <provider-rows.json>'); process.exit(2); }
-  const report = compareMigrationParity({provider: JSON.parse(readFileSync(file, 'utf8')), git: gitIdentities(), lock: lockIdentities()});
+  const args = process.argv.slice(2);
+  const file = args.find(a => !a.startsWith('--'));
+  if (!file) { console.error('usage: migration-parity-report.mjs <provider-rows.json> [--append-lock --captured-at <UTC ISO>]'); process.exit(2); }
+  const input = {provider: JSON.parse(readFileSync(file, 'utf8')), git: gitIdentities(), lock: lockIdentities()};
+  if (args.includes('--append-lock')) {
+    const at = args[args.indexOf('--captured-at') + 1];
+    const {rows} = planLockAppend(input);
+    const done = appendLockRows('supabase/migration-history.lock.json', rows, at);
+    console.log(JSON.stringify({appended: done ? rows : [], note: 'provider readback is the caller\'s proof; this only appends'}, null, 2));
+    process.exit(0);
+  }
+  const report = compareMigrationParity(input);
   console.log(JSON.stringify(report, null, 2));
   process.exit(report.ok ? 0 : 1);
 }

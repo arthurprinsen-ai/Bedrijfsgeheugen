@@ -94,7 +94,7 @@ INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1. On any error: registe
 Whoever finds stuck work owns getting the chain moving again, or records exactly who must act.
 
 1. Red or stale pull request: first check whether another session is on it (commit or comment under 1 hour old, or a Writer-Lease). If not, merge main into the branch (never force-push), fix the cause, rerun a failed job once.
-2. Merged migration: read production back in the same session, then land the lock row. A missing lock row turns every other pull request red.
+2. Merged migration: read production back in the same session, then land the lock row. A missing lock row turns every other pull request red. Generate the row, never type it: `node tools/delivery/migration-parity-report.mjs <provider-rows.json> --append-lock --captured-at <UTC ISO>` (append-only, refuses on any other drift).
 3. Idle handoff: repair the supply at its producer. Only real outcomes make a line producing.
 4. Needs a person (recipient permission, provider login, usage limit, sending a personal message): write the one action needed on START HIER. Never bypass a gate to get unstuck.
 5. Record what changed and what is still open on START HIER in the same session.
