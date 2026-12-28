@@ -27,10 +27,10 @@ test('router face loop is unchanged and context frames only go to the temporal v
  assert.match(s,/\['start','middle','end'\]\.every\(position=>fps\.some/);
 });
 
-test('temporal verifier keeps every pass condition and the 0.9 confidence bar',()=>{
+test('temporal verifier keeps every pass condition and the owner-decided floor',()=>{
  const s=readFileSync('supabase/functions/powerhouse-instagram-temporal-verifier/index.ts','utf8');
  assert.match(s,/slice\(0,6\)/);
- assert.match(s,/Number\(v\.confidence\)>=0\.9/);
+ assert.match(s,/Number\(v\.confidence\)>=\(cut\.available\?MIRA_TEMPORAL_MIN_CONFIDENCE:MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT\)/);
  assert.match(s,/v\.single_continuous_take===true&&v\.continuous_motion_verified===true/);
  assert.match(s,/v\.slideshow_detected===false&&v\.still_image_animation_detected===false/);
 });

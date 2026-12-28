@@ -44,10 +44,10 @@ test('a measured cut always rejects; a clean take is evidence with its limits st
  for(const bad of [null,{},{contract:'x'},{contract:'mira-every-frame-cut-measurement-v1',frame_pairs:191,largest_change:null,largest_change_at:0}])
   assert.deepEqual(assessMiraCutEvidence(bad),{available:false,hard_cut:false,text:''});
 });
-test('the verifier keeps its 0.9 bar and only gains an extra reason to reject',()=>{
+test('the verifier rejects a measured cut at any score',()=>{
  const v=readFileSync('supabase/functions/powerhouse-instagram-temporal-verifier/index.ts','utf8');
  assert.match(v,/const pass=!cut\.hard_cut&&v\.single_continuous_take===true/);
- assert.match(v,/Number\(v\.confidence\)>=0\.9;/);
+ assert.match(v,/Number\(v\.confidence\)>=\(cut\.available\?MIRA_TEMPORAL_MIN_CONFIDENCE:MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT\);/);
  const r=readFileSync('supabase/functions/powerhouse-instagram-media-router/index.ts','utf8');
  assert.ok(r.indexOf('MIRA_PROMPT_CONTRADICTS_START_FRAME')<r.indexOf('ORIGINAL_EXACT_CLAIM_PREFLIGHT_REQUIRED'));
 });

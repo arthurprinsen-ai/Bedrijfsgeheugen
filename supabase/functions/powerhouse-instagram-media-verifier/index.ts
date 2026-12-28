@@ -168,7 +168,7 @@ Deno.serve(async(req)=>{
       && verdict.mira_central_subject===true
       && verdict.text_dominant===false
       && verdict.brand_template_dominant===false
-      && Number(verdict.confidence)>=0.9
+      && Number(verdict.confidence)>=MIRA_IDENTITY_MIN_CONFIDENCE
       && verdict.face_identity_match===true
       && Number.isFinite(Number(verdict.face_identity_confidence))
       && Number(verdict.face_identity_confidence)>=MIRA_IDENTITY_MIN_CONFIDENCE;

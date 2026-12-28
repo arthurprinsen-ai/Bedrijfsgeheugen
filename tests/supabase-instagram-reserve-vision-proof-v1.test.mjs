@@ -41,7 +41,7 @@ test('verifier hashes exact bytes and enforces role-specific Instagram dimension
   assert.match(edge,/mira_present===true/);
   assert.match(edge,/identity_class==='mira_daily_life'/);
   assert.match(edge,/evidence_method==='vision'/);
-  assert.match(edge,/confidence\)>=0\.9/);
+  assert.match(edge,/confidence\)>=MIRA_IDENTITY_MIN_CONFIDENCE/);
 });
 
 test('verifier is proof-only and cannot republish an already sent item',()=>{
