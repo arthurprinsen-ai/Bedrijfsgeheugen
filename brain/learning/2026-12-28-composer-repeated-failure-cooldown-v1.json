@@ -1,0 +1,26 @@
+{
+  "fingerprint": "sales|composer|same-failing-actions-reevaluated-every-run|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {
+    "failure_class": "repeated_paid_evaluation_without_new_evidence"
+  },
+  "root_cause": "The commercial message composer takes the same 11 candidate actions every run. Measured in powerhouse_message_quality_v1: 43 to 115 evaluations per day for 11 actions between 22 and 28 December 2026, 0 passed on 22 to 27 December, 2 passed on 28 December. One action fails the personalization anchor check each time, because the anchor 'Online marketing in 4 stappen' is not in its source text. Each evaluation is a paid model call and the stuck actions fill the candidate slots.",
+  "prevention_rule": "An action with 3 or more failed quality evaluations in the last 24 hours is skipped for the rest of that window and does not take a candidate slot. The quality gate is unchanged. Explicit action_ids bypass the cooldown. If the quality table cannot be read, evaluation continues as before.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "hypothesis": "A 24 hour cooldown after 3 failed evaluations lowers paid model calls on actions that cannot pass, and gives free candidate slots to actions with new evidence.",
+  "baseline": "Evaluations per day in powerhouse_message_quality_v1: 110, 113, 111 on 25, 26, 27 December 2026 for 11 distinct actions, 0 passed.",
+  "metric": "Evaluations per day and distinct actions evaluated per day, from powerhouse_message_quality_v1.",
+  "review_date": "2027-01-11",
+  "decision": "PENDING",
+  "decision_rule": "KEEP if evaluations per day fall clearly below the baseline while passed evaluations do not fall. REVERT if passed evaluations fall. Fewer than 30 daily observations is directional only. No effect on replies or revenue is claimed.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-composer-repeated-failure-cooldown-20261228.test.mjs",
+      "tests/brain-original-composer-bounded-fair-selection-20261117.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": ["tests/brain-composer-repeated-failure-cooldown-20261228.test.mjs"],
+    "limits": "No message was sent or approved. Recipient authority, suppression and the quality gate are untouched. The Edge function is live only after the Supabase GitHub Integration deploys it from main; that is read back separately."
+  }
+}
