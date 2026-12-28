@@ -23,7 +23,8 @@ export const MIRA_FORBIDDEN_REFERENCE_IDS=Object.freeze(['Jt5SWKRgyK3heTqEXH4w',
 export function validMiraGenerationReference(manifest={}){
  const id=String(manifest.openart_reference_id||'').trim();
  const url=String(manifest.openart_reference_url||'').trim();
- return id===MIRA_MASTER_REFERENCE_ID&&url===MIRA_MASTER_REFERENCE_URL&&!MIRA_FORBIDDEN_REFERENCE_IDS.includes(id)
+ const identity=String(manifest.identity_reference_id||MIRA_MASTER_REFERENCE_ID).trim();
+ return identity===MIRA_MASTER_REFERENCE_ID&&id===MIRA_MASTER_REFERENCE_ID&&url===MIRA_MASTER_REFERENCE_URL&&!MIRA_FORBIDDEN_REFERENCE_IDS.includes(id)
   &&MIRA_ALLOWED_REFERENCE_VIDEO_MODES.includes(String(manifest.generation_mode||'').trim())
   &&!!String(manifest.openart_history_id||'').trim();
 }
