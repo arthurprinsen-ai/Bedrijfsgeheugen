@@ -92,7 +92,7 @@ Use this skill for every Instagram publish, retry, recovery, transport incident,
 ## Authentication recovery
 
 - Runtime authority requires `COMPOSIO_API_KEY`.
-- `COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID` is optional when exactly one active Instagram connected account can be discovered.
+- `COMPOSIO_INSTAGRAM_CONNECTED_ACCOUNT_ID` is optional when exactly one active Instagram connected account can be discovered. An ID that this API key cannot find (404) is ignored and discovery follows; the exact username stays required. IDs shown by a chat connector (`instagram_...`) belong to another Composio project. Every tool call needs the `user_id` of the connection.
 - Missing API key is `COMPOSIO_INSTAGRAM_AUTH_REQUIRED`.
 - No active account is `COMPOSIO_INSTAGRAM_CONNECTION_REQUIRED`.
 - Multiple active accounts without an explicit id is `COMPOSIO_INSTAGRAM_CONNECTION_AMBIGUOUS`.

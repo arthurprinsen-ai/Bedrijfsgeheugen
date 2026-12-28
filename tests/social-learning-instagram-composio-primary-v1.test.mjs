@@ -38,7 +38,7 @@ test('Composio Instagram path keeps exact proof and provider readback',()=>{
 
 test('Instagram review preserves hook type and Composio discovers a unique active account',()=>{
   assert.match(publisher,/hook_type: clean\(art\.generation_evidence\?\.hook_type\) \|\| 'Probleem'/);
-  assert.match(publisher,/connected_accounts\?toolkit_slugs=instagram&statuses=ACTIVE/);
+  assert.match(fs.readFileSync('supabase/functions/_shared/composio-instagram-account.mjs','utf8'),/connected_accounts\?toolkit_slugs=instagram&statuses=ACTIVE/);
   assert.match(publisher,/COMPOSIO_INSTAGRAM_CONNECTION_REQUIRED/);
   assert.match(publisher,/COMPOSIO_INSTAGRAM_CONNECTION_AMBIGUOUS/);
 });

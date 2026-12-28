@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|instagram|composio-account-owner-missing|20261228-v1",
+  "date": "2026-12-28",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The configured Instagram account ID came from another Composio project (404 for our key) and the tool calls omitted the required user_id. The error object was stored as [object Object].",
+  "prevention_rule": "Read a connected account with the production key itself before trusting its ID, and send its owner with every call. Store the provider message, never a stringified object. A read failure before any write keeps the same claim open.",
+  "skill_targets": ["instagram-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-instagram-composio-account-owner-20261228.test.mjs"],
+    "shadow": ["tests/brain-instagram-composio-account-owner-20261228.test.mjs"],
+    "canary": ["tests/brain-instagram-composio-account-owner-20261228.test.mjs"]
+  },
+  "evidence": {"source": "provider replies 2026-12-28 08:47 UTC: 400 code 1811 and 404 code 606", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}
