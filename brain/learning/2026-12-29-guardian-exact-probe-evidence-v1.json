@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|security|guardian-exact-probe-evidence|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "SECURITY_OBSERVATION_IDENTITY_CORRELATION_INCOMPLETE"
+  },
+  "root_cause": "Structural observation coverage and incident correspondence require exact source identities, not aggregate counts alone.",
+  "prevention_rule": "Use one reviewed probe inventory and stable domain-separated scope identities on both original producer and receiver. Enforce one-to-one incident correspondence, preserve OIDC and separate provider readback.",
+  "skill_targets": [
+    "powerhouse-security-trust-center",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs",
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "local_proof": "New synthetic negative regression failed on the exact archived base and passed after the in-place correction.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

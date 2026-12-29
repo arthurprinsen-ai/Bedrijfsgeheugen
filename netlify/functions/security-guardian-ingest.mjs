@@ -5,6 +5,7 @@
  */
 import {verifyGitHubActionsOidc} from './_security-guardian-oidc.mjs';
 import {createSecurityTrustClient} from './_security-trust-client.mjs';
+import {assertExactGuardianEvidence} from '../../tools/security/site-guardian.mjs';
 
 const respond=(body,status)=>Response.json(body,{status,headers:{
  'cache-control':'private, no-store','vary':'authorization','x-content-type-options':'nosniff'}});
@@ -37,7 +38,7 @@ export function validateSecurityGuardianReport(body,now=Date.now()){
  ids.some(id=>!(/^[a-z0-9-]{3,75}$/.test(id)))||
  d.sites.some(s=>!['VERIFIED','WARN','FAIL'].includes(s.status)||!(/^[A-Z0-9_]{3,60}$/.test(String(s.code||'')))))
  throw Error('INVALID_SECURITY_SITE_EVIDENCE');
- return d;
+ return assertExactGuardianEvidence(d);
 }
 /* Validates the daily vulnerability sweep and turns it into expiring, private
  * Security Trust observations. Status is decided here, never by the sender.

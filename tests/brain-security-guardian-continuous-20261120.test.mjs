@@ -119,13 +119,43 @@ test('portal indicator blinks only with independently current evidence; stale, W
  assert.equal(classifyGuardianHeartbeat([observation('FAIL',fresh)],now+60000).state,'incident');
  assert.equal(classifyGuardianHeartbeat([],now).state,'unknown');
 });
-test('ingest rejects forged green status and incomplete site sets',()=>{
- const good={schemaVersion:1,checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+45*60000).toISOString(),
- status:'VERIFIED',total:22,verified:22,warning:0,failed:0,evidenceAvailable:true,
- sites:[...cfg.sites.map(s=>({id:s.id,status:'VERIFIED',code:'BOUNDED_HTTP_CHECK_PASSED'})),...Array.from({length:4},()=>({id:'bedrijfsgeheugen',status:'VERIFIED',code:'BOUNDED_HTTP_CHECK_PASSED'}))],issues:[]};
+test('ingest rejects forged green status and incomplete site sets',async()=>{
+ const good=await runSecurityGuardian({config:cfg,now:new Date(now),fetcher:async url=>{
+  const u=String(url), mode=cfg.sites.find(s=>s.url===u)?.mode;
+  if(!mode||mode==='archive')return fakeResponse(404,u,headers);
+  if(mode==='protected')return fakeResponse(401,u,headers);
+  return fakeResponse(200,u,mode==='coach'?headers:businessHeaders);
+ }});
  assert.doesNotThrow(()=>validateSecurityGuardianReport(good,now+1000));
  assert.throws(()=>validateSecurityGuardianReport({...good,verified:21},now+1000));
  assert.throws(()=>validateSecurityGuardianReport({...good,expiresAt:new Date(now+86400000).toISOString()},now+1000));
+});
+
+test('receiver binds every canonical probe identity and incident against the original evidence',async()=>{
+ const fetcher=async url=>{
+  const u=String(url), mode=cfg.sites.find(s=>s.url===u)?.mode;
+  if(!mode)return fakeResponse(404,u,businessHeaders);
+  if(mode==='protected')return fakeResponse(401,u,headers);
+  if(mode==='archive')return fakeResponse(404,u,headers);
+  return fakeResponse(200,u,mode==='coach'?headers:businessHeaders);
+ };
+ const good=await runSecurityGuardian({fetcher,config:cfg,now:new Date(now)});
+ assert.doesNotThrow(()=>validateSecurityGuardianReport(good,now+1000));
+ const substitute=structuredClone(good);substitute.sites.find(s=>s.id==='governance-ai').id='unreviewed-site';
+ assert.throws(()=>validateSecurityGuardianReport(substitute,now+1000));
+ const missing=structuredClone(good);const privateRows=missing.sites.filter(s=>s.code==='PRIVATE_SOURCE_HIDDEN');
+ Object.assign(privateRows[1],privateRows[0]);
+ assert.throws(()=>validateSecurityGuardianReport(missing,now+1000));
+ const absent=structuredClone(good);delete absent.sites[0].probeId;
+ assert.throws(()=>validateSecurityGuardianReport(absent,now+1000));
+ const bad=await runSecurityGuardian({fetcher:async(u,o)=>String(u).includes('/scripts/security-operations-proof.mjs')||String(u).endsWith('/package.json')?fakeResponse(200,String(u),businessHeaders):fetcher(u,o),config:cfg,now:new Date(now)});
+ assert.equal(bad.failed,2);assert.doesNotThrow(()=>validateSecurityGuardianReport(bad,now+1000));
+ for(const field of ['fingerprint','siteHash','code']){
+  const altered=structuredClone(bad);altered.issues[0][field]=field==='code'?'PROBE_UNAVAILABLE':'0123456789abcdef';
+  assert.throws(()=>validateSecurityGuardianReport(altered,now+1000));
+ }
+ const duplicate=structuredClone(bad);duplicate.issues[1]={...duplicate.issues[0]};
+ assert.throws(()=>validateSecurityGuardianReport(duplicate,now+1000));
 });
 
 test('incident handoffs are sanitized, bounded, fingerprint-deduplicated and never auto-close',async()=>{
@@ -147,6 +177,7 @@ test('security agent remains one of 14 originals and only existing workflow owns
  const workflow=readFileSync('.github/workflows/security-operations-proof.yml','utf8');
  assert.equal((team.match(/id:'agent-security'/g)||[]).length,1);
  assert.match(team,/monitor-all-authorized-managed-sites-every-15-minutes-in-original-security-operations-workflow/);
+ assert.match(team,/require-exact-probe-identities-and-incident-correlation-before-security-evidence-readback/);
  assert.match(workflow,/7,22,37,52 \* \* \* \*/);
  assert.match(workflow,/id-token: write/);
  assert.match(workflow,/refs\/heads\/main/);
