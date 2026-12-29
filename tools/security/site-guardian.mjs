@@ -110,22 +110,63 @@ export async function probeSite(site,fetcher=fetch){
  }
  return {id:site.id,mode:site.mode,status:site.mode==='critical'?'FAIL':'WARN',code:'PROBE_UNAVAILABLE',reason:readable(last)};
 }
-const PRIVATE_SOURCE_PATHS=[
+const PRIVATE_SOURCE_PATHS=Object.freeze([
  '/supabase/migrations/20261014124402_scoped_external_reconcile_auth_retry_20261014.sql',
  '/scripts/security-operations-proof.mjs','/config/brain-delivery-system.json','/package.json'
-];
+]);
+const siteProbeId=id=>sha('PROBE:SITE:'+id);
+const privateProbeId=pathname=>sha('PROBE:PRIVATE_SOURCE:'+pathname);
 export async function checkPrivateSourceExposure(fetcher=fetch){
  const issues=[];
  for(const pathname of PRIVATE_SOURCE_PATHS){
   try{
    const r=await fetcher('https://www.bedrijfsgeheugen.nl'+pathname,{method:'GET',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(9000)});
    try{
-    if(r.status===404)issues.push({id:'bedrijfsgeheugen',mode:'critical',status:'VERIFIED',code:'PRIVATE_SOURCE_HIDDEN',fingerprint:sha('PRIVATE_SOURCE:'+pathname)});
-    else issues.push({id:'bedrijfsgeheugen',mode:'critical',status:'FAIL',code:'PRIVATE_SOURCE_NOT_404',fingerprint:sha('PRIVATE_SOURCE:'+pathname),pathHash:sha(pathname),httpStatus:r.status});
+    if(r.status===404)issues.push({id:'bedrijfsgeheugen',mode:'critical',probeId:privateProbeId(pathname),status:'VERIFIED',code:'PRIVATE_SOURCE_HIDDEN',fingerprint:sha('PRIVATE_SOURCE:'+pathname)});
+    else issues.push({id:'bedrijfsgeheugen',mode:'critical',probeId:privateProbeId(pathname),status:'FAIL',code:'PRIVATE_SOURCE_NOT_404',fingerprint:sha('PRIVATE_SOURCE:'+pathname),pathHash:sha(pathname),httpStatus:r.status});
    }finally{await r.body?.cancel?.().catch(()=>{});}
-  }catch{issues.push({id:'bedrijfsgeheugen',mode:'critical',status:'FAIL',code:'PRIVATE_SOURCE_PROBE_UNAVAILABLE',fingerprint:sha('PRIVATE_SOURCE_PROBE:'+pathname)});}
+  }catch{issues.push({id:'bedrijfsgeheugen',mode:'critical',probeId:privateProbeId(pathname),status:'FAIL',code:'PRIVATE_SOURCE_PROBE_UNAVAILABLE',fingerprint:sha('PRIVATE_SOURCE_PROBE:'+pathname)});}
  }
  return issues;
+}
+// Exact coverage is a structural evidence requirement, not proof that the
+// authenticated scanner is independently trustworthy or a site is invulnerable.
+// A stable, domain-separated probe identity disambiguates the four private checks.
+const siteCodes=Object.freeze({
+ UNVERIFIED_REDIRECT:['WARN'],PROTECTED_GATE_OBSERVED:['VERIFIED'],
+ UNEXPECTED_PUBLIC_ACCESS:['FAIL'],PROTECTION_NOT_PROVEN:['WARN'],
+ ARCHIVE_RESTRICTED_OR_GONE:['VERIFIED'],ARCHIVE_EXPOSURE_REVIEW:['WARN'],
+ ARCHIVE_STATUS_UNCERTAIN:['WARN'],WEBSITE_NOT_AVAILABLE:['WARN','FAIL'],
+ UNEXPECTED_REDIRECT:['FAIL'],CRITICAL_HEADERS_INCOMPLETE:['FAIL'],
+ STANDARD_SECURITY_HEADERS_INCOMPLETE:['WARN'],BOUNDED_HTTP_CHECK_PASSED:['VERIFIED'],
+ PROBE_UNAVAILABLE:['WARN','FAIL']
+});
+const privateCodes=Object.freeze({PRIVATE_SOURCE_HIDDEN:['VERIFIED'],PRIVATE_SOURCE_NOT_404:['FAIL'],PRIVATE_SOURCE_PROBE_UNAVAILABLE:['FAIL']});
+export function assertExactGuardianEvidence(report){
+ if(report?.monitor!=='existing-security-operations-proof'||!Array.isArray(report.sites)||!Array.isArray(report.issues))throw Error('INVALID_SECURITY_PROBE_SCOPE');
+ const expected=new Map(Object.keys(AUTHORIZED_SITE_URLS).map(id=>[siteProbeId(id),{id}]));
+ for(const path of PRIVATE_SOURCE_PATHS)expected.set(privateProbeId(path),{id:'bedrijfsgeheugen',path});
+ if(expected.size!==Object.keys(AUTHORIZED_SITE_URLS).length+PRIVATE_SOURCE_PATHS.length||report.sites.length!==expected.size)throw Error('INVALID_SECURITY_PROBE_SCOPE');
+ const incidents=new Map();
+ for(const row of report.sites){
+  const spec=expected.get(row?.probeId);
+  if(!spec||row.id!==spec.id)throw Error('INVALID_SECURITY_PROBE_SCOPE');
+  expected.delete(row.probeId);
+  const codes=spec.path?privateCodes:siteCodes;
+  if(!Object.hasOwn(codes,row.code)||!codes[row.code].includes(row.status))throw Error('INVALID_SECURITY_PROBE_RESULT');
+  if(row.status==='VERIFIED')continue;
+  const fingerprint=spec.path?sha((row.code==='PRIVATE_SOURCE_PROBE_UNAVAILABLE'?'PRIVATE_SOURCE_PROBE:':'PRIVATE_SOURCE:')+spec.path):sha(row.id+':'+row.code);
+  if(incidents.has(fingerprint))throw Error('INVALID_SECURITY_INCIDENT_SCOPE');
+  incidents.set(fingerprint,{severity:row.status==='FAIL'?'HIGH':'REVIEW',code:row.code,siteHash:sha(row.id)});
+ }
+ if(expected.size||report.issues.length!==incidents.size)throw Error('INVALID_SECURITY_INCIDENT_SCOPE');
+ for(const issue of report.issues){
+  const original=incidents.get(issue?.fingerprint);
+  if(!original||issue.severity!==original.severity||issue.code!==original.code||issue.siteHash!==original.siteHash)throw Error('INVALID_SECURITY_INCIDENT_SCOPE');
+  incidents.delete(issue.fingerprint);
+ }
+ if(incidents.size)throw Error('INVALID_SECURITY_INCIDENT_SCOPE');
+ return report;
 }
 export function summarizeReport(results,checkedAt=new Date().toISOString(),expiresMinutes=45){
  const invalidDate=Date.parse(checkedAt);if(!Number.isFinite(invalidDate))throw Error('INVALID_CHECK_TIME');
@@ -136,7 +177,7 @@ export function summarizeReport(results,checkedAt=new Date().toISOString(),expir
  return {schemaVersion:1,checkedAt,expiresAt,monitor:'existing-security-operations-proof',status,
   total:results.length,verified:results.length-issues.length,warning:issues.length-critical.length,failed:critical.length,
   issues:issues.map(x=>({fingerprint:x.fingerprint||sha(x.id+':'+x.code),severity:x.status==='FAIL'?'HIGH':'REVIEW',code:x.code,siteHash:sha(x.id)})),
-  sites:results.map(x=>({id:x.id,status:x.status,code:x.code})),evidenceAvailable:true};
+  sites:results.map(x=>({id:x.id,probeId:x.probeId||siteProbeId(x.id),status:x.status,code:x.code})),evidenceAvailable:true};
 }
 export async function runSecurityGuardian({fetcher=fetch,config,now=new Date()}={}){
  const cfg=validateInventory(config||JSON.parse(await readFile(inventoryPath,'utf8')));

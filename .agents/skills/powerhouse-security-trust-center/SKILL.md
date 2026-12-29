@@ -186,3 +186,10 @@ Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`. Same agen
 ## Report-only script policy (27 December 2026)
 
 `Content-Security-Policy-Report-Only` stays required until every public route has a script inventory. The daily frontend audit reports its messages as `report_only_policy_messages` and does not fail on them. A violation of the enforced policy still fails. Do not remove the header or widen the match in `scripts/brain/quality/report-only-policy.mjs` to get a green run.
+
+
+## Exact evidence identity — 2026-12-29 (source contract)
+
+- In the existing Security Operations workflow, bind every bounded probe to its stable domain-separated identity from the reviewed canonical inventory and require the complete distinct set before accepting a Security Guardian report. Bind each non-verified observation to its existing deterministic incident fingerprint, site hash, status and code. No second inventory, scanner, write API, cadence or new privilege.
+- Structural correlation and protected OIDC answer different questions; neither proves a compromised authorized producer is honest. Actual independent provider readback, freshness and existing remediation/approval gates remain separate. Keep missing or old-schema evidence fail-closed; do not lower the guard to cope with a release transition.
+- No production acceptance before the exact protected source revision, Netlify function readback and original natural Guardian receipt. Keep the existing custody and isolated production recovery gates open when unproven. Regression: `tests/brain-security-guardian-continuous-20261120.test.mjs`.
