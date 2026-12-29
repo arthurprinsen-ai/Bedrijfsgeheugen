@@ -38,3 +38,6 @@ test('execute exact migration against synthetic PostgreSQL fixtures when disposa
   assert.equal(result.status, 0, result.stderr || String(result.error || ''));
   assert.match(result.stdout, /FORECAST_TEMPORAL_FENCE_POSTGRES17_PROVEN/);
 });
+
+// The existing exact-head PostgreSQL job also executes calibration lineage DDL and ACL parity.
+if (process.env.DATABASE_URL) await import('./brain-forecast-calibration-lineage-projection-20261229.test.mjs');
