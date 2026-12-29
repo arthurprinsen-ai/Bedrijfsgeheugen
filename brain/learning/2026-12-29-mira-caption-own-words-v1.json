@@ -1,0 +1,30 @@
+{
+  "fingerprint": "content|instagram|mira-caption-own-words|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "TEMPLATE_TEXT_TRIPS_UNIQUENESS_GATE"
+  },
+  "root_cause": "Mira's caption carried over forty fixed words and 32 of 40 scenes were one template sentence. The captions of 28 and 29 December, about different problems, shared 45 of 69 keywords, so the uniqueness gate blocked the second and would block nearly every later one.",
+  "prevention_rule": "A repeating text template carries fewer fixed words than the uniqueness gate allows, proven by comparing all variants pairwise with the gate rule before release. Change the text, never the threshold.",
+  "skill_targets": [
+    "instagram-composio-publisher"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-mira-caption-own-words-20261229.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Different Mira problems pass the unchanged uniqueness gate.",
+    "metric": "share of caption pairs refused: from all sampled template pairs to 31 of 780, related subjects.",
+    "review_date": "2027-01-12"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-mira-caption-own-words-20261229.test.mjs",
+      "tests/brain-mira-entrepreneur-caption-v1.test.mjs"
+    ],
+    "local_proof": "The new caption for 29 December passes against all 167 stored publications; the gate itself is unchanged.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
