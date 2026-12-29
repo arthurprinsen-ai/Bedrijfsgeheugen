@@ -6,8 +6,9 @@ const source = readFileSync('supabase/functions/powerhouse-content-orchestrator/
 
 test('company posts get one ledger anchor that replaces the conflicting news source in the model view only', () => {
   assert.match(source, /companyLedgerAnchor=personalEntrepreneurProblemSources\.find\(/);
-  assert.match(source, /pending\.channel==='linkedin_company'&&personalEntrepreneurProblemSources\.length/);
-  assert.match(source, /source_kind:'entrepreneur_problem_ledger'/);
+  // An empty external ledger no longer means no topic: the own library supplies one.
+  assert.match(source, /if\(pending\.channel==='linkedin_company'\)\{\s+const recentJoined/);
+  assert.match(source, /source_kind:companyLedgerAnchor\.source_url\?'entrepreneur_problem_ledger':'own_problem_library'/);
   assert.match(source, /replaced_news_source_url/);
   assert.match(source, /recommendation:companyRecommendationView,mira_entrepreneur_context/);
 });
