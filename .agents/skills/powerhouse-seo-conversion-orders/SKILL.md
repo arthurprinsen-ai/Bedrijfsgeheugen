@@ -705,3 +705,7 @@ For /prijzen controlled_only, use bg-experimentcyclus with the original protecte
 
 Follow the existing meting.js page ACK through bg-interactie and bg_pricing_runtime_v1. Only a protected, independently verified subject and consent binding permits the original assignment RPC. Keep BG_PRICING_RUNTIME off without release evidence. Revoke on withdrawal. Require independent observation verification and reconcile Calendly receipts by session, canonical and horizon. Verify the persisted report, next-day decision and consumer readback in bg-experimentcyclus. Never infer payment or promotion from a booking.
 - Add keywords to `seo-status.json` in sorted order, exactly as the page check writes the file. Another order opens a useless candidate on every site change.
+
+## #4900 — actual persisted editorial identity
+
+The original DataHub SQL writer persists `p_event.payload`, not the top-level editorial metadata. Verify the existing normalization → durable original queue → ingest → persisted payload → learning-export chain with the same event ID and attribution root. Only mirror constrained public CMS/blog identities for eligible consent-derived website events; never copy arbitrary payloads, conflate incoming publication keys with outbound Calendly tab UUIDs or infer revenue from a booking. Keep missing or unverified attribution unknown; require an independently verified provider publication and paid outcome before closing the journey.

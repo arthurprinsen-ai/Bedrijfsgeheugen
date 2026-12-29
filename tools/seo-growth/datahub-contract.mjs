@@ -22,6 +22,16 @@ export function normalizeGrowthEventForDataHub(input={}){
   const out={event_id,event_type,canonical:internal(input.canonical),occurred_at:iso(input.occurred_at||new Date().toISOString())};
   for(const key of EVENT_FIELDS){if(['event_id','event_type','canonical','occurred_at','content_type'].includes(key))continue;const value=input[key];if(value===undefined||value===null||value==='')continue;if(key==='value'){const n=Number(value);if(!Number.isFinite(n))throw new Error('INVALID_EVENT_VALUE');out.value=n;}else out[key]=clean(value,key==='fingerprint'?300:500);}
   if(input.content_id||input.content_type)out.content_type=contentType(input.content_type,input.content_id);
+  // The original SQL writer reads p_event.payload, while learning_export reads
+  // growth_events.payload.content_id. Mirror only public editorial identifiers;
+  // never forward arbitrary input.payload or convert source hints into revenue proof.
+  const editorialId=String(out.content_id||'');
+  const cms=out.content_type==='page' && /^cms:[a-z0-9][a-z0-9._-]{0,119}:v[1-9][0-9]{0,8}$/i.test(editorialId);
+  const blog=out.content_type==='blog' && /^blog:[a-z0-9-]{1,120}$/.test(editorialId) &&
+    (out.canonical===`${ORIGIN}/blog/${editorialId.slice(5)}` || out.canonical===`${ORIGIN}/blog/${editorialId.slice(5)}/`);
+  if(['social','email','organic','paid','referral','direct'].includes(out.medium) && out.channel==='website' && (cms||blog)){
+    out.payload={content_id:editorialId,content_type:out.content_type,channel:'website'};
+  }
   if(!out.fingerprint)out.fingerprint=`growth-event|${stableHash(event_id).slice(0,24)}`;
   return out;
 }

@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|cro|growth-content-metadata-dropped-at-payload-boundary|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "DataHub normalized editorial identity into top-level fields, but the original SQL writer persists p_event.payload; learning_export expects payload.content_id.",
+  "prevention_rule": "Verify the actual persisted payload shape at the original transport boundary. Mirror only constrained public editorial identities for the original consent-derived website event, preserve attribution root and idempotency, and keep source attribution distinct from provider-confirmed business outcomes.",
+  "skill_targets": [
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-cro-original-growth-content-payload-20261229.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-cro-original-growth-content-payload-20261229.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-cro-original-growth-content-payload-20261229.test.mjs"
+    ]
+  },
+  "evidence": {
+    "source": "Exact source 6478a25f4d4bd60c0c7d8f0aa7a48e871cd70661; #4900 issuecomment-8197807005; local regression red/green",
+    "production_readback": "NOT_YET_PROVEN",
+    "provider_id": null
+  }
+}
