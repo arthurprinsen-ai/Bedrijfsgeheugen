@@ -28,7 +28,7 @@ test('the orchestrator uses it for the company anchor and the publisher releases
 test('told stories are removed from the list the model sees, and an untold one is always anchored', () => {
   const orchestrator = readFileSync('supabase/functions/powerhouse-content-orchestrator/index.ts', 'utf8');
   assert.match(orchestrator, /personalEntrepreneurProblemSources=personalEntrepreneurProblemSources\.filter\(\(x:any\)=>!storyUsed\(x\.topic_key\)\)/);
-  assert.match(orchestrator, /!topicUsed\(x\.topic_key\)\)\|\|personalEntrepreneurProblemSources\[0\]\|\|null/);
+  assert.match(orchestrator, /!topicUsed\(x\.topic_key\)\)\s+\|\|companyLibraryAnchor\(runDate,told\)\|\|personalEntrepreneurProblemSources\[0\]\|\|null/);
 });
 
 test('artifact history dates become calendar days before the history window reads them', () => {
