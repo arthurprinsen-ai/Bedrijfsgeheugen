@@ -1,0 +1,30 @@
+{
+  "fingerprint": "engineering|measurement|human-sessions-mix-two-epochs|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "measurement_epoch_mixed_in_window_total"
+  },
+  "root_cause": "The 30-day count of sessions not flagged as robot (2,887 on 2026-12-29) is 97% one cluster of single-event direct desktop sessions (about 150 a day, 29 Nov to 15 Dec 2026). The cluster ended when measurement v6 excluded WebDriver on 16 Dec. Since then 89 sessions in 12 days (7 with two pages and engagement). A window total mixes both epochs, so reports read the old cluster as traffic or as a robot flag that still fails.",
+  "prevention_rule": "Read human sessions from public.powerhouse_human_sessions_daily_v1, never from a raw 30-day count of bg_interacties. Days with filter_v6_active=false are not traffic. Report qualified_sessions (two pages and engaged) as the human number.",
+  "skill_targets": [
+    "powerhouse-innovation-opportunity",
+    "powerhouse-agent-team"
+  ],
+  "hypothesis": "A read model that separates measurement epochs and engagement tiers stops reports from quoting the pre-v6 cluster, so the next growth decision uses 7-day qualified sessions instead of an inflated 30-day total.",
+  "baseline": "2026-12-29 readback: before 16 Dec 2,798 sessions in 17 days (8 qualified); from 16 Dec 89 sessions in 12 days (37 engaged, 7 qualified).",
+  "metric": "Qualified human sessions per 14 days from the view, trusted epoch only (baseline 7 in 12 days).",
+  "review_date": "2027-01-12",
+  "decision": "PENDING",
+  "decision_rule": "KEEP if growth and START HIER reports cite the view and no report quotes a mixed-epoch total. Fewer than 30 qualified sessions is directional only. No effect on visits or revenue is claimed: this changes how traffic is read, not how much there is.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-human-sessions-view-20261229.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-human-sessions-view-20261229.test.mjs"
+    ],
+    "limits": "The 16 Dec epoch comes from the daily counts (robot flag and cluster stop on the same day), not from a deploy timestamp. Sessions of one person on two days count twice. The view does not detect new automated clusters; it makes them visible as single_event_idle_sessions."
+  }
+}
