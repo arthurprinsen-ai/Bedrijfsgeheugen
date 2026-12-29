@@ -399,78 +399,6 @@ end if;
 end $rebuild$;
 
 do $rebuild$ begin
-if to_regprocedure('public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[])') is null then
-execute $ddl$CREATE OR REPLACE FUNCTION public.powerhouse_commercial_message_candidates_v1(p_limit integer DEFAULT 10, p_channels text[] DEFAULT NULL::text[], p_action_ids uuid[] DEFAULT NULL::uuid[])
- RETURNS SETOF powerhouse_commercial_message_plan_v1
- LANGUAGE sql
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-  WITH cheap_eligible AS MATERIALIZED (
-    SELECT a.action_id,a.status,a.priority,
-      lower(replace(a.channel,' ','_')) AS channel_norm
-    FROM public.powerhouse_sales_actions a
-    WHERE a.status IN ('prepared','suggested','waiting')
-      AND lower(replace(a.channel,' ','_')) =
-        ANY(ARRAY['email','e-mail','linkedin_dm','linkedin_personal',
-                  'linkedin_comment','reply_email','reply_dm']::text[])
-      AND (p_channels IS NULL OR cardinality(p_channels)=0
-           OR lower(replace(a.channel,' ','_'))=ANY(p_channels))
-      AND (p_action_ids IS NULL OR cardinality(p_action_ids)=0
-           OR a.action_id=ANY(p_action_ids))
-      AND (
-        coalesce(a.evidence#>>'{commercial_intelligence,composer,contract}','')
-          <> 'powerhouse-human-commercial-message-composer-v2'
-        OR coalesce(a.evidence#>>'{commercial_intelligence,quality_passed}','false')
-          <> 'true'
-        OR coalesce(a.message_draft,'')=''
-      )
-  ), ranked AS (
-    SELECT e.*,
-      row_number() OVER (
-        PARTITION BY CASE WHEN e.channel_norm IN ('email','e-mail')
-          THEN 'email' ELSE 'other' END
-        ORDER BY
-          CASE WHEN e.status='prepared' THEN 0
-               WHEN e.status='waiting' THEN 1 ELSE 2 END,
-          e.priority DESC,e.action_id
-      ) AS lane_rank
-    FROM cheap_eligible e
-  ), picked AS MATERIALIZED (
-    -- Preserve 2/5 email fairness. Overfetch bounded candidate IDs to avoid
-    -- losing slots if a playbook is inactive: 4x batch, max 200 IDs.
-    SELECT e.*,
-      CASE WHEN e.channel_norm IN ('email','e-mail')
-        AND e.lane_rank<=LEAST(2,GREATEST(1,
-          CEIL(GREATEST(1,LEAST(coalesce(p_limit,10),50))::numeric*0.4)::integer))
-        THEN 0 ELSE 1 END AS lane_priority
-    FROM ranked e
-    ORDER BY
-      CASE WHEN e.channel_norm IN ('email','e-mail')
-        AND e.lane_rank<=LEAST(2,GREATEST(1,
-          CEIL(GREATEST(1,LEAST(coalesce(p_limit,10),50))::numeric*0.4)::integer))
-        THEN 0 ELSE 1 END,
-      e.priority DESC,e.action_id
-    LIMIT GREATEST(8,LEAST(200,4*GREATEST(1,LEAST(coalesce(p_limit,10),50))))
-  )
-  SELECT plan.*
-  FROM picked k
-  CROSS JOIN LATERAL (
-    -- Deliberate optimization fence: hydrate only the selected original
-    -- action IDs, not the full expensive commercial message-plan view.
-    SELECT v.* FROM public.powerhouse_commercial_message_plan_v1 v
-    WHERE v.action_id=k.action_id
-    OFFSET 0
-  ) plan
-  ORDER BY k.lane_priority,k.priority DESC,k.action_id
-  LIMIT GREATEST(1,LEAST(coalesce(p_limit,10),50));
-$function$$ddl$;
-revoke all on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) from public,anon,authenticated;
-grant execute on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) to service_role;
-comment on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) is 'Original composer #4198: cheap indexed action-ID fairness then bounded correlated LATERAL view hydration; no sender, policy or scheduler change.';
-end if;
-end $rebuild$;
-
-do $rebuild$ begin
 if to_regprocedure('public.powerhouse_sales_provenance_assurance_v1()') is null then
 execute $ddl$CREATE OR REPLACE FUNCTION public.powerhouse_sales_provenance_assurance_v1()
  RETURNS jsonb
@@ -1501,6 +1429,78 @@ SELECT r.company_key,
   WHERE (COALESCE(NULLIF(TRIM(BOTH FROM c.sleutel), ''::text), NULLIF(TRIM(BOTH FROM c.linkedin_url), ''::text)) IS NOT NULL)$ddl$;
 revoke all on public.powerhouse_company_signal_people_v1 from public,anon,authenticated;
 grant all on public.powerhouse_company_signal_people_v1 to service_role;
+end if;
+end $rebuild$;
+
+do $rebuild$ begin
+if to_regprocedure('public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[])') is null then
+execute $ddl$CREATE OR REPLACE FUNCTION public.powerhouse_commercial_message_candidates_v1(p_limit integer DEFAULT 10, p_channels text[] DEFAULT NULL::text[], p_action_ids uuid[] DEFAULT NULL::uuid[])
+ RETURNS SETOF powerhouse_commercial_message_plan_v1
+ LANGUAGE sql
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  WITH cheap_eligible AS MATERIALIZED (
+    SELECT a.action_id,a.status,a.priority,
+      lower(replace(a.channel,' ','_')) AS channel_norm
+    FROM public.powerhouse_sales_actions a
+    WHERE a.status IN ('prepared','suggested','waiting')
+      AND lower(replace(a.channel,' ','_')) =
+        ANY(ARRAY['email','e-mail','linkedin_dm','linkedin_personal',
+                  'linkedin_comment','reply_email','reply_dm']::text[])
+      AND (p_channels IS NULL OR cardinality(p_channels)=0
+           OR lower(replace(a.channel,' ','_'))=ANY(p_channels))
+      AND (p_action_ids IS NULL OR cardinality(p_action_ids)=0
+           OR a.action_id=ANY(p_action_ids))
+      AND (
+        coalesce(a.evidence#>>'{commercial_intelligence,composer,contract}','')
+          <> 'powerhouse-human-commercial-message-composer-v2'
+        OR coalesce(a.evidence#>>'{commercial_intelligence,quality_passed}','false')
+          <> 'true'
+        OR coalesce(a.message_draft,'')=''
+      )
+  ), ranked AS (
+    SELECT e.*,
+      row_number() OVER (
+        PARTITION BY CASE WHEN e.channel_norm IN ('email','e-mail')
+          THEN 'email' ELSE 'other' END
+        ORDER BY
+          CASE WHEN e.status='prepared' THEN 0
+               WHEN e.status='waiting' THEN 1 ELSE 2 END,
+          e.priority DESC,e.action_id
+      ) AS lane_rank
+    FROM cheap_eligible e
+  ), picked AS MATERIALIZED (
+    -- Preserve 2/5 email fairness. Overfetch bounded candidate IDs to avoid
+    -- losing slots if a playbook is inactive: 4x batch, max 200 IDs.
+    SELECT e.*,
+      CASE WHEN e.channel_norm IN ('email','e-mail')
+        AND e.lane_rank<=LEAST(2,GREATEST(1,
+          CEIL(GREATEST(1,LEAST(coalesce(p_limit,10),50))::numeric*0.4)::integer))
+        THEN 0 ELSE 1 END AS lane_priority
+    FROM ranked e
+    ORDER BY
+      CASE WHEN e.channel_norm IN ('email','e-mail')
+        AND e.lane_rank<=LEAST(2,GREATEST(1,
+          CEIL(GREATEST(1,LEAST(coalesce(p_limit,10),50))::numeric*0.4)::integer))
+        THEN 0 ELSE 1 END,
+      e.priority DESC,e.action_id
+    LIMIT GREATEST(8,LEAST(200,4*GREATEST(1,LEAST(coalesce(p_limit,10),50))))
+  )
+  SELECT plan.*
+  FROM picked k
+  CROSS JOIN LATERAL (
+    -- Deliberate optimization fence: hydrate only the selected original
+    -- action IDs, not the full expensive commercial message-plan view.
+    SELECT v.* FROM public.powerhouse_commercial_message_plan_v1 v
+    WHERE v.action_id=k.action_id
+    OFFSET 0
+  ) plan
+  ORDER BY k.lane_priority,k.priority DESC,k.action_id
+  LIMIT GREATEST(1,LEAST(coalesce(p_limit,10),50));
+$function$$ddl$;
+revoke all on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) from public,anon,authenticated;
+grant execute on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) to service_role;
+comment on function public.powerhouse_commercial_message_candidates_v1(integer,text[],uuid[]) is 'Original composer #4198: cheap indexed action-ID fairness then bounded correlated LATERAL view hydration; no sender, policy or scheduler change.';
 end if;
 end $rebuild$;
 
