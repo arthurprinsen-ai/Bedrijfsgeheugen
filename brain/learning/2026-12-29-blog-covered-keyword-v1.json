@@ -1,0 +1,30 @@
+{
+  "fingerprint": "content|daily-blog|covered-keyword|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "REPEAT_GUARD_COMPARES_INTERNAL_NAME"
+  },
+  "root_cause": "The 60-day topic memory compared forecast names only. On 27, 28 and 29 December three differently named forecasts, in Dutch and English, asked the same search question and led to three articles on the keyword werkinstructie.",
+  "prevention_rule": "A repeat check compares what the reader gets, here the focus keyword of earlier articles against the search question behind the next forecast, next to the internal name.",
+  "skill_targets": [
+    "powerhouse-social-cro-funnel"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-covered-keyword-20261229.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "No daily blog reuses a focus keyword subject of the last 60 days.",
+    "metric": "distinct blog subjects per 14 days, target at least 8; 27 to 29 December: 1 subject in 3 days.",
+    "review_date": "2027-01-09"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-blog-covered-keyword-20261229.test.mjs",
+      "tests/brain-blog-topic-memory-20261226.test.mjs"
+    ],
+    "local_proof": "Replay on production recommendations: both repeats of 28 and 29 December are refused and other subjects remain available on both days.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
