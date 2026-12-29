@@ -2,7 +2,6 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 
 // Dagoverzicht: commerciële acties + unified content operations from the same authenticated surface.
-const TOKEN_HASH = 'aa992cf89d9eeea953e0af4c26b563466d625365af9e6f0fc32e227e6268a170';
 const ORIGINS = /^https:\/\/(?:www\.)?bedrijfsgeheugen\.nl$|^https:\/\/(?:deploy-preview-\d+--|main--)?bedrijfsgeheugen\.netlify\.app$/i;
 
 function clean(v: unknown){ return String(v??'').trim(); }
@@ -50,9 +49,20 @@ function bytesToBase64(bytes:Uint8Array){
   return btoa(binary);
 }
 
-async function sha256(v: string) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+// The access code hash lives in Vault. Every failure, including an unreachable database, means no access.
+async function toegang(token: string) {
+  const url = Deno.env.get('SUPABASE_URL');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!token || token.length > 200 || !url || !key) return false;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/bg_dagoverzicht_toegang`, {
+      method: 'POST',
+      headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_token: token }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return r.ok && await r.json() === true;
+  } catch { return false; }
 }
 
 Deno.serve(async (req: Request) => {
@@ -70,7 +80,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'GET') return json({ info: 'Het dagoverzicht staat op https://www.bedrijfsgeheugen.nl/intern/vandaag/' });
   if (req.method !== 'POST') return json({ error: 'ALLEEN_POST' }, 405);
   if (origin && !ORIGINS.test(origin)) return json({ error: 'HERKOMST' }, 403);
-  if (await sha256(req.headers.get('x-bg-token') || '') !== TOKEN_HASH) return json({ error: 'GEEN_TOEGANG' }, 401);
+  if (!await toegang(req.headers.get('x-bg-token') || '')) return json({ error: 'GEEN_TOEGANG' }, 401);
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: 'ONGELDIGE_JSON' }, 400); }
