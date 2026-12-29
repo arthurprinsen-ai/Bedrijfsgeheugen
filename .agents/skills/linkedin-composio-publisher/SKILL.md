@@ -551,3 +551,4 @@ In de **bestaande** `powerhouse-social-publisher` mag alleen een echte onafhanke
 - Reviewed PDF files go to bucket `linkedin-documents` (PDF only, 8 MB, written by the service role). Bucket `media` refuses PDF files.
 - `LINKEDIN_DOCUMENT_ASSET_STORE_FAILED:<reason>` names the refusal. Fix the store; never publish the text without its approved document.
 - LinkedIn gives the upload address as `/dms-uploads/sp/v2/<document ID>/ads-uploadedDocument/<code>/0`. Accept it only for the registered document. `UPLOAD_ENDPOINT_UNVERIFIED` means nothing was uploaded; one new registration may follow.
+- A post without an attachment clears the attachment fields of an earlier draft; read-back must never look for a file the post never had.
