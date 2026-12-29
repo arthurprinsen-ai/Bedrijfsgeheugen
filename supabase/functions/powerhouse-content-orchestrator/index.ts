@@ -411,6 +411,8 @@ function recommendationEligible(row:any, channel:string) {
   if (['linkedin_company','blog'].includes(channel) && !classifyCurrentSource(row).ok) return false;
   if (channel === 'linkedin_company') {
     if (target === 'linkedin_personal' || topic.includes('linkedin_personal')) return false;
+    // Channel advice for a person to judge; its own contract forbids automatic publication.
+    if (evidence?.no_auto_publish === true) return false;
     if (evidence?.identity_contract === PERSONAL_CONTRACT || evidence?.personal_truth_verified === true) return false;
     return !target || target === 'cross-channel' || target === 'linkedin' || target === 'linkedin_company' || target === 'company';
   }
@@ -920,7 +922,8 @@ Deno.serve(async (req) => {
       : pickRecommendation(recs,pending.channel);
     if(pending.channel==='blog'&&blogRepairClaim&&!pinnedRecommendation)throw new Error('BLOG_REPAIR_PINNED_SOURCE_UNAVAILABLE');
     const recommendation = pinnedRecommendation || (['linkedin_company','blog'].includes(pending.channel)
-      ? pickRecommendation(recs,pending.channel,requiredRecommendationId?[requiredRecommendationId]:[]):null);
+      ? pickRecommendation(recs,pending.channel,requiredRecommendationId?[requiredRecommendationId,
+        ...(Array.isArray(pending.delivery_evidence?.rejected_recommendation_ids)?pending.delivery_evidence.rejected_recommendation_ids:[])]:[]):null);
     if(linkedinDocumentRepair){
       const exactSource=pending.channel==='linkedin_personal'?personalSource:recommendation;
       const revision=exactSource?await digest(JSON.stringify({id:clean(exactSource.recommendation_id),reason:exactSource.reason||null,evidence:exactSource.evidence||null})):null;
