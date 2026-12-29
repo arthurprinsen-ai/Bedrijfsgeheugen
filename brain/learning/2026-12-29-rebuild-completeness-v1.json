@@ -5,7 +5,7 @@
   "compiler": {
     "failure_class": "PRODUCTION_OBJECT_NOT_REBUILDABLE_FROM_MIGRATIONS"
   },
-  "root_cause": "Older objects were applied to production outside the executable migration lane, or only kept in the repository-only history. A database rebuilt from Git therefore lacked 37 objects, including two outbound message safety triggers. Every preview reported green because nothing compared the rebuilt catalog with production.",
+  "root_cause": "Older objects were applied to production outside the executable migration lane, or only kept in the repository-only history. A database rebuilt from Git therefore lacked 37 objects, including two outbound message safety triggers. Every preview reported green because nothing compared the rebuilt catalog with production. A first comparison by name in the migration text found only 37 of them; comparing catalogs found 35 more plus 15 objects that a rebuild returned in an older version.",
   "prevention_rule": "Compare the catalog of a rebuilt database with production by name and definition. A green migration run proves that the migrations execute, not that the rebuild is complete.",
   "skill_targets": [
     "powerhouse-security-trust-center"
@@ -19,8 +19,8 @@
     "tests": [
       "tests/brain-rebuild-completeness-20261229.test.mjs"
     ],
-    "comparison": "Rebuilt preview database versus production: 5 tables, 15 functions, 11 views and 6 triggers missing; no column differences in the shared public tables.",
-    "limitations": "Schema only. This is not a restore of data and does not prove RTO, RPO or point-in-time recovery.",
+    "comparison": "Rebuilt preview versus production, by definition hash: tables, constraints, triggers and policies equal after the first migration; 14 functions, 11 views and 10 indexes still missing; 11 functions and 4 views older than production.",
+    "limitations": "Schema only. This is not a restore of data and does not prove RTO, RPO or point-in-time recovery. Two functions with an access code check are excluded because this repository is public; a rebuild returns their older version. One numeric precision difference in powerhouse_identity_graph_v1 is left as is.",
     "production_readback": "NOT_YET_PROVEN"
   }
 }
