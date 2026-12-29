@@ -117,7 +117,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "bezettingsgraad",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: lage bezetting. Ze zoekt wie het oppakt.",
+    "scene": "Twee lege bureaus en een stille telefoon. Mira schuift vrijdag alvast naar een halve dag.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -130,7 +130,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "DSO",
     "impact": "cash",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: DSO stijgt. Ze zoekt wie het oppakt.",
+    "scene": "Mira bladert door betaalherinneringen. De oudste dateert van voor de zomer.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -143,7 +143,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "dagen tot factuur",
     "impact": "cash",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: lange tijd tussen oplevering en factuur. Ze zoekt wie het oppakt.",
+    "scene": "De monteur is allang klaar. Mira vindt de werkbon drie weken later onder een koffiekop.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -156,7 +156,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "top-1/top-5 aandeel",
     "impact": "risk",
     "page": "due-diligence",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: top-1/top-5 omzetconcentratie. Ze zoekt wie het oppakt.",
+    "scene": "Eén opdrachtgever belt af. Mira kijkt naar haar scherm en ziet de helft van het jaar verdwijnen.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -169,7 +169,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "retentie",
     "impact": "revenue",
     "page": "klanten-commercie",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: bestelfrequentie daalt. Ze zoekt wie het oppakt.",
+    "scene": "Vroeger bestelde deze klant elke maandag. Mira beseft ineens dat het al weken stil is.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -182,7 +182,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "leadconversie",
     "impact": "revenue",
     "page": "klanten-commercie",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: lage MQL→SQL. Ze zoekt wie het oppakt.",
+    "scene": "De mailbox zit vol aanvragen. Mira telt hoeveel er ooit een gesprek werden: twee.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -195,7 +195,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "gemiddelde korting",
     "impact": "cost",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: veel uitzonderingskorting. Ze zoekt wie het oppakt.",
+    "scene": "'Doe maar tien procent eraf.' Mira hoort het die ochtend voor de vierde keer.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -221,7 +221,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "voorraadwaarde",
     "impact": "risk",
     "page": "operatie",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: days inventory stijgt. Ze zoekt wie het oppakt.",
+    "scene": "Mira wringt zich langs dozen die er vorig jaar ook al stonden. Het stof ligt er inmiddels dik op.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -234,7 +234,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "stockout rate",
     "impact": "risk",
     "page": "operatie",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: stockouts. Ze zoekt wie het oppakt.",
+    "scene": "Het schap is leeg en de koper staat al bij de balie. Mira belt een leverancier.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -247,7 +247,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "doorlooptijd",
     "impact": "risk",
     "page": "operatie",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: backlog groeit. Ze zoekt wie het oppakt.",
+    "scene": "'Volgende week klaar', stond er in september. Mira verplaatst het kaartje opnieuw.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -260,7 +260,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "first-time-right",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: rework-uren. Ze zoekt wie het oppakt.",
+    "scene": "Mira pakt een retourdoos uit. Zelfde bestelling, zelfde vergissing, derde keer.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -273,7 +273,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "rapportagetijd",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: verschillende KPI-definities. Ze zoekt wie het oppakt.",
+    "scene": "Drie afdelingen, drie grafieken. Mira vraagt welke klopt en iedereen wijst naar zichzelf.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -286,7 +286,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "actieclosure rate",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: veel open acties. Ze zoekt wie het oppakt.",
+    "scene": "Mira opent de notulen van vorige maand. Alle afgesproken punten staan nog open.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -299,7 +299,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "strategic objective progress",
     "impact": "risk",
     "page": "strategie-naar-maandagochtend",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: doelen zonder eigenaar. Ze zoekt wie het oppakt.",
+    "scene": "Aan de muur hangt een prachtig jaarplan. Mira's collega's lopen er elke ochtend langs.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -312,7 +312,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "adoptie",
     "impact": "risk",
     "page": "data-ai",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: veel Excel naast ERP. Ze zoekt wie het oppakt.",
+    "scene": "Het dure pakket draait netjes op de achtergrond. Mira houdt haar eigen lijstje bij op papier.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -325,7 +325,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "sync-fouten",
     "impact": "risk",
     "page": "data-ai",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: handmatige imports. Ze zoekt wie het oppakt.",
+    "scene": "Mira downloadt een export, hernoemt hem en uploadt hem elders. Iedere dag om negen uur.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -338,7 +338,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "completeness",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: missende velden. Ze zoekt wie het oppakt.",
+    "scene": "Zoekopdracht: Jansen. Mira vindt hem vijf keer, met vier telefoonnummers.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -351,7 +351,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "time-to-productivity",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: lange inwerktijd. Ze zoekt wie het oppakt.",
+    "scene": "Eerste werkdag voorbij. De nieuwe collega vraagt Mira weer waar alles staat.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -364,7 +364,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "open compliance gaps",
     "impact": "risk",
     "page": "due-diligence",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: open compliance-acties. Ze zoekt wie het oppakt.",
+    "scene": "Een brief over gewijzigde wetgeving belandt op Mira's stapel. Daaronder ligt die van het voorjaar.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -377,7 +377,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "readiness gaps",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: eigenaar-afhankelijkheid. Ze zoekt wie het oppakt.",
+    "scene": "Een mogelijke koper vraagt om documenten. Mira opent zeven mappen en een schoenendoos.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -390,7 +390,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "synergie realisatie",
     "impact": "risk",
     "page": "overzicht",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: dubbele systemen. Ze zoekt wie het oppakt.",
+    "scene": "Twee logo's op één deur. Mira logt in bij het oude én het overgenomen bedrijf.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -403,7 +403,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "verzuimpercentage",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: verzuimpercentage boven trend/benchmark. Ze zoekt wie het oppakt.",
+    "scene": "Weer een ziekmelding voor acht uur. Mira puzzelt het rooster bij elkaar.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -416,7 +416,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "langdurig verzuimvolume",
     "impact": "cost",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: >6 weken ziek. Ze zoekt wie het oppakt.",
+    "scene": "Op een bureau staat al maanden een vergeten plant. Mira geeft hem water en denkt aan haar collega.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -429,7 +429,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "overuren per FTE",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: structurele overuren. Ze zoekt wie het oppakt.",
+    "scene": "Het is donker buiten. Mira hoort nog overal toetsenborden tikken.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -442,7 +442,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "vrijwillig verloop",
     "impact": "cost",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: uitstroom stijgt. Ze zoekt wie het oppakt.",
+    "scene": "Alweer taart met een afscheidskaart. Mira weet niet meer wat ze erop moet schrijven.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -455,7 +455,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "time-to-fill",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: vacatures lang open. Ze zoekt wie het oppakt.",
+    "scene": "De vacaturetekst hangt er sinds maart. Mira ziet vooral de zon het papier verbleken.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -468,7 +468,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "skill coverage",
     "impact": "capacity",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: kritieke skills ontbreken. Ze zoekt wie het oppakt.",
+    "scene": "Een nieuwe machine glimt in de hal. Mira zoekt iemand die hem durft aan te zetten.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -481,7 +481,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "personeelskosten/omzet",
     "impact": "cost",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: loonkosten stijgen sneller dan omzet. Ze zoekt wie het oppakt.",
+    "scene": "Mira legt loonstroken naast de verkoopcijfers. De ene stapel groeit harder.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -494,7 +494,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "open compliance gaps",
     "impact": "risk",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: HR-termijnen gemist. Ze zoekt wie het oppakt.",
+    "scene": "Een contract liep gisteren af. Mira ontdekt het bij toeval, tijdens de lunch.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -507,7 +507,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "teamverzuim",
     "impact": "risk",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: teamverschil in verzuim/verloop. Ze zoekt wie het oppakt.",
+    "scene": "In de ene kantine wordt gelachen. In de andere eet Mira in stilte.",
     "source": "config/powerhouse-problem-library.json"
   },
   {
@@ -520,7 +520,7 @@ export const MIRA_CASES=Object.freeze([
     "metric": "incidentfrequentie",
     "impact": "risk",
     "page": "mensen",
-    "scene": "Mira bekijkt een werkoverzicht en ziet een signaal dat aandacht vraagt: incidenten stijgen. Ze zoekt wie het oppakt.",
+    "scene": "Mira stapt over een losliggende kabel. Een collega zegt dat iedereen dat hier zo doet.",
     "source": "config/powerhouse-problem-library.json"
   }
 ].map(p=>Object.freeze(p)));
@@ -540,22 +540,20 @@ export function miraExplorationKind(exploration,runDate){
  }
  return null;
 }
+/** Keep the fixed words few. The uniqueness gate compares words of four letters or more; the first
+ *  version carried over forty fixed ones, so every caption counted as a repeat of the previous. */
 export function miraCaption(problem,exploration=null){
  if(!problem?.id||!/^PH-P\d{3}$/.test(problem.id))throw new Error('MIRA_CANONICAL_PROBLEM_REQUIRED');
- const effects={revenue:'een gemiste verkoopkans',risk:'onnodig risico',cost:'extra kosten',capacity:'oplopende werkdruk',strategic:'besluiten zonder opvolging',people:'werkdruk en afhankelijkheid',operational:'vertraging',financial:'onverwachte financiële druk'};
- const effect=effects[problem.impact]||'vertraging en onzekerheid';
+ const effects={revenue:'omzet schelen',risk:'misgaan',cost:'geld kosten',capacity:'gaan knellen',cash:'je kas raken',strategic:'plannen stilleggen',people:'het team raken',operational:'vertragen',financial:'tegenvallen'};
+ const effect=effects[problem.impact]||'vertragen';
  const kind=miraExplorationKind(exploration,exploration?.run_date);
- const scene=kind==='SCENE_HOOK'?'Een gewone werkdag. '+problem.scene:problem.scene;
- const consequence=kind==='CONSEQUENCE'?'Als niemand dit oppakt, kan het gevolg '+effect+' zijn. Dit is een herkenbare situatie, geen gemeten klantresultaat.':'Het gevolg kan '+effect+' zijn. Dit is een herkenbare situatie, geen gemeten klantresultaat.';
- const nextStep=kind==='RELEVANT_QUESTION'?'Wie heeft dit bij jullie in beeld? Kijk eerst welke informatie nu nergens samenkomt. https://www.bedrijfsgeheugen.nl/frisse-blik':'Herkenbaar in jouw bedrijf? Kijk eerst welke informatie nu nergens samenkomt. https://www.bedrijfsgeheugen.nl/frisse-blik';
  return [
- scene,
- 'Wat hierachter zit: '+problem.description,
- consequence,
- 'Het Bedrijfsgeheugen-portaal kan dit aandachtspunt op de pagina '+problem.page+' in verband brengen met de beschikbare gegevens. Als die zijn gekoppeld, kan de voorgestelde actie «'+problem.action+'» met eigenaar en prioriteit worden beoordeeld. De relevante capaciteit is '+problem.capability+'.',
- 'Wat je daarna volgt: '+problem.metric+'. Een signaal is pas bruikbaar als duidelijk is wat de volgende stap is.',
- nextStep,
- 'Mira is een fictief AI-personage. Voorbeeld gebaseerd op ondernemersprobleem '+problem.id+'; geen klantervaring of bewezen omzet.'
+  kind==='SCENE_HOOK'?'Een gewone werkdag. '+problem.scene:problem.scene,
+  problem.description,
+  (kind==='CONSEQUENCE'?'Pakt niemand dit op, dan kan het ':'Dat kan ')+effect+'.',
+  'Bedrijfsgeheugen-portaal › '+problem.page+' › '+problem.capability+': '+problem.action+', met één eigenaar. Let op: '+problem.metric+'.',
+  (kind==='RELEVANT_QUESTION'?'Wie let hier bij jullie op? ':'')+'https://www.bedrijfsgeheugen.nl/frisse-blik',
+  'Mira is een fictief AI-personage.'
  ].join('\n\n');
 }
 export function miraProductionEvidence(problem){return {contentPersona:'mira',contentClass:'mira_daily_life',caption_contract:MIRA_ENTREPRENEUR_CAPTION_CONTRACT,canonical_problem_id:problem.id,problem_name:problem.name,problem_description:problem.description,problem_signal:problem.signal,portal_page:problem.page,portal_capability:problem.capability,portal_action:problem.action,portal_metric:problem.metric,portal_impact_label:'POTENTIAL',source_catalog:MIRA_CANONICAL_LIBRARY_PATH,fictional_scene:true,source_evidence_status:'CANONICAL_PROBLEM_HYPOTHESIS',scene:problem.scene};}

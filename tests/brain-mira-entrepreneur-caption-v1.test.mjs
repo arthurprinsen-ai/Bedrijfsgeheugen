@@ -14,7 +14,8 @@ test('Mira draws every canonically defined problem from the sole PH-P catalog; n
 });
 test('each Amsterdam local date deterministically receives one complete original caption',()=>{
  const date='2026-10-09',problem=selectMiraProblem(date),caption=miraCaption(problem),evidence=miraProductionEvidence(problem);
- assert.match(caption,/Wat hierachter zit:/);assert.match(caption,/Het gevolg kan/);assert.match(caption,/Bedrijfsgeheugen-portaal/);assert.match(caption,/voorgestelde actie/);assert.match(caption,/Wat je daarna volgt:/);assert.match(caption,/fictief AI-personage/);
+ for(const part of [problem.scene,problem.description,problem.page,problem.capability,problem.action,problem.metric])assert.ok(caption.includes(part),part);
+ assert.match(caption,/Dat kan /);assert.match(caption,/Bedrijfsgeheugen-portaal/);assert.match(caption,/eigenaar/);assert.match(caption,/fictief AI-personage/);
  assert.equal(validateMiraCaptionForDelivery(date,caption,evidence).ok,true);
  assert.notEqual(selectMiraProblem('2026-10-10').id,problem.id);
  assert.match(caption, /\n\n/);
