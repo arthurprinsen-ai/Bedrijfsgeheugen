@@ -26,3 +26,6 @@ Bronnen: [forecast retention](https://github.com/arthurprinsen-ai/Bedrijfsgeheug
 
 ## Protected continuation
 Exact current base ee255a03543ab7293ade813d0aca9a34acb97b49 (only 8 unrelated Guardian paths changed). Existing protected PR migration checker expressly forbids adding unapplied history to the production lock; leave it unchanged until native provider readback. The original PostgreSQL 17 exact-head job now includes the new disposable full view/function replay with synthetic inputs, parity, ACL, original event/dedupe and timezone assertions. This is not a successful native replay yet. The user authorized one ephemeral Supabase preview with a $1 intended maximum, stop if quote deviates, close after use; no reuse of other obligation’s preview.
+
+## Herstel van de PostgreSQL-proef (29 dec, avond)
+De eerste run van `lease-postgres-pr-replay` faalde met `syntax error at or near "REVOKE"`. Oorzaak: in de testopzet ontbrak een puntkomma na de overgenomen functiedefinitie (`pg_get_functiondef` levert die niet mee). De proef stopte daardoor vóór de migratie; de migratie zelf was niet de oorzaak en is ongewijzigd. Na herstel slaagt de volledige proef lokaal op een wegwerpdatabase met PostgreSQL 17.12: 12 van 12, inclusief kolommen, rechten, classificatie, gebeurtenis en tijdzone. Geen poort of controle aangepast. Productie-toepassing en readback volgen apart.

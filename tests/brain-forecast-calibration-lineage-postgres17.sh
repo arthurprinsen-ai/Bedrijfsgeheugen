@@ -149,7 +149,7 @@ begin
     set evidence=excluded.evidence,context=excluded.context,state=excluded.state,data_quality=excluded.data_quality,updated_at=now()
   returning event_id into v_id;
   return v_id;
-end $function$
+end $function$;
 REVOKE ALL ON public.powerhouse_revenue_flywheel_v1 FROM public,anon,authenticated;
 GRANT SELECT ON public.powerhouse_revenue_flywheel_v1 TO service_role;
 REVOKE ALL ON FUNCTION public.powerhouse_record_flywheel_health_v1() FROM public,anon,authenticated;
