@@ -2,7 +2,7 @@
 -- plus definitions where a rebuild from Git returned an older version than production.
 -- Missing objects are created only when absent. Older definitions are replaced only when the exact
 -- outdated definition is found. Production matches neither condition, so it does not change.
--- Not covered on purpose: public.bg_meetoverzicht and public.bg_experiment_actie (their definitions do not belong in a public repository).
+-- Two reporting functions are deliberately left out; restore those from the backup.
 set local check_function_bodies = off;
 set local search_path = "$user", public, extensions;
 

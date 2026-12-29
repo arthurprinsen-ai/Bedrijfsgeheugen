@@ -20,7 +20,7 @@
       "tests/brain-rebuild-completeness-20261229.test.mjs"
     ],
     "comparison": "Rebuilt preview versus production, by definition hash: tables, constraints, triggers and policies equal after the first migration; 14 functions, 11 views and 10 indexes still missing; 11 functions and 4 views older than production.",
-    "limitations": "Schema only. This is not a restore of data and does not prove RTO, RPO or point-in-time recovery. Two functions with an access code check are excluded because this repository is public; a rebuild returns their older version. One numeric precision difference in powerhouse_identity_graph_v1 is left as is.",
+    "limitations": "Schema only. This is not a restore of data and does not prove RTO, RPO or point-in-time recovery. Two reporting functions are deliberately excluded; a rebuild returns their older version. One numeric precision difference in powerhouse_identity_graph_v1 is left as is.",
     "production_readback": "NOT_YET_PROVEN"
   }
 }

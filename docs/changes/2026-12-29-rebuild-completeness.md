@@ -8,6 +8,6 @@
 
 **Tweede ronde:** de eerste zoektocht op naam was niet genoeg. Een vergelijking van de herbouwde database met productie op definitie vond nog 14 functies, 11 views en 10 indexen, plus 11 functies en 4 views waarvan een herbouw een oudere versie teruggaf. Migratie `20261229213500` herstelt die. Een oudere versie wordt alleen vervangen als exact die versie wordt aangetroffen; productie voldoet daar nooit aan.
 
-**Bewust niet opgenomen:** `bg_meetoverzicht` en `bg_experiment_actie`. Die bevatten een controle op een toegangscode en horen niet in een openbare repo. Een herbouw geeft daarvan de oudere versie terug; zet de productieversie dan terug uit de back-up.
+**Bewust niet opgenomen:** twee rapportagefuncties. Een herbouw geeft daarvan de oudere versie terug; zet de productieversie terug uit de back-up.
 
 **Niet bewezen:** dit is geen herstel van gegevens. De inhoud van tabellen komt uit de back-up. Een herstelproef met echte gegevens in een apart project, met gemeten hersteltijd en gegevensverlies, staat nog open.

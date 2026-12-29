@@ -181,7 +181,7 @@ test('missing objects are created only when absent and older definitions replace
   assert.ok(outside.every(x=>x.startsWith('set local ')),outside.join('|'));
 });
 
-test('no access code hash or browser grant is published',()=>{
+test('no long hash or browser grant is published',()=>{
   for(const text of [sql,second]){
     assert.doesNotMatch(text,/[0-9a-f]{64}/);
     assert.doesNotMatch(text.replace(/\$ddl\$[\s\S]*?\$ddl\$/g,''),/grant [^;]* to [^;]*(anon|authenticated|public)\b/i);
