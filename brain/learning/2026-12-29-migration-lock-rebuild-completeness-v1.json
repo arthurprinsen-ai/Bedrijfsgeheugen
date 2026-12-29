@@ -1,0 +1,23 @@
+{
+  "fingerprint": "engineering|migration-lock|rebuild-completeness|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migrations 20261229213000 and 20261229213500 were merged in #6751 and applied to production. The lock lagged by two rows.",
+  "prevention_rule": "Read applied migrations back after merge and append only their identities in a lock-only pull request.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ],
+    "production_readback": "2026-12-29 21:43 UTC: both migrations applied, 967 provider rows. Hash over all function definitions, view definitions and grants equal before and after, so production did not change. A rebuilt preview contained 2299 of 2299 production objects."
+  }
+}
