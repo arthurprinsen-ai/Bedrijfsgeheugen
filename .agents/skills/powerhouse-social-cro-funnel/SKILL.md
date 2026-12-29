@@ -502,6 +502,7 @@ Require consent at collection and delivery. A later grant never upgrades a prior
 ## Onderwerpgeheugen van de dagblog (26 december 2026)
 
 Kies nooit een blogonderwerp alleen op score. Vergelijk het op woorden met de blogonderwerpen van de laatste 60 dagen (`_shared/blog-topic-repeat-guard.mjs`, SQL-tweeling `powerhouse_same_blog_topic_v1`) en houd beide gelijk. Is er geen nieuw onderwerp, zet dan de blog stil en vul het aanbod aan. Publiceer geen variant op hetzelfde onderwerp.
+- Compare blog subjects on the search keyword earlier articles covered, not only on the forecast name. Names differ in wording and language (`werkprocessen_documentatie`, `operational_docs_and_work_instructions`) while each led to an article on `werkinstructie`. The guard is `markCoveredBlogKeywords` in `blog-topic-repeat-guard.mjs`; check `focus_keyword` of the last 60 days before advising approval of a blog pull request. (`content|daily-blog|covered-keyword|20261229-v1`)
 
 ## Measurement window must match the judge (27 Dec 2026)
 

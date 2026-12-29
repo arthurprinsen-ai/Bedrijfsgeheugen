@@ -1,0 +1,18 @@
+{
+  "fingerprint": "website|consent|moment-pill-covers-cookie-banner-mobile|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": { "failure_class": "FLOATING_ELEMENT_COVERS_CONSENT" },
+  "root_cause": "On a first mobile visit the floating moment pill (fixed, very high z-index) sat on top of the cookie banner text. The consent text was partly unreadable, next to the WhatsApp bubble and the app dock.",
+  "prevention_rule": "Every fixed floating element must yield to the consent banner. Check new floating elements on a first visit at 390 px with the banner open.",
+  "skill_targets": ["powerhouse-technical-seo"],
+  "evaluation": { "historical_replay": ["tests/brain-consent-banner-moment-pill-20261229.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-consent-banner-moment-pill-20261229.test.mjs"],
+    "baseline": "2026-12-29 Playwright 390 px on /afas-koppeling: pill overlaps banner text. Mobile human sessions about 18 in 30 days, so the effect cannot be measured below 30 observations.",
+    "hypothesis": "A readable consent banner raises the share of mobile visitors who choose in the banner.",
+    "metric": "banner choice clicks per mobile human session",
+    "review_date": "2027-01-12",
+    "decision_rule": "KEEP if the visual overlap is gone in production; the click effect stays NO_ACTION_EVIDENCE_INSUFFICIENT below 30 mobile sessions",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

@@ -604,6 +604,8 @@ Elke Mira-publicatie bestaat uit exact één passende, origineel geverifieerde M
 
 De bestaande content-orchestrator produceert de source-bound caption, de bestaande Instagram-media-router retourneert de PH-P-scène aan OpenArt en weigert media zonder die lineage, en de bestaande social-publisher voert de machinecheck uit vóór elke provider-side-effect. De bron/portal/scene moeten overeenkomen. Geen extra executor, scheduler, Buffer/Make fallback of tweede taxonomie. De bevroren dagwinnaar wordt niet herschreven; ongeschikte bestaande assets worden niet 'goed' verklaard.
 
+**Weinig vaste woorden (2026-12-29, `content|instagram|mira-caption-own-words|20261229-v1`).** De uniekheidscontrole telt gedeelde woorden vanaf vier letters. Vaste zinnen in het bijschrift of een sjabloonzin als scène laten elke post als herhaling tellen. Houd vaste tekst minimaal en geef elk probleem een eigen, filmbare scène. Bij `STORY_FAMILY_DUPLICATE`: meet eerst welke woorden gedeeld zijn; pas de tekst aan, nooit de drempel. Test: `tests/brain-mira-caption-own-words-20261229.test.mjs`.
+
 Canonical runtime: `supabase/functions/_shared/mira-entrepreneur-caption.mjs` en test `tests/brain-mira-entrepreneur-caption-v1.test.mjs`. Succes vraagt nog steeds exacte provider-ID, permalink, readback en outcome-evidence.
 
 ## Immutable fictional Mira face — same person in every episode (2026-10-09)

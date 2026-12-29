@@ -24,3 +24,23 @@ export function markRepeatedBlogTopics(recommendations,historyRows){
  return (recommendations||[]).map(rec=>!blogTopicTokens(rec?.topic_key).length||recent.some(topic=>sameBlogTopic(topic,rec?.topic_key))
   ?{...rec,blog_topic_recent:true}:rec);
 }
+/** Words that name the form of an article, not its subject. */
+const FORMAT_WORDS=new Set(['voorbee','templat','sjabloo','stappen','praktis','checkli','handlei','uitleg','gratis','tips']);
+export function blogKeywordTokens(keyword){
+ return blogTopicTokens(keyword).filter(t=>!FORMAT_WORDS.has(t));
+}
+/** Forecast names differ in wording and language ("werkprocessen_documentatie",
+ *  "operational_docs_and_work_instructions") while all three led to an article on "werkinstructie".
+ *  So the search question behind a forecast is compared with the keywords earlier articles covered. */
+export function blogSearchText(rec){
+ const strategy=rec?.evidence?.research_strategy||{};
+ return [rec?.topic_key,strategy.predicted_event,strategy.predicted_question,strategy.predicted_search_intent]
+  .map(part=>String(part??'')).join(' ');
+}
+export function markCoveredBlogKeywords(recommendations,artifactRows){
+ const covered=(artifactRows||[]).map(row=>blogKeywordTokens(row?.generation_evidence?.focus_keyword)).filter(t=>t.length);
+ return (recommendations||[]).map(rec=>{
+  const words=new Set(blogTopicTokens(blogSearchText(rec)));
+  return covered.some(tokens=>tokens.every(t=>words.has(t)))?{...rec,blog_topic_recent:true}:rec;
+ });
+}

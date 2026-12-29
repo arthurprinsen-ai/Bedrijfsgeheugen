@@ -26,7 +26,7 @@ const proposeBoundedCreativeExploration:(...args:any[])=>any=proposeBoundedCreat
 const selectMeasuredNextPostTest:(...args:any[])=>any=selectMeasuredNextPostTest_raw;
 import {assertMeasurementSourceReadOnly,assertObservedSnapshotFloor} from '../_shared/measured-provider-db-policy.mjs';
 import {classifyCurrentSource} from '../_shared/content-source-freshness.mjs';
-import {blogHistoryDates,markRepeatedBlogTopics} from '../_shared/blog-topic-repeat-guard.mjs';
+import {blogHistoryDates,markCoveredBlogKeywords,markRepeatedBlogTopics} from '../_shared/blog-topic-repeat-guard.mjs';
 import {selectNextContentChannel,contentGenerationCooldown} from '../_shared/content-generation-fairness.mjs';
 import {incompleteStructuredArtifactReason as incompleteStructuredArtifactReason_raw,largerArtifactTokenBudget,retryIncompleteEditorialDraft as retryIncompleteEditorialDraft_raw} from '../_shared/content-artifact-incomplete-retry.mjs';
 const retryIncompleteEditorialDraft:(...args:any[])=>any=retryIncompleteEditorialDraft_raw;
@@ -684,11 +684,17 @@ Deno.serve(async (req) => {
     const existing = existingResult.data || [], obligations = obligationsResult.data || [], mediaProof = mediaProofResult.data || null;
     if (!run) throw new Error('DAILY_RUN_MISSING');
     if (!channelScope || channelScope==='blog') {
-      const {data:blogHistory,error:blogHistoryError}=await db.from('powerhouse_channel_decisions').select('run_date,topic_key')
-        .eq('channel','blog').eq('decision','publish').in('run_date',blogHistoryDates(runDate));
+      const [{data:blogHistory,error:topicHistoryError},{data:blogArticles,error:articleHistoryError}]=await Promise.all([
+        db.from('powerhouse_channel_decisions').select('run_date,topic_key')
+          .eq('channel','blog').eq('decision','publish').in('run_date',blogHistoryDates(runDate)),
+        db.from('powerhouse_content_artifacts').select('run_date,generation_evidence')
+          .eq('channel','blog').in('run_date',blogHistoryDates(runDate)),
+      ]);
+      const blogHistoryError=topicHistoryError||articleHistoryError;
       // Unknown history holds the blog lane only; a repeat costs more than a missed day.
       if (blogHistoryError) console.warn('BLOG_TOPIC_HISTORY_UNAVAILABLE',clean(blogHistoryError.message).slice(0,120));
-      recs.splice(0,recs.length,...(blogHistoryError?recs.map((rec:any)=>({...rec,blog_topic_recent:true})):markRepeatedBlogTopics(recs,blogHistory||[])));
+      recs.splice(0,recs.length,...(blogHistoryError?recs.map((rec:any)=>({...rec,blog_topic_recent:true}))
+        :markCoveredBlogKeywords(markRepeatedBlogTopics(recs,blogHistory||[]),blogArticles||[])));
     }
     if (!gov || gov.approved !== true || gov.lifecycle_status !== 'ACTIVE' || gov.provider !== 'OpenAI') throw new Error('AI_GOVERNANCE_UNAVAILABLE');
     const apiKey = clean((await db.rpc('bg_geheim',{p_naam:'OPENAI_API_KEY'})).data);
