@@ -86,6 +86,8 @@ html body #bgCookie button:last-of-type{background:var(--rit-inkt)!important;col
 html body #bgCookie button:first-of-type{background:transparent!important;color:var(--rit-inkt)!important;border:1px solid var(--rit-lijn)!important}
 html body .bg-whatsapp-contact{background:var(--rit-inkt)!important;box-shadow:none!important;width:48px!important;height:48px!important}
 html body:has(#bgCookie.bgShow) .bg-whatsapp-contact{bottom:20px!important}
+/* 2026-12-29: the floating moment pill must not cover the consent text on first visit */
+html body:has(#bgCookie.bgShow) .rb-moment{display:none!important}
 
 /* ---------- Rust op pagina's: ruimte en trage overgangen ---------- */
 html body :is(.kaart,.tegel,.blok,[class*="card"]){transition:border-color var(--rit-tempo),background-color var(--rit-tempo),transform var(--rit-tempo)}
