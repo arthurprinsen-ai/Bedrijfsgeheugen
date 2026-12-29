@@ -108,3 +108,7 @@ Whoever finds stuck work owns getting the chain moving again, or records exactly
 
 - content: Tuesday and Friday are English expertise posts, other days Dutch frictions. Binding rules: `.agents/skills/personal-linkedin-life-only/SKILL.md`, section "Expertise in English".
 - marketing and sales: never turn a personal post into an offer. data_science_ml: compare languages per post, no conclusion under eight posts each. Every agent: never name Arthur's employer or a client on his profile.
+
+## Human sessions (29 December 2026)
+
+- Read human traffic from `powerhouse_human_sessions_daily_v1`, never from a raw 30-day count of `bg_interacties`. Days with `filter_v6_active=false` (before 16 Dec 2026) hold a cluster of about 150 idle single-event desktop sessions a day and are not traffic. The human number is `qualified_sessions` (two pages and engaged); below 30 it is directional only.
