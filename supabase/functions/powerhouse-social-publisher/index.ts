@@ -2,7 +2,7 @@ import {guardPersonalStory} from './story-overlap.mjs';
 import {isLinkedInDocumentCopyFailure,linkedInDocumentCopyRepairRequest,linkedInDocumentRepairHasProviderEffect} from '../_shared/linkedin-company-editorial-window.mjs';
 import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
 import {renderApprovedLinkedInDocument} from '../_shared/linkedin-document-render.mjs';
-import {prepareLinkedInDocument,readVerifiedLinkedInDocumentBytes,approvedLinkedInDocument,linkedInDocumentReadbackMatches,publishPreparedLinkedInDocument,LINKEDIN_DOCUMENT_TRANSPORT} from '../_shared/linkedin-document-media.mjs';
+import {prepareLinkedInDocument,storeLinkedInDocument,approvedLinkedInDocument,linkedInDocumentReadbackMatches,publishPreparedLinkedInDocument,LINKEDIN_DOCUMENT_TRANSPORT} from '../_shared/linkedin-document-media.mjs';
 import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinkedInImage,LINKEDIN_IMAGE_TRANSPORT} from '../_shared/linkedin-single-image-transport.mjs';
 import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
@@ -378,11 +378,7 @@ async function prepareLinkedInDocumentHandoff(db:any,storageBase:string,row:any,
   };
   // Immutable content-addressed asset; a collision is read and byte-checked by
   // the separate reviewer. Never overwrite another asset or issue a post here.
-  await db.storage.from('media').upload(`linkedin-reviewed/${rendered.final_media_sha256}.pdf`,rendered.bytes,
-    {contentType:'application/pdf',upsert:false,cacheControl:'31536000'});
-  const storedBytes=await readVerifiedLinkedInDocumentBytes({storageBase,sha:rendered.final_media_sha256,fetchFile:fetch});
-  if(!storedBytes||storedBytes.length!==rendered.bytes.length||!storedBytes.every((byte:number,index:number)=>byte===rendered.bytes[index]))
-    throw new Error('LINKEDIN_DOCUMENT_ASSET_STORE_FAILED');
+  await storeLinkedInDocument({storage:db.storage,storageBase,sha:rendered.final_media_sha256,bytes:rendered.bytes,fetchFile:fetch});
   const receipt=await prepareLinkedInDocument({ctx:{...account,authorUrn},intent,bytes:rendered.bytes,
     checkpoint:evidence.linkedin_document_upload_checkpoint,saveCheckpoint,fetchProxy:fetch});
   if(!receipt)return 'LINKEDIN_DOCUMENT_UPLOAD_PENDING';

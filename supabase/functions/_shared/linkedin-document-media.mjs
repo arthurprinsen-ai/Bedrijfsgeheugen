@@ -2,6 +2,8 @@ import {readLinkedInPostAttachments} from './linkedin-post-attachment-readback.m
 import {renderApprovedLinkedInDocument, LINKEDIN_DOCUMENT_TEMPLATE_VERSION,
   LINKEDIN_DOCUMENT_MAX_BYTES, LINKEDIN_DOCUMENT_MIN_PAGES, LINKEDIN_DOCUMENT_MAX_PAGES} from './linkedin-document-render.mjs';
 
+// Own PDF-only bucket; `media` holds site images and video and refuses application/pdf.
+export const LINKEDIN_DOCUMENT_BUCKET = 'linkedin-documents';
 export const LINKEDIN_DOCUMENT_TRANSPORT = 'linkedin-composio-document-v1';
 const documentUrn = /^urn:li:document:[A-Za-z0-9_-]+$/;
 const postUrn = /^urn:li:(?:share|ugcPost):[A-Za-z0-9_-]+$/;
@@ -57,10 +59,19 @@ function denied(reason) {
     exact_file_bytes_verified:false,rendered_from_approved_copy:false,reason};
 }
 
+// Immutable, content-addressed upload. An existing file is fine only when its bytes are identical.
+export async function storeLinkedInDocument({storage,storageBase,sha,bytes,fetchFile=fetch} = {}) {
+  const {error} = await storage.from(LINKEDIN_DOCUMENT_BUCKET).upload(sha + '.pdf',bytes,
+    {contentType:'application/pdf',upsert:false,cacheControl:'31536000'});
+  const stored = await readVerifiedLinkedInDocumentBytes({storageBase,sha,fetchFile});
+  if (!stored || stored.length !== bytes.length || !stored.every((byte,index) => byte === bytes[index]))
+    throw new Error('LINKEDIN_DOCUMENT_ASSET_STORE_FAILED'
+      + (error ? ':' + String(error.message || error.error || 'UPLOAD_REFUSED').slice(0,160) : ''));
+}
 export async function readVerifiedLinkedInDocumentBytes({storageBase,sha,fetchFile=fetch} = {}) {
   if (!digestPattern.test(sha) || !present(storageBase)) return null;
   let url;
-  try { url = new URL('/storage/v1/object/public/media/linkedin-reviewed/' + sha + '.pdf',storageBase); }
+  try { url = new URL('/storage/v1/object/public/' + LINKEDIN_DOCUMENT_BUCKET + '/' + sha + '.pdf',storageBase); }
   catch { return null; }
   if (url.protocol !== 'https:' || url.username || url.password) return null;
   const response = await fetchFile(url,{redirect:'error',signal:AbortSignal.timeout(10000)});

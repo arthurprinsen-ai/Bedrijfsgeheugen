@@ -179,7 +179,7 @@ test('original handoff preserves actor and attempt through manifest CAS loss, th
    assert.equal(await saveCheckpoint({intent,actor,attempt:1,phase:'AVAILABLE',document_urn:receipt.provider_document_urn}),true);
    return receipt;
   },
-  readVerifiedLinkedInDocumentBytes:async()=>media,
+  storeLinkedInDocument:async({storage,sha,bytes})=>{await storage.from('linkedin-documents').upload(sha+'.pdf',bytes,{upsert:false});},
   channelIds:{linkedin_company:'6a70381699afb44349f0fb36'},digest:async value=>sha(value),fetch:()=>assert.fail('no network in runtime regression')
  };
  const handoff=new Function(...Object.keys(deps),fn+';return prepareLinkedInDocumentHandoff;')(...Object.values(deps));

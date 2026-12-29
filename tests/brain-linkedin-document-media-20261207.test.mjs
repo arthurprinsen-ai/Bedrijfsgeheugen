@@ -49,7 +49,7 @@ test('document readback requires the exact published single document attachment'
 test('independent stored PDF read checks exact digest, MIME, HTTPS, size and fixed bucket path',async()=>{
  let calls=0;
  const args={storageBase:'https://adhjwmvyoixzjtmiroln.supabase.co',sha:manifest.final_media_sha256,
-  fetchFile:async(url,options)=>{calls++;assert.equal(url.pathname,'/storage/v1/object/public/media/linkedin-reviewed/'+manifest.final_media_sha256+'.pdf');assert.equal(options.redirect,'error');return new Response(bytes,{headers:{'content-type':'application/pdf'}})}};
+  fetchFile:async(url,options)=>{calls++;assert.equal(url.pathname,'/storage/v1/object/public/linkedin-documents/'+manifest.final_media_sha256+'.pdf');assert.equal(options.redirect,'error');return new Response(bytes,{headers:{'content-type':'application/pdf'}})}};
  assert.deepEqual(await readVerifiedLinkedInDocumentBytes(args),bytes);
  assert.equal(await readVerifiedLinkedInDocumentBytes({...args,sha:'../wrong'}),null);
  assert.equal(await readVerifiedLinkedInDocumentBytes({...args,storageBase:'http://example.test'}),null);

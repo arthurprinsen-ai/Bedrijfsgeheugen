@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|linkedin|document-store-refuses-pdf|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The document route uploaded a PDF to a bucket that only accepts images and video, and ignored the upload error.",
+  "prevention_rule": "Compare the file type of every fixed upload with the types its bucket accepts in a test. Never ignore the error of a storage call. Look at a generated document before it is published.",
+  "skill_targets": ["linkedin-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-documents-bucket-20261229.test.mjs"],
+    "shadow": ["tests/brain-linkedin-documents-bucket-20261229.test.mjs"],
+    "canary": ["tests/brain-linkedin-documents-bucket-20261229.test.mjs"]
+  },
+  "evidence": {"source": "loop response 78559, 2026-12-29 14:09 UTC", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}

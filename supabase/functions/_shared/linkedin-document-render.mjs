@@ -6,6 +6,7 @@ export const LINKEDIN_DOCUMENT_MIN_PAGES = 2;
 export const LINKEDIN_DOCUMENT_MAX_PAGES = 12;
 const channels = new Set(['linkedin_personal', 'linkedin_company']);
 const width = 1080, height = 1350, margin = 96;
+const linkFontSize = 32;
 const styles = {
   cover:{fontSize:70,lineHeight:88,maxLines:10,startY:1120,bold:true},
   thought:{fontSize:48,lineHeight:70,maxLines:15,startY:1160,bold:false},
@@ -74,12 +75,20 @@ function layoutApprovedCopy(copy, fonts) {
   if (!closing) throw new Error('LINKEDIN_DOCUMENT_CLOSING_PARAGRAPH_TOO_LONG');
   const pages = [cover];
   for (const paragraph of paragraphs.slice(1,-1)) {
+    // A paragraph that is only a link closes the previous thought on one line,
+    // instead of filling its own page with a broken address.
+    const previous = pages.at(-1);
+    if (/^https:\/\/\S+$/u.test(paragraph) && previous.kind === 'thought' && !previous.link
+      && previous.lines.length <= styles.thought.maxLines - 2
+      && fonts.regular.widthOfTextAtSize(paragraph,linkFontSize) <= width - 2 * margin) {
+      previous.link = paragraph; continue;
+    }
     const whole = pageFor(paragraph,'thought',fonts);
     pages.push(...(whole ? [whole] : splitLongThought(paragraph,fonts)));
   }
   pages.push(closing);
   if (pages.length > LINKEDIN_DOCUMENT_MAX_PAGES) throw new Error('LINKEDIN_DOCUMENT_APPROVED_COPY_PAGE_LIMIT');
-  if (pages.flatMap(page => page.lines).join('').replace(/\s/gu,'') !== copy.replace(/\s/gu,''))
+  if (pages.flatMap(page => [...page.lines,page.link || '']).join('').replace(/\s/gu,'') !== copy.replace(/\s/gu,''))
     throw new Error('LINKEDIN_DOCUMENT_APPROVED_COPY_LAYOUT_MISMATCH');
   return pages;
 }
@@ -125,6 +134,8 @@ export async function renderApprovedLinkedInDocument({body, runDate, channel, pd
       color:isCover?pdfLib.rgb(0.25,0.83,0.78):pdfLib.rgb(0.04,0.42,0.48)});
     item.lines.forEach((text,line) => page.drawText(text,{x:margin,y:style.startY-line*style.lineHeight,
       size:style.fontSize,font,color:ink}));
+    if (item.link) page.drawText(item.link,{x:margin,y:style.startY-(item.lines.length+0.5)*style.lineHeight,
+      size:linkFontSize,font:fonts.regular,color:pdfLib.rgb(0.04,0.42,0.48)});
     page.drawText(String(index+1)+' / '+String(pageCount),{x:margin,y:62,size:18,font:fonts.regular,
       color:isCover?pdfLib.rgb(0.65,0.75,0.79):pdfLib.rgb(0.35,0.42,0.48)});
   }
