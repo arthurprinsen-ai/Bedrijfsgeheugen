@@ -158,12 +158,15 @@ async function linkedinProxy({apiKey,accountId,userId,endpoint,method,body,binar
   if (!response.ok) throw new Error('LINKEDIN_DOCUMENT_PROXY_HTTP_' + response.status);
   return response.json();
 }
-function verifiedUploadEndpoint(value) {
+function verifiedUploadEndpoint(value,urn) {
   if (typeof value !== 'string') return null;
   let url; try { url = new URL(value); } catch { return null; }
-  // The documented upload opaque ID is NOT necessarily the document URN suffix.
+  // Documented form: an opaque ID that is not necessarily the URN suffix. Live form (observed
+  // 29 December 2026): /sp/v2/<document ID>/ads-uploadedDocument/<opaque>/0, bound to this exact URN.
+  const live = '/dms-uploads/sp/v2/' + urn.slice('urn:li:document:'.length) + '/ads-uploadedDocument/';
+  const liveForm = url.pathname.startsWith(live) && /^[A-Za-z0-9_-]+\/0$/.test(url.pathname.slice(live.length));
   return url.origin === 'https://www.linkedin.com' && !url.username && !url.password && !url.hash
-    && /^\/dms-uploads\/[A-Za-z0-9_-]+\/ads-uploadedDocument\/0$/.test(url.pathname) ? url.href : null;
+    && (liveForm || /^\/dms-uploads\/[A-Za-z0-9_-]+\/ads-uploadedDocument\/0$/.test(url.pathname)) ? url.href : null;
 }
 
 export async function prepareLinkedInDocument({ctx,intent,bytes,checkpoint,saveCheckpoint,fetchProxy=fetch} = {}) {
@@ -187,8 +190,9 @@ export async function prepareLinkedInDocument({ctx,intent,bytes,checkpoint,saveC
       || checkpoint.recovery_evidence?.document_urn !== checkpoint.supersedes_document_urn
       || checkpoint.recovery_evidence?.author_urn !== ctx.authorUrn
       || checkpoint.recovery_evidence?.status !== 'WAITING_UPLOAD'
-      || !Number.isFinite(checkpoint.recovery_evidence?.expired_upload_at)
-      || checkpoint.recovery_evidence.expired_upload_at > Date.now()))
+      || (checkpoint.recovery_evidence?.upload_endpoint_rejected !== true
+        && (!Number.isFinite(checkpoint.recovery_evidence?.expired_upload_at)
+          || checkpoint.recovery_evidence.expired_upload_at > Date.now()))))
     throw new Error('LINKEDIN_DOCUMENT_RECOVERY_PROOF_REQUIRED');
   const recovery = attempt === 2 && documentUrn.test(checkpoint?.supersedes_document_urn)
     ? {supersedes_document_urn:checkpoint.supersedes_document_urn,recovery_evidence:{...checkpoint.recovery_evidence}} : {};
@@ -213,11 +217,12 @@ export async function prepareLinkedInDocument({ctx,intent,bytes,checkpoint,saveC
     urn = initialized?.data?.value?.document;
     if (initialized?.status !== 200 || !documentUrn.test(urn))
       throw new Error('LINKEDIN_DOCUMENT_REGISTER_UNVERIFIED');
-    const endpoint = verifiedUploadEndpoint(initialized.data.value.uploadUrl);
+    const endpoint = verifiedUploadEndpoint(initialized.data.value.uploadUrl,urn);
     const expires = initialized.data.value.uploadUrlExpiresAt;
     if (!endpoint || !Number.isFinite(expires) || expires <= Date.now()) {
       // Preserve the known registration even if the returned upload endpoint is rejected.
-      await save({phase:'REGISTERED',document_urn:urn});
+      // Nothing was uploaded: the flag allows one new registration after a corrected rule.
+      await save({phase:'REGISTERED',document_urn:urn,upload_endpoint_rejected:true});
       throw new Error('LINKEDIN_DOCUMENT_UPLOAD_ENDPOINT_UNVERIFIED');
     }
     // Persist BEFORE the binary side effect. A subsequent turn only reads this
@@ -236,14 +241,15 @@ export async function prepareLinkedInDocument({ctx,intent,bytes,checkpoint,saveC
   if (ready?.status !== 200 || ready.data?.id !== urn || ready.data?.owner !== ctx.authorUrn)
     throw new Error('LINKEDIN_DOCUMENT_READBACK_MISMATCH');
   if (ready.data.status === 'PROCESSING_FAILED') throw new Error('LINKEDIN_DOCUMENT_PROCESSING_FAILED');
-  if (ready.data.status === 'WAITING_UPLOAD' && checkpoint?.phase === 'REGISTERED'
-    && Number.isFinite(checkpoint.upload_expires_at) && checkpoint.upload_expires_at <= Date.now() && attempt === 1) {
+  const endpointRejected = checkpoint?.upload_endpoint_rejected === true;
+  if (ready.data.status === 'WAITING_UPLOAD' && checkpoint?.phase === 'REGISTERED' && attempt === 1
+    && (endpointRejected || (Number.isFinite(checkpoint.upload_expires_at) && checkpoint.upload_expires_at <= Date.now()))) {
     // One bounded recovery, only after an exact owner/URN GET proves that the
-    // original upload never became available and its signed upload URL expired.
+    // original upload never became available, and the signed upload URL expired or was never used.
     // The existing source owner resumes attempt two; this call never repeats PUT.
     await save({phase:'READY_TO_REGISTER',attempt:2,supersedes_document_urn:urn,
       recovery_evidence:{status:'WAITING_UPLOAD',document_urn:urn,author_urn:ctx.authorUrn,
-        expired_upload_at:checkpoint.upload_expires_at}});
+        ...(endpointRejected ? {upload_endpoint_rejected:true} : {expired_upload_at:checkpoint.upload_expires_at})}});
     return null;
   }
   if (['WAITING_UPLOAD','PROCESSING'].includes(ready.data.status)) return null;
