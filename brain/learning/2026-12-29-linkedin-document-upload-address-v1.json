@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|linkedin|document-upload-address-unknown|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "The upload address rule followed the documentation. The live provider reply has another form, so every document stopped after registration, without a way to continue.",
+  "prevention_rule": "Compare an allowlist for provider addresses with one live reply before release, and bind it to the registered ID. A refusal before any side effect records that fact and allows one bounded retry.",
+  "skill_targets": ["linkedin-composio-publisher"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-linkedin-document-media-20261207.test.mjs"],
+    "shadow": ["tests/brain-linkedin-document-media-20261207.test.mjs"],
+    "canary": ["tests/brain-linkedin-document-media-20261207.test.mjs"]
+  },
+  "evidence": {"source": "publisher response 78567 and one live registration reply, 2026-12-29 14:22 UTC", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}
