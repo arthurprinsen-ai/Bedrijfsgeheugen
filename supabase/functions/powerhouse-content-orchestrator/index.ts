@@ -9,7 +9,7 @@ import {assessOfficialBlogDateTruth} from '../_shared/blog-official-date-truth.m
 const loadContentFeedback:(...args:any[])=>any=loadContentFeedback_raw;
 import {reopenRejectedBlog,persistRepairedBlog,includeOwnedBlogRepair,persistBlogRepairFailure,normalizeBlogQualityReview} from '../_shared/blog-quality-recovery.mjs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations,personalNonBuilderBusinessSignal} from '../_shared/personal-linkedin-editorial-contract.mjs';
-import {ledgerStoryRecentlyUsed} from '../_shared/company-ledger-story-rotation.mjs';
+import {ledgerStoryRecentlyUsed,toldLedgerTopics} from '../_shared/company-ledger-story-rotation.mjs';
 import {PERSONAL_FIRST_PERSON_STORY_CONTRACT,personalFirstPersonSourceViolations,personalFirstPersonCopyViolations,isVerifiedPersonalFounderPerspective,isVerifiedPersonalExternalSourcePerspective,isEnglishPersonalPerspective} from '../_shared/personal-first-person-story-gate.mjs';
 import {buildEnglishExpertiseRecommendation,PERSONAL_ENGLISH_EXPERTISE_PROMPT,PERSONAL_ENGLISH_CORRECTION_PROMPT} from '../_shared/personal-expertise-series-en.mjs';
 import {buildVerifiedFounderReserve as buildVerifiedFounderReserve_raw,isStalePersonalSource,personalSourceEventTypes} from '../_shared/personal-founder-source-reserve.mjs';
@@ -1113,6 +1113,7 @@ Deno.serve(async (req) => {
     // brief: the first ledger signal whose topic is not in recent_company_posts becomes the source anchor.
     // Model view only: the stored recommendation and its delivery evidence are not changed.
     let companyLedgerAnchor:any=null;
+    let refusedLedgerTopics:string[]=[];
     if(pending.channel==='linkedin_company'&&personalEntrepreneurProblemSources.length){
       const recentJoined=(recentCompanyPosts||[]).join(' ').toLowerCase();
       // topic_key is a slug (offertes-zonder-opvolging): compare the readable phrase and its long words with the recent posts.
@@ -1121,12 +1122,23 @@ Deno.serve(async (req) => {
         .select('run_date,body').eq('channel','linkedin_personal').in('status',['published','content_ready'])
         .order('run_date',{ascending:false}).limit(7);
       if(personalStoryError)throw new Error('COMPANY_STORY_HISTORY_UNAVAILABLE:'+personalStoryError.message);
+      const {data:companyEvidence,error:companyEvidenceError}=await db.from('powerhouse_content_artifacts')
+        .select('run_date,status,generation_evidence').eq('channel','linkedin_company')
+        .order('run_date',{ascending:false}).limit(8);
+      if(companyEvidenceError)throw new Error('COMPANY_STORY_HISTORY_UNAVAILABLE:'+companyEvidenceError.message);
+      const told=toldLedgerTopics({
+        refusedToday:(pending.delivery_evidence?.rejected_recommendation_ids||[]).length>0,
+        todayEvidence:(companyEvidence||[]).find((x:any)=>clean(x.run_date)===runDate)?.generation_evidence,
+        publishedEvidence:(companyEvidence||[]).filter((x:any)=>x.status==='published'&&clean(x.run_date)!==runDate).map((x:any)=>x.generation_evidence)
+      });
+      refusedLedgerTopics=told.refused;
       const recentStories=[...(recentCompanyPosts||[]),...(personalStories||[]).map((p:any)=>clean(p.body))];
       const storyUsed=(slug:string)=>ledgerStoryRecentlyUsed(personalEntrepreneurProblemSources.find((x:any)=>x.topic_key===slug)?.problem_summary,recentStories);
-      const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w))||storyUsed(slug);};
+      const topicUsed=(slug:string)=>{const t=clean(slug).toLowerCase();return told.posted.includes(t)||recentJoined.includes(t.replace(/-/g,' '))||t.split('-').some(w=>w.length>=8&&recentJoined.includes(w))||storyUsed(slug);};
       // Drop told stories from the model's list as well, or it picks the top one again on its own.
       // Without a fresh slug the best untold story still gets an explicit anchor.
-      personalEntrepreneurProblemSources=personalEntrepreneurProblemSources.filter((x:any)=>!storyUsed(x.topic_key));
+      personalEntrepreneurProblemSources=personalEntrepreneurProblemSources.filter((x:any)=>!storyUsed(x.topic_key))
+        .filter((x:any)=>!told.refused.includes(x.topic_key));
       companyLedgerAnchor=personalEntrepreneurProblemSources.find((x:any)=>!topicUsed(x.topic_key))||personalEntrepreneurProblemSources[0]||null;
     }
     const companyRecommendationView=companyLedgerAnchor&&recommendation?{
@@ -1489,6 +1501,7 @@ Deno.serve(async (req) => {
     stage = 'write-artifact';
     const artifactPayload={run_date:runDate,channel:pending.channel,artifact_type:artifactType,title:clean(artifact.title),body:bodyText,cta:clean(artifact.cta),
       content_brief:recommendation?.reason||pending.delivery_evidence?.content_brief||pending.rationale,generation_evidence:{commercial_feedback:commercialFeedback,post_performance_model:postPerformanceModel,original_editorial_strategy:originalEditorialDecision?{...originalEditorialDecision,receipt_state:originalEditorialBrief?'DRAFT_CONTEXT_ONLY':'NO_NEW_EDITORIAL_SELECTION',draft_body_sha256:await digest(bodyText),learningApplied:false,authorizesPublication:false}:null,commercial_feedback_use:resolvedMira?.growth_experiment?'SINGLE_FROZEN_CAPTION_HYPOTHESIS_APPLIED':generationProvider==='approved-frozen-source'?'AVAILABLE_NOT_CONSUMED_BY_FROZEN_ARTIFACT':'MODEL_INPUT_CONTEXT_ONLY',model:generationModel,provider:generationProvider,primary_model:gov.model_id,fallback_reason:fallbackReason,orchestrator:VERSION,hook_type:clean(artifact.hook_type),focus_keyword:clean(artifact.focus_keyword),meta_description:clean(artifact.meta_description),
+      ...(pending.channel==='linkedin_company'?{company_ledger_topic:companyLedgerAnchor?.topic_key||null,refused_ledger_topics:refusedLedgerTopics}:{}),
       daily_text_structure_draft:dailyTextStructure?.key||null,
       linkedin_text_editorial_brief_draft:textEditorialBrief,
       ...(companyImageForPreparation?{linkedin_image_preparation_intent:companyImageForPreparation}:{}),

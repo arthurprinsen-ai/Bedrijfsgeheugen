@@ -80,3 +80,4 @@ Persoonlijk: persoonlijk ondernemerschap, thought leadership, kennisdeling, stor
 
 ## Topic choice (29 December 2026)
 - Advice with `no_auto_publish: true` is for a person to judge and is never chosen automatically. A replacement skips every topic refused earlier that day.
+- Each company draft stores `company_ledger_topic`. After a refusal all topics refused that day are left out; topics posted in the last week lose their priority.
