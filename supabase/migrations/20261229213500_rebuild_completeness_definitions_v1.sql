@@ -2543,6 +2543,7 @@ WITH cron_last AS (
                    FROM bg_interacties),6,NULL::boolean,NULL::text), ('Experimentcyclus'::text,'bg-experimentcyclus'::text,( SELECT ev.laatst_groen
                    FROM ev
                   WHERE (ev.component_id = 'bg-experimentcyclus'::text)),192,NULL::boolean,NULL::text)) t(onderdeel, bron, laatst_bewezen, max_uren, extra_ok, toelichting)$ddl$;
+revoke all on intern.bg_brein_status from public,anon,authenticated;
 end if;
 end $rebuild$;
 
@@ -2656,6 +2657,7 @@ WITH opp AS (
     calibration,
     experiments,
     forecast_debt$ddl$;
+revoke all on public.powerhouse_revenue_flywheel_v1 from public,anon,authenticated;
 end if;
 end $rebuild$;
 
@@ -2714,6 +2716,7 @@ WITH calibration_experiments AS (
    FROM ((calibration_experiments c
      JOIN powerhouse_causal_experiment_readiness_v1 r ON ((r.experiment_key = c.experiment_key)))
      LEFT JOIN economics_by_experiment e ON ((e.experiment_key = c.experiment_key)))$ddl$;
+revoke all on public.powerhouse_calibration_actionability_v1 from public,anon,authenticated;
 end if;
 end $rebuild$;
 
@@ -2888,6 +2891,7 @@ WITH open_opp AS (
         END AS activation_review_ready,
     jsonb_build_object('contract', 'powerhouse-relationship-revenue-engine-v1', 'source_priority', jsonb_build_array('powerhouse_first_party', 'public_web', 'optional_vendor_fallback'), 'vendor_policy', 'Apollo/Lusha/ZoomInfo/other vendors are optional fallback only; never canonical truth or required dependency.', 'truth_boundary', 'relationship strength is not a buying trigger; external outreach remains human-authorized unless a separately approved consent-based workflow applies', 'score_components', jsonb_build_object('relationship_warmth', relationship_warmth, 'decision_influence', decision_influence, 'company_intent_score', company_intent_score, 'external_signal_score', external_signal_score, 'recent_relationship_evidence', recent_relationship_evidence, 'channel_ready', channel_ready)) AS revenue_intelligence
    FROM scored s$ddl$;
+revoke all on public.powerhouse_relationship_revenue_intelligence_v1 from public,anon,authenticated;
 end if;
 end $rebuild$;
 
