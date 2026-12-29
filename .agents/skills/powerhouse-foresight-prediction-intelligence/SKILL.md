@@ -166,3 +166,7 @@ Read ONLY original source rows for `powerhouse_one_brain_runtime_health_v1`, the
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Forecast calibration debt classification
+
+In the original Revenue Flywheel, retain the horizon-ended uncalibrated count and original calibration gap. Distinguish exact ID/key/revision lineage, genuine current deadline due, private waiting, public reported uncertainty, missing evidence and missing lineage. None is observed calibration outcome or permission to change a forecast. Reuse the original forecast expiry/review and health-event cadence, no extra scheduler. Verify exact protected PostgreSQL replay, source/consumer and provider readback before operational claims.

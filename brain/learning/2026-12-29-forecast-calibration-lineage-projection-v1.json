@@ -1,0 +1,46 @@
+{
+  "fingerprint": "powerhouse|revenue-flywheel|horizon-debt-versus-review-deadline|20261229-v1",
+  "date": "2026-12-29",
+  "parent_issue": 4198,
+  "source_revision": "ee255a03543ab7293ade813d0aca9a34acb97b49",
+  "compiler": {
+    "failure_class": "HORIZON_DEBT_REVIEW_DEADLINE_SEMANTIC_MISMATCH"
+  },
+  "root_cause": "The original flywheel's horizon-ended uncalibrated population and the current OPEN obligation deadline population are distinct. At 19:42 CET 510 had exact canonical identity and revision, 254 private reviews waiting and 256 reported public uncertain attempts, zero due now; neither is calibrated proof.",
+  "prevention_rule": "Expose exact revision, current deadline, missing lineage, private waiting, public reported uncertainty, and raw horizon backlog independently in the existing revenue health event. Preserve original raw count, gate, schedule, retry and closure policy. Never downgrade a real gap based on a shifted due date.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer",
+    "powerhouse-foresight-prediction-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-forecast-calibration-lineage-projection-20261229.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "All uncalibrated horizon-ended forecasts remain counted once and every counted forecast has a mutually exclusive diagnostic class.",
+    "metric": "Legacy count minus sum of diagnostic classes must equal zero; do not infer calibration quality.",
+    "review_date": "2026-12-30"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-forecast-calibration-lineage-projection-20261229.test.mjs",
+      "tests/supabase-forecast-calibration-lineage-projection-v1.sql",
+      "tests/brain-forecast-calibration-lineage-postgres17.sh"
+    ],
+    "local_proof": "7 dependency-free Node source-contract tests passed. Native Supabase SELECT-only SQL: 15 synthetic cases, 11 classified and four excluded according to unchanged legacy population; actual direct read-only proposed CTE returned 510 and independent legacy count 510.",
+    "provider_log_id": "log_OguaEUGnIx5r",
+    "limitations": "Synthetic data in a disposable PostgreSQL 17; the exact-head CI replay is separate evidence. Not a production receipt. Future observed events are required for calibration recovery.",
+    "production_readback": "NOT_YET_PROVEN",
+    "native_catalog": "Original 23 view columns, service_role SELECT on all three forecast/calibration/obligation relations, all three RLS enabled, original service-only function EXECUTE; 964 provider history rows and 964 lock entries with matching final identity. Original forecast expiry and flywheel health 21 runs today each. Existing native CI replay extended; its first run failed in the fixture setup, see replay_fixture_failure.",
+    "replay_fixture_failure": {
+      "run": "52608692041",
+      "job": "162793454350",
+      "symptom": "syntax error at or near REVOKE",
+      "root_cause": "The replay fixture pasted pg_get_functiondef output, which has no trailing semicolon, directly before REVOKE. The replay stopped in its own setup, before the migration was executed; the migration SQL was not the cause.",
+      "fix": "Terminate the function definition with a semicolon in the fixture. No gate, assertion or migration changed.",
+      "prevention": "Terminate every pasted pg_get_functiondef result and run the replay on a local PostgreSQL 17 before the first push."
+    },
+    "postgres17_replay": "Local disposable PostgreSQL 17.12: 12 of 12 tests passed, including exact migration DDL, 23 old columns, ACL, classification, event dedupe and timezone."
+  }
+}
