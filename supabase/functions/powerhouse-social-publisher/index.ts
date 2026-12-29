@@ -87,6 +87,7 @@ class BufferHttpError extends Error {
 }
 
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
+const NO_LINKEDIN_ATTACHMENT=Object.freeze({linkedin_image_review:null,linkedin_expected_image_urn:null,linkedin_document_review:null,linkedin_expected_document_urn:null,linkedin_document_editorial_format:null});
 async function secret(db:any,name:string){const env=Deno.env.get(name);if(env)return clean(env);const {data}=await db.rpc('bg_geheim',{p_naam:name});return clean(data)||null;}
 async function composioExecute(apiKey:string,connectedAccountId:string,toolSlug:string,text:string){
   const response=await fetch(`${COMPOSIO_BASE}/tools/execute/${toolSlug}`,{
@@ -2074,6 +2075,8 @@ Deno.serve(async (req) => {
     const linkedinDocument=linkedinDocumentPlanned
       ?approvedLinkedInDocument(gate.linkedin_document_review,art.generation_evidence?.linkedin_document_manifest,textHash):null;
     const gatePassedEvidence={
+      // A replaced draft may have had another attachment. Clear it, or read-back looks for a file this post never had.
+      ...(row.channel==='linkedin_personal'||row.channel==='linkedin_company'?NO_LINKEDIN_ATTACHMENT:{}),
       ...(linkedinImage?{linkedin_image_review:gate.linkedin_image_review,linkedin_expected_image_urn:linkedinImage.provider_image_urn}:{}),
       ...earlierReview,pre_publish_gate:'passed',identity_gate_version:GATE,
       ...(linkedinDocument?{linkedin_document_review:gate.linkedin_document_review,linkedin_expected_document_urn:linkedinDocument.provider_document_urn,linkedin_document_editorial_format:'carrousel'}:{}),
