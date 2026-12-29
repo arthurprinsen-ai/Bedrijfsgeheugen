@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|linkedin|refused-story-chosen-again|20261229-v1",
+  "date": "2026-12-29",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "After a refusal the recommendation changed, but the story topic was chosen separately and had no memory of refused drafts.",
+  "prevention_rule": "A retry after a refusal must exclude the thing that was refused. Store that thing with the draft; published history does not contain it.",
+  "skill_targets": ["powerhouse-linkedin-company-growth"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-company-story-memory-20261229.test.mjs"],
+    "shadow": ["tests/brain-company-story-memory-20261229.test.mjs"],
+    "canary": ["tests/brain-company-story-memory-20261229.test.mjs"]
+  },
+  "evidence": {"source": "drafts of 2026-12-28 23:24 and 2026-12-29 15:14 UTC", "production_readback": "NOT_YET_PROVEN", "provider_id": null}
+}

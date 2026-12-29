@@ -49,7 +49,7 @@ test('document readback requires the exact published single document attachment'
 test('independent stored PDF read checks exact digest, MIME, HTTPS, size and fixed bucket path',async()=>{
  let calls=0;
  const args={storageBase:'https://adhjwmvyoixzjtmiroln.supabase.co',sha:manifest.final_media_sha256,
-  fetchFile:async(url,options)=>{calls++;assert.equal(url.pathname,'/storage/v1/object/public/media/linkedin-reviewed/'+manifest.final_media_sha256+'.pdf');assert.equal(options.redirect,'error');return new Response(bytes,{headers:{'content-type':'application/pdf'}})}};
+  fetchFile:async(url,options)=>{calls++;assert.equal(url.pathname,'/storage/v1/object/public/linkedin-documents/'+manifest.final_media_sha256+'.pdf');assert.equal(options.redirect,'error');return new Response(bytes,{headers:{'content-type':'application/pdf'}})}};
  assert.deepEqual(await readVerifiedLinkedInDocumentBytes(args),bytes);
  assert.equal(await readVerifiedLinkedInDocumentBytes({...args,sha:'../wrong'}),null);
  assert.equal(await readVerifiedLinkedInDocumentBytes({...args,storageBase:'http://example.test'}),null);
@@ -241,4 +241,33 @@ test('temporary storage429/503 remains retryable while404 and content mismatches
  const changed=await reviewLinkedInDocumentBytes({manifest,uploadReceipt:fixture.uploadReceipt,body:fixture.body+' gewijzigd',intent:fixture.intent,
   runDate:fixture.runDate,channel:fixture.channel,channelId:fixture.channelId,storageBase:'https://adhjwmvyoixzjtmiroln.supabase.co',fetchFile:async()=>{calls++;return new Response('unavailable',{status:503})}});
  assert.equal(changed.reason,'DOCUMENT_APPROVED_TEXT_HASH_MISMATCH');assert.equal(calls,0);
+});
+
+test('the live upload address is accepted only for the exact registered document',async()=>{
+ const id=manifest.provider_document_urn.split(':').at(-1),live=doc=>`https://www.linkedin.com/dms-uploads/sp/v2/${doc}/ads-uploadedDocument/B4E-opaque_1/0?ca=x&ut=y`;
+ const methods=[];let step=0;
+ const result=await prepareLinkedInDocument({ctx,intent,bytes,saveCheckpoint:async()=>true,fetchProxy:async(url,options)=>{
+  const req=JSON.parse(options.body);methods.push(req.method);step++;
+  if(step===1)return initialized(live(id));if(step===2){assert.equal(req.endpoint,live(id));return response({status:201});}return ready();
+ }});
+ assert.equal(result.provider_document_urn,manifest.provider_document_urn);assert.deepEqual(methods,['POST','PUT','GET']);
+ for(const bad of [live('OtherDocument'),live(id).replace('/0?','/1?'),live(id).replace('/B4E','/x/B4E'),live(id).replace('www.linkedin.com','evil.example')]){
+  let calls=0;
+  await assert.rejects(prepareLinkedInDocument({ctx,intent,bytes,saveCheckpoint:async()=>true,fetchProxy:async()=>{calls++;return initialized(bad)}}),/ENDPOINT_UNVERIFIED/);
+  assert.equal(calls,1);
+ }
+});
+
+test('a rejected address was never used, so exactly one new registration may follow',async()=>{
+ let checkpoint;const saveCheckpoint=async cp=>{checkpoint=structuredClone(cp);return true},methods=[];
+ const bad='https://www.linkedin.com/dms-uploads/id/uploaded-image/0';
+ const run=replies=>prepareLinkedInDocument({ctx,intent,bytes,checkpoint,saveCheckpoint,fetchProxy:async(url,options)=>{methods.push(JSON.parse(options.body).method);return replies.shift();}});
+ await assert.rejects(run([initialized(bad)]),/ENDPOINT_UNVERIFIED/);
+ assert.equal(checkpoint.upload_endpoint_rejected,true);
+ assert.equal(await run([ready('WAITING_UPLOAD')]),null);
+ assert.equal(checkpoint.phase,'READY_TO_REGISTER');assert.equal(checkpoint.attempt,2);
+ await assert.rejects(run([initialized(bad)]),/ENDPOINT_UNVERIFIED/);
+ assert.equal(await run([ready('WAITING_UPLOAD')]),null);
+ assert.equal(checkpoint.phase,'REGISTERED','no third registration');
+ assert.deepEqual(methods,['POST','GET','POST','GET']);
 });

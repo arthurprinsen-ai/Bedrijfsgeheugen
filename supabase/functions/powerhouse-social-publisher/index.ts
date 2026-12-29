@@ -2,7 +2,7 @@ import {guardPersonalStory} from './story-overlap.mjs';
 import {isLinkedInDocumentCopyFailure,linkedInDocumentCopyRepairRequest,linkedInDocumentRepairHasProviderEffect} from '../_shared/linkedin-company-editorial-window.mjs';
 import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
 import {renderApprovedLinkedInDocument} from '../_shared/linkedin-document-render.mjs';
-import {prepareLinkedInDocument,readVerifiedLinkedInDocumentBytes,approvedLinkedInDocument,linkedInDocumentReadbackMatches,publishPreparedLinkedInDocument,LINKEDIN_DOCUMENT_TRANSPORT} from '../_shared/linkedin-document-media.mjs';
+import {prepareLinkedInDocument,storeLinkedInDocument,approvedLinkedInDocument,linkedInDocumentReadbackMatches,publishPreparedLinkedInDocument,LINKEDIN_DOCUMENT_TRANSPORT} from '../_shared/linkedin-document-media.mjs';
 import {approvedLinkedInImage,linkedInImageReadbackMatches,publishPreparedLinkedInImage,LINKEDIN_IMAGE_TRANSPORT} from '../_shared/linkedin-single-image-transport.mjs';
 import {companyImageIntent,ownedCompanyCardIntent,prepareCompanyImage,storeOwnedCompanyCard} from '../_shared/linkedin-company-image-upload.mjs';
 import {readLinkedInPostAttachments} from '../_shared/linkedin-post-attachment-readback.mjs';
@@ -87,6 +87,7 @@ class BufferHttpError extends Error {
 }
 
 const COMPOSIO_BASE='https://backend.composio.dev/api/v3.1';
+const NO_LINKEDIN_ATTACHMENT=Object.freeze({linkedin_image_review:null,linkedin_expected_image_urn:null,linkedin_document_review:null,linkedin_expected_document_urn:null,linkedin_document_editorial_format:null});
 async function secret(db:any,name:string){const env=Deno.env.get(name);if(env)return clean(env);const {data}=await db.rpc('bg_geheim',{p_naam:name});return clean(data)||null;}
 async function composioExecute(apiKey:string,connectedAccountId:string,toolSlug:string,text:string){
   const response=await fetch(`${COMPOSIO_BASE}/tools/execute/${toolSlug}`,{
@@ -378,11 +379,7 @@ async function prepareLinkedInDocumentHandoff(db:any,storageBase:string,row:any,
   };
   // Immutable content-addressed asset; a collision is read and byte-checked by
   // the separate reviewer. Never overwrite another asset or issue a post here.
-  await db.storage.from('media').upload(`linkedin-reviewed/${rendered.final_media_sha256}.pdf`,rendered.bytes,
-    {contentType:'application/pdf',upsert:false,cacheControl:'31536000'});
-  const storedBytes=await readVerifiedLinkedInDocumentBytes({storageBase,sha:rendered.final_media_sha256,fetchFile:fetch});
-  if(!storedBytes||storedBytes.length!==rendered.bytes.length||!storedBytes.every((byte:number,index:number)=>byte===rendered.bytes[index]))
-    throw new Error('LINKEDIN_DOCUMENT_ASSET_STORE_FAILED');
+  await storeLinkedInDocument({storage:db.storage,storageBase,sha:rendered.final_media_sha256,bytes:rendered.bytes,fetchFile:fetch});
   const receipt=await prepareLinkedInDocument({ctx:{...account,authorUrn},intent,bytes:rendered.bytes,
     checkpoint:evidence.linkedin_document_upload_checkpoint,saveCheckpoint,fetchProxy:fetch});
   if(!receipt)return 'LINKEDIN_DOCUMENT_UPLOAD_PENDING';
@@ -2078,6 +2075,8 @@ Deno.serve(async (req) => {
     const linkedinDocument=linkedinDocumentPlanned
       ?approvedLinkedInDocument(gate.linkedin_document_review,art.generation_evidence?.linkedin_document_manifest,textHash):null;
     const gatePassedEvidence={
+      // A replaced draft may have had another attachment. Clear it, or read-back looks for a file this post never had.
+      ...(row.channel==='linkedin_personal'||row.channel==='linkedin_company'?NO_LINKEDIN_ATTACHMENT:{}),
       ...(linkedinImage?{linkedin_image_review:gate.linkedin_image_review,linkedin_expected_image_urn:linkedinImage.provider_image_urn}:{}),
       ...earlierReview,pre_publish_gate:'passed',identity_gate_version:GATE,
       ...(linkedinDocument?{linkedin_document_review:gate.linkedin_document_review,linkedin_expected_document_urn:linkedinDocument.provider_document_urn,linkedin_document_editorial_format:'carrousel'}:{}),
