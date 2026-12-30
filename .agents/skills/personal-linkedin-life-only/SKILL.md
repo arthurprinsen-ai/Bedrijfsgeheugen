@@ -10,6 +10,10 @@ De bestaande creative recipe kiest één veilige persoonlijke redactiehypothese 
 
 Regressie: tests/brain-personal-growth-methods-20261124.test.mjs. Originele opdracht https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198#issuecomment-7124541382 . Beschermde release en productieconsumptie afzonderlijk bewijzen. Geen tweede scheduler of publisher.
 
+## 30 December 2026 — exact source-pin recovery
+
+For the original held personal decision, recover the same-day pinned verified fallback only under the existing source and editorial checks. Preserve the final exact revision, unique publication reservation, cooldown, one publisher authority, and native readback. A different valid source is not proof of the pinned source. A held decision is not a post; if any provider effect is possible, reconcile first.
+
 ## Eenmalige brongebonden giveaway — De Kloof, zaterdag 21 november 2026
 
 De gebruiker heeft **zelf** bevestigd dat hij ieder kwartaal een magazine wil maken, dat de eerste editie De Kloof No. 04 al openbaar bestaat, en dat die op zaterdag 21 november met een vriendelijke ochtendgroet *gratis* op zijn persoonlijke LinkedIn mag worden weggegeven. De echte openbare cover en PDF staan op https://www.bedrijfsgeheugen.nl/de-kloof . Dit is een expliciet door de gebruiker goedgekeurde uitzondering op de generieke persoonlijke "geen directe URL / geen emoji"-redactiestijl, **uitsluitend** voor het exacte geverifieerde source_content_id `user-authored-founder:2026-11-21:de-kloof-q4-free-first-magazine`, met precies één URL naar die landing en precies één ☕ in de exacte zaterdaggroet. Alle andere persoonlijke posts blijven URL-/emoji-vrij totdat de gebruiker anders bepaalt en de redactie aantoonbaar bijwerkt.

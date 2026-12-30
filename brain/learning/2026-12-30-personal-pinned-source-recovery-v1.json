@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|personal-linkedin|pinned-source-revision-drift|20261230-v1",
+  "date": "2026-12-30",
+  "compiler": {
+    "failure_class": "VERIFIED_FALLBACK_SOURCE_NOT_BOUND_TO_CURRENT_PINNED_RECOVERY"
+  },
+  "root_cause": "Existing 30 December decision and obligation pinned the same source and fallback, editorial source revision drift rejected before publish capability consumption. No reservation or provider effect. Existing recovery could rotate verified source away from original pin.",
+  "prevention_rule": "Re-admit only the original same-day pinned, verified source within existing recovery logic; preserve final exact revision, authority, uniqueness, cooldown, and independent last-metre verification. Never reset a provider effect.",
+  "skill_targets": [
+    "personal-linkedin-life-only"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-personal-pinned-source-recovery-20261230.test.mjs",
+      "tests/brain-canonical-delivery-preflight-personal-dedupe-20261019.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Existing source-pin recovery advances only a source that passes all original gates.",
+    "metric": "Exact source-revision refusal resolved without duplicate post; one native provider ID and readback when original scheduler advances.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-personal-pinned-source-recovery-20261230.test.mjs",
+      "tests/brain-personal-story-family-rotation-20261027.test.mjs",
+      "tests/brain-canonical-delivery-preflight-personal-dedupe-20261019.test.mjs"
+    ],
+    "local_proof": "18/18 targeted tests; 63/63 combined targeted tests. Broad sparse-checkout baseline omitted seven unrelated dependencies, unchanged.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
