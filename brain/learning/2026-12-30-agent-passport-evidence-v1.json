@@ -11,7 +11,7 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "portal-v2/tests/agentic-architecture-evidence.test.mjs"
+      "tests/brain-agentic-architecture-evidence-20261230.test.mjs"
     ]
   },
   "experiment": {
@@ -21,7 +21,7 @@
   },
   "evidence": {
     "tests": [
-      "portal-v2/tests/agentic-architecture-evidence.test.mjs"
+      "tests/brain-agentic-architecture-evidence-20261230.test.mjs"
     ],
     "local_proof": "45/45 targeted final tests; prior full portal 762/763 (single module-loader failure now repaired and re-tested). Full final CI and provider proof pending.",
     "production_readback": "NOT_YET_PROVEN"
