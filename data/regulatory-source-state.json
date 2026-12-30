@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "contract": "powerhouse-regulatory-source-state-v1",
-  "checkedAt": "2026-12-05T11:49:49.285576Z",
+  "checkedAt": "2026-12-30T10:38:10.076628Z",
   "sources": {
     "eu-ai-act": {
       "id": "eu-ai-act",
@@ -54,20 +54,20 @@
       "jurisdiction": "NL",
       "url": "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
       "finalUrl": "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
-      "checkedAt": "2026-12-05T11:49:49.285576Z",
+      "checkedAt": "2026-12-30T10:38:10.076628Z",
       "httpStatus": 200,
       "contentType": "text/html; charset=utf-8",
-      "contentSha256": "ee08292600e872f492abb87134f4afc1918d2eae965b085a69ab1488c6af058e",
-      "rawSha256": "baef04f6aa4bae36a4a81c49c3b292424693dd2f29749025cef014cf5f1d726d",
-      "bytes": 431052,
+      "contentSha256": "4bb34989722bc47bf6089b0103d353d3dff3858bce4b2fe38361bb39fc6b84ed",
+      "rawSha256": "60bbfcf9f84033b6d78ecb140088af26dad75dba69af237af7eff1aa6d9046c3",
+      "bytes": 433513,
       "etag": null,
       "lastModified": null,
-      "previousSha256": "0ffbfd7d61f0a5a66c97703da25b46fa44f2828c1ed4d8d13e2e8b312bf7f245",
+      "previousSha256": "ee08292600e872f492abb87134f4afc1918d2eae965b085a69ab1488c6af058e",
       "changed": true,
       "firstObservation": false,
       "sourceContentVerified": true,
       "verification": "VERIFIED_HTTP_DOCUMENT",
-      "diagnosticResponseSha256": "baef04f6aa4bae36a4a81c49c3b292424693dd2f29749025cef014cf5f1d726d"
+      "diagnosticResponseSha256": "60bbfcf9f84033b6d78ecb140088af26dad75dba69af237af7eff1aa6d9046c3"
     },
     "eu-gdpr": {
       "id": "eu-gdpr",
