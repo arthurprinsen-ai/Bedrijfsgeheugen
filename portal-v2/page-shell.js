@@ -91,7 +91,7 @@ const COPY = {
   bronnenstatus:['Bronnenstatus','Zie welke bronnen beschikbaar zijn, welke aandacht vragen en waar bewijs ontbreekt.'],
   datahubstatus:['Datahubstatus','Volg structurering, verrijking en verbinding van bedrijfsdata zonder onbewezen live-status te tonen.'],
   'brain-verwerking':['Brain-verwerking','Volg hoe je invoer en gekoppelde bronnen worden verwerkt. Bekijk welke stappen zijn vastgelegd en welk bewijs nog ontbreekt.'],
-  agentstatus:['Agenta · jouw data & acties','Bekijk hoe agents samenwerken, welke bronnen ze gebruiken en voor welke stappen een uitvoering is bevestigd.'],
+  agentstatus:['Mijn AI-medewerkers','Bekijk wat jouw digitale medewerkers doen, waarom ze dat doen en wat het oplevert.'],
   rekenwijze:['Hoe dit portaal rekent','Bekijk de formule, benodigde invoer en uitkomst van de getoonde berekeningen. Dit zijn berekeningen op basis van beschikbare gegevens; een berekende baat is nog geen gerealiseerde winst en een scenario is geen gemeten resultaat.'],
   'andere-data':['Andere data','Websitebezoeken, interactiekwaliteit, geregistreerde CRO-experimenten, hypotheses, controlevarianten en resultaten met betrouwbaarheidsstatus.'],
   'powerhouse-control-center':['Powerhouse Control Center','Volg dagelijks wat AI, chats, agents, workflows en infrastructuur doen: activiteit, fouten, learnings, skills, delivery, kosten en bewijs in één filterbare cockpit.'],

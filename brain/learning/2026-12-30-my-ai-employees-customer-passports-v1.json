@@ -1,0 +1,10 @@
+{
+  "fingerprint": "brain|portal|customer-agent-passports-incomplete-public-implementation-copy|20261230-v1",
+  "compiler": {"failure_class": "CUSTOMER_AGENT_PASSPORT_EXPLANATION_GAP"},
+  "root_cause": "The existing tenant-scoped activity view provided only a narrow evidence summary, while the canonical public product finalizer reintroduced technical naming after the source page was rendered.",
+  "prevention_rule": "Extend the same presentation metadata and tenant-scoped projection for understandable roles, observed activity and explicit unknowns. Derive public examples from that module. Preserve exact actor identity, admin isolation, protected approval and unknown outcome semantics; never create fake pause controls.",
+  "evaluation": {"historical_replay": ["tests/brain-my-ai-employees-20261230.test.mjs"]},
+  "tests": {"command": "node --test tests/brain-my-ai-employees-20261230.test.mjs tests/brain-agent-intelligence-analytics.test.mjs tests/brain-security-agent-repair-continuity-20261230.test.mjs tests/brain-website-coherence-v1.test.mjs portal-v2/tests/page-registry.test.mjs", "status": "LOCAL_BASELINE_NEW_CONTRACT_FAILED_CANDIDATE_TESTED"},
+  "evidence": {"baseline": "Exact main source lacked the requested role views and the build-owned product section contained internal names. New exact-source regression failed before change. No customer data or fabricated outcome.", "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912", "production_readback": "NOT_PROVEN", "github_run": "PENDING_EXACT_HEAD", "natural_next_run": "EVIDENCE_DUE: protected release and exact public Dutch/English plus authenticated tenant view and negative tenant/admin checks."},
+  "prevention": "Original route, data source, role access, owner, writer and release policy preserved; protected revert rollback."
+}
