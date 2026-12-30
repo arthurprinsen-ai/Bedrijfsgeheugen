@@ -5,6 +5,10 @@ description: Canonical Powerhouse Instagram publishing and recovery skill. Use f
 
 # Instagram Composio Publisher
 
+## 30 December 2026 — public copy and distinct visual story (future dates only)
+
+From 31 December, all canonical library captions use versioned plain Dutch problem/help/benefit copy, with technical catalog data retained only in original evidence. Never publish internal page/capability/metric labels. Three separate clip hashes on 28–30 December shared the same mug-to-laptop office action. The existing fixed starter is held before generation, promotion and publication; do not generate or retry until a separately reviewed genuinely different starter and actual scene/motion proof pass the unchanged original identity/temporal gates. Existing posted captions, prior proof, provider IDs and immutable source-led stories remain unchanged.
+
 ## Score floor (owner decision 28 December 2026, overrides 0.90 and 0.940 below)
 
 Face and motion floor is 0.80; motion needs 0.90 when `every_frame_measured` is false. Concrete defects reject at any score. A take rejected only by the old bar may be submitted again and is verified anew.

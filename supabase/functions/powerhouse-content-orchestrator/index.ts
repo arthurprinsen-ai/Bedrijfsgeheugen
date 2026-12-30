@@ -723,18 +723,16 @@ Deno.serve(async (req) => {
     const priorPersonalObligation=obligations.find((row:any)=>clean(row.channel)==='linkedin_personal')||null;
     const personalDuplicateRecovery = recoverableUniquenessDenial(priorPersonal)
       || recoverableObligationUniquenessDenial(priorPersonal,priorPersonalObligation,consumedCapabilityChannels.has('linkedin_personal'));
-    const personalRejectedSourceIds = personalDuplicateRecovery
-      ? [...new Set([
+    const personalRejectedSourceIds = [...new Set([
           ...(Array.isArray(priorPersonal?.delivery_evidence?.rejected_recommendation_ids)
             ? priorPersonal.delivery_evidence.rejected_recommendation_ids : []),
-          priorPersonal?.delivery_evidence?.personal_source_recommendation_id,
-          priorPersonal?.delivery_evidence?.fallback_recommendation_id,
-          priorPersonalObligation?.evidence?.personal_source_recommendation_id,
-          priorPersonalObligation?.evidence?.fallback_recommendation_id,
+          ...(personalDuplicateRecovery ? [priorPersonal?.delivery_evidence?.personal_source_recommendation_id,
+            priorPersonal?.delivery_evidence?.fallback_recommendation_id,
+            priorPersonalObligation?.evidence?.personal_source_recommendation_id,
+            priorPersonalObligation?.evidence?.fallback_recommendation_id] : []),
           ...(Array.isArray(priorPersonalObligation?.evidence?.rejected_recommendation_ids)
             ? priorPersonalObligation.evidence.rejected_recommendation_ids : []),
-        ].map(clean).filter(Boolean))]
-      : [];
+        ].map(clean).filter(Boolean))];
     // Rotation by story family: a source whose event types were already used for a
     // personal story in the last 7 days is the same story, so prefer a fresh one.
     // A stale event family is never an acceptable fallback. Retrying it under
@@ -746,7 +744,7 @@ Deno.serve(async (req) => {
     const eligiblePersonal = recs.filter(validPersonalSource).filter((source:any)=>
       !personalRejectedSourceIds.includes(clean(source.recommendation_id)))
       .filter((source:any)=>!personalDocumentRepairSource||clean(source.recommendation_id)===personalDocumentRepairSource);
-    const personalSource = eligiblePersonal.find((s:any)=>!isStalePersonalSource(s,recentPersonalTypes))
+    let personalSource = eligiblePersonal.find((s:any)=>!isStalePersonalSource(s,recentPersonalTypes))
       || null;
     const instagramObligation = obligations.find((o:any) => o.channel === 'instagram') || null;
     const instagramProof = {
@@ -830,7 +828,7 @@ Deno.serve(async (req) => {
             clean(previous?.delivery_evidence?.personal_source_recommendation_id),
             clean(currentObligation?.evidence?.personal_source_recommendation_id),
             clean(currentObligation?.evidence?.fallback_recommendation_id)].filter(Boolean))]
-        : [];
+        : channel==='linkedin_personal' ? [...new Set([...priorRejected,...obligationRejected])] : [];
       const regenerationCandidates=companyRegeneration?.eligible
         ?recs.filter((r:any)=>clean(r.recommendation_id)===companyRegeneration.selectedAlternativeRecommendationId)
         :recs;
@@ -903,7 +901,21 @@ Deno.serve(async (req) => {
     }
     if (!pending) return json({ok:true,runDate,generated:false,reason:Array.isArray(pendingRows) && pendingRows.length ? 'ALL_PENDING_CHANNELS_IN_BOUNDED_COOLDOWN' : 'NO_PENDING_ARTIFACT',cooldown_channels:Array.isArray(pendingRows)?pendingRows.map((row:any)=>clean(row.channel)):[],executor_capabilities,personal_source_ready:!!personalSource});
     selectedGeneration = {channel:clean(pending.channel),evidence:pending.delivery_evidence||{}};
-    if (pending.channel === 'linkedin_personal' && !personalSource) throw new Error('PERSONAL_TRUTH_SOURCE_UNVERIFIED');
+    if (pending.channel === 'linkedin_personal') {
+      // The planner can rotate sources before a scoped generation invocation.
+      // Bind ALL generation, editorial and identity evidence to its exact pin.
+      const pinnedId=clean(pending.delivery_evidence?.personal_source_recommendation_id);
+      const fallbackId=clean(pending.delivery_evidence?.fallback_recommendation_id);
+      const rejected=Array.isArray(pending.delivery_evidence?.rejected_recommendation_ids)
+        ? pending.delivery_evidence.rejected_recommendation_ids.map(clean) : [];
+      if(!pinnedId||pinnedId!==fallbackId||rejected.includes(pinnedId))
+        throw new Error('PERSONAL_PENDING_SOURCE_PIN_INVALID');
+      personalSource=eligiblePersonal.find((source:any)=>
+        clean(source.recommendation_id)===pinnedId
+        && (source.run_date instanceof Date?source.run_date.toISOString().slice(0,10):clean(source.run_date))===runDate
+        && !isStalePersonalSource(source,recentPersonalTypes))||null;
+      if(!personalSource)throw new Error('PERSONAL_PENDING_SOURCE_UNAVAILABLE');
+    }
     if (pending.channel === 'instagram_company' && !instagramVisibleIdentityProven(instagramProof)) throw new Error('MIRA_VISIBLE_IDENTITY_PROOF_REQUIRED');
 
     const requiredRecommendationId = pending.channel==='instagram_company'
@@ -922,7 +934,7 @@ Deno.serve(async (req) => {
         }) || null
       : pickRecommendation(recs,pending.channel);
     if(pending.channel==='blog'&&blogRepairClaim&&!pinnedRecommendation)throw new Error('BLOG_REPAIR_PINNED_SOURCE_UNAVAILABLE');
-    const recommendation = pinnedRecommendation || (['linkedin_company','blog'].includes(pending.channel)
+    const recommendation = pending.channel==='linkedin_personal' ? personalSource : pinnedRecommendation || (['linkedin_company','blog'].includes(pending.channel)
       ? pickRecommendation(recs,pending.channel,requiredRecommendationId?[requiredRecommendationId,
         ...(Array.isArray(pending.delivery_evidence?.rejected_recommendation_ids)?pending.delivery_evidence.rejected_recommendation_ids:[])]:[]):null);
     if(linkedinDocumentRepair){

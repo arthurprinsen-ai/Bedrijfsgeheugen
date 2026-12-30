@@ -228,10 +228,10 @@ function frozenGrowthVariant(resolved,experiment,runDate){
 export function miraResolvedCaption(resolved) {
  if(resolved?.kind==='approved_source_led')return resolved.caption;
  if(resolved?.kind==='approved_frozen_library_mapping'){
-  return legacyCaption(resolved.problem,frozenGrowthVariant(resolved,resolved.growth_experiment,resolved.growth_experiment?.run_date));
+  return legacyCaption(resolved.problem,frozenGrowthVariant(resolved,resolved.growth_experiment,resolved.growth_experiment?.run_date),resolved.run_date);
  }
  if(resolved?.kind==='pre_freeze_legacy'){
-  return legacyCaption(resolved.problem);
+  return legacyCaption(resolved.problem,null,resolved.run_date);
  }
  throw new Error('MIRA_UNAPPROVED_EDITORIAL_ROUTE');
 }
@@ -248,12 +248,12 @@ export function miraResolvedEvidence(resolved){
   source_url:resolved.source_url
  };
  if(resolved?.kind==='approved_frozen_library_mapping')return {
-  ...legacyEvidence(resolved.problem),mira_frozen_library_contract:MIRA_GROWTH_EXPERIMENT_CONTRACT,
+  ...legacyEvidence(resolved.problem,resolved.run_date),mira_frozen_library_contract:MIRA_GROWTH_EXPERIMENT_CONTRACT,
   mira_winner_recommendation_id:resolved.winner_recommendation_id,mira_source_hash:resolved.source_hash,
   mira_entrepreneur_scene:resolved.problem.scene,source_url:resolved.source_url,
   mira_growth_experiment:resolved.growth_experiment||null
  };
- if(resolved?.problem)return legacyEvidence(resolved.problem);
+ if(resolved?.problem)return legacyEvidence(resolved.problem,resolved.run_date);
  throw new Error('MIRA_UNAPPROVED_EDITORIAL_EVIDENCE');
 }
 export function validateResolvedMiraCaptionForDelivery(runDate,body,evidence={},independentResolved=null){
@@ -298,14 +298,15 @@ export function validateResolvedMiraCaptionForDelivery(runDate,body,evidence={},
      clean(evidence.source_url)!==r.source_url||
      clean(evidence.mira_entrepreneur_scene)!==p.scene)
    return {ok:false,reason:'MIRA_FROZEN_LIBRARY_AUTHORITY_REQUIRED'};
-  const expectedEvidence=legacyEvidence(p);
+  const expectedEvidence=legacyEvidence(p,runDate);
+  if(runDate>='2026-12-31'&&evidence.mira_public_copy_contract!==expectedEvidence.mira_public_copy_contract)return {ok:false,reason:'MIRA_PUBLIC_COPY_CONTRACT_REQUIRED'};
   for(const key of ['caption_contract','canonical_problem_id','source_catalog','portal_capability','portal_page','portal_action','portal_metric','portal_impact_label','fictional_scene']){
    if(evidence[key]!==expectedEvidence[key])return {ok:false,reason:'MIRA_FROZEN_LIBRARY_CAPTION_LINEAGE_INVALID'};
   }
   let variant;
   try{variant=frozenGrowthVariant(r,evidence.mira_growth_experiment,runDate);}
   catch{return {ok:false,reason:'MIRA_GROWTH_EXPERIMENT_LINEAGE_INVALID'};}
-  if(normalize(body)!==normalize(legacyCaption(p,variant)))return {ok:false,reason:'MIRA_FROZEN_LIBRARY_EXACT_CAPTION_REQUIRED'};
+  if(normalize(body)!==normalize(legacyCaption(p,variant,runDate)))return {ok:false,reason:'MIRA_FROZEN_LIBRARY_EXACT_CAPTION_REQUIRED'};
   return {ok:true,kind:r.kind,winner_recommendation_id:id,experiment_applied:!!variant};
  }
  if(id)return {ok:false,reason:'MIRA_FROZEN_WINNER_REQUIRES_EXPLICIT_CAPTION_ROUTE'};
@@ -321,7 +322,7 @@ export function resolveMiraFrozenWinner(runDate,{winner=null,lineage=null,recomm
   const claimed=clean(job?.asset_manifest?.daily_winner_recommendation_id||job?.asset_manifest?.recommendation_id);
   if(!winner){
     if(claimed||lineage) return blocked('INSTAGRAM_FROZEN_WINNER_MISSING',claimed);
-    return {ok:true,problem:fallback,kind:'pre_freeze_legacy',winner_recommendation_id:null};
+    return {ok:true,problem:fallback,kind:'pre_freeze_legacy',run_date:runDate,winner_recommendation_id:null};
   }
   const id=clean(winner.recommendation_id);
   if(!id||!lineage||clean(lineage.run_date)!==runDate||
@@ -366,7 +367,7 @@ export function resolveMiraFrozenWinner(runDate,{winner=null,lineage=null,recomm
   if(!problem)return blocked('CANONICAL_WINNER_NOT_LIBRARY_MAPPED',id);
   if(!approvedScene||approvedScene!==problem.scene)
     return blocked('WINNER_SCENE_UNVERIFIED',id);
-  return {ok:true,kind:'approved_frozen_library_mapping',problem,
+  return {ok:true,kind:'approved_frozen_library_mapping',problem,run_date:runDate,
     winner_recommendation_id:id,source_url:source.source_url,source_hash:source.source_hash};
 }
 

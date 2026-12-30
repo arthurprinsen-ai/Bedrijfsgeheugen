@@ -542,11 +542,187 @@ export function miraExplorationKind(exploration,runDate){
 }
 /** Keep the fixed words few. The uniqueness gate compares words of four letters or more; the first
  *  version carried over forty fixed ones, so every caption counted as a repeat of the previous. */
-export function miraCaption(problem,exploration=null){
+export const MIRA_PUBLIC_COPY_CONTRACT = 'mira-plain-nl-prospective-20261231-v1';
+const PUBLIC_COPY = Object.freeze({
+ "PH-P001": [
+  "Wie beslist er als jij vrij bent?",
+  "Met Bedrijfsgeheugen maak je afspraken over wie wat beslist. Zo hoeft niet alles langs jou."
+ ],
+ "PH-P002": [
+  "Offerte verstuurd. En nu?",
+  "Met Bedrijfsgeheugen kun je zien wie de klant terugbelt en wanneer. Zo wordt het makkelijker om een verkoopkans niet te vergeten."
+ ],
+ "PH-P003": [
+  "Meer verkopen, minder overhouden?",
+  "Met Bedrijfsgeheugen kun je zien waar de kosten oplopen en welke actie kan helpen. Zo weet je wat er van je omzet overblijft."
+ ],
+ "PH-P004": [
+  "Een klus klaar, maar de extra uren vergeten?",
+  "Met Bedrijfsgeheugen breng je kosten en uren per klus bij elkaar. Zo zie je op tijd waar je winst verdwijnt."
+ ],
+ "PH-P005": [
+  "Je collega is vrij. Wie weet nu hoe die klantafspraak zit?",
+  "Met Bedrijfsgeheugen kun je belangrijke afspraken op één plek vastleggen, zodat je team ook zonder die collega verder kan. Minder zoeken, minder wachten."
+ ],
+ "PH-P006": [
+  "Drie lijstjes, drie verschillende antwoorden.",
+  "Met Bedrijfsgeheugen breng je de informatie bij elkaar. Zo hoef je niet iedere keer uit te zoeken welk cijfer klopt."
+ ],
+ "PH-P007": [
+  "Eén wijziging. Drie keer typen.",
+  "Met Bedrijfsgeheugen kun je zien waar dezelfde gegevens opnieuw worden ingevuld en welke stap je kunt schrappen."
+ ],
+ "PH-P008": [
+  "Meer werk dan vrije handen?",
+  "Met Bedrijfsgeheugen kun je zien wat er nog moet gebeuren en waar tijd ontbreekt. Zo kun je werk beter verdelen."
+ ],
+ "PH-P009": [
+  "Een lege agenda kost ook geld.",
+  "Met Bedrijfsgeheugen kun je zien waar nog ruimte is voor werk. Zo kun je die tijd slimmer gebruiken."
+ ],
+ "PH-P010": [
+  "Je hebt het werk gedaan. Maar waar blijft de betaling?",
+  "Met Bedrijfsgeheugen kun je zien welke rekeningen nog openstaan en wie ze opvolgt. Zo kun je een betaalherinnering op tijd opvolgen."
+ ],
+ "PH-P011": [
+  "Klaar met de klus, nog geen rekening?",
+  "Met Bedrijfsgeheugen kun je zien welke afgeronde klussen nog niet zijn gefactureerd. Zo kun je sneller besluiten wat nog gefactureerd moet worden."
+ ],
+ "PH-P012": [
+  "Wat als je grootste klant morgen stopt?",
+  "Met Bedrijfsgeheugen kun je zien welk deel van je verkoop van één klant afhangt. Zo kun je op tijd aan alternatieven werken."
+ ],
+ "PH-P013": [
+  "Een vaste klant wordt ineens stil.",
+  "Met Bedrijfsgeheugen kun je zien wanneer bestellingen achterblijven. Zo kun je vragen wat er speelt voordat je de klant uit het oog verliest."
+ ],
+ "PH-P014": [
+  "Veel aanvragen, maar weinig afspraken?",
+  "Met Bedrijfsgeheugen kun je zien waar aanvragen blijven steken. Zo weet je welke volgende stap je kunt verbeteren."
+ ],
+ "PH-P015": [
+  "Iedereen krijgt korting. Wat houd je nog over?",
+  "Met Bedrijfsgeheugen kun je zien waar kortingen en extra kosten je winst raken. Zo kun je bewuster afspraken maken."
+ ],
+ "PH-P016": [
+  "Een goede klant kan toch veel tijd kosten.",
+  "Met Bedrijfsgeheugen breng je verkoop en extra werk samen. Zo kun je zien welke afspraken aandacht nodig hebben."
+ ],
+ "PH-P017": [
+  "Dozen die maar blijven staan?",
+  "Met Bedrijfsgeheugen kun je zien welke spullen lang niet zijn verkocht. Zo kun je gerichter inkopen."
+ ],
+ "PH-P018": [
+  "De klant staat klaar. Het schap is leeg.",
+  "Met Bedrijfsgeheugen kun je op tijd zien waar voorraad tekort dreigt te ontstaan. Zo kun je eerder actie nemen."
+ ],
+ "PH-P019": [
+  "Volgende week klaar. Alweer.",
+  "Met Bedrijfsgeheugen kun je zien waar werk blijft hangen en wie het verder kan helpen. Zo wordt een belofte weer een plan."
+ ],
+ "PH-P020": [
+  "Dezelfde fout, voor de derde keer?",
+  "Met Bedrijfsgeheugen kun je terugkerende fouten en de afgesproken oplossing vastleggen. Zo kun je ervan leren."
+ ],
+ "PH-P021": [
+  "Iedere afdeling heeft haar eigen cijfers.",
+  "Met Bedrijfsgeheugen breng je bronnen bij elkaar en zie je waar verschillen vandaan komen."
+ ],
+ "PH-P022": [
+  "Mooie vergadering. Wie gaat het doen?",
+  "Met Bedrijfsgeheugen koppel je een afspraak aan iemand en een datum. Zo blijft de volgende stap zichtbaar."
+ ],
+ "PH-P023": [
+  "Een jaarplan aan de muur is nog geen resultaat.",
+  "Met Bedrijfsgeheugen maak je plannen concreet: wie doet wat, wanneer en wat levert het op?"
+ ],
+ "PH-P024": [
+  "Dure software, maar toch een papieren lijstje?",
+  "Met Bedrijfsgeheugen kun je zien waar werk buiten het bestaande systeem omgaat. Zo kun je onderzoeken welke stap makkelijker kan."
+ ],
+ "PH-P025": [
+  "Elke ochtend hetzelfde bestand heen en weer?",
+  "Met Bedrijfsgeheugen kun je zien welke systemen dezelfde gegevens gebruiken. Zo vind je waar handwerk kan verdwijnen."
+ ],
+ "PH-P026": [
+  "Vijf nummers voor dezelfde klant. Welke klopt?",
+  "Met Bedrijfsgeheugen kun je zien waar gegevens elkaar tegenspreken. Zo kun je met je team de juiste bron kiezen."
+ ],
+ "PH-P027": [
+  "Nieuwe collega? Waar staat de handleiding?",
+  "Met Bedrijfsgeheugen kun je belangrijke werkinstructies op één plek vinden, zodat nieuwe mensen sneller hun weg vinden."
+ ],
+ "PH-P028": [
+  "Nieuwe regels, nog geen tijd gehad?",
+  "Met Bedrijfsgeheugen houd je bij welke wijzigingen aandacht vragen en wie ze onderzoekt. Zo blijft de volgende stap zichtbaar."
+ ],
+ "PH-P029": [
+  "Een koper vraagt om informatie. Waar begin je?",
+  "Met Bedrijfsgeheugen kun je belangrijke bedrijfsdocumenten en afspraken bij elkaar brengen. Zo wordt overdracht overzichtelijker."
+ ],
+ "PH-P030": [
+  "Twee bedrijven worden één. En nu?",
+  "Met Bedrijfsgeheugen kun je verschillen in processen en afspraken zichtbaar maken, zodat teams weten wat nog geregeld moet worden."
+ ],
+ "PH-P031": [
+  "Een rooster dat telkens opnieuw moet?",
+  "Met Bedrijfsgeheugen kun je op groepsniveau zien waar planning onder druk staat. Zo kun je praktische opvolging afspreken."
+ ],
+ "PH-P032": [
+  "Een collega lang afwezig?",
+  "Met Bedrijfsgeheugen kun je algemene werkafspraken en open taken overzichtelijk houden. Persoonlijke gegevens blijven bij de bevoegde mensen."
+ ],
+ "PH-P033": [
+  "Het is laat en het werk is nog niet af.",
+  "Met Bedrijfsgeheugen kun je zien waar taken opstapelen. Zo kun je samen kiezen wat eerst moet gebeuren."
+ ],
+ "PH-P034": [
+  "Weer een afscheidstaart?",
+  "Met Bedrijfsgeheugen kun je overdracht van werkinstructies en open taken regelen. Zo blijft kennis niet bij één persoon."
+ ],
+ "PH-P035": [
+  "Een vacature die maar open blijft?",
+  "Met Bedrijfsgeheugen kun je zien waar de zoektocht naar nieuwe collega's stokt, zonder persoonlijke gegevens publiek te maken."
+ ],
+ "PH-P036": [
+  "Nieuwe spullen, maar wie weet hoe ze werken?",
+  "Met Bedrijfsgeheugen kun je in kaart brengen welke kennis nodig is en welke instructies nog ontbreken."
+ ],
+ "PH-P037": [
+  "Het werk groeit, de personeelskosten ook.",
+  "Met Bedrijfsgeheugen kun je algemene personeelskosten en productie naast elkaar leggen. Zo zie je waar onderzoek nodig is."
+ ],
+ "PH-P038": [
+  "Een belangrijke datum gemist?",
+  "Met Bedrijfsgeheugen kun je zakelijke termijnen en verantwoordelijken bijhouden. De bevoegde medewerker beoordeelt de details."
+ ],
+ "PH-P039": [
+  "Waarom loopt het ene team beter dan het andere?",
+  "Met Bedrijfsgeheugen kun je algemene werkprocessen vergelijken en samen kijken welke afspraken helpen, zonder individuele beoordelingen."
+ ],
+ "PH-P040": [
+  "Een klein ongemak kan een groter probleem worden.",
+  "Met Bedrijfsgeheugen kun je gemelde knelpunten en opvolgacties bijhouden. De verantwoordelijke mensen beoordelen de veiligheid."
+ ]
+});
+
+export function miraCaption(problem,exploration=null,runDate=null){
  if(!problem?.id||!/^PH-P\d{3}$/.test(problem.id))throw new Error('MIRA_CANONICAL_PROBLEM_REQUIRED');
+ const kind=miraExplorationKind(exploration,exploration?.run_date);
+ if(runDate && runDate >= '2026-12-31'){
+  const copy=PUBLIC_COPY[problem.id];
+  if(!copy)throw new Error('MIRA_PUBLIC_COPY_REQUIRED');
+  const [hook,help]=copy;
+  return [
+   kind==='SCENE_HOOK'?problem.scene:hook,
+   kind==='SCENE_HOOK'?hook:help,
+   kind==='SCENE_HOOK'?help:kind==='CONSEQUENCE'?'Wat kost dit jou op een drukke werkdag?':kind==='RELEVANT_QUESTION'?'Herkenbaar in jouw bedrijf?':'',
+   'https://www.bedrijfsgeheugen.nl/frisse-blik',
+   'Mira is een fictief AI-personage.'
+  ].filter(Boolean).join('\n\n');
+ }
  const effects={revenue:'omzet schelen',risk:'misgaan',cost:'geld kosten',capacity:'gaan knellen',cash:'je kas raken',strategic:'plannen stilleggen',people:'het team raken',operational:'vertragen',financial:'tegenvallen'};
  const effect=effects[problem.impact]||'vertragen';
- const kind=miraExplorationKind(exploration,exploration?.run_date);
  return [
   kind==='SCENE_HOOK'?'Een gewone werkdag. '+problem.scene:problem.scene,
   problem.description,
@@ -556,14 +732,15 @@ export function miraCaption(problem,exploration=null){
   'Mira is een fictief AI-personage.'
  ].join('\n\n');
 }
-export function miraProductionEvidence(problem){return {contentPersona:'mira',contentClass:'mira_daily_life',caption_contract:MIRA_ENTREPRENEUR_CAPTION_CONTRACT,canonical_problem_id:problem.id,problem_name:problem.name,problem_description:problem.description,problem_signal:problem.signal,portal_page:problem.page,portal_capability:problem.capability,portal_action:problem.action,portal_metric:problem.metric,portal_impact_label:'POTENTIAL',source_catalog:MIRA_CANONICAL_LIBRARY_PATH,fictional_scene:true,source_evidence_status:'CANONICAL_PROBLEM_HYPOTHESIS',scene:problem.scene};}
+export function miraProductionEvidence(problem,runDate=null){return {...(runDate&&runDate>='2026-12-31'?{mira_public_copy_contract:MIRA_PUBLIC_COPY_CONTRACT}:{}),contentPersona:'mira',contentClass:'mira_daily_life',caption_contract:MIRA_ENTREPRENEUR_CAPTION_CONTRACT,canonical_problem_id:problem.id,problem_name:problem.name,problem_description:problem.description,problem_signal:problem.signal,portal_page:problem.page,portal_capability:problem.capability,portal_action:problem.action,portal_metric:problem.metric,portal_impact_label:'POTENTIAL',source_catalog:MIRA_CANONICAL_LIBRARY_PATH,fictional_scene:true,source_evidence_status:'CANONICAL_PROBLEM_HYPOTHESIS',scene:problem.scene};}
 export function validateMiraCaptionForDelivery(runDate,body,evidence={}){
  let problem;try{problem=selectMiraProblem(runDate)}catch(e){return {ok:false,reason:String(e.message||e)};}
  const exploration=evidence?.editorial_exploration;
  const active=miraExplorationKind(exploration,runDate)&&typeof exploration?.source_recommendation_id==='string'
   &&exploration.source_recommendation_id.length>0&&exploration.source_recommendation_id===evidence?.recommendation_id;
- const expected=miraCaption(problem,active?exploration:null);const normalized=v=>String(v||'').replace(/\s+/g,' ').trim();
+ const expected=miraCaption(problem,active?exploration:null,runDate);const normalized=v=>String(v||'').replace(/\s+/g,' ').trim();
  const actual=normalized(body);
+ if(runDate>='2026-12-31'&&evidence.mira_public_copy_contract!==MIRA_PUBLIC_COPY_CONTRACT)return {ok:false,reason:'MIRA_PUBLIC_COPY_CONTRACT_REQUIRED',problem_id:problem.id};
  if(actual!==normalized(expected))return {ok:false,reason:'MIRA_CAPTION_FIVE_PARTS_OR_EXACT_SOURCE_MISSING',problem_id:problem.id};
  if(evidence.caption_contract!==MIRA_ENTREPRENEUR_CAPTION_CONTRACT||evidence.canonical_problem_id!==problem.id||evidence.source_catalog!==MIRA_CANONICAL_LIBRARY_PATH||evidence.portal_capability!==problem.capability||evidence.portal_page!==problem.page||evidence.portal_action!==problem.action||evidence.portal_metric!==problem.metric||evidence.portal_impact_label!=='POTENTIAL')return {ok:false,reason:'MIRA_PORTAL_LINEAGE_OR_IMPACT_NOT_VERIFIED',problem_id:problem.id};
  if(!/Mira is een fictief AI-personage/.test(body))return {ok:false,reason:'MIRA_FICTION_DISCLOSURE_REQUIRED'};

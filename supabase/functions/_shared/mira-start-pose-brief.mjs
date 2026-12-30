@@ -32,3 +32,10 @@ export function buildMiraStartPosePrompt(attempt=1){
     'Real handheld phone footage with slight natural camera sway, at the same distance throughout. One uninterrupted shot, silent, without any lettering added to the image.'
   ].join(' ');
 }
+
+// The only admitted library starter repeats the 28-30 Dec mug/laptop scene.
+// This explicit future hold is removed only after independent distinct-start and
+// temporal story proof is implemented and verified in the original protected route.
+export function miraCreativeHoldRequired(runDate,resolved){
+ return /^\d{4}-\d{2}-\d{2}$/.test(String(runDate||''))&&runDate>='2026-12-31'&&resolved?.kind==='approved_frozen_library_mapping';
+}
