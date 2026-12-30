@@ -50,7 +50,14 @@ globalThis.Deno = {
 };
 const sdkImport = "import { createClient } from 'npm:@supabase/supabase-js@2';";
 assert.equal(source.split(sdkImport).length, 2);
-const executable = stripTypeScriptTypes(source.replace(sdkImport, 'const { createClient } = globalThis.__seoAuditSdk;'));
+// The data: module has no filesystem-relative resolution base; retain the
+// actual production helper and rebase its relative import to this test's URL.
+const publicationImport = "import { resolveCompanyPublication } from './publication-campaign.mjs';";
+assert.equal(source.split(publicationImport).length, 2);
+const publicationHelper = new URL('../supabase/functions/growth-datahub-ingest/publication-campaign.mjs', import.meta.url).href;
+const executable = stripTypeScriptTypes(source
+  .replace(sdkImport, 'const { createClient } = globalThis.__seoAuditSdk;')
+  .replace(publicationImport, `import { resolveCompanyPublication } from ${JSON.stringify(publicationHelper)};`));
 await import(`data:text/javascript;base64,${Buffer.from(executable).toString('base64')}`);
 assert.equal(typeof handler, 'function');
 
