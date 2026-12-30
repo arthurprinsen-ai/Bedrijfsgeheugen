@@ -1,3 +1,4 @@
+import {agentPassportMarkup} from './agent-passports.js';
 // Customer-only read model: one authenticated tenant projection, no operator telemetry.
 // This module never queries the admin observability endpoint or an unscoped table.
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -78,6 +79,7 @@ export function mountCustomerAgentActivity(container,{stateClient,fetchImpl=glob
       ${last.events.length?`<div class="poc-tablewrap"><table class="poc-table"><thead><tr><th>Tijd</th><th>Stap</th><th>Uitvoerder</th><th>Bron</th><th>Bewijsstatus</th></tr></thead><tbody>${last.events.map(e=>`<tr><td>${esc(stamp(e.time))}</td><td><b>${esc(e.title)}</b>${e.previous.map(label=>'<br><small>Vorige stap · '+esc(label)+'</small>').join('')}</td><td>${esc(e.actor)}</td><td>${esc(e.source)}</td><td><span class="poc-badge ${historical?'neutral':tone(e)}">${esc(e.verified?'Uitvoering bewezen':'Bronstatus · '+e.status+' · uitvoering onbevestigd')}</span></td></tr>`).join('')}</tbody></table></div>`:'<p>Geen activiteiten beschikbaar voor deze bedrijfsomgeving.</p>'}
     </section>
     <p class="poc-note">Een advies, concept of uitgevoerde interne stap is niet hetzelfde als een verzonden bericht of gerealiseerd resultaat. Ontbreekt onafhankelijk bewijs, dan wordt geen succesvolle uitvoering geclaimd. Dit scherm bevat geen interne ontwikkel- of marketingadministratie.</p>`;
+    root.insertAdjacentHTML('beforeend',agentPassportMarkup(last.events,{audience:'customer',stale}));
   };
   async function refresh(){
     if(working)return;

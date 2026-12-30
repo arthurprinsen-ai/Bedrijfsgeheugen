@@ -112,3 +112,6 @@ Whoever finds stuck work owns getting the chain moving again, or records exactly
 ## Human sessions (29 December 2026)
 
 - Read human traffic from `powerhouse_human_sessions_daily_v1`, never from a raw 30-day count of `bg_interacties`. Days with `filter_v6_active=false` (before 16 Dec 2026) hold a cluster of about 150 idle single-event desktop sessions a day and are not traffic. The human number is `qualified_sessions` (two pages and engaged); below 30 it is directional only.
+
+## Agentpaspoort en architectuurmatrix (30-12-2026)
+Use docs/brain/agentic-architecture-matrix-v1.md for the nine-concept map. Both portal surfaces use the same read-only projection of existing authorized evidence. A roster entry, activity, expected objective, skill name or self-evaluation must not be reported as applied skill, independent evaluation, measured business value or learned effect. Require the existing skill evidence contract and exact actor/run/tenant and provider proof. Notion is a versioned human projection; read back the exact commit before claiming synchronized. Never create a competing scheduler, registry, writer or recovery obligation.
