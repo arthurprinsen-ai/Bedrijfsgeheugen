@@ -44,6 +44,7 @@ const productTruth=`
       <article><span>Beslissen &amp; uitvoeren</span><h3>Powerhouse Agents</h3><p>Inzichten worden vertaald naar taken, workflows en acties met eigenaarschap, goedkeuringen, bewijs en terugkoppeling.</p></article>
       <article><span>Verbinden &amp; automatiseren</span><h3>Powerhouse Connect</h3><p>AFAS, Exact, Microsoft 365, webshops, CRM en API's sluiten aan op dezelfde gegevens- en uitvoeringslaag.</p></article>
     </div>
+    <article data-agent-explanation-v1><h3>Hoe werken AI-medewerkers?</h3><p>Een AI-medewerker gebruikt informatie waarop hij toegang heeft, volgt afgesproken werkinstructies en voert toegestane taken uit. Bij belangrijke beslissingen blijft menselijke goedkeuring waar nodig vereist. Het portaal maakt zichtbaar welke activiteit is waargenomen. Resultaat, onafhankelijke controle en verbeteringen worden pas als bewezen getoond wanneer daar controleerbare gegevens voor zijn.</p></article>
     <div class="bg-product-model" aria-label="Zo werkt Powerhouse">
       <div class="bg-product-node"><small>1</small><b>Bronnen</b><span>Data · kennis · systemen</span></div><i>→</i>
       <div class="bg-product-node"><small>2</small><b>Intelligence</b><span>Context · kansen · risico's</span></div><i>→</i>
@@ -74,6 +75,7 @@ const productTruthEn=`
       <article><span>Decide &amp; execute</span><h3>Powerhouse Agents</h3><p>Insights become tasks, workflows and actions with ownership, approvals, evidence and outcome readback.</p></article>
       <article><span>Connect &amp; automate</span><h3>Powerhouse Connect</h3><p>AFAS, Exact, Microsoft 365, webshops, CRM and APIs connect to the same data and execution layer.</p></article>
     </div>
+    <article data-agent-explanation-v1><h3>How do AI employees work?</h3><p>An AI employee uses information it is allowed to access, follows agreed instructions and carries out authorized tasks. Important decisions require human approval where applicable. The portal shows observed activity. Outcomes, independent checks and improvements are only shown as proven when supported by verifiable evidence.</p></article>
     <div class="bg-product-model" aria-label="How Powerhouse works">
       <div class="bg-product-node"><small>1</small><b>Sources</b><span>Data · knowledge · systems</span></div><i>→</i>
       <div class="bg-product-node"><small>2</small><b>Intelligence</b><span>Context · opportunities · risks</span></div><i>→</i>

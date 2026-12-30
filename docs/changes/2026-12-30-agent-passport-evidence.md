@@ -1,0 +1,2 @@
+# AI-medewerkers: paspoorten
+De productpagina legt uit hoe AI-medewerkers informatie gebruiken, taken uitvoeren en resultaten controleren. In de bestaande klantactiviteitsweergave verschijnen paspoorten voor exact herkende agentrollen; het interne Command Center toont dezelfde leesprojectie met geregistreerde rollen. Geen onbewezen resultaat of gebruiksclaim. De negen concepten en voorwaarden voor Notion, protocollen en echt effect staan in docs/brain/agentic-architecture-matrix-v1.md.

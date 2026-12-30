@@ -1,0 +1,10 @@
+{
+  "fingerprint": "brain|skillops|agent-run-roster-and-role-binding|20261230-v1",
+  "compiler": { "failure_class": "SKILL_EVIDENCE_FALSE_COMPLETE_OR_UNBOUND_ACTOR" },
+  "root_cause": "The pure evidence validator checked only submitted runs and allowed the loader to act as evaluator and missing actor binding on application and evaluation. Invalid entries could throw instead of remaining unproven.",
+  "prevention_rule": "Reconcile the complete trusted scoped roster against exact run identities; fail duplicate, missing, unexpected and malformed evidence. Bind application and evaluation to the same agent and run, distinct from loader and evaluator. Never infer provider authentication from the pure validator.",
+  "evaluation": { "historical_replay": ["tests/brain-agent-skill-execution-evidence.test.mjs", "tests/brain-attested-agent-run-payload.test.mjs", "tests/brain-trusted-skill-loader.test.mjs", "tests/brain-powerhouse-integration-handoff-20261029.test.mjs"] },
+  "tests": { "command": "node --test tests/agent-skill-execution-evidence.test.mjs tests/brain-attested-agent-run-payload.test.mjs tests/brain-trusted-skill-loader.test.mjs tests/brain-powerhouse-integration-handoff-20261029.test.mjs", "status": "LOCAL_36_PASS_BASELINE_7_NEW_FAILURES" },
+  "evidence": { "baseline": "Exact source validator failed seven added regression tests; corrected candidate passed all 36 targeted cases.", "github_run": "PENDING_EXACT_HEAD", "production_readback": "NOT_PROVEN", "natural_next_run": "EVIDENCE_DUE: actual original executor and independent trusted evaluator, no synthetic production attestation", "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912" },
+  "prevention": "No second scheduler, writer, authority or receipt source; old records without actor binding remain unproven. Protected revert is rollback."
+}

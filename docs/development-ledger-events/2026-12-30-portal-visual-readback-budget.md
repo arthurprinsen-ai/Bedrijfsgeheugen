@@ -1,0 +1,7 @@
+# Portal visual readback: bounded test budget — 2026-12-30
+- Parent #4198; derivative of #6760 / exact live ff617be3dc196d979d502da812fb9f397b611425.
+- Native [production DOM/visual run](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/52798554887): original job and one isolated retry timed out at the 30-second test-level limit; explicit navigation limit was 45 seconds. DOM/mobile and separate authenticated production readback succeeded; actual approved pixel comparison did not finish.
+- Change only the existing visual test timeout to 150 seconds; 105 seconds explicit sequential step budgets and 45 seconds capture reserve. Existing baseline provenance, capture/compare branching, selectors, security, and 0.001 maxDiffPixelRatio / 0.2 threshold remain unchanged. No runtime, scheduler, access or paid provider change.
+- Regression: root Node replay must fail before correction and pass afterwards. The genuine independent visual comparison is still required; no status substitution or new baseline approval.
+- Terminal: protected Required and CodeQL, exact current release identity and successful original DOM/visual workflow including approved baseline comparison. Rollback by protected revert of this correction only.
+- Local replay: old source 1 passed / 1 failed specifically on missing budget; corrected source 2/2 passed. Skill release-deployment-readback updated. Native visual proof remains pending.

@@ -1,0 +1,10 @@
+{
+  "fingerprint": "brain|skillops|native-integrity-skill-observation|20261230-v1",
+  "compiler": { "failure_class": "ACTIVITY_IS_NOT_SKILL_PROVENANCE" },
+  "root_cause": "Existing canonical main integrity observations prove a guard observation but do not bind loaded skill bytes, agent and native attempt, or independently corroborate the procedure.",
+  "prevention_rule": "Observe real loaded bytes in the original guard recorder, independently check exact native run/attempt/source/step and skill hash in the original review audit. Do not count duplicate attempts, missing provider evidence, self-review or technical workflows as proved business-role coverage.",
+  "evaluation": { "historical_replay": ["tests/brain-planned-action-independent-review-queue-20261106.test.mjs"] },
+  "tests": { "command": "node --test tests/brain-planned-action-independent-review-queue-20261106.test.mjs", "status": "LOCAL_10_PASS_BASELINE_4_NEW_FAILURES" },
+  "evidence": { "baseline": "Four new regression cases failed on original exact source; corrected candidate including duplicate/bounded test passed all ten targeted cases.", "github_run": "PENDING_EXACT_HEAD", "production_readback": "NOT_PROVEN", "natural_next_run": "EVIDENCE_DUE: two actual protected-main push attempts, canonical readback and separate approved independent rule review", "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912" },
+  "prevention": "No new writer, scheduler, access grant, store or review authority. Full end-to-end and business-role evaluation remain unproven; rollback by protected revert."
+}

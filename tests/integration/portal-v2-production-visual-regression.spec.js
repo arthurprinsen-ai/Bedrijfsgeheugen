@@ -33,6 +33,9 @@ async function bootCanvassen(page){
 }
 
 test('Canvassen visual regression is deterministic and fail-closed against an approved baseline',async({page},testInfo)=>{
+  // Bound the outer test above the 105s sequential step budgets, with 45s for fonts and capture.
+  // Playwright's default 30s would abort the explicit 45s navigation and never compare pixels.
+  test.setTimeout(150_000);
   test.skip(!VISUAL_BASELINE&&!VISUAL_CAPTURE_PATH,'Dedicated visual readback supplies capture or approved baseline mode.');
   const workspace=await bootCanvassen(page);
 
