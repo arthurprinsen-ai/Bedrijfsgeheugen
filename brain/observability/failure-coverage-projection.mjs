@@ -91,8 +91,69 @@ export function summarizePredictiveSourceRecovery(row){
   };
 }
 
+// Canonical system-level evidence, only for the existing authorized platform
+// admin projection. This is intentionally not an independent skill evaluation.
+const SECURITY_REPAIR_FINGERPRINT='powerhouse|security|browser-write-on-view|v1';
+const SECURITY_REPAIR_ACTION='repair:BROWSER_WRITE_ON_VIEW';
+const SECURITY_SWEEP='powerhouse-security-sweep-v1';
+const securityUnproven=()=>({status:'UNPROVEN',fullSecurityProven:false,independentSkillEvaluation:false});
+const clockOf=value=>typeof value==='string'?Date.parse(value):NaN;
+export function summarizeSecurityRepairContinuity({incident,repairs,sweep,observedAt=new Date().toISOString()}={}){
+  const now=clockOf(observedAt), originalAt=clockOf(incident?.last_seen_at), sweepAt=clockOf(sweep?.gemeten_op);
+  if(!Number.isFinite(now)||!Number.isFinite(originalAt)||!Number.isFinite(sweepAt)||
+    originalAt>now||sweepAt>now||sweepAt-originalAt<20*3600000||now-sweepAt>36*3600000||
+    incident?.fingerprint!==SECURITY_REPAIR_FINGERPRINT||incident.maturity!=='PROVEN'||
+    [incident.proven_fix,incident.prevention_rule,incident.regression_ref].some(v=>typeof v!=='string'||!v.trim())||
+    sweep?.onderdeel!==SECURITY_SWEEP||!['ok','waarschuwing'].includes(sweep.status)||
+    !Array.isArray(sweep.gegevens?.open)||sweep.gegevens.open.length!==0||
+    !Array.isArray(repairs)||repairs.length===0||repairs.length>100)return securityUnproven();
+  const unique=new Set();
+  for(const row of repairs){
+    if(row?.action!==SECURITY_REPAIR_ACTION||row.source!=='scheduled_scan'||
+      clockOf(row.detected_at)!==originalAt||typeof row.table_schema!=='string'||!row.table_schema||
+      typeof row.table_name!=='string'||!row.table_name)return securityUnproven();
+    const id=JSON.stringify([row.table_schema,row.table_name]);
+    if(unique.has(id))return securityUnproven();
+    unique.add(id);
+  }
+  // No table names, raw incident data, security finding locations or IDs leave the server.
+  return {status:'HISTORICAL_REPAIR_PERSISTENCE_OBSERVED',repairedObjects:unique.size,originalRepairAt:incident.last_seen_at,
+    latestSweepAt:sweep.gemeten_op,currentSweepStatus:sweep.status,observedAt,
+    fullSecurityProven:false,independentSkillEvaluation:false};
+}
+export async function loadSecurityRepairContinuity({baseUrl,key,fetchImpl=globalThis.fetch,observedAt=new Date().toISOString()}={}){
+  if(!baseUrl||!key)return securityUnproven();
+  const root=String(baseUrl).replace(/\/$/,'')+'/rest/v1/';
+  const read=async(table,params,count=false)=>{
+    const response=await fetchImpl(root+table+'?'+new URLSearchParams(params),{
+      method:'GET',headers:{apikey:key,authorization:'Bearer '+key,accept:'application/json',...(count?{prefer:'count=exact'}:{})},
+      signal:AbortSignal.timeout(5000)});
+    if(!response.ok)return null;
+    const rows=await response.json();
+    if(!Array.isArray(rows))return null;
+    if(count){
+      const match=/\/(\d+)$/.exec(response.headers.get('content-range')||'');
+      if(!match||Number(match[1])!==rows.length)return null;
+    }
+    return rows;
+  };
+  try{
+    const [incidents,sweeps]=await Promise.all([
+      read('brain_failure_registry',{select:'fingerprint,maturity,proven_fix,prevention_rule,regression_ref,last_seen_at',
+        fingerprint:'eq.'+SECURITY_REPAIR_FINGERPRINT,limit:'2'}),
+      read('bg_gezondheid',{select:'onderdeel,gemeten_op,status,gegevens',onderdeel:'eq.'+SECURITY_SWEEP,
+        order:'gemeten_op.desc',limit:'1'})
+    ]);
+    if(incidents?.length!==1||sweeps?.length!==1||!Number.isFinite(clockOf(incidents[0].last_seen_at)))return securityUnproven();
+    const incident=incidents[0];
+    const repairs=await read('powerhouse_security_guard_events',{select:'action,source,detected_at,table_schema,table_name',
+      action:'eq.'+SECURITY_REPAIR_ACTION,source:'eq.scheduled_scan',detected_at:'eq.'+incident.last_seen_at,limit:'101'},true);
+    return summarizeSecurityRepairContinuity({incident,repairs,sweep:sweeps[0],observedAt});
+  }catch{return securityUnproven();}
+}
+
 // Reads only server-to-server; only aggregate counts enter the browser response.
-export async function loadFailureCoverage({baseUrl,key,fetchImpl=globalThis.fetch}={}) {
+export async function loadFailureCoverage({baseUrl,key,fetchImpl=globalThis.fetch,includeSecurityRepairContinuity=false}={}) {
   if (!baseUrl || !key) return {status:'UNAVAILABLE',reason:'FAILURE_COVERAGE_CONFIG_MISSING'};
   const url=String(baseUrl).replace(/\/$/,'')+'/rest/v1/brain_failure_registry?select=maturity,root_cause,regression_ref,prevention_rule,last_seen_at&limit=1000';
   try {
@@ -119,7 +180,8 @@ export async function loadFailureCoverage({baseUrl,key,fetchImpl=globalThis.fetc
       const source=await fetchImpl(siteUrl,{method:'GET',headers:{apikey:key,authorization:'Bearer '+key,accept:'application/json'},signal:AbortSignal.timeout(5000)});
       if(source.ok)websiteRecovery=summarizeOriginalSiteRecovery(await source.json());
     }catch{}
-    return {...aggregate,predictiveRecovery,websiteRecovery};
+    const securityRepairContinuity=includeSecurityRepairContinuity?await loadSecurityRepairContinuity({baseUrl,key,fetchImpl}):null;
+    return {...aggregate,predictiveRecovery,websiteRecovery,...(includeSecurityRepairContinuity?{securityRepairContinuity}:{})};
   } catch {
     return {status:'UNAVAILABLE',reason:'FAILURE_COVERAGE_READ_FAILED'};
   }
