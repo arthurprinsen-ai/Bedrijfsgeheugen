@@ -9,9 +9,9 @@ const record = () => ({
   runId: 'run-1', agentId: 'agent-experiment-cycle',
   loaderReceipts: [{ runId: 'run-1', agentId: 'agent-experiment-cycle', skillId: 'powerhouse-experiment-calendar-closure',
     version: 'v1', contentSha256: hash, loaded: true, loaderId: 'trusted-skill-loader', loadedAt: '2026-11-09T07:24:00Z' }],
-  applications: [{ runId: 'run-1', skillId: 'powerhouse-experiment-calendar-closure',
+  applications: [{ runId: 'run-1', agentId: 'agent-experiment-cycle', skillId: 'powerhouse-experiment-calendar-closure',
     assertions: [{ id: 'one-variable', passed: true, evidenceRef: 'artifact/check' }] }],
-  verifier: { runId: 'run-1', independent: true, passed: true, verifierId: 'separate-evaluation-gate', evidenceRef: 'artifact/eval' }
+  verifier: { runId: 'run-1', agentId: 'agent-experiment-cycle', independent: true, passed: true, verifierId: 'separate-evaluation-gate', evidenceRef: 'artifact/eval' }
 });
 const ba = { before: { active_experiments: 9 }, after: { active_experiments: 10 } };
 

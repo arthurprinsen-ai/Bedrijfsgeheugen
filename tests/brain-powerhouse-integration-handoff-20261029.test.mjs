@@ -8,9 +8,9 @@ const hash=sha256('tested skill content');
 const run={runId:'run-100',agentId:'growth-agent',tenantId,correlationId,
   loaderReceipts:[{runId:'run-100',agentId:'growth-agent',skillId:'growth-skill',version:'v1',
     contentSha256:hash,loaded:true,loaderId:'independent-loader',loadedAt:'2026-10-29T12:00:00Z'}],
-  applications:[{runId:'run-100',skillId:'growth-skill',assertions:[
+  applications:[{runId:'run-100',agentId:'growth-agent',skillId:'growth-skill',assertions:[
     {id:'quality-gate',passed:true,evidenceRef:'test/quality'}]}],
-  verifier:{runId:'run-100',independent:true,passed:true,
+  verifier:{runId:'run-100',agentId:'growth-agent',independent:true,passed:true,
     verifierId:'independent-verifier',evidenceRef:'test/skill-proof'}};
 const manifests={'growth-agent':{requiredSkills:[{id:'growth-skill',version:'v1',contentSha256:hash}]}};
 const receipts=INTEGRATION_STAGES.map((stage,i)=>({
