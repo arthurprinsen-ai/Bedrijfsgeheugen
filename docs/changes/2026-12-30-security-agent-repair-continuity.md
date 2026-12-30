@@ -1,0 +1,7 @@
+# Scoped Security-role historical repair continuity — 30 December 2026
+
+Original owner [SkillOps #4912](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912); related P0 [#4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198).
+
+The existing administrative passport now has a distinct, minimized historical Security proof projection. It uses the original failure registry, exact matching scheduled repair, and a later fresh original catalog sweep. It checks full readback cardinality, duplicate objects, timestamp, scope, maturity, prevention and regression; it never exposes table names, raw incident contents or open findings. The same canonical admin endpoint is reused, only the canonical platform tenant may request this supplemental summary, and the customer projection ignores it. The overall security state and all independent skill/business-evaluation flags remain distinct and unchanged.
+
+Verification: six targeted local cases (including missing, stale, duplicate, mismatched, incomplete and wrong-scope evidence); neighboring admin and passport tests. Exact-head Required, CodeQL, protected merge, exact Netlify production readback, authorized positive canonical tenant and negative customer/noncanonical controls remain required. Actual production deployment and the next natural skill evaluation have not yet been established. Do not equate this narrow historic observation with 13 fully working/learning agents or closure of the seven original red loops. Rollback via protected revert.

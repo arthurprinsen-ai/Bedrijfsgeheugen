@@ -259,7 +259,7 @@ export function agentIntelligenceMarkup({events=[],runtime={},period='week',now=
       '<section class="poc-panel"><h4>Verifieerbaar leren</h4><p class="poc-note">Een notitie, hypothese of groene CI-check is geen gerealiseerde klantverbetering. Alleen door de bestaande server als PROVEN gemarkeerde kennis met productiereadback én geldig bewijs krijgt die kwalificatie.</p>'+
       (memories||'<div class="poc-empty">Nog geen kennisrecords in deze beveiligde readback.</div>')+'</section>'+
     '</div>'+
-    qualityReportMarkup({events,runtime,days,now})+agentPassportMarkup(events,{audience:'admin',now})+
+    qualityReportMarkup({events,runtime,days,now})+agentPassportMarkup(events,{audience:'admin',now,securityRepairContinuity:runtime?.systemMap?.failureCoverage?.securityRepairContinuity})+
     '<section class="poc-panel"><h4>Zelfverbeterende besluitlus</h4>'+
       '<div class="pai-flow" role="list">'+
       ['Signaal','Oorzaak','Hypothese','Test','Guardrails','Productiereadback','Leerregel & skill'].map((step,index)=>

@@ -1,0 +1,25 @@
+{
+  "fingerprint": "brain|skillops|security-repair-persistence-separate-from-skill-evaluation|20261230-v1",
+  "compiler": {
+    "failure_class": "AGENT_PASSPORT_OMITS_SCOPED_HISTORICAL_REPAIR_EVIDENCE"
+  },
+  "root_cause": "Existing passport intentionally leaves role evaluation and outcomes unproven, but has no separately bounded projection for the original Security repair, exact failure maturity and subsequent original sweep.",
+  "prevention_rule": "Reflect only minimized canonical original repair lineage and later fresh sweep; require exact source, class, timestamp, unique objects, proven fix/prevention/regression, complete source count and canonical administrator tenant. Never promote partial continuity to skill, business value or full-security proof.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-agent-repair-continuity-20261230.test.mjs"
+    ]
+  },
+  "tests": {
+    "command": "node --test tests/brain-security-agent-repair-continuity-20261230.test.mjs tests/brain-agent-intelligence-analytics.test.mjs tests/brain-portal-failure-coverage-readback-20261029.test.mjs",
+    "status": "LOCAL_26_PASS_BASELINE_NEW_CONTRACT_FAILED"
+  },
+  "evidence": {
+    "baseline": "New test failed on exact source because the dedicated source projection was absent; real original source and independent catalog observations examined read-only. No internal finding names or counts in repository.",
+    "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912",
+    "production_readback": "NOT_PROVEN",
+    "github_run": "PENDING_EXACT_HEAD",
+    "natural_next_run": "EVIDENCE_DUE: exact protected release, authenticated canonical admin projection and original naturally scheduled security sweep; no skill or other business role inferred."
+  },
+  "prevention": "No new writer, scheduler, access grant, store or endpoint. Original health, privacy and approval gates unchanged. Rollback by protected revert."
+}
