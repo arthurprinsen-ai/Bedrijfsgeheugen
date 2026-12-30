@@ -1,3 +1,4 @@
+import { resolveCompanyPublication } from './publication-campaign.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const TOKEN_HASH='0ca9abe4469bea5e83355a193662d5d9455b04f7b6f76a668755e87348eadb75';
@@ -279,7 +280,10 @@ Deno.serve(async(req:Request)=>{
   if(!url||!key)return json({error:'SERVER_CONFIG'},500);
   const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   if(action==='event'){
-    const {data,error}=await client.rpc('bg_growth_ingest_event',{p_event:body.event});
+    const publication=await resolveCompanyPublication(client,body.event);
+    // A transient authority lookup failure keeps the existing durable queue retryable.
+    if(!publication.ok)return json({error:'PUBLICATION_AUTHORITY_LOOKUP_FAILED'},503);
+    const {data,error}=await client.rpc('bg_growth_ingest_event',{p_event:publication.event});
     if(error){console.error('EVENT_STORE_FAILED',error.message);return json({error:'EVENT_STORE_FAILED'},500);}
     return json({datahub:'supabase:growth_events',result:data},200);
   }
