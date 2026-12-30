@@ -31,7 +31,12 @@ test('tenant event presentation never imports arbitrary data or future proof',()
  const rows=projectAgentPassports([event,event2,{...event,actor:'admin-only'}],{audience:'customer',now});
  assert.equal(rows.length,1);assert.equal(rows[0].verifiedActivity,1);
  const markup=agentPassportMarkup([event,event2,{...event,actor:'admin-only',title:'private operator record'}],{audience:'customer',now});
- assert.doesNotMatch(markup,/<script>|<img onerror|private operator record|admin-only/);
+ for(const token of ['<script','<img onerror','private operator record','admin-only'])assert.equal(markup.toLowerCase().includes(token),false,token);
+ const activeUnsafe={...event,title:'<ScRiPt>alert(1)</ScRiPt>',source:'<ImG onerror=alert(1)>'};
+ const escaped=agentPassportMarkup([activeUnsafe],{audience:'customer',now});
+ for(const token of ['<script','<img onerror'])assert.equal(escaped.toLowerCase().includes(token),false,token);
+ assert.ok(escaped.includes('&lt;ScRiPt&gt;alert(1)&lt;/ScRiPt&gt;'));
+ assert.ok(escaped.includes('&lt;ImG onerror=alert(1)&gt;'));
  assert.doesNotMatch(agentPassportMarkup([event],{audience:'customer',now,stale:true}),/Uitvoering bevestigd in de bron/);
 });
 test('customer activity remains derived from authenticated existing projection, not a second store',()=>{
