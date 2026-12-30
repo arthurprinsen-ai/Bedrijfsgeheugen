@@ -1,0 +1,29 @@
+{
+  "fingerprint": "portal|visual-readback|outer-timeout|20261230-v1",
+  "date": "2026-12-30",
+  "compiler": {
+    "failure_class": "VISUAL_READBACK_OUTER_TIMEOUT_PREEMPTS_INNER_BUDGET"
+  },
+  "root_cause": "Native production DOM readback run 52798554887 and its single job retry expired the 30s outer Playwright budget during the explicitly bounded 45s navigation, before approved visual baseline comparison. This does not prove a pixel difference.",
+  "prevention_rule": "A test-local bounded outer budget must cover sequential explicit inner limits and a capture reserve; keep the exact approved baseline comparison and strict pixel tolerances; never promote timeout to pass.",
+  "skill_targets": [
+    "release-deployment-readback"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-visual-readback-budget-20261230.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "A 150s bounded test-local timeout prevents the conflicting 30s default from preempting the 105s explicit step budget, leaving 45s for capture; no runtime effect.",
+    "metric": "Source replay proves arithmetic and unchanged visual comparison; native production capture and comparison must actually complete.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-portal-visual-readback-budget-20261230.test.mjs"
+    ],
+    "local_proof": "Negative replay on exact main failed the missing outer-budget assertion; strict snapshot assertion passed. After correction both root Node tests passed (2/2). Actual native visual readback remains required.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
