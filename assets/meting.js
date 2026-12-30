@@ -13,7 +13,7 @@
   try{if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.msDoNotTrack==='1')return;}catch(e){}
   var DOEL='https://adhjwmvyoixzjtmiroln.supabase.co/functions/v1/bg-interactie';
   var gebied=/^\/(klantportaal|portal-v2|portaal|mijn)/.test(location.pathname)?'portaal':'site';
-  var sid='';try{sid=sessionStorage.getItem('bg_meting_sessie')||sessionStorage.getItem('bg_growth_session')||'';if(!sid){sid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));}sessionStorage.setItem('bg_meting_sessie',sid);sessionStorage.setItem('bg_growth_session',sid);}catch(e){sid='';}
+  var sid='';try{sid=sessionStorage.getItem('bg_meting_sessie')||sessionStorage.getItem('bg_growth_session')||'';if(typeof window.__bgPublicationFirstLanding==='undefined')window.__bgPublicationFirstLanding=!sid;if(!sid){sid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));}sessionStorage.setItem('bg_meting_sessie',sid);sessionStorage.setItem('bg_growth_session',sid);}catch(e){sid='';}
   var bron='';try{if(document.referrer){var r=new URL(document.referrer);if(r.hostname!==location.hostname)bron=r.hostname;}}catch(e){}
   /* Herkomst per sessie (11 sept 2026): utm-bron / -medium / -campagne van de binnenkomst, anders het verwijzende domein.
      Eén keer per tabblad bepaald en bewaard; nooit persoonsgegevens. */
@@ -46,7 +46,7 @@
     });
     if(gewijzigd)bewaar();
   }
-  function ingetrokken(){consentEpoch++;beperkWachtrij(false);}
+  function ingetrokken(){consentEpoch++;beperkWachtrij(false);window.__bgPublicationFirstLanding=false;try{sessionStorage.removeItem('bg_publication_candidate_v1');}catch(_){}}
   addEventListener('bg-pricing-withdraw',ingetrokken);
   addEventListener('storage',function(ev){
     if(ev.key===null||(ev.key==='bg_consent'&&ev.newValue!=='granted'))ingetrokken();
@@ -98,6 +98,8 @@
 
   /* Acquisition truth only after optional analytics consent: map external UTM/referrer
      to fixed categories, never forward raw URLs, names, UTM values or PII. */
+  function publicationCandidate(){try{if(!toestemming()||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.msDoNotTrack==='1'){sessionStorage.removeItem('bg_publication_candidate_v1');return {};}var raw=sessionStorage.getItem('bg_publication_candidate_v1'),candidate=raw?JSON.parse(raw):null;function valid(c){return c&&typeof c.publication_link_key==='string'&&/^li-company-[0-9]{8}$/.test(c.publication_link_key)&&['https://www.bedrijfsgeheugen.nl/frisse-blik','https://www.bedrijfsgeheugen.nl/zelfscan'].includes(c.publication_landing);}if(valid(candidate))return {publication_link_key:candidate.publication_link_key,publication_landing:candidate.publication_landing};if(!window.__bgPublicationFirstLanding)return {};var q=new URLSearchParams(window.location.search),k=q.get('utm_content')||'',d=k.slice(11),expected='powerhouse-'+d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)+'-linkedin-company';candidate={publication_link_key:k,publication_landing:window.location.origin+window.location.pathname};if(!valid(candidate)||['utm_source','utm_medium','utm_campaign','utm_content'].some(function(x){return q.getAll(x).length!==1;})||q.get('utm_source')!=='linkedin'||q.get('utm_medium')!=='organic_social'||q.get('utm_campaign')!==expected)return {};sessionStorage.setItem('bg_publication_candidate_v1',JSON.stringify(candidate));return candidate;}catch(_){return {};}}
+  publicationCandidate();
   function bronCategorie(){
     if(!toestemming())return {source:'website',medium:'unattributed',campaign:''};
     var parts=String(herkomst||'').toLowerCase().split(' / ');
@@ -141,7 +143,8 @@
     if(!/^https?:$/.test(location.protocol)||!/(^|\.)bedrijfsgeheugen\.nl$/i.test(location.hostname))return;
     var pad=location.pathname.replace(/[^a-zA-Z0-9/_-]/g,'').slice(0,180)||'/';
     var id='';try{id=crypto.randomUUID();}catch(e){id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2);}
-    var acq=bronCategorie();
+    var publication=publicationCandidate(),acq=bronCategorie();
+    if(publication.publication_link_key)acq={source:'linkedin',medium:'social',campaign:'linkedin_company'};
     var event={
       event_id:id,event_type:type,
       canonical:'https://www.bedrijfsgeheugen.nl'+pad,
@@ -149,11 +152,12 @@
       attribution_root:sid,channel:'website',
       content_type:'page',funnel_stage:'consideration'
     };
+    if(publication.publication_link_key){event.publication_link_key=publication.publication_link_key;event.publication_landing=publication.publication_landing;}
     var cmsId=cmsContentId(element);
     if(cmsId)event.content_id=cmsId; // Existing DataHub content_id, same event_id/writer.
     var pogingen=0;
     function poging(){
-      if(++pogingen>3)return;
+      if(++pogingen>3||!toestemming())return;
       fetch('/api/growth-event',{
         method:'POST',headers:{'content-type':'application/json'},
         body:JSON.stringify(event),credentials:'omit',keepalive:true

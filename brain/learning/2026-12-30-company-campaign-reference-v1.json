@@ -1,0 +1,10 @@
+{
+  "fingerprint": "powerhouse|cro|company-publication-link-dropped-at-browser-boundary|20261230-v1",
+  "date": "2026-12-30",
+  "compiler": {"failure_class":"RUNTIME_INVARIANT","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":true},
+  "root_cause":"The existing company redirect emits a registered per-publication utm_content, but both original first-touch browser producers keep only source/medium/category and discard the publication key before DataHub.",
+  "prevention_rule":"Preserve only bounded consented company-date link candidates from the original tab landing; prove exact registry, provider publication, destination and company social lineage at the existing ingestion boundary. Keep CMS identity, coarse category, original root and event id, outcome authority and consent independent. Unmatched candidates are unknown, not customer revenue.",
+  "skill_targets":["powerhouse-seo-conversion-orders"],
+  "evaluation":{"historical_replay":["tests/brain-cro-publication-link-first-touch.test.mjs","tests/brain-cro-publication-campaign-validation.test.mjs"],"shadow":["tests/brain-cro-publication-link-first-touch.test.mjs","tests/brain-cro-publication-campaign-validation.test.mjs"],"canary":["tests/brain-cro-publication-link-first-touch.test.mjs","tests/brain-cro-publication-campaign-validation.test.mjs"]},
+  "evidence":{"source":"Exact verified main 556e3d4464086f188a9cad5b4ad5ad485abbb85c; 103 existing active campaign links, original LinkedIn company 29 December registry/provider lineage independently read, 34 new isolated tests (red then green), 27 adjacent existing tests.","production_readback":"NOT_YET_PROVEN","provider_id":null}
+}

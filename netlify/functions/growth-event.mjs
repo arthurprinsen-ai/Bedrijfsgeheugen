@@ -29,6 +29,8 @@ export default async function handler(request,context){
       source:observation.source,
       medium:observation.medium,
       campaign:input.campaign||'',
+      publication_link_key:input.publication_link_key,
+      publication_landing:input.publication_landing,
       occurred_at:observation.occurred_at||new Date().toISOString(),
       page_role:observation.page_role,
       funnel_stage:observation.funnel_stage,

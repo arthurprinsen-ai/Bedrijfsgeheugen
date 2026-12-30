@@ -32,6 +32,14 @@ export function normalizeGrowthEventForDataHub(input={}){
   if(['social','email','organic','paid','referral','direct'].includes(out.medium) && out.channel==='website' && (cms||blog)){
     out.payload={content_id:editorialId,content_type:out.content_type,channel:'website'};
   }
+  // An untrusted candidate only reaches the authorized ingestion queue. The
+  // original registry + published provider record must validate it before SQL.
+  const candidate=input.publication_link_key, landing=input.publication_landing;
+  if(out.source==='linkedin' && out.medium==='social' && out.campaign==='linkedin_company' &&
+      typeof candidate==='string' && /^li-company-[0-9]{8}$/.test(candidate) &&
+      [`${ORIGIN}/frisse-blik`,`${ORIGIN}/zelfscan`].includes(landing)){
+    out.publication_link_key=candidate;out.publication_landing=landing;
+  }
   if(!out.fingerprint)out.fingerprint=`growth-event|${stableHash(event_id).slice(0,24)}`;
   return out;
 }
