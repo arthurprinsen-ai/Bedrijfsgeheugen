@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 
 const fromRepo=path=>readFileSync(new URL('../../'+path,import.meta.url),'utf8');
 const customerSource=fromRepo('portal-v2/modules/customer-agent-activity.js');
-const customer=await import('data:text/javascript;base64,'+Buffer.from(customerSource).toString('base64'));
+const customer=await import(new URL('../modules/customer-agent-activity.js',import.meta.url));
 
 test('customer read model renders only safely projected tenant fields',()=>{
  const result=customer.projectCustomerActivity({

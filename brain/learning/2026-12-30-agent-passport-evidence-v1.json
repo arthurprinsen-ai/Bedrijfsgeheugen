@@ -1,0 +1,29 @@
+{
+  "fingerprint": "powerhouse|agent-intelligence|activity-not-independent-value-proof|20261230-v1",
+  "date": "2026-12-30",
+  "compiler": {
+    "failure_class": "ACTIVITY_IS_NOT_SKILL_EVAL_VALUE_OR_LEARNING_EVIDENCE"
+  },
+  "root_cause": "Agent catalog and activity do not independently prove skills applied, evaluation, realized value or learned effect.",
+  "prevention_rule": "Use the same tenant-scoped read projection and exact identity, withhold separate proof claims until canonical trusted receipts are joined.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "portal-v2/tests/agentic-architecture-evidence.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Shared passport projection prevents unproved claims and distinguishes visibility from actual outcomes.",
+    "metric": "No untrusted skill, eval, value or learning claims; exact tenant-scoped identity only.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "portal-v2/tests/agentic-architecture-evidence.test.mjs"
+    ],
+    "local_proof": "45/45 targeted final tests; prior full portal 762/763 (single module-loader failure now repaired and re-tested). Full final CI and provider proof pending.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
