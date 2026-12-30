@@ -5,3 +5,5 @@
 - Bestaande website-finalizer verwoordt de productpagina in begrijpelijke taal, Nederlands en Engels; voorbeelden komen uit dezelfde bestaande metadata, niet een tweede catalogus. Geen interne merknamen in het productmodel.
 - [Canonieke architectuurmatrix](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/blob/main/docs/brain/agentic-architecture-matrix-v1.md), [originele SkillOps-owner #4912](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912). Notion is alleen versieprojectie; automatische sync niet bewezen.
 - Status: kandidaat, geen live-claim vóór exact protected merge, Netlify en product/tenant-readback. Rollback: protected revert.
+
+- Native CI on PR #6765 detected a stale generated System Map and portal entry stamp. Reused the canonical portal-explanation-inventory --write and --check, with integrity replay on the exact new commit; retain the failed run as learning evidence. https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/52854409890/job/163620336162?pr=6765
