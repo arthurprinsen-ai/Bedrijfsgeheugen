@@ -55,3 +55,7 @@ Protected regression: `node --test tests/brain-native-841-source-lock-original-c
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## Bounded visual readback test budget (2026-12-30)
+
+For the existing Portal V2 approved Canvassen comparison, the outer Playwright budget must cover 45s navigation + 30s hydration + 3 x 10s checks + 45s capture reserve (150s total). Preserve the approved baseline identity, selection, strict pixel comparison and failure classification. A timeout is not a mismatch and never a pass; require the original native visual workflow to actually compare. See [production readback](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/actions/runs/52798554887) and tests/brain-portal-visual-readback-budget-20261230.test.mjs.
