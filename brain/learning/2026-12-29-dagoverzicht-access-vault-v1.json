@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|security|day-overview-access-in-vault|20261229-v1",
+  "date": "2026-12-29",
+  "parent_issue": 4198,
+  "compiler": {
+    "failure_class": "ACCESS_VERIFIER_STORED_IN_SOURCE"
+  },
+  "root_cause": "The day overview compared the access code with a verifier stored in source, repeated in several places. Changing the code therefore needed a release.",
+  "prevention_rule": "Keep access verifiers in Vault behind one database check that fails closed. Generate codes in the database, store only the hash and show the code once.",
+  "skill_targets": [
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-dagoverzicht-access-vault-20261229.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-dagoverzicht-access-vault-20261229.test.mjs",
+      "tests/brain-bg-dagoverzicht-provider-config.test.mjs"
+    ],
+    "local_proof": "Disposable PostgreSQL 17: existing code accepted; wrong, empty and null code refused; after a change the previous code is refused at once; no stored secret means no access.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

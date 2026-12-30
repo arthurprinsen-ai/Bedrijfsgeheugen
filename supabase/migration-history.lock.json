@@ -3868,8 +3868,12 @@
     {
       "version": "20261229213500",
       "name": "rebuild_completeness_definitions_v1"
+    },
+    {
+      "version": "20261229225500",
+      "name": "dagoverzicht_access_in_vault_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-29T21:43:04.000000Z"
+  "captured_at": "2026-12-29T22:55:41.000000Z"
 }
