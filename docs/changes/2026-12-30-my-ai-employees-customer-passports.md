@@ -1,0 +1,7 @@
+# Mijn AI-medewerkers — klantgerichte agentpaspoorten
+
+- Bestaande route `agentstatus` krijgt de herkenbare naam Mijn AI-medewerkers; dezelfde geauthenticeerde tenantprojectie blijft de enige activiteitbron. Alle dertien rolbeschrijvingen zijn algemeen beschikbaar wanneer de beveiligde weergave is geladen. Exact herkend werk is afzonderlijk zichtbaar; geen aanname van activering of gerealiseerde waarde.
+- Taken, Bronnen, Activiteiten, Resultaten en Rechten maken per rol duidelijk wat bekend is. Vandaag betekent Amsterdamse kalenderdag binnen de geladen selectie. Bronnen zijn observaties, geen rechten of actuele aansluiting. Kosten, schattingen, uitkomsten, onafhankelijke evaluatie, leren en pauze/bijstuurbevoegdheid blijven onbekend zonder serverbewijs. Geen nieuwe beheeractie, writer of scheduler; admin-only historisch bewijs blijft admin-only.
+- Bestaande website-finalizer verwoordt de productpagina in begrijpelijke taal, Nederlands en Engels; voorbeelden komen uit dezelfde bestaande metadata, niet een tweede catalogus. Geen interne merknamen in het productmodel.
+- [Canonieke architectuurmatrix](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/blob/main/docs/brain/agentic-architecture-matrix-v1.md), [originele SkillOps-owner #4912](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912). Notion is alleen versieprojectie; automatische sync niet bewezen.
+- Status: kandidaat, geen live-claim vóór exact protected merge, Netlify en product/tenant-readback. Rollback: protected revert.

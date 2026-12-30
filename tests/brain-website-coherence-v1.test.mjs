@@ -19,11 +19,11 @@ test('pricing, ai ecosystem and integrations have route-scoped layout guards',()
   assert.match(css,/data-bg-route="\/systemen-koppelen"/);
 });
 
-test('product page gets canonical Powerhouse website portal parity section',()=>{
+test('product page gets canonical customer-facing website portal parity section',()=>{
   assert.match(finalizer,/data-bg-product-truth-v1/);
-  assert.match(finalizer,/Powerhouse Intelligence/);
-  assert.match(finalizer,/Powerhouse Agents/);
-  assert.match(finalizer,/Powerhouse Connect/);
+  assert.match(finalizer,/Bedrijfsinzicht/);
+  assert.match(finalizer,/AI-medewerkers/);
+  assert.match(finalizer,/Systeemkoppelingen/);
 });
 
 test('portal loads the parity stylesheet',()=>{
@@ -48,9 +48,9 @@ test('pricing composer preserves canonical visual-regression hero hooks',()=>{
 test('product proposition is contextual rather than internal implementation copy',()=>{
   assert.doesNotMatch(finalizer,/Website en portaal vertellen voortaan exact hetzelfde verhaal/);
   assert.match(finalizer,/Eén platform\. Drie lagen die samenwerken\./);
-  assert.match(finalizer,/Powerhouse Intelligence/);
-  assert.match(finalizer,/Powerhouse Agents/);
-  assert.match(finalizer,/Powerhouse Connect/);
+  assert.match(finalizer,/Bedrijfsinzicht/);
+  assert.match(finalizer,/AI-medewerkers/);
+  assert.match(finalizer,/Systeemkoppelingen/);
   assert.match(finalizer,/\/ai-modelwijzer/);
   assert.match(finalizer,/\/portaal-demo/);
 });
@@ -83,12 +83,13 @@ test('pricing CTAs and portal visuals are layout-contained',()=>{
   assert.match(portalCss,/overflow:hidden/);
 });
 
-test('product page keeps one primary hero and embeds Powerhouse model in context',()=>{
+test('product page keeps one primary hero and embeds the product model in context',()=>{
   const productTruth=finalizer.match(/const productTruth=`([\s\S]*?)`;/);
   assert.ok(productTruth,'canonical Dutch product truth block must exist');
   assert.doesNotMatch(productTruth[1],/POWERHOUSE · HET ACTUELE PRODUCT/);
   assert.doesNotMatch(productTruth[1],/Website en portaal spreken nu dezelfde taal/);
-  assert.match(productTruth[1],/ZO WERKT POWERHOUSE/);
+  assert.match(productTruth[1],/ZO WERKT BEDRIJFSGEHEUGEN/);
+  assert.doesNotMatch(productTruth[1],/Powerhouse|ONE BRAIN|Heartbeat|\bMCP\b/i);
   assert.match(productTruth[1],/Eén platform\. Drie lagen die samenwerken\./);
   assert.match(finalizer,/legacySection/);
   assert.match(finalizer,/firstSection/);
