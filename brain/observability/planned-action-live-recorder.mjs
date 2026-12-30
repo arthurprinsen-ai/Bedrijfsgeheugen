@@ -1,6 +1,8 @@
 import { createHmac } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { createSupabaseRecordAdapter } from '../operating-loop/supabase-record-adapter.mjs';
 import { buildPlannedActionEvidence, appendPlannedActionEvidence } from './planned-action-recall.mjs';
+import { loadTrustedSkills } from '../../tools/brain/trusted-skill-loader.mjs';
 
 // Extend the EXISTING canonical preflight and BRAIN append route. Never a second guard,
 // store, scheduler, or independent-review shortcut. All secrets stay server-side.
@@ -8,6 +10,34 @@ const safe = value => String(value ?? '').trim();
 const safeId = value => /^[A-Za-z0-9_.:|-]{4,180}$/.test(value);
 const sourcePattern = /^github:(?:pr|issue|run):[0-9]+$/;
 const idPattern = /^[A-Za-z0-9_.:|-]{4,180}$/;
+export const PLANNED_ACTION_SKILL_OBSERVATION = 'PLANNED_ACTION_SKILL_OBSERVATION_V1';
+export const INTEGRITY_PILOT = Object.freeze({
+  repo:'arthurprinsen-ai/Bedrijfsgeheugen',
+  workflow:'.github/workflows/main-write-integrity.yml',
+  agentId:'main-write-integrity',
+  skillId:'powerhouse-continuity',
+});
+const canonicalJson = value => JSON.stringify(value, (_key, v) => v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k,v[k]])) : v);
+
+// Only the existing trusted-main producer is in scope. This is observation of a
+// procedure, not attested business execution or an independent review.
+function loadPilotSkill(env, config, repoRoot) {
+  const {repo,workflow,agentId,skillId}=INTEGRITY_PILOT;
+  const run=String(env.GITHUB_RUN_ID||''), attempt=String(env.GITHUB_RUN_ATTEMPT||'');
+  if (env.GITHUB_ACTIONS!=='true' || env.GITHUB_REF!=='refs/heads/main' ||
+      env.GITHUB_REPOSITORY!==repo || env.GITHUB_WORKFLOW_REF!==repo+'/'+workflow+'@refs/heads/main' ||
+      config.agentId!==agentId || config.tenantId!=='canonical' ||
+      !/^[1-9][0-9]*$/.test(run) || !/^[1-9][0-9]*$/.test(attempt) ||
+      config.sourceRef!=='github:run:'+run || config.executionId!=='run-'+run+'-attempt-'+attempt ||
+      !/^[a-f0-9]{40}$/.test(config.sourceRevision||'') || config.sourceRevision!==env.GITHUB_SHA) return null;
+  const identity={contract:PLANNED_ACTION_SKILL_OBSERVATION,agentId,runId:config.executionId,
+    sourceRef:config.sourceRef,sourceRevision:config.sourceRevision,workflow,skillId,evaluationState:'UNPROVEN'};
+  const loaded=loadTrustedSkills({repoRoot,skillIds:[skillId],runId:config.executionId,agentId});
+  return loaded.ok
+    ? {...identity,state:'LOADED',manifestEntry:loaded.manifest.requiredSkills[0],loaderReceipt:loaded.loaderReceipts[0]}
+    : {...identity,state:'LOAD_UNPROVEN',loadError:loaded.error};
+}
 
 export function resolvePlannedActionRuntime(env = process.env) {
   const mode = safe(env.POWERHOUSE_ACTION_RECALL_MODE || 'auto').toLowerCase();
@@ -35,7 +65,8 @@ export function resolvePlannedActionRuntime(env = process.env) {
     : Object.freeze({ state: 'NOT_CONFIGURED' });
 }
 
-export function createCanonicalPlannedActionRecorder({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
+export function createCanonicalPlannedActionRecorder({ env = process.env, fetchImpl = globalThis.fetch,
+  repoRoot = fileURLToPath(new URL('../../',import.meta.url)) } = {}) {
   const config = resolvePlannedActionRuntime(env);
   if (config.state !== 'CONFIGURED') return Object.freeze({ status: 'NOT_CONFIGURED', record: null });
   if (typeof fetchImpl !== 'function') throw TypeError('provider fetch is required');
@@ -62,6 +93,9 @@ export function createCanonicalPlannedActionRecorder({ env = process.env, fetchI
   const adapter = createSupabaseRecordAdapter(rpcClient);
   const hmacKey = createHmac('sha256', config.serviceRoleKey)
     .update('bedrijfsgeheugen:planned-action-audit:v1', 'utf8').digest('hex');
+  // The recorder is constructed before the existing preflight runs. Read the
+  // pinned checkout skill before guard evaluation; a load failure remains explicit.
+  const pilotSkill=loadPilotSkill(env,config,repoRoot);
   return Object.freeze({
     status: 'CONFIGURED',
     async record({ action, result }) {
@@ -75,6 +109,10 @@ export function createCanonicalPlannedActionRecorder({ env = process.env, fetchI
         sourceRef: config.sourceRef, executionId: config.executionId + '-' + intentDigest,
         hmacKey, observedAt: new Date().toISOString(),
       });
+      if (pilotSkill) prepared.record.payload.skillObservation = pilotSkill.state==='LOADED'
+        ? {...pilotSkill,state:'LOADED_GUARD_OBSERVED',procedure:'CANONICAL_PREFLIGHT_GUARD',
+          guardDecision:result.ok?'ALLOWED':'BLOCKED'}
+        : pilotSkill;
       await appendPlannedActionEvidence(adapter, prepared, config.sourceRevision);
       const params = new URLSearchParams({
         tenant_id: 'eq.' + config.tenantId, record_id: 'eq.' + prepared.record.id,
@@ -95,7 +133,8 @@ export function createCanonicalPlannedActionRecorder({ env = process.env, fetchI
           rows[0].payload?.agentId !== config.agentId ||
           (config.sourceRevision && rows[0].source_revision !== config.sourceRevision) ||
           JSON.stringify(rows[0].payload?.matchedRuleIds) !== JSON.stringify(prepared.record.payload.matchedRuleIds) ||
-          JSON.stringify(rows[0].payload?.blockedRuleIds) !== JSON.stringify(prepared.record.payload.blockedRuleIds)) {
+          JSON.stringify(rows[0].payload?.blockedRuleIds) !== JSON.stringify(prepared.record.payload.blockedRuleIds) ||
+          canonicalJson(rows[0].payload?.skillObservation) !== canonicalJson(prepared.record.payload.skillObservation)) {
         throw Error('PLANNED_ACTION_BRAIN_READBACK_MISMATCH');
       }
       return Object.freeze({ status: 'PERSISTED_READBACK_VERIFIED', recordId: prepared.record.id, sourceRef: config.sourceRef });

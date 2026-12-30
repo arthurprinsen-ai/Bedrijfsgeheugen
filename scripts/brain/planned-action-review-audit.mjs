@@ -77,6 +77,7 @@ async function main(){
     process.stdout.write(JSON.stringify({contract:result.contract,
       publicStatus:result.publicStatus,counts:result.counts,
       independentAttestationsVerified:result.independentAttestationsVerified,
+      skillPilot:result.skillPilot,
       confusion:result.metrics.confusion,metrics:result.metrics.metrics,
       sample:result.metrics.sample,causalPrevention:result.metrics.causalPrevention})+'\n');
   } catch(error) {

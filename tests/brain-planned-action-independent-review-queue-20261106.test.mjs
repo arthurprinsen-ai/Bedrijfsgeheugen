@@ -126,3 +126,146 @@ test('the ONLY runtime corpus source is original read-only BRAIN records, with b
   assert.equal(output.counts.pending,1);
   assert.equal(output.independentAttestationsVerified,0);
 });
+
+import { createCanonicalPlannedActionRecorder } from '../brain/observability/planned-action-live-recorder.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const PILOT_SKILL = '# Powerhouse Continuity\nRun the existing preflight before execution.\n';
+const PILOT_RUN = '12345678999';
+const PILOT_WORKFLOW = '.github/workflows/main-write-integrity.yml';
+const PILOT_ENV = {
+  GITHUB_ACTIONS:'true', GITHUB_REF:'refs/heads/main',
+  GITHUB_REPOSITORY:'arthurprinsen-ai/Bedrijfsgeheugen',
+  GITHUB_WORKFLOW_REF:'arthurprinsen-ai/Bedrijfsgeheugen/'+PILOT_WORKFLOW+'@refs/heads/main',
+  GITHUB_SHA:SHA, GITHUB_RUN_ID:PILOT_RUN, GITHUB_RUN_ATTEMPT:'1',
+  SUPABASE_URL:'https://example-project.supabase.co', SUPABASE_SERVICE_ROLE_KEY:'fake-local-role-only',
+  POWERHOUSE_AGENT_ID:'main-write-integrity', POWERHOUSE_ACTION_RECALL_MODE:'required',
+};
+async function capturePilot({env=PILOT_ENV,missing=false,alter=false}={}) {
+  const root=mkdtempSync(join(tmpdir(),'skillproof-'));
+  const dir=join(root,'.agents','skills','powerhouse-continuity');
+  mkdirSync(dir,{recursive:true});
+  if(!missing)writeFileSync(join(dir,'SKILL.md'),PILOT_SKILL);
+  let row;
+  const calls=[];
+  const fetchImpl=async(url,opts)=>{
+    calls.push({url,method:opts.method||'GET'});
+    if(opts.method==='POST') {
+      const a=JSON.parse(opts.body);
+      row={tenant_id:a.p_tenant_id,record_id:a.p_record_id,record_type:a.p_record_type,
+        record_kind:a.p_record_kind,subject_id:a.p_subject_id,status:a.p_status,
+        observed_at:a.p_observed_at,source_revision:a.p_source_revision,verified:a.p_verified,payload:a.p_payload};
+      return {ok:true,json:async()=>[row]};
+    }
+    const result=structuredClone(row);
+    if(alter && result.payload.skillObservation) result.payload.skillObservation.sourceRevision='0'.repeat(40);
+    return {ok:true,json:async()=>[result]};
+  };
+  try {
+    const recorder=createCanonicalPlannedActionRecorder({env,fetchImpl,repoRoot:root});
+    await recorder.record({action:'Audit canonical main write integrity on protected branch',
+      result:{ok:true,matches:[],unacknowledged:[]}});
+    return {row,calls};
+  } finally { rmSync(root,{recursive:true,force:true}); }
+}
+function pilotProvider({wrongSha=false,failedStep=false,wrongBytes=false,unavailable=false}={}) {
+  const calls=[];
+  const fetchImpl=async url=>{
+    calls.push(url);
+    if(unavailable)return {ok:false,status:403};
+    const body=url.includes('/contents/')
+      ? {type:'file',encoding:'base64',content:Buffer.from(wrongBytes?'other skill':PILOT_SKILL).toString('base64')}
+      : url.includes('/jobs?')
+      ? {total_count:1,jobs:[{name:'observe',run_id:Number(PILOT_RUN),run_attempt:1,head_sha:SHA,
+        steps:[{name:'Observe genuine protected-main integrity action in canonical BRAIN',conclusion:failedStep?'failure':'success',status:'completed'}]}]}
+      : {id:Number(PILOT_RUN),run_attempt:1,head_sha:wrongSha?'0'.repeat(40):SHA,
+        head_branch:'main',event:'push',status:'completed',path:PILOT_WORKFLOW,
+        repository:{full_name:PILOT_ENV.GITHUB_REPOSITORY}};
+    return {ok:true,json:async()=>body};
+  };
+  return {calls,fetchImpl};
+}
+
+test('existing native integrity recorder reads real skill bytes before recording guard, with no second write or self-attestation',async()=>{
+  const {row,calls}=await capturePilot();
+  const o=row.payload.skillObservation;
+  assert.equal(o.contract,'PLANNED_ACTION_SKILL_OBSERVATION_V1');
+  assert.equal(o.state,'LOADED_GUARD_OBSERVED');
+  assert.equal(o.sourceRevision,SHA);
+  assert.equal(o.sourceRef,'github:run:'+PILOT_RUN);
+  assert.equal(o.runId,'run-'+PILOT_RUN+'-attempt-1');
+  assert.equal(o.agentId,'main-write-integrity');
+  assert.equal(o.loaderReceipt.contentSha256,createHash('sha256').update(PILOT_SKILL).digest('hex'));
+  assert.equal(o.loaderReceipt.loaderId,'trusted-skill-loader');
+  assert.equal(o.evaluationState,'UNPROVEN');
+  assert.equal(row.verified,false);
+  assert.equal(calls.filter(x=>x.method==='POST').length,1);
+  assert.equal(calls.filter(x=>x.method==='GET').length,1);
+  assert.ok(!JSON.stringify(row).includes(PILOT_SKILL));
+  assert.ok(!JSON.stringify(row).includes('Audit canonical main write integrity on protected branch'));
+});
+test('load failure is explicitly unproven, wrong workflow and arbitrary source override never receive a pilot receipt',async()=>{
+  const {row}=await capturePilot({missing:true});
+  assert.equal(row.payload.skillObservation.state,'LOAD_UNPROVEN');
+  assert.equal(row.payload.skillObservation.evaluationState,'UNPROVEN');
+  assert.equal((await capturePilot({env:{...PILOT_ENV,GITHUB_WORKFLOW_REF:'other/workflow'}})).row.payload.skillObservation,undefined);
+  assert.equal((await capturePilot({env:{...PILOT_ENV,POWERHOUSE_ACTION_SOURCE_REF:'github:run:999'}})).row.payload.skillObservation,undefined);
+  assert.equal((await capturePilot({env:{...PILOT_ENV,POWERHOUSE_AGENT_ID:'production-release-readback'}})).row.payload.skillObservation,undefined);
+});
+test('canonical readback rejects a tampered skill observation',async()=>{
+  await assert.rejects(capturePilot({alter:true}),/PLANNED_ACTION_BRAIN_READBACK_MISMATCH/);
+});
+test('existing independently executed audit corroborates exact skill bytes and successful native guard step but never declares full skill evaluation',async()=>{
+  const {row}=await capturePilot();
+  const now=new Date(Date.parse(row.observed_at)+1000).toISOString();
+  const provider=pilotProvider();
+  const out=await evaluateApprovedCanonicalReviews([row],{now,githubToken:'fake-only',fetchImpl:provider.fetchImpl});
+  assert.equal(out.skillPilot.observations,1);
+  assert.equal(out.skillPilot.providerCorroborated,1);
+  assert.equal(out.skillPilot.independentRuleReviews,0);
+  assert.equal(out.skillPilot.endToEndEvaluation,'UNPROVEN');
+  assert.equal(out.metrics.verdict,'NOT_MEASURED');
+  assert.equal(provider.calls.length,3);
+  assert.ok(provider.calls.some(x=>x.includes('/attempts/1/jobs?')));
+  for(const opts of [{wrongSha:true},{failedStep:true},{wrongBytes:true},{unavailable:true}]){
+    const p=pilotProvider(opts);
+    const rejected=await evaluateApprovedCanonicalReviews([row],{now,githubToken:'fake-only',fetchImpl:p.fetchImpl});
+    assert.equal(rejected.skillPilot.providerCorroborated,0);
+    assert.equal(rejected.skillPilot.endToEndEvaluation,'UNPROVEN');
+  }
+  const bad=structuredClone(row);bad.payload.skillObservation.agentId='other-agent';
+  const p=pilotProvider();
+  const rejected=await evaluateApprovedCanonicalReviews([bad],{now,githubToken:'fake-only',fetchImpl:p.fetchImpl});
+  assert.equal(rejected.skillPilot.providerCorroborated,0);
+  assert.equal(p.calls.length,0);
+});
+test('duplicate native attempt fails closed; only two most recent distinct eligible attempts are checked',async()=>{
+  const {row}=await capturePilot();
+  const now=new Date(Date.parse(row.observed_at)+1000).toISOString();
+  const duplicate=structuredClone(row);
+  duplicate.payload.executionId=duplicate.payload.skillObservation.runId+'-'+'e'.repeat(20);
+  duplicate.record_id='planned-action-decision:'+duplicate.payload.executionId;
+  const p=pilotProvider({unavailable:true});
+  const dup=await evaluateApprovedCanonicalReviews([row,duplicate],{now,githubToken:'fake-only',fetchImpl:p.fetchImpl});
+  assert.equal(dup.skillPilot.duplicateNativeAttempts,1);
+  assert.equal(dup.skillPilot.checked,0);
+  assert.equal(p.calls.length,0);
+  const next=[1,2].map(n=>{
+    const cloned=structuredClone(row);
+    const run=String(Number(PILOT_RUN)+n);
+    const runId='run-'+run+'-attempt-1';
+    cloned.payload.sourceRef=cloned.payload.skillObservation.sourceRef='github:run:'+run;
+    cloned.payload.skillObservation.runId=cloned.payload.skillObservation.loaderReceipt.runId=runId;
+    cloned.payload.executionId=runId+'-'+'d'.repeat(20);
+    cloned.record_id='planned-action-decision:'+cloned.payload.executionId;
+    return cloned;
+  });
+  const result=await evaluateApprovedCanonicalReviews([row,...next],{now,githubToken:'fake-only',fetchImpl:p.fetchImpl});
+  assert.equal(result.skillPilot.observations,3);
+  assert.equal(result.skillPilot.checked,2);
+  assert.equal(result.skillPilot.providerCorroborated,0);
+  assert.equal(p.calls.length,2);
+});
