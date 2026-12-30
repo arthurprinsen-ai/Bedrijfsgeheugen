@@ -57,3 +57,7 @@ so the daily publisher is never stopped; still fix what the gate prints for them
 - Hand your output to the next agent as real evidence; `.agents/skills/powerhouse-agent-team/SKILL.md` lists who consumes it.
 - Before work and when stuck, read the team rules "Stuck or blocked work" and the latest `powerhouse-handoff-watch-v1` in `bg_gezondheid`.
 - A problem at another agent is still yours to move: repair it at its owner or write the one action a person must take on START HIER. Never bypass a gate.
+
+## AI-citability report (30 December 2026)
+
+When editing blog articles run `node tools/seo-technical/ai-citability.mjs`. It lists per article whether a readable date, a named person as author and an independent source link are present. Advisory only: never part of `SEO_TECHNICAL_GATE`, and no effect on AI citations is claimed.

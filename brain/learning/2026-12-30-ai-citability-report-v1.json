@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|ai-citability|article-signals-unmeasured|20261230-v1",
+  "date": "2026-12-30",
+  "compiler": { "failure_class": "ai_citability_signals_unmeasured" },
+  "root_cause": "No tool measured whether our blog articles state what AI answers need to cite a page: a readable date, a named person as author and a link to an independent source. The technical SEO audit checks structure, not these signals.",
+  "prevention_rule": "Run tools/seo-technical/ai-citability.mjs when editing blog articles; the report is advisory and never part of SEO_TECHNICAL_GATE.",
+  "skill_targets": ["powerhouse-innovation-opportunity", "powerhouse-technical-seo"],
+  "hypothesis": "Making the three gaps visible per article lets later content work raise visible date and source links without guessing; any effect on AI citations or visits is not claimed.",
+  "source": "Tavily 2026-12-30: aioclicks.com research across 310 Dutch SME websites (Sep-Oct 2026): 41% show no readable date, 3 of 354 pages link a claim to an independent source. Own measurement below.",
+  "baseline": { "measured_at": "2026-12-30", "articles": 72, "json_ld_dates": 72, "visible_date": 32, "person_author": 69, "external_source_link": 27 },
+  "metric": "articles with a visible date and with an independent source link, out of all articles (measurement of our own pages, not of AI citations)",
+  "review_date": "2027-01-14",
+  "decision": "NO_ACTION_EVIDENCE_INSUFFICIENT: the report makes the gap measurable; no article was changed and no effect on citations or visits is claimed",
+  "evaluation": { "historical_replay": ["tests/brain-ai-citability-report-20261230.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-ai-citability-report-20261230.test.mjs"],
+    "production_readback": "NOT_APPLICABLE: read-only tool in the repository, no deployed behaviour changes"
+  }
+}
