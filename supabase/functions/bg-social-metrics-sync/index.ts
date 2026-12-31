@@ -339,7 +339,7 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
   // the identity is numeric Meta media ID plus owned-brand channel kind.
   // An account aggregate or historical Buffer row never proves a post.
   let postQuery=db.from('social_posts')
-   .select('tenant_id,post_id,external_post_id,channel_kind,published_at')
+   .select('tenant_id,post_id,platform,external_post_id,channel_kind,published_at')
    .eq('tenant_id',kind)
    .eq('platform',ob.channel==='instagram'?'instagram':'linkedin')
    .eq('external_post_id',ob.external_id);
