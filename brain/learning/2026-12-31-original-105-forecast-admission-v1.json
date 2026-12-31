@@ -1,0 +1,41 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-31",
+  "fingerprint": "powerhouse|seo-opportunity-resolver|original-105-forecast-admission|20261231-v1",
+  "status": "CANDIDATE",
+  "owner": "original powerhouse-seo-opportunity-resolver #105",
+  "root_cause": "The original SEO priority heuristic wrote a probability without an admitted measurable future-event resolution contract.",
+  "fix": "Defer that forecast write explicitly on the original receipts and preserve the original recommendation and owner handoff paths.",
+  "prevention_rule": "Never admit a heuristic priority score as a probabilistic forecast without a measurable target, temporal resolution contract, independent evidence and evaluation.",
+  "compiler": {
+    "failure_class": "FORECAST_ADMISSION_MISSING_RESOLUTION_CONTRACT",
+    "scope": "seo-opportunity-resolver",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-seo-keyword-cache-bridge-20261112.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-seo-keyword-cache-bridge-20261112.test.mjs",
+      "tests/brain-seo-original-handoff-assurance-20261113.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-seo-keyword-cache-bridge-20261112.test.mjs",
+      "tests/brain-seo-original-money-owner-handoff-20261110.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/supabase-powerhouse-seo-opportunity-resolver-v1.test.mjs",
+      "tests/brain-original-seo-derived-manifest-handoff-20261112.test.mjs",
+      "tests/brain-original-seo-keyword-cache-bridge-20261112.test.mjs",
+      "tests/brain-seo-original-handoff-assurance-20261113.test.mjs",
+      "tests/brain-seo-original-money-owner-handoff-20261110.test.mjs"
+    ],
+    "production_verified": false
+  }
+}

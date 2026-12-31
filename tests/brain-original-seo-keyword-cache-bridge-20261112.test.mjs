@@ -131,3 +131,14 @@ test('original DataForSEO Edge function is explicitly registered for protected-m
  assert.match(edge,/powerhouse_daily_scheduler_token/);
  assert.match(edge,/NO_NEW_PROVIDER_KEYWORDS/);
 });
+
+
+test('original SEO cache priority remains recommendation evidence, not an outcome forecast',()=>{
+  const source=readFileSync(new URL('../supabase/functions/powerhouse-seo-opportunity-resolver/index.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(source,/powerhouse_forecasts.{0,8}[.](upsert|insert|update|delete)/);
+  assert.match(source,/const forecastsWritten=0;/);
+  assert.match(source,/NO_ADMITTED_MEASURABLE_RESOLUTION_CONTRACT/);
+  assert.equal((source.match(/forecasts_written:forecastsWritten,forecast_admission:forecastAdmission/g)||[]).length,3);
+  assert.match(source,/recommendations_continue:true/);
+  assert.match(source,/prior_forecast_rows_unchanged:true/);
+});

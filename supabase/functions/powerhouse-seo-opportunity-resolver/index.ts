@@ -232,10 +232,21 @@ Deno.serve(async(req:Request)=>{
     if(historyError)throw new Error('SEO_ORIGINAL_OWNER_HISTORY_READ:'+historyError.message);
     const {selected:originalSeoMoneyHandoffs,suppressed:suppressedOriginalMoneyHandoffs}=
       reconcileOriginalSeoMoneyHandoffs(originalMoneyCandidates,priorMoneyOwnerHandoffs||[]);
-    let recommendations=0, forecastsWritten=0, ownerHandoffsWritten=0;
+    let recommendations=0, ownerHandoffsWritten=0;
+    // The existing heuristic score ranks opportunities; it was never calibrated
+    // as a probability of a defined future event. Until the original forecasting
+    // owner admits a measurable resolution contract, preserve recommendation
+    // execution and record the deferral on this same producer receipt.
+    const forecastsWritten=0;
+    const forecastAdmission={
+      contract:'SEO_FORECAST_ADMISSION_REVIEW_V1',
+      state:'DEFERRED_UNTESTABLE_HEURISTIC',
+      reason:'NO_ADMITTED_MEASURABLE_RESOLUTION_CONTRACT',
+      deferred_count:top.length,
+      prior_forecast_rows_unchanged:true,
+      recommendations_continue:true
+    };
     for(const item of top){
-      const forecastKey='seo:'+runDate+':'+norm(item.keyword).replaceAll(' ','-').slice(0,120);
-      const probability=Math.max(.05,Math.min(.95,item.score/100));
       const evidence={
         contract:CONTRACT,
         source_chain:['google-search-console','dataforseo-cache','powerhouse-market-forecasts'],
@@ -253,22 +264,8 @@ Deno.serve(async(req:Request)=>{
         blog_decision_reason:item.decisionReason,
         truth_boundary:'forecast and CPC are prioritization signals; they are not realized revenue'
       };
-      const {error:fError}=await db.from('powerhouse_forecasts').upsert({
-        forecast_key:forecastKey,horizon_start:runDate,horizon_end:new Date(Date.now()+30*86400000).toISOString().slice(0,10),
-        scope:'market',scope_key:'seo:'+norm(item.keyword),topic_key:item.keyword,
-        predicted_event:'search opportunity progression',predicted_problem:item.owner?'existing intent owner undercaptures demand':'possible distinct intent gap',
-        predicted_question:item.keyword,predicted_search_intent:item.keyword,
-        predicted_buying_trigger:item.action==='CREATE_INTENT_GAP_CONTENT'?'publish evidence-led first-mover content':item.action==='UPDATE_MONEY_PAGE'?'strengthen canonical money page':null,
-        probability,confidence:Math.max(.55,Math.min(.95,.55+(item.score/250))),
-        expected_lead_days:30,first_mover_score:item.score,strategic_fit:Math.min(1,item.score/100),
-        revenue_potential:0,evidence_signal_ids:[],evidence,status:'active',expected_by:new Date(Date.now()+30*86400000).toISOString().slice(0,10),
-        signal_acceleration:Math.min(1,num(item.forecast?.signal_acceleration,item.score/100)),
-        market_saturation:Math.max(0,Math.min(1,1-(num(item.forecast?.whitespace_score,.5)))),
-        whitespace_score:Math.max(0,Math.min(1,num(item.forecast?.whitespace_score,item.action==='CREATE_INTENT_GAP_CONTENT'?.8:.5))),
-        prediction_mode:item.action==='CREATE_INTENT_GAP_CONTENT'?'category_creation':'anticipatory',last_scored_at:observedAt,updated_at:observedAt
-      },{onConflict:'forecast_key'});
-      if(fError) throw new Error('SEO_FORECAST_WRITE:'+fError.message);
-      forecastsWritten++;
+      // No forecast write from an untestable score. The exact same evidence
+      // remains available to the original recommendation and handoff paths.
 
       if(item.action==='CREATE_INTENT_GAP_CONTENT' && !hasDailyBlogReservation && recommendations < 1){
         const dedupe='seo-first-mover:'+runDate+':'+norm(item.keyword).replaceAll(' ','-').slice(0,120);
@@ -310,7 +307,7 @@ Deno.serve(async(req:Request)=>{
       p_dedupe_key:'seo-opportunity-resolver:'+runDate,
       p_external_event_id:'seo-opportunity-resolver:'+runDate,
       p_observed_at:observedAt,
-      p_evidence:{contract:CONTRACT,run_date:runDate,recommendations,forecasts_written:forecastsWritten,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,external_signal_contract:EXTERNAL_SIGNAL_OPPORTUNITY,external_signal_advice:externalAdvice.map(a=>({channel:a.channel,reason:a.reason,keyword:a.keyword,topic:a.topic,source_url:a.source_url})),external_signal_recommendations_written:externalSignalRecommendations,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action}))}
+      p_evidence:{contract:CONTRACT,run_date:runDate,recommendations,forecasts_written:forecastsWritten,forecast_admission:forecastAdmission,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,external_signal_contract:EXTERNAL_SIGNAL_OPPORTUNITY,external_signal_advice:externalAdvice.map(a=>({channel:a.channel,reason:a.reason,keyword:a.keyword,topic:a.topic,source_url:a.source_url})),external_signal_recommendations_written:externalSignalRecommendations,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action}))}
     });
     if(sourceObservationError)throw new Error('SEO_SOURCE_OBSERVATION_WRITE:'+sourceObservationError.message);
     // SAME original #105 resolver: bind already-deployed website changes back
@@ -378,10 +375,10 @@ Deno.serve(async(req:Request)=>{
     const {error:hError}=await db.from('bg_gezondheid').insert({
       gemeten_op:observedAt,onderdeel:'seo-opportunity-resolver',soort:'search-opportunity-intelligence',status:projectionFresh?'ok':'onvolledig',
       detail:'keywords='+latestByKeyword.size+'; gsc_queries='+gscByQuery.size+'; top='+top.length+'; blog_recommendations='+recommendations+'; money_owner_handoffs='+ownerHandoffsWritten+'; money_owner_suppressed='+suppressedOriginalMoneyHandoffs.length+'; execution_readback=EVIDENCE_DUE',
-      gegevens:{contract:CONTRACT,run_date:runDate,keywords:latestByKeyword.size,gsc_queries:gscByQuery.size,market_forecasts:(forecastResult.data||[]).length,top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action,owner:x.owner?.route||null})),recommendations,forecasts_written:forecastsWritten,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,source_projection:sourceProjectionReceipt,original_delivery_crosslink:deliveryCrosslink,execution_readback:'EVIDENCE_DUE'}
+      gegevens:{contract:CONTRACT,run_date:runDate,keywords:latestByKeyword.size,gsc_queries:gscByQuery.size,market_forecasts:(forecastResult.data||[]).length,top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action,owner:x.owner?.route||null})),recommendations,forecasts_written:forecastsWritten,forecast_admission:forecastAdmission,owner_handoffs_written:ownerHandoffsWritten,owner_handoffs_suppressed:suppressedOriginalMoneyHandoffs.length,original_pending_handoff_refs:suppressedOriginalMoneyHandoffs.map(x=>x.prior_dedupe_key),owner_handoff_contract:SEO_MONEY_OWNER_HANDOFF,source_projection:sourceProjectionReceipt,original_delivery_crosslink:deliveryCrosslink,execution_readback:'EVIDENCE_DUE'}
     });
     if(hError) throw new Error('HEALTH_WRITE:'+hError.message);
-    return json({ok:projectionFresh,contract:CONTRACT,source_projection:sourceProjectionReceipt,run_date:runDate,recommendations,forecasts_written:forecastsWritten,owner_handoffs_written:ownerHandoffsWritten,original_delivery_crosslink:deliveryCrosslink,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action,owner:x.owner?.route||null}))},projectionFresh?200:207);
+    return json({ok:projectionFresh,contract:CONTRACT,source_projection:sourceProjectionReceipt,run_date:runDate,recommendations,forecasts_written:forecastsWritten,forecast_admission:forecastAdmission,owner_handoffs_written:ownerHandoffsWritten,original_delivery_crosslink:deliveryCrosslink,execution_readback:'EVIDENCE_DUE',top:top.map(x=>({keyword:x.keyword,score:x.score,action:x.action,owner:x.owner?.route||null}))},projectionFresh?200:207);
   }catch(error:any){
     const detail=clean(error?.message||error).slice(0,500);
     await db.from('bg_gezondheid').insert({gemeten_op:observedAt,onderdeel:'seo-opportunity-resolver',soort:'search-opportunity-intelligence',status:'fout',detail,gegevens:{contract:CONTRACT,run_date:runDate}}).then(()=>{},()=>{});

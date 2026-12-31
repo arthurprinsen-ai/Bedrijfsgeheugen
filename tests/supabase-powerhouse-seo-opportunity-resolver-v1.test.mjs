@@ -42,9 +42,10 @@ test('first-mover content recommendation enters the existing canonical blog orch
   assert.doesNotMatch(fn,/git push|github\.com|netlify/i);
 });
 
-test('resolver writes forecast lineage and never converts modeled opportunity into realized revenue',()=>{
-  assert.match(fn,/first_mover_score/);
-  assert.match(fn,/revenue_potential:0/);
+test('resolver preserves recommendation lineage and never converts modeled opportunity into realized revenue',()=>{
+  assert.match(fn,/seo-first-mover:/);
+  assert.doesNotMatch(fn,/powerhouse_sales_outcomes.{0,5}[.](upsert|insert|update|delete)/);
+  assert.match(fn,/prior_forecast_rows_unchanged:true/);
   assert.match(fn,/truth_boundary/);
   assert.match(fn,/seo-opportunity-intelligence/);
 });
@@ -74,4 +75,12 @@ test('Twinfield API short query has one canonical intent owner in original regis
   const html=fs.readFileSync('twinfield-koppeling.html','utf8');
   assert.match(html,/<title>Twinfield API-koppeling laten maken \| Bedrijfsgeheugen<\/title>/);
   assert.match(html,/rel="canonical" href="https:\/\/www\.bedrijfsgeheugen\.nl\/twinfield-koppeling"/);
+});
+
+test("original SEO rejects unadmitted heuristic forecasts and records deferral",()=>{
+  assert.doesNotMatch(fn,/powerhouse_forecasts.{0,5}[.](upsert|insert|update|delete)/);
+  assert.match(fn,/NO_ADMITTED_MEASURABLE_RESOLUTION_CONTRACT/);
+  assert.match(fn,/const forecastsWritten=0;/);
+  assert.equal((fn.match(/forecasts_written:forecastsWritten,forecast_admission:forecastAdmission/g)||[]).length,3);
+  assert.match(fn,/recommendations_continue:true/);
 });
