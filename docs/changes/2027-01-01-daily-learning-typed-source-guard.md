@@ -1,0 +1,7 @@
+# Daily compound learning — actual source guard
+
+The original regression-stage projection validates the latest canonical daily source receipt with exact date, identity, timestamp, contract, and nonnegative integral debt. It never substitutes a missing value with zero or falls back to an older valid receipt. Outcome/learning stage projection uses the actual source time, and separately evaluated guard evidence records the source identity and validity. The original 48-hour window and zero-debt threshold are unchanged. Invalid/absent source records only a failed guard, not a fictional outcome.
+
+The existing private scheduler projection function, source producer, grants, other loop logic and tables are unchanged. A reviewed body digest and private privilege check fail closed on drift. Existing monotonic receipt timestamps may remain ahead until the next original source receipt arrives; no history is rewritten. Exact source timestamp serialization is conservatively checked against the database's native serialization. No new outcomes or learning labels are generated.
+
+Native read-only replay: 26/26 adversarial and newest-source selection cases passed, 93 historical records exactly preserved including 12 zero-debt classifications. The current source still has positive debt and zero newly observed outcomes. Full preview, protected release, migration readback and subsequent original natural guard evaluation are separate acceptance requirements.

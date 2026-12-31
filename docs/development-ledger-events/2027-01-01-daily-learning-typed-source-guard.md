@@ -1,0 +1,7 @@
+# Development ledger — daily learning typed source guard
+
+- Date: 2027-01-01; original [#4198](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198).
+- Repair: fail-closed exact canonical receipt validation in the existing regression-stage projector; preserve zero-debt threshold, 48-hour source window, private grants, scheduler and all other loop logic.
+- Evaluation: 26/26 native SELECT-only synthetic regressions; historical replay 93/93 valid, 12/12 zero-debt classifications retained, 0 changed. SQL fixture contains no private production data. Source projection is not a new business result.
+- Verification: exact-body drift guard, native preview and unchanged authorization, Required/CodeQL and protected merge, exact migration readback and subsequent natural original source/guard proof. Status NOT_YET_PROVEN.
+- Rollback: original-owner protected forward restoration of previously reviewed function definition, subject to current-body/ACL review; no data deletion or bypass.
