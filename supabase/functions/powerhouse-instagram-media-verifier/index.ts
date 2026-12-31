@@ -1,4 +1,6 @@
 import {requestMiraVision} from '../_shared/mira-openai-vision.mjs';
+import {DISTINCT_START_ROLE} from '../_shared/mira-distinct-start-review.mjs';
+import {independentCreativeStartReview} from '../_shared/mira-distinct-start-review-runtime.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,MIRA_FACE_CONSISTENCY_POLICY,MIRA_IDENTITY_MIN_CONFIDENCE} from '../_shared/mira-canonical-face.mjs';
 import {miraProofDimensions,MIRA_DERIVED_PORTRAIT_ROLE} from '../_shared/mira-reference-candidate-proof.mjs';
@@ -104,6 +106,12 @@ Deno.serve(async(req)=>{
   const provider=clean(body.provider)||'unknown';
   const mediaType=clean(body.mediaType||'image').toLowerCase();
   const verificationRole=clean(body.verificationRole)||'static_image';
+  // The creative-start role is review-only and returns before the normal
+  // publication mutation path. It can never set identity PASS or final media.
+  if(verificationRole===DISTINCT_START_ROLE){
+    const result=await independentCreativeStartReview({db,token:expected,date:publicationDate,input:body,dimensions,toBase64});
+    return json(result.body,result.status);
+  }
   const referenceCandidate=verificationRole===MIRA_DERIVED_PORTRAIT_ROLE;
   // Never modify the actual Instagram daily obligation during reference QA.
   const writeObligation=!referenceCandidate && body.writeObligation!==false;

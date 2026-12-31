@@ -59,6 +59,7 @@ export function buildMiraDistinctCreativeHandoff(runDate,resolved){
  return {...base,state:'INDEPENDENT_DISTINCT_START_REVIEW_REQUIRED',publication_date:runDate,
    winner_recommendation_id:id,source_hash:sourceHash,canonical_problem_id:problemId,
    exact_source_scene:scene,prior_story_comparison_dates:priorDates,
+   original_review_action:{action:'review_creative_start',requires_existing_openart_image:true,verification_role:'creative_start_candidate',required_fields:['mediaUrl','motionPlan'],readback_only_for_producer:true,may_spend:false,may_claim:false,may_publish:false},
    next_action:'Beoordeel een werkelijk nieuw startbeeld én de bewegingsopzet onafhankelijk tegen exact dit bevroren dagonderwerp en de drie vorige originele verhalen. Geen nieuwe providerkosten, claim of publicatie zonder de originele toelating.',
    source_bound_review_brief:'Toets de nieuwe fictieve Mira-startafbeelding en concrete bewegingsopzet uitsluitend aan deze bevroren scène: '+scene+' Behoud de officiële Mira-identiteit, zichtbaar gezicht en een werkelijk afwijkende handeling. Vergelijk met de drie vorige originele video’s; een andere hash of setting alleen volstaat niet.',
    completion_requirements:['existing original frozen winner and source hash','exact provider image and canonical master readback','independent source-scene, identity and distinct-story review','independent source-bound motion plan','after any separately authorized original generation: actual exact video temporal and story proof','existing exclusive producer and publisher gates']};
