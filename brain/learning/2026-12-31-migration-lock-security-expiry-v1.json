@@ -1,0 +1,24 @@
+{
+  "fingerprint": "engineering|migration-lock|security-expiry|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migration 20261231154500 was protected-merged in #6776 and applied to production before the repository migration history lock included its identity.",
+  "prevention_rule": "Read back actual applied migration history after merge; append only the missing verified identity in a protected lock-only follow-up. Compare the entire ordered version/name history digest and preserve earlier rows and metadata.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs"
+    ],
+    "production_readback": "2026-12-31: native 20261231154500 security_sweep_expiry_gate_v1 is applied; candidate and native ordered version/name history both contain 969 entries and identical MD5 ac2f301afe1cf8e5185fc2e86e9bb3e8. No runtime or learning completion implied.",
+    "source": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6776"
+  }
+}
