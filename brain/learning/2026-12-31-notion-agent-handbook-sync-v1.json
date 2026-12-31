@@ -1,0 +1,54 @@
+{
+  "fingerprint": "powerhouse|notion|agent-handbook-projection-missing-v1",
+  "occurrence": "2026-12-31-existing-sync-missing-canonical-handbook-projection",
+  "date": "2026-12-31",
+  "status": "SOURCE_CANDIDATE_LOCAL_VERIFIED_NOT_DEPLOYED",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "related_recovery": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912",
+  "owner": "existing bg-notion-sync-daily / bg-notion-sync",
+  "compiler": {
+    "failure_class": "DOCUMENTATION_PROJECTION_GAP",
+    "scope": "INTEGRATION",
+    "machine_enforceable": true,
+    "security_sensitive": false,
+    "repeat_count": 1
+  },
+  "root_cause": {
+    "observation": "Existing scheduled owner syncs day plan, media and contact pull but has no canonical architecture/agent handbook lane.",
+    "violation": "A successful unrelated Notion operation is not evidence that the handbook is synchronized."
+  },
+  "evidence": {
+    "base_sha": "649893121f6718b314e831cd676cc35b6a413563",
+    "canonical_matrix_blob": "543136235be874aea5b3076eb6deb13932c3fc0c",
+    "local_tests_passed": 12,
+    "local_tests_failed": 0,
+    "production_proven": false,
+    "independent_learning_proven": false,
+    "canonical_passports_blob": "d5359f424e4af311823eadb74d483ec6b3c76621",
+    "superseded_base_sha": "6a1d40cc0c274964f9de1aab6b291fdfbb672a96",
+    "original_sync_blob": "3c0a1f8f997c4e2953a3c0ff1f6c52a46a54a044",
+    "private_read_only_replay_performed": true,
+    "private_evidence_not_in_public_repository": true
+  },
+  "prevention": [
+    "One original scheduler and scoped exact-block writer only.",
+    "Canonical source byte-exact generator/check.",
+    "Provider GET after mutation; verify exact text; reject stale writes and missing evidence.",
+    "Log projection separately; do not mark aggregate green when the projection fails.",
+    "Keep actual Notion page and paragraph identifiers in private runtime configuration; check both before any provider mutation."
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-notion-agent-handbook-sync-v1.test.mjs"
+    ]
+  },
+  "tests": [
+    "tests/brain-notion-agent-handbook-sync-v1.test.mjs"
+  ],
+  "acceptance": [
+    "Protected full repository preflight and original writer authorization",
+    "Native deployment and existing runtime identity access",
+    "Exact source commit and verified Notion readback from two natural existing runs",
+    "No claim of independent agent learning without independent production evidence"
+  ]
+}
