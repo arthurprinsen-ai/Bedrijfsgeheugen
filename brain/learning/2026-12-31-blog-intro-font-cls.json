@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-31",
+  "fingerprint": "blog-intro-font-cls-20261231",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "FONT_SWAP_LAYOUT_SHIFT",
+    "scope": "BLOG",
+    "machine_enforceable": true,
+    "security_sensitive": false
+  },
+  "owner": "assets/rituals-belevenis.css",
+  "root_cause": "Required browser run 52957433907 job 163963910674 observed desktop CLS 0.133964. Intro height changed 146.875 to 117.5px while webfont loading finalized with loadingerror. Component replay varies inherited font; actual font selection and full page must still be verified.",
+  "prevention": "Keep only the shared standalone intro on an immediately available system font, preserve width, font-size, font-display swap globally, and unchanged 0.100 gate.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-intro-font-cls-20261231.test.mjs"
+    ]
+  },
+  "evidence": {
+    "production_readback_verified": false
+  }
+}
