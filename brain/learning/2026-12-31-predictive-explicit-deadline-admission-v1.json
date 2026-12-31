@@ -1,0 +1,33 @@
+{
+  "fingerprint": "powerhouse|predictive-engine|explicit-deadline-admission|20261231-v1",
+  "date": "2026-12-31",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "compiler": {
+    "failure_class": "FORECAST_TEMPORAL_ADMISSION_GAP",
+    "scope": "PREDICTIVE-ENGINE",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "An explicit source deadline could pass through the original predictive engine as a rounded zero lead without its calendar date. This permits retrospectively framed predictions even though the calibrator will later reject out-of-horizon evidence.",
+  "prevention_rule": "Preserve the validated public source deadline within existing signal evidence; exclude expired, same-day or invalid deadlines and unverifiable legacy zero-lead news from prospective model context. Keep valid future and normal no-deadline inputs, public scope, source-reference and original calibration gates. Never change historical forecasts, source ownership or label unknown outcomes.",
+  "skill_targets": ["powerhouse-continuity"],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-predictive-explicit-deadline-admission-20261231.test.mjs",
+      "tests/brain-predictive-openai-20261019.test.mjs",
+      "tests/brain-predictive-public-market-priority-20261030.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Explicitly elapsed deadline evidence cannot be used as input for a new prospective forecast without materially suppressing valid future source candidates.",
+    "metric": "Expired or ambiguous deadline source admissions (target zero); report valid prospective source coverage and abstention separately.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": ["tests/brain-predictive-explicit-deadline-admission-20261231.test.mjs"],
+    "local_proof": "Original implementation fails 8 of 10 added adversarial tests; candidate passes 19 of 19 including original regression tests. No provider request; replay uses public fixture and synthetic cases.",
+    "production_readback": "NOT_YET_PROVEN",
+    "truth_boundary": "This source admission is not a forecast outcome, autonomous learning, calibration label or authorization. Existing debt remains open until actual evidence or independently appropriate non-testable closure."
+  }
+}
