@@ -1,0 +1,25 @@
+{
+  "fingerprint": "content|instagram|published-post-never-live-proven|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": {
+    "failure_class": "PROVIDER_PROVEN_STATE_NEVER_PROMOTED"
+  },
+  "root_cause": "The publisher confirmed the media at Meta but always stored PUBLISHED without the permalink. The metric handoff only accepts LIVE_PROVEN, so the Instagram posts of 28, 29 and 30 December kept their stored metrics unlinked and counted as publication not proven.",
+  "prevention_rule": "A state that a later consumer requires has an owner that writes it. The hourly publisher audit reads the exact Meta media again and records LIVE_PROVEN only when ID, owner, Amsterdam day and permalink match.",
+  "skill_targets": [
+    "instagram-composio-publisher"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-instagram-live-proof-promotion-20261231.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-instagram-live-proof-promotion-20261231.test.mjs",
+      "tests/brain-instagram-composio-account-owner-20261228.test.mjs"
+    ],
+    "production_before": "3 Instagram obligations PUBLISHED with provider_truth_verified true, live_proven_at null, 24 stored Meta snapshots not linked (31 December 2026, 08:35 UTC)",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

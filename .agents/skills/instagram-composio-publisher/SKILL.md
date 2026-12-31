@@ -793,3 +793,5 @@ Diagnose first: measure the score of the real output before changing a gate or a
 ## Second generation after a rejected first video (26 December 2026)
 If the first video of today's frozen winner fails the independent proof (job WAITING_PROOF, attempts 1), the original router `claim_generation` may claim ONE more attempt through `powerhouse_claim_instagram_media_job_retry_v1`, provided the first quote plus the new quote is at most 500 credits. Then `pin_generation` accepts attempt 2, and `submit_asset` runs the same proofs (face 0.90 or higher on start, middle and end; temporal 0.90). No third attempt, no threshold change, no Make or Buffer.
 
+## Live proof after publication (31 December 2026)
+`PUBLISHED` means Meta accepted and returned the post once. The hourly publisher audit reads the same media ID again and records `LIVE_PROVEN` with the permalink when ID, owner, Amsterdam day and link match. Metrics link only after that. Never set the status by hand and never republish because it is still `PUBLISHED`.
