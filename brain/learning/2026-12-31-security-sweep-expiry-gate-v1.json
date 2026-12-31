@@ -1,0 +1,36 @@
+{
+  "fingerprint": "powerhouse|security|daily-sweep-expiry-gate|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": {
+    "failure_class": "SECURITY_SWEEP_EVIDENCE_EXPIRY_GATE"
+  },
+  "root_cause": "The existing sweep needs explicit expiry and timestamp validity checks in addition to observation age.",
+  "prevention_rule": "Always require the latest required proof to have valid observation and expiry timestamps; never fall back to older positive evidence. Preserve existing independent readback and repair authority. Reassert the existing EXECUTE revocation from public, anon and authenticated explicitly whenever replacing the SECURITY DEFINER function; never grant extra authority.",
+  "skill_targets": [
+    "powerhouse-security-trust-center",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-sweep-expiry-gate-20261231.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-sweep-repair-loop-20261226.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-sweep-expiry-gate-20261231.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "An expiry-aware sweep rejects invalid or stale evidence without changing valid evidence or repair authority.",
+    "metric": "All expiry guard regressions pass; verify actual migration and later scheduled sweep before promotion.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-security-sweep-expiry-gate-20261231.test.mjs"
+    ],
+    "local_proof": "Source contract replay and explicit ACL guard; exact native preview required.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
