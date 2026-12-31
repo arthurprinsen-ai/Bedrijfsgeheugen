@@ -9,10 +9,13 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const SIGNALS = ['json_ld_dates', 'visible_date', 'person_author', 'external_source_link'];
+export const SIGNALS = ['json_ld_dates', 'visible_date', 'time_element', 'person_author', 'external_source_link'];
 
 const OWN_HOSTS = /(^|\.)(bedrijfsgeheugen\.nl|calendly\.com|linkedin\.com|instagram\.com|schema\.org|w3\.org)$/i;
 const NL_DATE = /\b\d{1,2}\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\s+\d{4}\b/i;
+// The daily publishers write dd-mm-yyyy in .artikelmeta; the first report (2026-12-30) missed it and overcounted the gap.
+const NUMERIC_DATE = /\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{4}-\d{2}-\d{2})\b/;
+const TIME_ELEMENT = /<time[^>]*\sdatetime=/i;
 
 function jsonLdBlocks(html) {
   const blocks = [];
@@ -21,6 +24,10 @@ function jsonLdBlocks(html) {
   }
   return blocks.flatMap(b => (Array.isArray(b) ? b : b['@graph'] ? [b, ...b['@graph']] : [b]));
 }
+
+const visibleText = main => main.replace(/<[^>]+>/g, ' ');
+// A numeric date only counts inside the article meta line, so a version number or price elsewhere is not read as a date.
+const meta = main => visibleText((main.match(/class=["']artikelmeta["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1] || '');
 
 const typesOf = node => [].concat(node?.['@type'] ?? []);
 
@@ -35,7 +42,8 @@ export function assessArticle(html) {
   const author = [].concat(article.author ?? []);
   return {
     json_ld_dates: Boolean(article.datePublished && article.dateModified),
-    visible_date: /<time[^>]*\sdatetime=/i.test(main) || NL_DATE.test(main.replace(/<[^>]+>/g, ' ')),
+    visible_date: TIME_ELEMENT.test(main) || visibleText(main).match(NL_DATE) !== null || meta(main).match(NUMERIC_DATE) !== null,
+    time_element: TIME_ELEMENT.test(main),
     person_author: author.some(a => typesOf(a).includes('Person') && Boolean(a.name)),
     external_source_link: external.length > 0,
   };
