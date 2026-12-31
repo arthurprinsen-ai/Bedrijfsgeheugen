@@ -1,0 +1,25 @@
+{
+  "fingerprint": "content|blog|daily-index-conflict-blocks-next-day|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": {
+    "failure_class": "ADD_ONLY_INDEX_CONFLICT_BLOCKS_PUBLICATION"
+  },
+  "root_cause": "Two daily blogs in flight each add a card, feed item and sitemap line at the same spot. When yesterday's blog merges the next morning, today's branch conflicts with main in those three files, update-branch refuses and the hourly publisher stops with DAILY_BLOG_CONFLICTS_WITH_MAIN every run (#6759 and #6768).",
+  "prevention_rule": "The publisher resolves a conflict itself only when it is limited to the blog index files and both sides add different articles. Every other conflict stays visible and nothing is written.",
+  "skill_targets": [
+    "powerhouse-cms-editorial"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-index-conflict-20261231.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-blog-index-conflict-20261231.test.mjs",
+      "tests/brain-daily-blog-required-codeql-20261226.test.mjs"
+    ],
+    "local_proof": "Replayed on the real commits 33713de2 and 5aca94d0: all three files resolved, commit succeeded.",
+    "production_readback": "NOT_YET_PROVEN: proven at the first natural publisher run that meets this conflict"
+  }
+}

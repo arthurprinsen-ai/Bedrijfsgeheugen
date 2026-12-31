@@ -1,0 +1,1 @@
+- 2026-12-31 | fingerprint content|blog|daily-index-conflict-blocks-next-day|20261231-v1 | existing daily blog publisher resolves add-only index conflicts and keeps both articles; other conflicts stay visible; owner powerhouse-daily-blog; parent #4198; natural-run proof pending.
