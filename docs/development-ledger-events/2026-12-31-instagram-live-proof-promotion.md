@@ -1,0 +1,1 @@
+- 2026-12-31 | fingerprint content|instagram|published-post-never-live-proven|20261231-v1 | publisher audit promotes an exact, twice-read Instagram post from PUBLISHED to LIVE_PROVEN with its permalink; owner powerhouse-social-publisher; parent #4198, related #4439; production readback pending.

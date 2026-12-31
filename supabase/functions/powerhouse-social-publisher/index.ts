@@ -19,6 +19,7 @@ import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,miraFaceProofValid} f
 import {composioErrorText,readInstagramAccountCandidates,planInstagramReadFailureResume} from '../_shared/composio-instagram-account.mjs';
 import {selectMiraProblem} from '../_shared/mira-entrepreneur-caption.mjs';
 import {validateResolvedMiraCaptionForDelivery,resolveMiraFrozenWinner,MIRA_GROWTH_EXPERIMENT_CONTRACT} from '../_shared/mira-frozen-winner-contract.mjs';
+import {INSTAGRAM_LIVE_PROOF_BATCH,INSTAGRAM_LIVE_PROOF_LOOKBACK_DAYS,instagramLiveProofCandidate,instagramLiveProof} from '../_shared/instagram-live-proof-promotion.mjs';
 import {ORIGINAL_HISTORICAL_READBACK_BATCH,originalHistoricalProviderReference,originalProviderReadbackResult,originalProviderReadbackErrorCode} from '../_shared/original-skipped-provider-readback-selection.mjs';
 
 // Protected-main promotion bootstrap: social provider-truth contract v1.
@@ -1662,6 +1663,42 @@ async function reconcileHistoricalSkippedProviderReferences(db:any){
   selected:report.length,results:report,no_new_scheduler:true,no_provider_create:true};
 }
 
+// The publish run confirms the media once and stores PUBLISHED. This audit reads the same media
+// again and records LIVE_PROVEN with its permalink; without it no metric is ever linked.
+async function promoteInstagramLiveProof(db:any,runDate:string){
+ const since=new Date(Date.parse(runDate+'T12:00:00Z')-INSTAGRAM_LIVE_PROOF_LOOKBACK_DAYS*86400000).toISOString().slice(0,10);
+ const {data:rows,error}=await db.from('content_publication_obligations')
+  .select('channel,publication_date,status,external_id,evidence')
+  .eq('tenant_id','canonical').eq('channel','instagram').eq('status','PUBLISHED')
+  .gte('publication_date',since).lte('publication_date',runDate)
+  .order('publication_date',{ascending:true}).limit(INSTAGRAM_LIVE_PROOF_LOOKBACK_DAYS+1);
+ if(error)throw new Error('INSTAGRAM_LIVE_PROOF_READ:'+error.message);
+ const pending=(rows||[]).map((row:any)=>({...row,evidence:jsonObject(row.evidence)}))
+  .filter((row:any)=>instagramLiveProofCandidate(row).eligible).slice(0,INSTAGRAM_LIVE_PROOF_BATCH);
+ const results:any[]=[];
+ if(!pending.length)return {selected:0,results};
+ let ctx:any;
+ try{ctx=await canonicalInstagramComposioContext(db);}
+ catch(error){return {selected:pending.length,results,reason:originalProviderReadbackErrorCode(error)};}
+ for(const row of pending){
+  let proof:any;
+  try{
+   const response=await composioExecuteArgs(ctx.apiKey,ctx.accountId,ctx.userId,'INSTAGRAM_GET_IG_MEDIA',
+    {ig_media_id:clean(row.external_id),fields:'id,username,permalink,timestamp,media_type,media_product_type'});
+   proof=instagramLiveProof(row,response?.data||response,{expectedUsername:INSTAGRAM_CANONICAL_USERNAME});
+  }catch(error){proof={verified:false,reason:originalProviderReadbackErrorCode(error)};}
+  if(proof.verified===true){
+   const {error:writeError}=await db.rpc('record_content_publication_state',{p_tenant_id:'canonical',
+    p_publication_date:row.publication_date,p_channel:'instagram',p_status:'LIVE_PROVEN',p_content_id:null,p_slug:null,
+    p_external_id:proof.ref,p_canonical_url:proof.permalink,p_evidence:proof.evidence,p_metrics:{},
+    p_next_action:'Link matured Instagram metrics to this exact media ID. Never republish.',p_error:null});
+   if(writeError)throw new Error('INSTAGRAM_LIVE_PROOF_WRITE:'+writeError.message);
+  }
+  results.push({publication_date:row.publication_date,post_id:clean(row.external_id),live_proven:proof.verified===true,reason:proof.reason});
+ }
+ return {selected:pending.length,results};
+}
+
 Deno.serve(async (req) => {
   try {
   if (req.method !== 'POST') return json({ ok: false, error: 'POST_ONLY' }, 405);
@@ -1696,6 +1733,7 @@ Deno.serve(async (req) => {
   let containment_sweep:any = publishOnly ? { skipped:true, reason:'PUBLISH_ONLY' } : { skipped:false };
   let provider_reconciliation:any[] = [];
   let historical_provider_readback:any={selected:0,reason:'PUBLISH_ONLY_NO_HISTORICAL_PROVIDER_READ'};
+  let instagram_live_proof:any={selected:0,reason:'PUBLISH_ONLY_NO_LIVE_PROOF_READ'};
 
   if (!publishOnly) {
     // LinkedIn/Composio reconciliation is independent from Buffer health.
@@ -1706,6 +1744,8 @@ Deno.serve(async (req) => {
       runDate
     );
     historical_provider_readback = await reconcileHistoricalSkippedProviderReferences(db);
+    try { instagram_live_proof = await promoteInstagramLiveProof(db,runDate); }
+    catch (error) { instagram_live_proof = { selected:0, error:error instanceof Error?error.message:String(error) }; }
 
     if (!bufferCircuit.active && bufferToken) {
       try {
@@ -1720,7 +1760,7 @@ Deno.serve(async (req) => {
       containment_sweep = { skipped:true, reason:bufferToken?'BUFFER_RATE_LIMIT_CIRCUIT_OPEN':'BUFFER_TOKEN_UNAVAILABLE_NON_BLOCKING', retry_at:bufferCircuit.retry_at };
     }
   }
-  if (mode === 'audit_only') return json({ ok: true, runDate, containment_sweep, provider_reconciliation, historical_provider_readback, buffer_circuit:bufferCircuit });
+  if (mode === 'audit_only') return json({ ok: true, runDate, containment_sweep, provider_reconciliation, historical_provider_readback, instagram_live_proof, buffer_circuit:bufferCircuit });
 
   // A preventive preview can never revoke/issue/consume a publication capability.
   const authority_recovery=prepareOnly
