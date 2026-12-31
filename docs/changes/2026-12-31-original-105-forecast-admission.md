@@ -1,0 +1,3 @@
+# Defer untestable SEO forecasts at the original resolver
+
+The original heuristic priority score is not a calibrated probability. The resolver temporarily defers new forecasts until a measurable resolution contract is admitted by the original forecasting owner, while retaining source reads, recommendation, original money owner handoff and delivery crosslink. Receipt fields disclose the deferral. No historical forecast, obligation or outcome is changed. The new guard fails on the previous source; the existing revenue truth-boundary regression is strengthened to prohibit sales-outcome writes. Candidate only until protected release and original natural runtime proof.
