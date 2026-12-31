@@ -7,13 +7,15 @@
     "No verified Notion contact event",
     "Missing canonical commercial contact intelligence",
     "Unbounded polling could time out",
-    "Unsafe assumption of send permission"
+    "Unsafe assumption of send permission",
+    "Saved pagination cursor rejected by Notion after a genuine successful checkpoint, blocking subsequent contact pulls."
   ],
   "prevention": [
     "Reuse existing bounded bg-notion-sync",
     "Persist page cursor and checkpoint each successful page",
     "Match existing CRM identities only",
-    "Never authorize outreach from imported metadata"
+    "Never authorize outreach from imported metadata",
+    "Only on the exact native invalid-start_cursor HTTP 400 with a supplied cursor, restart the existing read once without a cursor and persist only a successfully processed replacement page; preserve the prior completed-cycle timestamp, three-page limit, monotonic matched CRM metadata, and fail closed for all other responses."
   ],
   "compiler": {
     "failure_class": "CONNECTOR_FAILURE",
@@ -41,5 +43,5 @@
     "production_readback": "PENDING",
     "provider_delivered_messages": 0
   },
-  "next_action": "Protected merge and prove a real Notion-to-CRM metadata update; SalesRobot remains independent."
+  "next_action": "Protected merge and prove a real Notion-to-CRM metadata update; SalesRobot remains independent. Cursor-recovery candidate requires exact protected release and natural bg-notion-sync provider/CRM checkpoint readback; no independent agent learning or sender delivery claimed."
 }

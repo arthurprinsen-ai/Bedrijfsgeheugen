@@ -56,17 +56,30 @@ export async function pullNotionContacts(db, notionToken, notionRequest, limits 
   const pagesPerRun = Math.max(1, Math.min(CONTACT_PULL_MAX_PAGES, Number(limits.pages) || CONTACT_PULL_MAX_PAGES));
   const pageSize = Math.max(1, Math.min(CONTACT_PULL_PAGE_SIZE, Number(limits.pageSize) || CONTACT_PULL_PAGE_SIZE));
   const { data: saved, error: cursorError } = await db.from("bg_notion_contact_pull_state")
-    .select("source_id,next_cursor,pages_processed,contacts_updated").eq("source_id", CORE_ID).maybeSingle();
+    .select("source_id,next_cursor,pages_processed,contacts_updated,cycle_completed_at").eq("source_id", CORE_ID).maybeSingle();
   if (cursorError) throw new Error("NOTION_CONTACT_CURSOR_READ_FAILED:" + cursorError.message);
   let cursor = saved?.next_cursor || null;
+  let cursorRestarted = false;
   let cycleComplete = false;
   const stats = { scanned: 0, matched: 0, updated: 0, rejected: 0, missing: 0, conflicts: 0, pages: 0 };
   for (let n = 0; n < pagesPerRun; n++) {
     const input = { page_size: pageSize, sorts: [{ timestamp: "last_edited_time", direction: "descending" }] };
     if (cursor) input.start_cursor = cursor;
-    const page = await notionRequest(notionToken, "/data_sources/" + CORE_ID + "/query", {
+    const requestPage = () => notionRequest(notionToken, "/data_sources/" + CORE_ID + "/query", {
       method: "POST", body: JSON.stringify(input)
     });
+    let page;
+    try {
+      page = await requestPage();
+    } catch (error) {
+      // Only the provider's explicit invalid-cursor response permits a single restart.
+      // Keep persisted state unchanged until the first successfully processed replacement page.
+      if (!cursor || cursorRestarted || error?.message !== "NOTION_400: The start_cursor provided is invalid. Restart the query without a start_cursor.") throw error;
+      cursorRestarted = true;
+      cursor = null;
+      delete input.start_cursor;
+      page = await requestPage();
+    }
     if (!Array.isArray(page.results)) throw new Error("NOTION_CONTACT_PAGE_INVALID");
     const step = await projectPageToExistingCRM(db, page.results);
     for (const key of ["scanned","matched","updated","rejected","missing","conflicts"]) stats[key] += step[key];
@@ -90,6 +103,6 @@ export async function pullNotionContacts(db, notionToken, notionRequest, limits 
   }
   return {
     source: CORE_ID, ...stats, cycle_complete: cycleComplete,
-    next_cursor_present: Boolean(cursor), did_send_messages: false
+    next_cursor_present: Boolean(cursor), cursor_restarted: cursorRestarted, did_send_messages: false
   };
 }
