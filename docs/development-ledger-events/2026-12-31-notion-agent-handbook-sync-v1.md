@@ -1,0 +1,11 @@
+# Development ledger — Notion agenthandboek projectie
+- Datum: 2026-12-31
+- Oorspronkelijk issue: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198
+- Gerelateerd agentbewijs: https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4912
+- Eigenaar: bestaande bg-notion-sync-daily / bg-notion-sync
+- Base: 649893121f6718b314e831cd676cc35b6a413563
+- Voorgaande base: 6a1d40cc0c274964f9de1aab6b291fdfbb672a96
+- Status: SOURCE_CANDIDATE_LOCAL_VERIFIED_NOT_DEPLOYED
+- Scope: bestaande sync plus bron-generator, afgeleide projectie, test, interne documentatie en herstel-leerrecord.
+- Bewijs: 12/12 gerichte regressietests; bronblobs ongewijzigd; lokale productie-read-only replay van 9 concepten, 13 agents. Deze replay is geen runtime-mutatie of toegepast leerbewijs.
+- Afsluiting: onafhankelijke exacte review en beschermde native release vereist; afzonderlijke audit en verse readback op twee natuurlijke uitvoeringen.

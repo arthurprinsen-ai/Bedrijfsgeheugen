@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handleNotionContactWebhook } from './notion-contact-webhook.mjs';
 import { pullNotionContacts } from './notion-contact-pull.mjs';
+import { syncAgentHandbook } from './notion-agent-handbook-projection.mjs';
 
 const BRON = 'bg-notion-sync';
 const TENANT = 'bedrijfsgeheugen';
@@ -260,9 +261,33 @@ Deno.serve(async (req: Request) => {
       });
       await bewijs(false, { component: 'notion-contact-pull', error: message }, 'INTEGRATION');
     }
-    const res = { ok: true, run_id: runId, dagplan, media, contacts };
+    // Same scheduler and existing Notion credential; never create a second writer.
+    // The managed page/block are explicitly scoped and the provider must read back the exact projection.
+    let handbook: any;
+    try {
+      const result = await syncAgentHandbook(db, token, notion, { blockId: Deno.env.get('NOTION_AGENT_HANDBOOK_BLOCK_ID') || '', pageId: Deno.env.get('NOTION_AGENT_HANDBOOK_PAGE_ID') || '' });
+      const { error: logError } = await db.from('bg_notion_sync').insert({
+        run_id: crypto.randomUUID(), wat: 'agent-handbook-projection',
+        records_gesyncet: result.agent_count, status: 'groen', fout: null,
+        uitgevoerd_op: new Date().toISOString()
+      });
+      if (logError) throw new Error('NOTION_HANDBOOK_AUDIT_FAILED');
+      handbook = result;
+    } catch (error: any) {
+      // Only a bounded error class, never raw provider data or credentials in logs.
+      const raw = String(error?.message || error);
+      const code = /^HANDBOOK_[A-Z_]+(?::[a-z0-9_]+)?$/.test(raw) ? raw : raw.startsWith('NOTION_ACCESS:') ? 'NOTION_HANDBOOK_ACCESS_REQUIRED' : 'NOTION_HANDBOOK_SYNC_FAILED';
+      handbook = { ok: false, code, exact_provider_readback: false };
+      await db.from('bg_notion_sync').insert({
+        run_id: crypto.randomUUID(), wat: 'agent-handbook-projection',
+        records_gesyncet: 0, status: 'rood', fout: code,
+        uitgevoerd_op: new Date().toISOString()
+      });
+    }
+    const res = { ok: true, run_id: runId, dagplan, media, contacts, handbook, handbook_sync_complete: handbook.ok === true };
     await db.from('bg_notion_sync').insert({ run_id: runId, wat: 'dagplan+mediakalender', records_gesyncet: dagplan.notion_count + media.posts_upserted, status: 'groen', fout: null, uitgevoerd_op: new Date().toISOString() });
-    await bewijs(true, res);
+    // Preserve the successful original lanes, but do not claim a green aggregate when their independently observed handbook lane fails.
+    await bewijs(handbook.ok === true, res, handbook.ok ? null : 'INTEGRATION');
     return json(res);
   } catch (e: any) {
     const message = String(e?.message || e).slice(0, 500);
