@@ -14,6 +14,6 @@ test('existing consent banner rules stay in place', () => {
 });
 
 test('stylesheet version is bumped so browsers fetch the new rule', () => {
-  assert.match(generator, /rituals-belevenis\.css\?v=20261229a/);
+  assert.match(generator, /rituals-belevenis\.css\?v=20261231a/);
   assert.doesNotMatch(generator, /rituals-belevenis\.css\?v=20261227a/);
 });
