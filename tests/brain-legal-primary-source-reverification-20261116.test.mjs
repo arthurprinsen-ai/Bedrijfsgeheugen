@@ -20,7 +20,7 @@ test('all three dated 15-Nov legal alerts have genuinely renewed official source
 
 test('enacted hourly-rate presumption has exact 31-Dec-2026 effective date, not old guess',()=>{
  const x=byId('rechtsvermoeden-uurtarief');
- assert.equal(x.status,STATUS.VERWACHT);
+ assert.equal(x.status,STATUS.GELDT);
  assert.deepEqual(x.mijlpalen.map(m=>m.datum),['2026-12-31']);
  assert.match(x.letop,/31 december 2026/);
  assert.match(x.letop,/Staatsblad 2026, 207/);

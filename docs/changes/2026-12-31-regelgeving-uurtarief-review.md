@@ -1,0 +1,3 @@
+# 2026-12-31 - Regulation register: rechtsvermoeden uurtarief now in force
+
+The register test went red on 31 December 2026 by design: the rule `rechtsvermoeden-uurtarief` passed its review date and its commencement date while status was still `verwacht`. The rule was checked against Staatsblad 2026, 207 (in force 31 December 2026) and the Rijksoverheid notice of 18 December 2026 (from 1 January 2027, 39 euro or less gross per hour). Status is now `geldt`, peildatum 2026-12-31, next review 2027-02-28. The applicable amount and indexation were not read in the statute text; the rule says so. Two tests that pinned the old expired state were updated. No gate was loosened.
