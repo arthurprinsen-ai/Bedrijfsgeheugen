@@ -2794,7 +2794,7 @@
     "instagram"
    ],
    "cause": "Original hourly publication recovery only examined decision.daily_winner_recommendation_id, never the media job already read by the same loop preventive check. On 2026-11-05 true frozen winner 5f95bf92-73f8-419a-bac4-0e388b256b76, original media job WAITING_ASSET attempts=0 without external history, original obligation BLOCKED/MEDIA_ASSET_REQUIRED. Generic MIRA_FINAL_MEDIA_PROOF_REQUIRED hid the a",
-   "prevention": "Use the exact durable source and current media state to separate virgin source-owned producer claim from rejected media replacement and from missing winner. A successful preflight is not a producer claim, a generated asset, or Meta LIVE_PROVEN. Never weaken original face threshold 0.940, provider budget, OAuth, idempotency or duplicate prevention.",
+   "prevention": "Use the exact durable source and current media state to separate virgin source-owned producer claim from rejected media replacement and from missing winner. A successful preflight is not a producer claim, a generated asset, or Meta LIVE_PROVEN. Use the current owner-approved mira-canonical-face.mjs policy (28 December 2026 supersedes the historical 0.940): every sampled identity and temporal proof >= 0.80, temporal >= 0.90 without every-frame measurement, concrete defects always reject. The original 30 December distinct-starter hold applies before claim, promotion or provider dispatch; preserve provider budget, OAuth, idempotency and duplicate prevention.",
    "source": "brain/learning/2026-11-05-mira-producer-claim-original-recovery.json"
   },
   {
