@@ -134,3 +134,17 @@ test('without enough fresh posts, original daily Mira still tests only ONE safe 
  assert.equal(blocked.state,'NO_EXPLORATION');
  assert.equal(blocked.reason,'SOURCE_NOT_CURRENT_OR_VERIFIED');
 });
+
+// Exercise the actual select projection rather than an already complete fixture.
+test('original #177 social_posts projection preserves Instagram identity',()=>{
+ const sync=readFileSync(new URL('../supabase/functions/bg-social-metrics-sync/index.ts',import.meta.url),'utf8');
+ const fields=sync.match(/let postQuery=db\.from\('social_posts'\)\s*\.select\('([^']+)'\)/)?.[1]?.split(',');
+ assert.ok(fields,'original #177 post query projection must be identifiable');
+ const project=p=>Object.fromEntries(fields.map(k=>[k,p[k]]));
+ const result=identifyOriginalPublicationHandoff(original(),[project(post())],[measurement()],today);
+ assert.equal(result.reason,'VERIFIED_MATURED_PROVIDER_METRIC');
+ assert.equal(result.patch.metrics.original_provider_metric_handoff.provider_post_id,ref);
+ assert.equal(result.patch.learned_at,null);
+ const wrong=identifyOriginalPublicationHandoff(original(),[project({...post(),platform:'linkedin'})],[measurement()],today);
+ assert.equal(wrong.patch,undefined);
+});

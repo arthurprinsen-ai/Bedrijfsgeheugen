@@ -1,0 +1,37 @@
+{
+  "type": "POWERHOUSE_LEARNING",
+  "version": "v1",
+  "date": "2026-12-31",
+  "fingerprint": "powerhouse|social-learning|original-177-instagram-platform-projection|20261231-v1",
+  "status": "CANDIDATE",
+  "owner": "original bg-social-metrics-sync #177",
+  "root_cause": "The social_posts projection omitted platform even though the original handoff matcher requires the platform identity.",
+  "fix": "Include the platform field in the original projection; preserve the existing matcher and acknowledgement guards.",
+  "prevention_rule": "Exercise the actual query projection against the existing test fixture before accepting a source metric acknowledgement.",
+  "compiler": {
+    "failure_class": "SOURCE_PROJECTION_MISSING_REQUIRED_IDENTITY",
+    "scope": "social-learning",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-instagram-original-177-provider-ack-growth-intelligence-20261117.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-instagram-original-177-provider-ack-growth-intelligence-20261117.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-instagram-original-177-provider-ack-growth-intelligence-20261117.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-instagram-original-177-provider-ack-growth-intelligence-20261117.test.mjs",
+      "tests/brain-social-metrics-verified-binding-20261019.test.mjs",
+      "tests/brain-social-metrics-linkedin-personal-binding-20261029.test.mjs"
+    ],
+    "production_verified": false
+  }
+}
