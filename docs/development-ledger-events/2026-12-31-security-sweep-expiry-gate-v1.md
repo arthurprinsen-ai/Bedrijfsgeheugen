@@ -7,3 +7,5 @@
 - Regression: `tests/brain-security-sweep-expiry-gate-20261231.test.mjs`
 - Rollback: protected corrective migration restoring the original function after native readback.
 - Terminal proof required: exact migration, function, ACL and natural scheduler run; no production or learning promotion claimed.
+
+The replacement explicitly reasserts the original browser-role EXECUTE revocation; no new grant. Protected source contract remains mandatory.

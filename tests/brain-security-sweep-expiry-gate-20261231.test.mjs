@@ -43,3 +43,8 @@ test('retains the original writer, catalogue repair, independent reread, and fai
   assert.match(newFn,/security definer\nset search_path to 'pg_catalog', 'public'/i);
   assert.doesNotMatch(candidate,/cron\.schedule|\bgrant\s+execute|\brevoke\s+all/i);
 });
+
+test('reasserts the existing browser-role execution prohibition explicitly', ()=>{
+  assert.match(candidate,/revoke execute on function public\.powerhouse_security_sweep_v1\(boolean\) from public, anon, authenticated;/i);
+  assert.doesNotMatch(candidate,/\bgrant\s+execute/i);
+});

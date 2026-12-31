@@ -198,3 +198,6 @@ begin
     'evidence', v_evidence, 'sweep_status', v_sweep_status, 'repair_status', v_repair_status);
 end
 $fn$;
+
+-- Reassert the existing fail-closed browser-role ACL; do not grant any new authority.
+revoke execute on function public.powerhouse_security_sweep_v1(boolean) from public, anon, authenticated;

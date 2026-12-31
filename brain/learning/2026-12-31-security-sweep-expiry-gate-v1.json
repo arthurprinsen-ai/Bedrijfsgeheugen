@@ -5,7 +5,7 @@
     "failure_class": "SECURITY_SWEEP_EVIDENCE_EXPIRY_GATE"
   },
   "root_cause": "The existing sweep needs explicit expiry and timestamp validity checks in addition to observation age.",
-  "prevention_rule": "Always require the latest required proof to have valid observation and expiry timestamps; never fall back to older positive evidence. Preserve existing independent readback and repair authority.",
+  "prevention_rule": "Always require the latest required proof to have valid observation and expiry timestamps; never fall back to older positive evidence. Preserve existing independent readback and repair authority. Reassert the existing EXECUTE revocation from public, anon and authenticated explicitly whenever replacing the SECURITY DEFINER function; never grant extra authority.",
   "skill_targets": [
     "powerhouse-security-trust-center",
     "powerhouse-agent-team"
@@ -30,7 +30,7 @@
     "tests": [
       "tests/brain-security-sweep-expiry-gate-20261231.test.mjs"
     ],
-    "local_proof": "Source contract replay; exact native preview required.",
+    "local_proof": "Source contract replay and explicit ACL guard; exact native preview required.",
     "production_readback": "NOT_YET_PROVEN"
   }
 }
