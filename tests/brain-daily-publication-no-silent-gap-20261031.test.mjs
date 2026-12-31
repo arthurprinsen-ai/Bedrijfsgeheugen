@@ -1,3 +1,4 @@
+import {MIRA_IDENTITY_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT} from '../supabase/functions/_shared/mira-canonical-face.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -303,6 +304,13 @@ test('original Mira virgin source winner routes to exclusive producer claim befo
  assert.equal(a.requiresAuthorization,false);
  assert.equal(a.owner,'powerhouse-instagram-media-router / original Mira producer');
  assert.match(a.action,/exclusief claimen/);
+  const nl=n=>n.toFixed(2).replace('.',',');
+  assert.ok(a.action.includes('frame-identiteit >= '+nl(MIRA_IDENTITY_MIN_CONFIDENCE)));
+  assert.ok(a.action.includes('bewegingsbewijs >= '+nl(MIRA_TEMPORAL_MIN_CONFIDENCE)));
+  assert.ok(a.action.includes('zonder volledige framemeting >= '+nl(MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT)));
+  assert.match(a.action,/afzonderlijk goedgekeurde nieuwe startafbeelding/);
+  assert.ok(a.action.indexOf('afzonderlijk goedgekeurde nieuwe startafbeelding') < a.action.indexOf('exclusief claimen'));
+  assert.doesNotMatch(a.action,/0[,.]940/);
  // A historic or claimed provider job must NEVER be mistaken for virgin;
  // a wrong day-winner cannot take the producer claim.
  for(const unsafe of [
@@ -314,6 +322,8 @@ test('original Mira virgin source winner routes to exclusive producer claim befo
  ]){
   const other=assess([unsafe]).overdue.find(x=>x.channel==='instagram');
   assert.equal(other.code,'MIRA_FINAL_MEDIA_PROOF_REQUIRED');
+    assert.match(other.action,/exact oorspronkelijk mediabewijs/);
+    assert.match(other.action,/concrete gebreken blijven afkeur/);
  }
  assert.equal(assess([]).overdue.find(x=>x.channel==='instagram').code,'MIRA_FINAL_MEDIA_PROOF_REQUIRED');
 

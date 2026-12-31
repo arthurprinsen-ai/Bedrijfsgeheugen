@@ -21,7 +21,7 @@
     "independent_live_proof": false
   },
   "fix": "Pass original media job with attempts from existing one-loop read to original recovery pure classifier; produce MIRA_PRODUCER_CLAIM_REQUIRED only for same-day matching immutable winner and pristine unclaimed zero-attempt job; no new executor, scheduler, writer, provider call or paid generation. Existing authorized media producer exclusively claims through its original router before any OpenArt spend.",
-  "prevention_rule": "Use the exact durable source and current media state to separate virgin source-owned producer claim from rejected media replacement and from missing winner. A successful preflight is not a producer claim, a generated asset, or Meta LIVE_PROVEN. Never weaken original face threshold 0.940, provider budget, OAuth, idempotency or duplicate prevention.",
+  "prevention_rule": "Use the exact durable source and current media state to separate virgin source-owned producer claim from rejected media replacement and from missing winner. A successful preflight is not a producer claim, a generated asset, or Meta LIVE_PROVEN. Use the current owner-approved mira-canonical-face.mjs policy (28 December 2026 supersedes the historical 0.940): every sampled identity and temporal proof >= 0.80, temporal >= 0.90 without every-frame measurement, concrete defects always reject. The original 30 December distinct-starter hold applies before claim, promotion or provider dispatch; preserve provider budget, OAuth, idempotency and duplicate prevention.",
   "tests": [
     "tests/brain-daily-publication-no-silent-gap-20261031.test.mjs"
   ],
@@ -42,7 +42,7 @@
       "zero previous OpenArt side effects",
       "exclusive producer claim required",
       "no auto Meta post",
-      "three-frame identity >=0.940",
+      "three-frame identity under current owner-approved canonical policy; historic 0.940 superseded 2026-12-28",
       "independent exact-provider readback"
     ]
   },

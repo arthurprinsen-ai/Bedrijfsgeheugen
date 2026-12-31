@@ -1,0 +1,8 @@
+# Development ledger - original Mira guidance alignment
+- Date: 2026-12-31. Original owner [#4439](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4439); owner policy [#6725](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6725).
+- Root cause: recovery guidance and the existing preventive learning/register retained the retired 0.940 literal and did not express the current distinct-starter pre-claim hold. Canonical verifier and ownership were already separate.
+- Scope: original read-only guidance, original blocker register and learning rule, existing regression. No gate/threshold implementation, claim, budget, permission, scheduling, publication, history treatment or runtime state changed.
+- Local proof: preflight ok; planned-action capture NOT_CONFIGURED; both new regression assertions failed on prior guidance and passed after correction. Broad original suite 288 tests: 287 pass, 1 skipped, 0 fail. Independent OpenArt provider confirmed two distinct original creations (26 and 27 Dec), but quality/publication remain unproven; private media identifiers intentionally excluded.
+- Terminal criteria: protected exact-head Required/CodeQL and full BRAIN, protected merge, exact function source and original scheduled consumer readback. Only independent final asset, Meta provider ID/permalink/readback and measurement can close Instagram. No autonomous learning claim based on source edit.
+- Rollback: protected revert of this source manifest only.
+- Final local combined MIRA + publication blocker register suite: 291 tests, 290 pass, 1 skipped, 0 fail; original dirty worktree retained nine changes.
