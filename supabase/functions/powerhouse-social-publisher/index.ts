@@ -1,4 +1,4 @@
-import {miraCreativeHoldRequired} from '../_shared/mira-start-pose-brief.mjs';
+import {miraCreativeHoldRequired,buildMiraDistinctCreativeHandoff} from '../_shared/mira-start-pose-brief.mjs';
 import {guardPersonalStory} from './story-overlap.mjs';
 import {isLinkedInDocumentCopyFailure,linkedInDocumentCopyRepairRequest,linkedInDocumentRepairHasProviderEffect} from '../_shared/linkedin-company-editorial-window.mjs';
 import {PDFDocument,StandardFonts,rgb} from 'npm:pdf-lib@1.17.1';
@@ -1999,11 +1999,12 @@ Deno.serve(async (req) => {
            &&clean(proof.mira_entrepreneur_scene)===clean(selected?.scene)
            &&!dailyWinner);
       const creativeHold=miraCreativeHoldRequired(runDate,independentResolved);
+      const creativeHandoff=creativeHold?buildMiraDistinctCreativeHandoff(runDate,independentResolved):null;
       if(creativeHold||!verdict.ok||!mediaMatches||!masterFaceOk||!sourceConsistent){
         const error=creativeHold?'MIRA_DISTINCT_CREATIVE_PROOF_REQUIRED':!verdict.ok?(verdict as any).reason:!sourceConsistent?'MIRA_FROZEN_SOURCE_PUBLISHER_REJECTED':!masterFaceOk?'MIRA_CANONICAL_MASTER_FACE_NOT_VERIFIED':'MIRA_MEDIA_CAPTION_SCENE_MISMATCH';
-        const ev={...(row.delivery_evidence||{}),mira_entrepreneur_caption_contract:clean(captionEvidence.caption_contract),canonical_problem_id:selected?.id||null,provider_truth_verified:false,error,republish_forbidden:false};
+        const ev={...(row.delivery_evidence||{}),mira_entrepreneur_caption_contract:clean(captionEvidence.caption_contract),canonical_problem_id:selected?.id||null,provider_truth_verified:false,error,republish_forbidden:false,...(creativeHold?{mira_distinct_creative_handoff:creativeHandoff}:{})};
         await db.from('powerhouse_channel_decisions').update({state:'blocked',delivery_evidence:ev,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
-        await recordObligation(db,runDate,row.channel,'BLOCKED',null,ev,'Repair source-bound caption and matching exact-final Mira media before any provider call.',error);
+        await recordObligation(db,runDate,row.channel,'BLOCKED',null,ev,creativeHold?(creativeHandoff?.next_action||'Existing independent source-bound creative proof required.'):'Repair source-bound caption and matching exact-final Mira media before any provider call.',error);
         results.push({channel:row.channel,status:'blocked',reason:error});continue;
       }
     }

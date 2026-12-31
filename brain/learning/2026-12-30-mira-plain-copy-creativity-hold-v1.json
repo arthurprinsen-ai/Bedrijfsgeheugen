@@ -5,14 +5,15 @@
     "failure_class": "INTERNAL_COPY_LEAK_AND_FIXED_CREATIVE_REPEAT"
   },
   "root_cause": "Three separately hashed published reels on 28–30 December used the same mug-to-laptop movement in the same office. The producer prompt only varied attempt number; #6737 reduced shared words but kept internal page, capability, metric and action in exact public copy.",
-  "prevention_rule": "For future frozen library days preserve original metadata and exact source with explicit public-copy version, render plain Dutch only, and hold the known repeated starter before claim, promotion and provider dispatch until independently approved distinct start and actual story evidence exist. Never rescore identity or purchase another take blindly.",
+  "prevention_rule": "For future frozen library days preserve original metadata and exact source with explicit public-copy version, render plain Dutch only, and hold the known repeated starter before claim, promotion and provider dispatch until independently approved distinct start and actual story evidence exist. Never rescore identity or purchase another take blindly. When a frozen-library hold is active, bind its recovery brief to the existing resolver result, exact source scene, winner ID, source hash, date and prior three original dates. This brief never approves media, spend, claim or publication.",
   "skill_targets": [
     "instagram-composio-publisher"
   ],
   "evaluation": {
     "historical_replay": [
       "tests/brain-mira-public-copy-and-creativity-20261230.test.mjs",
-      "tests/brain-mira-caption-own-words-20261229.test.mjs"
+      "tests/brain-mira-caption-own-words-20261229.test.mjs",
+      "tests/brain-mira-source-bound-creative-handoff-20261231.test.mjs"
     ]
   },
   "experiment": {
@@ -23,9 +24,11 @@
   "evidence": {
     "tests": [
       "tests/brain-mira-public-copy-and-creativity-20261230.test.mjs",
-      "tests/brain-mira-caption-own-words-20261229.test.mjs"
+      "tests/brain-mira-caption-own-words-20261229.test.mjs",
+      "tests/brain-mira-source-bound-creative-handoff-20261231.test.mjs"
     ],
     "local_proof": "Five targeted future/historical exact-caption, starter, source lineage and endpoint order regressions green; combined 63/63. All 40 library texts check plain copy; original thresholds unchanged.",
-    "production_readback": "NOT_YET_PROVEN"
+    "production_readback": "NOT_YET_PROVEN",
+    "source_bound_handoff": "CANDIDATE. Synthetic negative and source-bound regressions; independent native scene/motion review and production readback remain required."
   }
 }
