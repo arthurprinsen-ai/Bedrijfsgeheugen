@@ -1,0 +1,25 @@
+{
+  "fingerprint": "engineering|migration-lock|security-expiry|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migration 20261231154500 was merged in #6776 and applied to production before the repository migration lock was reconciled.",
+  "prevention_rule": "Read the applied migration back from the provider, append only its verified identity through the original protected lock-only delivery path, and never alter the migration or test expectations.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ],
+    "production_readback": "2026-12-31: provider read-only migration history confirmed version 20261231154500, name security_sweep_expiry_gate_v1."
+  }
+}
