@@ -1,13 +1,30 @@
 const privacyText=(value,max=500)=>value.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[REDACTED_EMAIL]').replace(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,}\d{3,}/g,'[REDACTED_PHONE]').slice(0,max);
+// Deadline dates are provider data (Amsterdam-local calendar day), not inferred from news prose.
+const validDay=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(Date.parse(value)).toISOString().slice(0,10)===value;
+export function prospectiveSignalRejection(signal,date) {
+  if(!validDay(date))return 'GENERATION_DATE_INVALID';
+  if(signal?.source_type!=='external_news')return null;
+  const deadline=signal.evidence?.source_deadline;
+  if(deadline!==undefined&&deadline!==null){
+    if(!validDay(deadline))return 'SOURCE_DEADLINE_INVALID';
+    // Same-day time is unspecified by the date-only provider schema; do not assume future lead.
+    if(deadline<=date)return 'SOURCE_DEADLINE_NOT_FUTURE';
+  } else if(signal.lead_time_days===0||signal.lead_time_days==='0'){
+    // Historic rows lost their explicit date when an expired lead was clamped to zero.
+    return 'LEGACY_ZERO_LEAD_UNVERIFIED';
+  }
+  return null;
+}
 // Public-market boundary: never send arbitrary rows, tenant forecasts or CRM learning.
 export function publicMarketPayload({date,signals=[]}) {
   const fields=['signal_key','source_type','topic_key','direction','strength','novelty','lead_time_days'];
   const evidenceFields=['title','summary','domain','source_trust','confirmation','freshness','relevance','keyword','search_volume','competition','opportunity_score','position'];
   return {today:date,goal:{realized_revenue_eur:1000000,deadline:'2027-09-14'},signals:signals
-    .filter(s=>s.entity_scope==='market'&&['external_news','search_demand'].includes(s.source_type)&&/^(external|search):[a-f0-9]{64}$/.test(s.signal_key)).slice(0,40)
+    .filter(s=>s.entity_scope==='market'&&['external_news','search_demand'].includes(s.source_type)&&/^(external|search):[a-f0-9]{64}$/.test(s.signal_key)&&prospectiveSignalRejection(s,date)===null).slice(0,40)
     .map(s=>({...Object.fromEntries(fields.filter(k=>typeof s[k]==='string'||typeof s[k]==='number').map(k=>[k,k==='signal_key'?s[k]:typeof s[k]==='string'?privacyText(s[k]):s[k]])),
-      evidence:Object.fromEntries(evidenceFields.filter(k=>typeof s.evidence?.[k]==='string'||typeof s.evidence?.[k]==='number')
-        .map(k=>[k,typeof s.evidence[k]==='string'?privacyText(s.evidence[k],k==='summary'?650:500):s.evidence[k]]))}))};
+      evidence:{...Object.fromEntries(evidenceFields.filter(k=>typeof s.evidence?.[k]==='string'||typeof s.evidence?.[k]==='number')
+        .map(k=>[k,typeof s.evidence[k]==='string'?privacyText(s.evidence[k],k==='summary'?650:500):s.evidence[k]])),
+        ...(s.source_type==='external_news'&&validDay(s.evidence?.source_deadline)?{source_deadline:s.evidence.source_deadline}:{})}}))};
 }
 
 function valid(value,schema) {
