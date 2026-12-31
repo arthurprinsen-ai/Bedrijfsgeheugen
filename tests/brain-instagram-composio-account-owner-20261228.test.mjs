@@ -40,7 +40,9 @@ test('the claim of 28 December may continue; any possible post keeps it closed',
 });
 test('every Instagram call names the owner and the exact account name stays required',()=>{
  assert.doesNotMatch(publisher,/composioExecuteArgsNoUser/);
- assert.equal([...publisher.matchAll(/composioExecuteArgs\(ctx\.apiKey,ctx\.accountId,ctx\.userId,\s*'INSTAGRAM_/g)].length,4);
+ assert.equal([...publisher.matchAll(/composioExecuteArgs\(ctx\.apiKey,ctx\.accountId,ctx\.userId,\s*'INSTAGRAM_/g)].length,5);
+ const owned=[...publisher.matchAll(/composioExecuteArgs\((?:ctx\.apiKey,ctx\.accountId,ctx\.userId|apiKey,accountId,userId),\s*'INSTAGRAM_/g)].length;
+ assert.equal([...publisher.matchAll(/composioExecuteArgs\([^;]*?'INSTAGRAM_/g)].length,owned,'no Instagram call without its owner');
  assert.match(publisher,/if\(username!==INSTAGRAM_CANONICAL_USERNAME\)throw new Error\('COMPOSIO_INSTAGRAM_CANONICAL_IDENTITY_REQUIRED'\)/);
  assert.ok(publisher.indexOf('publishRightTouched=true;')<publisher.indexOf('await consumePublishCapability(db,capability,runDate,row.channel,textHash,mediaSha);\n        const direct=await publishInstagramViaComposio'));
 });
