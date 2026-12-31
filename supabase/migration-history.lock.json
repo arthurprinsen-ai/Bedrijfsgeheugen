@@ -3872,8 +3872,12 @@
     {
       "version": "20261229225500",
       "name": "dagoverzicht_access_in_vault_v1"
+    },
+    {
+      "version": "20261231154500",
+      "name": "security_sweep_expiry_gate_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-29T22:55:41.000000Z"
+  "captured_at": "2026-12-31T17:16:31.467556Z"
 }
