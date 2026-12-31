@@ -1,0 +1,11 @@
+{
+  "fingerprint": "content|calendar|fixed-end-date|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {"failure_class":"ORIGINAL_CONTENT_CALENDAR_EXHAUSTED"},
+  "root_cause": "The original canonical daily social_experiments reserve ended on 2026-12-31. The original obligation synchronizer only projects existing source days, so on 2027-01-01 there was no source calendar row and no obligation for any of the four original channels; the original Instagram job admission rejected NO_OBLIGATION.",
+  "prevention_rule": "In the original server-only sync procedure, before projecting existing obligations, reserve only the current missing Amsterdam day starting 2027-01-01. Continue the existing 14-day family and 5-day mode rotation and current static original recipe; never copy historical content, outcomes, or decision status. Canonical tenant only, preserve existing calendar and orphan obligation sources, use same primary key with DO NOTHING for retries, refuse source/authority drift; no new scheduler, provider dispatch, or access.",
+  "skill_targets":["instagram-composio-publisher","powerhouse-social-recovery-cooperation"],
+  "evaluation":{"historical_replay":["tests/brain-canonical-content-calendar-rollover-20270101.test.mjs"]},
+  "experiment":{"hypothesis":"The original natural reconciliation creates exactly one planned canonical day and four original channel obligations after the finite 2026 reserve ends, without rewriting historical or already-created records.","metric":"One source day and one obligation per original channel, same server-only grants, zero duplicates and no provider proof until the original channel independently delivers.","review_date":"2027-01-02"},
+  "evidence":{"tests":["tests/brain-canonical-content-calendar-rollover-20270101.test.mjs"],"local_proof":"Seven local source-contract tests passed. Native SELECT-only replay compared all 70 original policy slots with no differences, and seven date boundary cases projected the exact four channels. SQL procedure execution, release, actual content and future autonomous runs are not yet proven.","production_readback":"NOT_YET_PROVEN","authorization":"No new spend for creative production, publishing, permissions, or historical replay is authorized by this learning record."}
+}

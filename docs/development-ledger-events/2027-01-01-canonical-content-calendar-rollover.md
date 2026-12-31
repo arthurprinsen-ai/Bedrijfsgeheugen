@@ -1,0 +1,5 @@
+# Original content operations: calendar rollover
+Original owner: the existing canonical adaptive calendar and content-outcome reconciliation, original content operations design (14 September) and umbrella incident #4198. New exact root fingerprint content|calendar|fixed-end-date|20270101-v1.
+Baseline: canonical source reserve 111 dates through 2026-12-31, obligation ledger 109 rows per original channel, zero new source and zero obligations on 2027-01-01; original Instagram job rejected NO_OBLIGATION.
+Candidate: change the existing server-only procedure, today-only missing-slot reservation, unchanged projection and grants; original 70-slot recipe replay 70/70, seven date-boundary projections, seven source-contract tests.
+Next: protected Required/CodeQL/native preview, source hash and ACL readback, natural reconciliation day + four obligations, original end-to-end channel proof and migration-history lock reconciliation. No false proof, new scheduler, extra writer, new generation, historical publication, or business closure.
