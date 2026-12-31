@@ -134,11 +134,11 @@ export const REGELGEVING = Object.freeze([
     id: 'rechtsvermoeden-uurtarief', categorie: 'arbeid', naam: 'Wet invoering rechtsvermoeden van arbeidsovereenkomst op basis van uurtarief (36.783)',
     wat: 'Het wettelijk rechtsvermoeden bij een laag uurtarief helpt zelfstandigen civielrechtelijk een arbeidsovereenkomst te laten beoordelen; de opdrachtgever kan het vermoeden weerleggen.',
     raakt: 'Opdrachtgevers en zelfstandigen met een laag uurtarief; het rechtsvermoeden kan door de werkende worden ingeroepen.',
-    status: STATUS.VERWACHT,
-    mijlpalen: [{ datum: '2026-12-31', wat: 'Vastgestelde inwerkingtreding volgens Staatsblad 2026, 207 (koninklijk besluit van 13 juli 2026).' }],
-    letop: 'De wet is op 18 juni 2026 vastgesteld en gepubliceerd in Staatsblad 2026, 158; de ingangsdatum is niet langer onzeker of 1 januari 2027, maar bij koninklijk besluit (Staatsblad 2026, 207) vastgesteld op 31 december 2026. De Eerste Kamer noemt minder dan 38 euro per uur als peilbedrag op 1 januari 2026; het eerste toepasselijke bedrag wordt volgens de wet bij ministeriële regeling bepaald. Dit is een civielrechtelijk bewijsvermoeden voor de werkende, geen zelfstandige handhavingsnorm voor de Belastingdienst. Op 30 november 2026 is geen gepubliceerde ministeriële regeling met het eerste bedrag gevonden.',
+    status: STATUS.GELDT,
+    mijlpalen: [{ datum: '2026-12-31', wat: 'In werking getreden volgens Staatsblad 2026, 207 (koninklijk besluit van 13 juli 2026).' }],
+    letop: 'De wet is op 18 juni 2026 vastgesteld (Staatsblad 2026, 158) en treedt volgens Staatsblad 2026, 207 in werking met ingang van 31 december 2026. De Rijksoverheid communiceert op 18 december 2026 dat zzp\'ers die 39 euro of minder bruto per uur verdienen vanaf 1 januari 2027 makkelijker een arbeidsovereenkomst kunnen claimen; de opdrachtgever moet dan aantonen dat er geen arbeidsovereenkomst is. Dit is een civielrechtelijk bewijsvermoeden voor de werkende, geen zelfstandige handhavingsnorm voor de Belastingdienst, en het betekent niet dat iedere zzp\'er onder dit tarief automatisch werknemer is. Het precieze toepasselijke bedrag en de wijze van indexering zijn bij de laatste controle op 31 december 2026 niet in de wettekst nagelezen; controleer die bij de bron.',
     bron: 'Staatsblad 2026, 207 en Eerste Kamer dossier 36.783', url: 'https://zoek.officielebekendmakingen.nl/stb-2026-207.html',
-    peildatum: '2026-11-30', herzienUiterlijk: '2026-12-30'
+    peildatum: '2026-12-31', herzienUiterlijk: '2027-02-28'
   }),
   regel({
     id: 'zelfstandigenwet', categorie: 'arbeid', naam: 'Zelfstandigenwet (voorstel voor meer duidelijkheid over zelfstandigheid)',

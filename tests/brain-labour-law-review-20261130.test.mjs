@@ -24,6 +24,10 @@ test('statutes with a fixed commencement date do not turn the register red on 1 
   assert.ok(!stale.includes('wtta'));
 });
 
-test('the hourly-rate rule still demands a check at commencement', () => {
-  assert.ok(verlopenHerzieningen('2026-12-31').some(item => item.id === 'rechtsvermoeden-uurtarief'));
+test('the hourly-rate rule is reviewed at commencement and now in force', () => {
+  const rule = byId('rechtsvermoeden-uurtarief');
+  assert.equal(rule.status, STATUS.GELDT);
+  assert.equal(rule.peildatum, '2026-12-31');
+  assert.ok(!verlopenHerzieningen('2026-12-31').some(item => item.id === 'rechtsvermoeden-uurtarief'));
+  assert.ok(verlopenHerzieningen('2027-04-01').some(item => item.id === 'rechtsvermoeden-uurtarief'));
 });
