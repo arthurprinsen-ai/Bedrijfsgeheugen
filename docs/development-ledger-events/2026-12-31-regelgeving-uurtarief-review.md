@@ -1,0 +1,1 @@
+- 2026-12-31 | fingerprint portal|regelgeving|rechtsvermoeden-uurtarief-review-date-passed|20261231-v1 | register rule reviewed against primary source and set to geldt; tests updated; owner engineering; blocks #6759 and every other PR until merged.
