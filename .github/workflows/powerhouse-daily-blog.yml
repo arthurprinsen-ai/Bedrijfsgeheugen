@@ -353,7 +353,7 @@ jobs:
           body="$(node -e 'const x=JSON.parse(process.argv[1]);process.stdout.write(x.body||"")' "$pr_json")"
           labels="$(node -e 'const x=JSON.parse(process.argv[1]);process.stdout.write(JSON.stringify((x.labels||[]).map(v=>v.name)))' "$pr_json")"
           # Main accepts only an up-to-date branch and nothing else catches this candidate up,
-          # so auto-merge waited forever once main moved. A conflict stays visible.
+          # so auto-merge waited forever once main moved. A conflict beyond the blog indexes stays visible.
           if [ "${QUALITY_REFRESH:-false}" != true ]; then
             main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
             behind="$(gh api "repos/$GITHUB_REPOSITORY/compare/$main_sha...$head_sha" --jq '.behind_by')"
@@ -372,8 +372,27 @@ jobs:
                 body="$(cat /tmp/blog-synced-body.md)"
                 echo "DAILY_BLOG_BRANCH_SYNCED:$pr:$head_sha"
               else
-                echo "::error::DAILY_BLOG_CONFLICTS_WITH_MAIN:$pr"
-                exit 1
+                # Yesterday's blog often merges the next morning and adds its card, feed item and sitemap
+                # line at the same spot. Only that add-only conflict is resolved, keeping both entries.
+                git config user.name "Powerhouse Daily Publisher"
+                git config user.email "actions@users.noreply.github.com"
+                git reset --hard HEAD
+                git clean -fd
+                git fetch origin main "$branch"
+                git checkout -B "$branch" "$head_sha"
+                git show "$GITHUB_SHA:tools/content-growth/resolve-daily-blog-index-conflict.mjs" > /tmp/resolve-daily-blog-index-conflict.mjs
+                if git merge --no-edit "$main_sha" || { node /tmp/resolve-daily-blog-index-conflict.mjs && git commit --no-edit; }; then
+                  git push --force-with-lease="refs/heads/$branch:$head_sha" origin "HEAD:$branch"
+                  head_sha="$(git rev-parse HEAD)"
+                  base_sha="$main_sha"
+                  PR_BODY="$body" BASE_SHA="$base_sha" node -e 'const fs=require("fs");fs.writeFileSync("/tmp/blog-synced-body.md",process.env.PR_BODY.replace(/^Base-SHA:.*$/m,"Base-SHA: "+process.env.BASE_SHA));'
+                  gh pr edit "$pr" --body-file /tmp/blog-synced-body.md
+                  body="$(cat /tmp/blog-synced-body.md)"
+                  echo "DAILY_BLOG_INDEX_CONFLICT_SYNCED:$pr:$head_sha"
+                else
+                  echo "::error::DAILY_BLOG_CONFLICTS_WITH_MAIN:$pr"
+                  exit 1
+                fi
               fi
             fi
           fi
