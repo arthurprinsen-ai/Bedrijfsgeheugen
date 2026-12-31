@@ -1,0 +1,11 @@
+{
+  "fingerprint": "content|instagram|mira-distinct-start-independent-review|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {"failure_class":"SOURCE_BOUND_CREATIVE_HANDOFF_WITHOUT_INDEPENDENT_EXECUTABLE_REVIEW"},
+  "root_cause": "Existing source-bound handoff exposes exact frozen scene but independent verifier only checks generic visual identity and temporal continuity within one clip; neither confirms source-specific visual action compared to the prior three original videos.",
+  "prevention_rule":"Reuse authenticated original media verifier for staging-only distinct creative review bound to exact source, exact image bytes, prior canonical publication IDs, immutable video hashes and all three re-extracted original frame hashes. Reserve one exact candidate review before vision, never repeat a pending provider side effect, re-read source epoch before receipt, never give producer spend, claim, final identity, media or publish right. Keep current creative hold and existing final quality gates intact.",
+  "skill_targets":["instagram-composio-publisher"],
+  "evaluation":{"historical_replay":["tests/brain-mira-distinct-start-review-20261231.test.mjs","tests/brain-mira-source-bound-creative-handoff-20261231.test.mjs"]},
+  "experiment":{"hypothesis":"A staging-only independent source/scene verdict with hash-bound prior visible actions removes ambiguity before a corrected creative input is considered by the original owner.","metric":"Exact distinct creative review with original scene, prior action comparisons, real image/frame hashes, source epoch and no duplicate provider calls; no production publication or outcome claim from staging.","review_date":"2027-01-02"},
+  "evidence":{"tests":["tests/brain-mira-distinct-start-review-20261231.test.mjs","tests/brain-mira-source-bound-creative-handoff-20261231.test.mjs"],"local_proof":"29 synthetic replay assertions and 13 original source-handoff assertions; 29 private read-only source replay assertions; model responses mocked and no actual pixels or production provider invocation claimed.","production_readback":"NOT_YET_PROVEN","authorization":"No new spend, claim, final media, publication or historical rewrite is authorized by this learning record."}
+}

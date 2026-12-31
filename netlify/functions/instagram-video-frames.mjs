@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -61,6 +62,7 @@ export default async (request)=>{
     const bytes=new Uint8Array(await response.arrayBuffer());
     if(!bytes.length||bytes.length>MAX_VIDEO_BYTES)throw new Error('MEDIA_SIZE_INVALID');
 
+    const source_video_sha256=createHash('sha256').update(bytes).digest('hex');
     dir=await mkdtemp(join(tmpdir(),'ig-proof-'));
     const input=join(dir,'source.mp4');
     await writeFile(input,bytes);
@@ -77,7 +79,7 @@ export default async (request)=>{
        required_width:1080,required_height:1920,contract:actual.contract},422);
     if(body.probeOnly===true){
       return json({ok:true,contract:actual.contract,mediaUrl,
-        native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,
+        native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,source_video_sha256,
         frames:[]});
     }
     const points=instagramFrameSamplePoints(duration);
@@ -92,7 +94,7 @@ export default async (request)=>{
     const frames=await load(points,'full'),context_frames=await load(contextPoints,'context');
     // Evidence for the temporal judge; an incomplete decode yields null, never a guess.
     const cut_measurement=parseCutMeasurement(pass.stdout,duration);
-    return json({ok:true,cut_measurement,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,mediaUrl,duration,frames,context_frames});
+    return json({ok:true,cut_measurement,contract:'instagram-exact-video-frame-extraction-v2',native_contract:actual.contract,native_dimensions_verified:true,native_width:actual.width,native_height:actual.height,source_video_sha256,mediaUrl,duration,frames,context_frames});
   }catch(error){
     return json({ok:false,error:clean(error?.message||error).slice(0,200)},422);
   }finally{

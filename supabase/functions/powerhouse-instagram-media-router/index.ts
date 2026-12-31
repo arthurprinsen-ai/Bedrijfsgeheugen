@@ -76,6 +76,7 @@ Deno.serve(async req=>{
  const active=new Set((ints||[]).filter((x:any)=>['actief','active','connected','ready'].includes(clean(x.status).toLowerCase())).map((x:any)=>clean(x.integration).toLowerCase()));
  const ready=(p:string)=>p==='openart'?(active.has('openart')||active.has('openart_mcp')):active.has(p);
  const historical=!!clean(ob?.external_id);
+ if(action==='review_creative_start'&&(historical||ob?.live_proven_at||job?.republish_forbidden===true))return json({ok:false,error:'MIRA_CREATIVE_REVIEW_HISTORICAL_LOCK',may_spend:false,may_claim:false,may_publish:false},422);
  if((frameRead||action==='issue_recovery_frame')&&(historical||ob?.live_proven_at||job?.republish_forbidden!==false||job?.status!=='WAITING_PROOF'||runDate!==today()))return json({ok:false,error:'RECOVERY_FRAME_SCOPE_REQUIRED'},422);
 
  if(historical&&(ob?.status==='BLOCKED'||ob?.evidence?.republish_forbidden===true)){
@@ -104,6 +105,19 @@ Deno.serve(async req=>{
  const miraBusinessProblem=winnerContract.problem||null;
  const expectedScene=sourceLed?winnerContract.scene:miraBusinessProblem.scene;
  const expectedProblemId=sourceLed?null:miraBusinessProblem.id;
+ // Route a pre-existing, source-bound candidate to the original independent
+ // verifier under the same scheduler authentication. No provider generation,
+ // job claim, publication or hold removal occurs in this operation.
+ if(action==='review_creative_start'){
+   if(postType!=='reel'||!miraCreativeHoldRequired(runDate,winnerContract)||
+      !clean(input.mediaUrl)||!clean(input.motionPlan))return json({ok:false,error:'MIRA_CREATIVE_REVIEW_SOURCE_REQUIRED',may_spend:false,may_claim:false,may_publish:false},422);
+   const v=await invoke(base,token,'powerhouse-instagram-media-verifier',{
+     publicationDate:runDate,provider:'openart',mediaType:'image',verificationRole:'creative_start_candidate',
+     mediaUrl:clean(input.mediaUrl),motionPlan:clean(input.motionPlan),writeObligation:false
+   });
+   return json({...v.body,may_spend:false,may_claim:false,may_publish:false,proof_verified:false,final_media_proven:false},v.http);
+ }
+
 
  // Original, exact same-day input-only frame recovery. A temporary capability
  // exposes only one verified JPEG, never the scheduler credential or a post.
