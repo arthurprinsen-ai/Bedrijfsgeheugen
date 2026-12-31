@@ -13,7 +13,7 @@ const page = (body, extra) => `<html><head>${ld(extra)}</head><body><main><h1>H<
 
 test('a complete article passes all four signals', () => {
   const r = assessArticle(page('<time datetime="2026-08-09">9 augustus 2026</time><a href="https://www.cbs.nl/x">CBS</a>'));
-  assert.deepEqual(r, { json_ld_dates: true, visible_date: true, person_author: true, external_source_link: true });
+  assert.deepEqual(r, { json_ld_dates: true, visible_date: true, time_element: true, person_author: true, external_source_link: true });
 });
 
 test('own, social and scheduling links are not independent sources', () => {
@@ -24,6 +24,13 @@ test('own, social and scheduling links are not independent sources', () => {
 test('a Dutch written date counts as visible, JSON-LD alone does not', () => {
   assert.equal(assessArticle(page('<p>Bijgewerkt op 9 augustus 2026</p>')).visible_date, true);
   assert.equal(assessArticle(page('<p>Geen datum</p>')).visible_date, false);
+});
+
+test('a numeric date in the article meta line is visible but not machine-readable; elsewhere it is not a date', () => {
+  const r = assessArticle(page('<div class="artikelmeta"><span>17-12-2026</span> · <span>Arthur Prinsen</span></div>'));
+  assert.equal(r.visible_date, true);
+  assert.equal(r.time_element, false);
+  assert.equal(assessArticle(page('<p>Versie 1-2-2026 en prijs 10.20.2026</p>')).visible_date, false);
 });
 
 test('a missing person author or date is reported, not hidden', () => {

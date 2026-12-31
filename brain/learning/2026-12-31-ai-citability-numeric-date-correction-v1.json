@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|ai-citability|numeric-date-undercount|20261231-v1",
+  "date": "2026-12-31",
+  "compiler": { "failure_class": "own_measurement_undercounted_visible_date" },
+  "root_cause": "The first AI-citability report (2026-12-30) only recognised a written Dutch date or a time element. Both daily publishers (scripts/publish_approved_blog.py and tools/site-shell/publish_powerhouse_blog_artifact.py) write dd-mm-yyyy in the artikelmeta line, so 39 of the 40 articles reported without a visible date do show one. The baseline of 32 of 72 was a measurement error of our own tool.",
+  "prevention_rule": "A new measurement is checked against the real markup its own publishers write before its baseline is quoted. Numeric dates count only inside the artikelmeta line.",
+  "skill_targets": ["powerhouse-innovation-opportunity", "powerhouse-technical-seo"],
+  "hypothesis": "The honest gap is machine-readable dates (a time element with datetime): 1 of 72 articles has one. Changing the two publishers to emit it is the next small step; no effect on AI citations or visits is claimed.",
+  "source": "Own measurement 2026-12-31 over blog/*/index.html after correcting tools/seo-technical/ai-citability.mjs; external context: aioclicks.com research on 310 Dutch SME sites (via Tavily 2026-12-30).",
+  "baseline": { "measured_at": "2026-12-31", "articles": 72, "json_ld_dates": 72, "visible_date": 71, "time_element": 1, "person_author": 69, "external_source_link": 27, "corrects": "visible_date 32 reported on 2026-12-30" },
+  "metric": "articles with a time element (datetime) and with an independent source link, out of all articles",
+  "review_date": "2027-01-14",
+  "decision": "NO_ACTION_EVIDENCE_INSUFFICIENT: measurement corrected; no article or publisher changed; no effect on citations or visits claimed",
+  "evaluation": { "historical_replay": ["tests/brain-ai-citability-report-20261230.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-ai-citability-report-20261230.test.mjs"],
+    "production_readback": "NOT_APPLICABLE: read-only tool in the repository, no deployed behaviour changes"
+  }
+}
