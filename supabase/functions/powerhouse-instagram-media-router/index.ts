@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import {buildMiraStartPosePrompt,checkMiraStartPosePrompt,miraCreativeHoldRequired} from '../_shared/mira-start-pose-brief.mjs';
+import {buildMiraStartPosePrompt,checkMiraStartPosePrompt,miraCreativeHoldRequired,buildMiraDistinctCreativeHandoff} from '../_shared/mira-start-pose-brief.mjs';
 import {MIRA_MASTER_REFERENCE_ID,MIRA_MASTER_REFERENCE_URL,MIRA_FACE_CONSISTENCY_POLICY,MIRA_ALLOWED_REFERENCE_VIDEO_MODES,validMiraGenerationReference,miraFaceProofValid} from '../_shared/mira-canonical-face.mjs';
 import {MIRA_ENTREPRENEUR_CAPTION_CONTRACT} from '../_shared/mira-entrepreneur-caption.mjs';
 import {resolveMiraFrozenWinner as resolveMiraFrozenWinner_raw,MIRA_SOURCE_LED_CAPTION_CONTRACT,sourceLedAutoVerifyCandidate as sourceLedAutoVerifyCandidate_raw,sourceLedRecoverableProofRetry as sourceLedRecoverableProofRetry_raw,eligibleSourceLedMediaReplacement,eligibleFrozenLibraryMediaGeneration,eligibleInitialFrozenLibraryMediaGeneration} from '../_shared/mira-frozen-winner-contract.mjs';
@@ -213,8 +213,10 @@ Deno.serve(async req=>{
  if(action==='generation_preflight')return await handleGenerationPreflight();
  if(action==='claim_generation')return await handleGenerationPreflight();
  async function handleGenerationPreflight(){
-   if(miraCreativeHoldRequired(runDate,winnerContract))
-     return json({ok:false,ready:false,error:'MIRA_DISTINCT_CREATIVE_PROOF_REQUIRED',next_action:'Review a genuinely different start image and actual scene/motion proof in the original identity gate before any new generation.'},422);
+   if(miraCreativeHoldRequired(runDate,winnerContract)){
+     const creativeHandoff=buildMiraDistinctCreativeHandoff(runDate,winnerContract);
+     return json({ok:false,ready:false,error:'MIRA_DISTINCT_CREATIVE_PROOF_REQUIRED',creative_handoff:creativeHandoff,next_action:creativeHandoff.next_action||'Existing exact frozen source and independent distinct creative review required.'},422);
+   }
    // A quality-rejected PH-P library winner may request a format preflight
    // ONLY when the frozen source, problem, exact scene, original rejected
    // provider history, budget and unique unsent claim all match.
@@ -295,7 +297,7 @@ Deno.serve(async req=>{
 
  if(action==='submit_asset'){
   if(miraCreativeHoldRequired(runDate,winnerContract))
-    return json({ok:false,error:'MIRA_DISTINCT_CREATIVE_PROOF_REQUIRED'},422);
+    return json({ok:false,error:'MIRA_DISTINCT_CREATIVE_PROOF_REQUIRED',creative_handoff:buildMiraDistinctCreativeHandoff(runDate,winnerContract)},422);
   const provider=clean(input.provider).toLowerCase(),manifest=input.assetManifest||{},allowed=Array.isArray(policy?.allowed_providers)?policy.allowed_providers:[];
   const originalProducerRejectedHandoff=job?.status==='GENERATING'
     &&clean(manifest.openart_history_id)===clean(job?.asset_manifest?.openart_history_id)

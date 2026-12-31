@@ -39,3 +39,27 @@ export function buildMiraStartPosePrompt(attempt=1){
 export function miraCreativeHoldRequired(runDate,resolved){
  return /^\d{4}-\d{2}-\d{2}$/.test(String(runDate||''))&&runDate>='2026-12-31'&&resolved?.kind==='approved_frozen_library_mapping';
 }
+
+// REVIEW CANDIDATE. Source-bound read-only handoff while the future library
+// creative hold is active. This never approves an image, claim or publication.
+// Only use the existing resolver result, not a caller-supplied storyboard.
+export const MIRA_DISTINCT_CREATIVE_HANDOFF='mira-distinct-creative-handoff-v1';
+export function buildMiraDistinctCreativeHandoff(runDate,resolved){
+ const base={contract:MIRA_DISTINCT_CREATIVE_HANDOFF,state:'SOURCE_SCOPE_UNVERIFIED',
+   may_spend:false,may_claim:false,may_publish:false,proof_verified:false};
+ if(!miraCreativeHoldRequired(runDate,resolved)||resolved?.ok!==true)return base;
+ const id=String(resolved.winner_recommendation_id||''),sourceHash=String(resolved.source_hash||''),
+   problemId=String(resolved.problem?.id||''),scene=String(resolved.problem?.scene||'');
+ const date=new Date(runDate+'T00:00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==runDate||
+    resolved.run_date!==runDate||!/^[a-f0-9]{64}$/.test(sourceHash)||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)||
+    !/^PH-P[0-9]{3}$/.test(problemId)||!scene.trim())return base;
+ const priorDates=[3,2,1].map(n=>new Date(date.getTime()-n*86400000).toISOString().slice(0,10));
+ return {...base,state:'INDEPENDENT_DISTINCT_START_REVIEW_REQUIRED',publication_date:runDate,
+   winner_recommendation_id:id,source_hash:sourceHash,canonical_problem_id:problemId,
+   exact_source_scene:scene,prior_story_comparison_dates:priorDates,
+   next_action:'Beoordeel een werkelijk nieuw startbeeld én de bewegingsopzet onafhankelijk tegen exact dit bevroren dagonderwerp en de drie vorige originele verhalen. Geen nieuwe providerkosten, claim of publicatie zonder de originele toelating.',
+   source_bound_review_brief:'Toets de nieuwe fictieve Mira-startafbeelding en concrete bewegingsopzet uitsluitend aan deze bevroren scène: '+scene+' Behoud de officiële Mira-identiteit, zichtbaar gezicht en een werkelijk afwijkende handeling. Vergelijk met de drie vorige originele video’s; een andere hash of setting alleen volstaat niet.',
+   completion_requirements:['existing original frozen winner and source hash','exact provider image and canonical master readback','independent source-scene, identity and distinct-story review','independent source-bound motion plan','after any separately authorized original generation: actual exact video temporal and story proof','existing exclusive producer and publisher gates']};
+}
