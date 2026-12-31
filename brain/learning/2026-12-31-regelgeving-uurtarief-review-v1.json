@@ -1,15 +1,27 @@
 {
   "fingerprint": "portal|regelgeving|rechtsvermoeden-uurtarief-review-date-passed|20261231-v1",
   "date": "2026-12-31",
-  "compiler": { "failure_class": "dated_register_rule_expired_at_commencement" },
+  "compiler": {
+    "failure_class": "dated_register_rule_expired_at_commencement"
+  },
   "root_cause": "The regulation register is designed to turn red when a review date passes. On 31 December 2026 the rule rechtsvermoeden-uurtarief reached its review date (2026-12-30) and its announced date (commencement 2026-12-31) while its status was still 'verwacht'. This failed three required tests (delivery-regelgeving-actueel, data-sources, brain-labour-law) on every pull request, including the daily blog candidate #6759.",
   "prevention_rule": "A register rule is reviewed against the primary source and its content updated; the date is never moved on its own. Tests that pin a rule to an expired state are updated in the same change.",
-  "skill_targets": ["powerhouse-agent-team"],
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
   "source": "Staatsblad 2026, 207 (in force 31 December 2026); Rijksoverheid 18 December 2026 (from 1 January 2027, 39 euro or less gross per hour).",
   "decision": "REGISTER_UPDATED: status geldt, peildatum 2026-12-31, next review 2027-02-28. The applicable amount and indexation were not read in the statute text and are flagged as such in the rule.",
-  "evaluation": { "historical_replay": ["tests/delivery-regelgeving-actueel.test.mjs", "tests/brain-labour-law-review-20261130.test.mjs", "tests/brain-legal-primary-source-reverification-20261116.test.mjs"] },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-labour-law-review-20261130.test.mjs",
+      "tests/brain-legal-primary-source-reverification-20261116.test.mjs"
+    ]
+  },
   "evidence": {
-    "tests": ["tests/delivery-regelgeving-actueel.test.mjs", "portal-v2/tests/data-sources.test.mjs"],
+    "tests": [
+      "tests/brain-labour-law-review-20261130.test.mjs",
+      "tests/brain-legal-primary-source-reverification-20261116.test.mjs"
+    ],
     "production_readback": "PENDING: portal-v2 content change; readback after merge and Netlify deploy"
   }
 }
