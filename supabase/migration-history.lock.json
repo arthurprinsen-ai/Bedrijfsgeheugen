@@ -3896,8 +3896,12 @@
     {
       "version": "20270101123000",
       "name": "blog_proof_and_owner_boundary_v1"
+    },
+    {
+      "version": "20270101134500",
+      "name": "original_social_handoff_receiver_source_proof_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-01T11:14:52.871463Z"
+  "captured_at": "2027-01-01T15:15:31.234845Z"
 }
