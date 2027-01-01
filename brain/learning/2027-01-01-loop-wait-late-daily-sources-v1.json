@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|loop-assurance|daily-source-judged-before-it-runs|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "SOURCE_JUDGED_BEFORE_ITS_OWN_RUN"
+  },
+  "root_cause": "The new SEO wait test required a technical audit row of the same day. That audit runs later in the day (04:53 to 22:19 UTC in the last five days), so the loop would be RED every morning.",
+  "prevention_rule": "Judge a daily source on its latest good row within its real delivery delay, never on the current day alone. Check the delivery times of the last days before choosing the limit.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-loop-wait-late-daily-sources-20270101.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-loop-wait-late-daily-sources-20270101.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
