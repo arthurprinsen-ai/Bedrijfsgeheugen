@@ -3880,8 +3880,12 @@
     {
       "version": "20270101000001",
       "name": "canonical_content_calendar_rollover_v1"
+    },
+    {
+      "version": "20270101100000",
+      "name": "loop_waiting_versus_failure_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-01T00:30:10.602487Z"
+  "captured_at": "2027-01-01T09:07:08.193509Z"
 }
