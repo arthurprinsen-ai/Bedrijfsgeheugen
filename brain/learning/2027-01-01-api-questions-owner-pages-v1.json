@@ -1,0 +1,33 @@
+{
+  "fingerprint": "seo|owner-pages|canonical-page-work-left-unexecuted|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "SEO_PAGE_WORK_LEFT_UNEXECUTED"
+  },
+  "root_cause": "Page work for 'exact online api' and 'api koppeling laten maken' stood as suggested since 17 November 2026. One open item holds its page, so the daily resolver suppressed every newer opportunity for these pages and no search work was executed for six weeks.",
+  "prevention_rule": "An SEO page item is executed or declined with a reason within fourteen days. Execution is acknowledged on the original item with merge, deploy and public readback, never with an effect.",
+  "skill_targets": [
+    "powerhouse-seo-conversion-orders"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-api-questions-owner-pages-20270101.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Answering the API questions raises Search Console impressions for API queries on both owner pages",
+    "metric": "Search Console impressions per page, 28 days before and after; baseline 0 for both pages since 1 October 2026",
+    "review_date": "2027-01-29",
+    "decision_options": [
+      "KEEP",
+      "ROLLBACK",
+      "NO_ACTION_EVIDENCE_INSUFFICIENT"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-api-questions-owner-pages-20270101.test.mjs"
+    ],
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
