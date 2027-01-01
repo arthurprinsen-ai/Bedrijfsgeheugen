@@ -38,3 +38,36 @@ test('Instagram preserves original audit application conditions and measurement 
 });
 test("instagram-fixture-replay.sql exact embedded bytes",()=>assert.equal(createHash('sha256').update(fixtures["instagram-fixture-replay.sql"]).digest('hex'),'a1d00b0a42e6f228783be3c22b58006bdef9459d0bb1c16d3cec21a8c129db80'));
 test("linkedin-fixture-replay.sql exact embedded bytes",()=>assert.equal(createHash('sha256').update(fixtures["linkedin-fixture-replay.sql"]).digest('hex'),'1077226b4fc97de9799ba09abba56c09559ca98a16476652ef5368ccbce600a2'));
+
+const evalMode=process.env.POWERHOUSE_LEARNING_EVAL_MODE || 'HISTORICAL_REPLAY';
+assert.ok(['HISTORICAL_REPLAY','SHADOW','CANARY'].includes(evalMode), 'unknown learning evaluation mode');
+if (evalMode==='SHADOW') {
+  test('shadow: exact candidate Instagram SELECT proof matches independently replayed fixture predicates',()=>{
+    const region=(text)=>text.slice(text.indexOf('), current_metric_candidates AS ('),text.indexOf('\n)',text.indexOf('ORDER BY publication_date,observed_at DESC,evaluation_id'))+2);
+    const canonical=region(sql).replaceAll('public.social_posts','fixture_posts').replaceAll('public.social_metric_snapshots','fixture_snapshots').replaceAll('public.social_learning_evaluations','fixture_evaluations');
+    const fixture=region(fixtures['instagram-fixture-replay.sql']);
+    assert.ok(canonical.length>2000); assert.equal(canonical.replace(/\s+/g,' '),fixture.replace(/\s+/g,' '));
+  });
+  test('shadow: LinkedIn receiver and auditor require the identical source-event/time predicate covered by the fixture',()=>{
+    const pattern=/WHERE p\.tenant_id='canonical' AND p\.channel_kind='linkedin_personal'\s+AND p\.platform='linkedin' AND p\.external_post_id=r\.external_id[\s\S]*?AND r\.metrics#>>'\{original_provider_metric_handoff,data_quality\}'='OBSERVED_PARTIAL_SCOPE';/g;
+    const predicates=sql.match(pattern); assert.equal(predicates?.length,2); assert.equal(predicates[0],predicates[1]);
+    const expected=predicates[0].replace(/;$/,'').replace('s.observed_at<=p_now',"s.observed_at<='2027-01-01 14:00+00'::timestamptz").replace(/\s+/g,' ');
+    assert.ok(fixtures['linkedin-fixture-replay.sql'].replace(/\s+/g,' ').includes(expected));
+  });
+}
+if (evalMode==='CANARY') {
+  test('canary predeployment: atomic source drift guard rejects both stale definitions and duplicate helper before any DDL',()=>{
+    const guard=sql.slice(sql.indexOf('DO $source_guard$'),sql.indexOf('$source_guard$;')+15);
+    assert.match(guard,/md5\(pg_get_functiondef\('public\.powerhouse_content_handoff_receipts_v1\(timestamptz\)'::regprocedure\)\) IS DISTINCT FROM 'e18e982c7438a6997686082638af1269'/);
+    assert.match(guard,/OR md5\(pg_get_functiondef\('public\.powerhouse_original_handoff_receipt_audit_v1\(timestamptz\)'::regprocedure\)\) IS DISTINCT FROM '41cb42f888f3bc9ee375bf6fdc275d6c'/);
+    assert.match(guard,/OR to_regprocedure\('public\.powerhouse_instagram_observation_receipt_v1\(date,timestamptz\)'\) IS NOT NULL THEN\s+RAISE EXCEPTION 'ORIGINAL_SOCIAL_HANDOFF_RECEIVER_SOURCE_DRIFT'/);
+    assert.equal((sql.match(/^CREATE (?:OR REPLACE )?FUNCTION /gm)||[]).length,3); assert.ok(sql.indexOf('$source_guard$;')<sql.indexOf('CREATE FUNCTION'));
+  });
+  test('canary predeployment: helper is read-only, scoped, and not anonymously executable',()=>{
+    const helper=sql.slice(sql.indexOf('CREATE FUNCTION public.powerhouse_instagram_observation_receipt_v1'),sql.indexOf('CREATE OR REPLACE FUNCTION public.powerhouse_content_handoff_receipts_v1'));
+    assert.match(helper,/LANGUAGE sql STABLE SET search_path TO pg_catalog, public/);
+    assert.doesNotMatch(helper,/\b(?:INSERT INTO|UPDATE\s+public\.|DELETE FROM|TRUNCATE|SECURITY DEFINER|cron\.schedule|net\.http_)\b/i);
+    assert.equal((helper.match(/^GRANT EXECUTE /gm)||[]).length,1); assert.match(helper,/REVOKE ALL ON FUNCTION public\.powerhouse_instagram_observation_receipt_v1\(date,timestamptz\) FROM PUBLIC,anon,authenticated;\s*GRANT EXECUTE[^\n]+ TO service_role;/);
+    assert.match(helper,/exact_count=1/); assert.match(helper,/matched_snapshot_count=1/); assert.match(helper,/LEFT JOIN latest_eval/);
+  });
+}

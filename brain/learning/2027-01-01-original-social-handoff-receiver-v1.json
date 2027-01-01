@@ -17,6 +17,12 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
     ]
   },
   "experiment": {
@@ -35,6 +41,7 @@
     ],
     "migration_sha256": "c02f251aae96498b52e1cbea58cfc88bdebf4777e0dd5d190395c9aa8971f75d",
     "production_readback": "NOT_YET_PROVEN",
-    "truth_boundary": "Descriptive reactions and Instagram engagement are not causal lift or applied learning; source-absent 21 Dec remains no synthetic metric. Candidate DDL not compiled, protected CI not run, no release."
+    "truth_boundary": "Descriptive reactions and Instagram engagement are not causal lift or applied learning; source-absent 21 Dec remains no synthetic metric. Candidate DDL not compiled, protected CI not run, no release.",
+    "evaluation_boundary": "Historical SELECT fixtures previously executed natively; SHADOW checks candidate predicates against exact replay predicates; CANARY performs predeployment source-drift/transaction/privilege invariants, not a live production canary. Native preview and original post-release runtime evidence remain mandatory."
   }
 }
