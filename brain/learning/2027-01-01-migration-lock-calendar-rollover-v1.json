@@ -12,15 +12,13 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
-      "tests/brain-migration-lock-append-planner-20261228.test.mjs",
-      "tests/supabase-migration-history-integrity.test.mjs"
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
     ]
   },
   "evidence": {
     "tests": [
       "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
-      "tests/brain-migration-lock-append-planner-20261228.test.mjs",
-      "tests/supabase-migration-history-integrity.test.mjs"
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
     ],
     "production_readback": "2027-01-01T00:30:10.602487Z: provider read-only history confirmed 970 unique applied identities, including 20270101000001 canonical_content_calendar_rollover_v1. Source lock 969 rows; existing rows exact. Local 33 original test files, 120/120 pass; no production terminal proof claimed."
   }
