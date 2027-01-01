@@ -1,6 +1,7 @@
 // Read-only deadline classification consumed inside the ORIGINAL Powerhouse content-loop.
 // This is not a second publisher, lease, scheduler, approval or source of truth.
 import {MIRA_IDENTITY_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_CONFIDENCE,MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT} from './mira-canonical-face.mjs';
+import {noPublishDecisionHeld} from './no-publish-decision.mjs';
 const miraScoreNl=n=>n.toFixed(2).replace('.',',');
 const MIRA_PROOF_NL='frame-identiteit >= '+miraScoreNl(MIRA_IDENTITY_MIN_CONFIDENCE)+', bewegingsbewijs >= '+miraScoreNl(MIRA_TEMPORAL_MIN_CONFIDENCE)+', zonder volledige framemeting >= '+miraScoreNl(MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT);
 const MIRA_PROOF_EN='start/middle/end face >= '+MIRA_IDENTITY_MIN_CONFIDENCE.toFixed(2)+', temporal proof >= '+MIRA_TEMPORAL_MIN_CONFIDENCE.toFixed(2)+', without all-frame measurement >= '+MIRA_TEMPORAL_MIN_WITHOUT_MEASUREMENT.toFixed(2);
@@ -113,6 +114,8 @@ export function assessDailyPublicationRecovery({
     // A real provider acknowledgement/readback is authoritative; no resend
     // merely because a later readback endpoint becomes unavailable.
     if(obligation&&isTerminal(obligation))continue;
+    // A complete, recorded no-publish decision is an outcome, not a missed publication.
+    if(noPublishDecisionHeld(obligation))continue;
     // The original Supabase postgres driver returns timestamptz as a Date
     // object. Accept only a valid Date or a timestamp string; rejecting Date
     // as "missing schedule" falsely hides the actual overdue publication.
@@ -222,6 +225,7 @@ export function assessPreventivePublicationReadiness({
      continue;
    }
    if(ob&&isTerminal(ob)){ready.push({channel,proof:'ORIGINAL_TERMINAL_PROVIDER_READBACK'});continue;}
+   if(noPublishDecisionHeld(ob)){ready.push({channel,proof:'RECORDED_NO_PUBLISH_DECISION'});continue;}
    const raw=dec?.scheduled_for;
    const scheduledFor=raw instanceof Date&&Number.isFinite(raw.getTime())?raw.toISOString():str(raw);
    const due=scheduledFor?Date.parse(scheduledFor):NaN;

@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|loop-assurance|closed-day-counted-as-missed|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "CLOSED_STATE_NOT_RECOGNISED_BY_MONITOR"
+  },
+  "root_cause": "Two loops could not leave red on any day. The full-cycle check asks every published channel for a social provider flag that the blog route never writes; the blog has its own protected merge, Netlify deploy and public read, so it always stayed unresolved (all of 22 December to 1 January). The content loop counted a complete recorded no-publish decision as a missed deadline, and counted the newsletter, which has no authorised sender or recipient consent yet, as a failure every day.",
+  "prevention_rule": "A monitor reads each channel's own proof contract. A recorded decision is an outcome. Missing owner consent is shown as waiting for the owner, never as success and never as a system failure.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-decided-day-and-blog-proof-20270101.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-decided-day-and-blog-proof-20270101.test.mjs"
+    ],
+    "database_replay": "PostgreSQL 16 with the production function bodies: complete blog proof resolves; HTTP 404, missing contract, not live and other deploy do not. Only the newsletter open gives waiting; a second overdue channel, a block, an incomplete decision, a stale or unreadable receipt and a recent overdue handoff stay a failure."
+  }
+}
