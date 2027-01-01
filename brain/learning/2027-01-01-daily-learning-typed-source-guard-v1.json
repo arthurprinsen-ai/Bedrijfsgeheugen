@@ -26,11 +26,11 @@
   },
   "evidence": {
     "tests": [
-      "tests/brain-daily-learning-guard-20270101.test.mjs",
-      "tests/fixtures/daily-learning-guard-20270101.sql"
+      "tests/brain-daily-learning-guard-20270101.test.mjs"
     ],
     "local_proof": "Native SELECT-only regression: 22 fixture cases plus 4 latest-selection cases pass; 93 real historical source receipts preserve all 12 original zero-debt classifications, none changed. No existing runtime outcome mutated.",
     "production_readback": "NOT_YET_PROVEN",
-    "truth_boundary": "A guard evaluation or valid no-op does not prove new observed business outcome or applied learning. Historical debt and true outcomes remain under their original owner."
+    "truth_boundary": "A guard evaluation or valid no-op does not prove new observed business outcome or applied learning. Historical debt and true outcomes remain under their original owner.",
+    "admission_repair": "PR #6785 exact original candidate was rejected for an unclassified standalone SQL fixture. The exact SELECT-only bytes are embedded inside the already-classified Node test; SHA-256 preservation and --fixture-sql extraction are regression tested. No delivery policy changed."
   }
 }

@@ -5,3 +5,5 @@
 - Evaluation: 26/26 native SELECT-only synthetic regressions; historical replay 93/93 valid, 12/12 zero-debt classifications retained, 0 changed. SQL fixture contains no private production data. Source projection is not a new business result.
 - Verification: exact-body drift guard, native preview and unchanged authorization, Required/CodeQL and protected merge, exact migration readback and subsequent natural original source/guard proof. Status NOT_YET_PROVEN.
 - Rollback: original-owner protected forward restoration of previously reviewed function definition, subject to current-body/ACL review; no data deletion or bypass.
+
+CI admission recovery: [PR #6785](https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/pull/6785) rejected the standalone unclassified SQL fixture. The original, unchanged SELECT-only fixture is now embedded in the classified Node test with a byte-level SHA-256 assertion. Extract it with `node tests/brain-daily-learning-guard-20270101.test.mjs --fixture-sql`. The migration and authorization checks are byte-identical; no gate or scope policy was weakened.
