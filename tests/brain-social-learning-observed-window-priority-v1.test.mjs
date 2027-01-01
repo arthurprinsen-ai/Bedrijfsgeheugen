@@ -46,7 +46,8 @@ test('new window data index keeps one existing store/action/scheduler, tenant fi
  const source=fs.readFileSync(new URL('../supabase/functions/social-learning-store/index.ts',import.meta.url),'utf8');
  const runner=fs.readFileSync(new URL('../netlify/functions/social-learning-evaluate.mjs',import.meta.url),'utf8');
  assert.ok(source.includes("select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)"));
- assert.ok(source.includes("limit(900)"));
+ // The read stays bounded: pages of 900, at most eight (one page hid every older post).
+ assert.ok(source.includes("{pageSize:900,maxPages:8}"));
  assert.ok(source.includes("COVERAGE_TRUNCATED_POSITIVE_ONLY"));
  assert.match(source,/coverageComplete:complete/);
  assert.equal(runner.split("schedule:'@hourly'").length-1,1);
