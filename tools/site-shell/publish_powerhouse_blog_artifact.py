@@ -612,7 +612,7 @@ def main():
     article = (
         f'<article class="artikel" data-content-id="{html.escape(data["content_id"], quote=True)}">'
         f'<div class="artikelkop"><span class="eyebrow">Powerhouse · Dagelijkse learning</span>'
-        f'<h1>{title}</h1><div class="artikelmeta"><span>{business_date[8:10]}-{business_date[5:7]}-{business_date[:4]}</span>'
+        f'<h1>{title}</h1><div class="artikelmeta"><span><time datetime="{business_date}">{business_date[8:10]}-{business_date[5:7]}-{business_date[:4]}</time></span>'
         f' · <span>Arthur Prinsen</span></div></div>'
         + body_markup
         + faq_html(data)
