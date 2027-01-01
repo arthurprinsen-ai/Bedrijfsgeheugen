@@ -254,3 +254,12 @@ export async function reconcileHistoricalRejectedGeneratingJob(db,{job,ob}={}){
   }
   return {kind:'rejected',historyId:hist,code,score,proof:matched.occurrence_id};
 }
+
+// A recorded NO_PUBLISH decision ends the day for this channel. Heartbeat preflight
+// may still describe the media job, but must not reopen the publication obligation.
+export function noPublishDecisionHeld(obligation){
+  const evidence=obligation?.evidence;
+  return obligation?.status==='SKIPPED'&&evidence?.decision==='NO_PUBLISH'&&
+    String(evidence?.veto?.active??'false')==='true'&&
+    Boolean(String(evidence?.decision_code??'').trim());
+}
