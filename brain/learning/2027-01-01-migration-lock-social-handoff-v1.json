@@ -1,0 +1,25 @@
+{
+  "fingerprint": "engineering|migration-lock|original-social-handoff-receiver-source-proof|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migration 20270101134500 was applied in #6801 and terminal release completed, but the canonical repository lock has 974 entries while the provider has 975. Full version/name comparison proves exactly one provider-only identity and zero name mismatches or lock-only identities.",
+  "prevention_rule": "Read the exact applied migration from the original provider; append only its verified identity with the provider UTC capture time in the existing protected lock-only delivery path. Never replay SQL or weaken test expectations.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ],
+    "production_readback": "2027-01-01T15:15:31.234845Z: 975 exact provider identities; only provider 20270101134500 original_social_handoff_receiver_source_proof_v1 missing from old 974-row lock. Native #6801 Terminal Closure 53156861005 records RELEASED and LIVE_BEWEZEN; existing 974 version/name pairs are identical. Candidate not deployed."
+  }
+}
