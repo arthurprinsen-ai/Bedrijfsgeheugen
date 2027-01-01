@@ -88,9 +88,13 @@ test('de auditmomentopname draagt bevindingen én bewijsindex', () => {
 });
 
 test('het Command Center rekent met de engine zodra er controls zijn', () => {
+  // pageMetrics rekent met de echte datum van vandaag. Geldig bewijs staat hier daarom
+  // altijd een jaar vooruit; een vaste datum liet deze test op 1 januari 2027 verlopen.
+  const overEenJaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
   const controls = [
     control({ id: 'c1', evidence: [{ id: 'e', verified: true, validUntil: '2025-06-01' }] }),
-    control({ id: 'c2', framework: 'AVG', requirement: 'Verwerkingsregister', severity: 'medium' })
+    control({ id: 'c2', framework: 'AVG', requirement: 'Verwerkingsregister', severity: 'medium',
+      evidence: [{ id: 'e1', verified: true, validUntil: overEenJaar }] })
   ];
   const state = { portal: { compliance: { controls, policies: { 0: 'ontbreekt' } } } };
   const metrics = pageMetrics('compliance-command-center', state);

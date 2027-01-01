@@ -63,3 +63,15 @@ export function completedSocialEvaluationWindows(evaluations){
   }
   return done;
 }
+
+/** Reads stable, ordered pages until the source ends or the bound is reached.
+ * Only a short last page proves that nothing was left unread. */
+export async function readBoundedPages(readPage,{pageSize=900,maxPages=8}={}){
+  const rows=[];
+  for(let page=0;page<maxPages;page++){
+    const batch=await readPage(page*pageSize,(page+1)*pageSize-1);
+    rows.push(...batch);
+    if(batch.length<pageSize)return {rows,complete:true};
+  }
+  return {rows,complete:false};
+}
