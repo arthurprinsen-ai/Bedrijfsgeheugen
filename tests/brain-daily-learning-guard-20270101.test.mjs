@@ -180,6 +180,13 @@ if (process.argv.includes('--fixture-sql')) {
     assert.match(sql,/pg_catalog\.has_function_privilege\('service_role',p\.oid,'EXECUTE'\)/);
     assert.doesNotMatch(sql,/CREATE\s+(?:TABLE|SCHEMA|TRIGGER)|cron\.schedule|GRANT\s+EXECUTE/i);
   });
+  test('explicit browser and PUBLIC execute revocation precedes the final private ACL guard', () => {
+    const revoke = 'REVOKE EXECUTE ON FUNCTION public.powerhouse_refresh_regression_stage_evidence_v1(timestamp with time zone) FROM PUBLIC, anon, authenticated;';
+    assert.ok(sql.includes(revoke));
+    assert.ok(sql.indexOf(revoke) > sql.lastIndexOf('$function$;'));
+    assert.ok(sql.indexOf(revoke) < sql.indexOf('DECLARE v_body text; v_private boolean;'));
+    assert.doesNotMatch(sql,/POWERHOUSE_SECURITY_EXCEPTION: PUBLIC_INTENTIONAL/);
+  });
   test('synthetic SQL contains negative and latest-selection regressions, no writes', () => {
     for(const name of ['missing_debt','string_zero','future_source','stale_source','absent_source','newer_missing_debt','newer_future','newer_zero_valid']) assert.ok(fixture.includes(name),name);
     assert.doesNotMatch(fixture,/\b(?:INSERT INTO|UPDATE\s+public\.|DELETE FROM|CREATE FUNCTION)\b/i);

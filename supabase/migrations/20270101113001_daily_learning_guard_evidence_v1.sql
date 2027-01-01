@@ -213,6 +213,8 @@ begin
   return jsonb_build_object('ok',true,'written',v_written,'refreshed_at',p_now,'truth','evidence-backed stages only; no synthetic outcome or revenue');
 end;
 $function$;
+-- Reassert the already-private browser/PUBLIC ACL explicitly; do not grant any new authority.
+REVOKE EXECUTE ON FUNCTION public.powerhouse_refresh_regression_stage_evidence_v1(timestamp with time zone) FROM PUBLIC, anon, authenticated;
 DO $guard$
 DECLARE v_body text; v_private boolean;
 BEGIN
