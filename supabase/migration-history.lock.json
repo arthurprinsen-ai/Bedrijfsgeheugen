@@ -3892,8 +3892,12 @@
     {
       "version": "20270101113001",
       "name": "daily_learning_guard_evidence_v1"
+    },
+    {
+      "version": "20270101123000",
+      "name": "blog_proof_and_owner_boundary_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-01T10:14:58.712013Z"
+  "captured_at": "2027-01-01T11:14:52.871463Z"
 }
