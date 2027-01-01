@@ -1,0 +1,47 @@
+{
+  "fingerprint": "powerhouse|content|original-handoff-receiver-unacknowledged|20270101-v1",
+  "date": "2027-01-01",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "compiler": {
+    "failure_class": "ORIGINAL_SOCIAL_HANDOFF_RECEIVER_SOURCE_JOIN",
+    "scope": "CONTENT-TO-BRAIN-LEARNING",
+    "machine_enforceable": true,
+    "repeat_count": 9,
+    "security_sensitive": true
+  },
+  "root_cause": "Instagram's exact original provider receipt was ignored in the primary receiver and secondary audit used the wrong channel/tenant alias. LinkedIn personal used a current original source ID with an older obligation measurement time, contrary to its declared same-row contract.",
+  "prevention_rule": "Retain exact canonical tenant/channel/provider/post/event/observed time tuple; require one source row, typed exact observed values, current source time, independent Instagram descriptive evaluation, fail closed for absent/ambiguous/future source. No publication, synthetic zero, causal claim or learning reuse without actual proof. Preserve original application checks, source guard, scheduler and grants.",
+  "skill_targets": [
+    "powerhouse-continuity"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "One source-bound receiver preserves 13 exact observed provider records and prevents missing/mismatched evidence from being accepted as measured.",
+    "metric": "Exact source-ID/time acceptance on 13 real posts; synthetic false/ambiguous/future inputs accepted = 0; post-release genuine downstream experiment and applied learning checked separately.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-original-social-handoff-receiver-20270101.test.mjs"
+    ],
+    "local_proof": "43/43 SELECT-only fixture cases passed; 5/5 dependency-free local integration assertions passed. 3/3 Instagram originals with 8 matching evaluations and 10/10 LinkedIn originals with exact observations; 9 old timestamp mismatches confirmed. No new state or business outcome written.",
+    "source_md5": [
+      "e18e982c7438a6997686082638af1269",
+      "41cb42f888f3bc9ee375bf6fdc275d6c"
+    ],
+    "migration_sha256": "c02f251aae96498b52e1cbea58cfc88bdebf4777e0dd5d190395c9aa8971f75d",
+    "production_readback": "NOT_YET_PROVEN",
+    "truth_boundary": "Descriptive reactions and Instagram engagement are not causal lift or applied learning; source-absent 21 Dec remains no synthetic metric. Candidate DDL not compiled, protected CI not run, no release.",
+    "evaluation_boundary": "Historical SELECT fixtures previously executed natively; SHADOW checks candidate predicates against exact replay predicates; CANARY performs predeployment source-drift/transaction/privilege invariants, not a live production canary. Native preview and original post-release runtime evidence remain mandatory."
+  }
+}
