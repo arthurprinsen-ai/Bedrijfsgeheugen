@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { completedSocialEvaluationWindows, tagDuePostsWithObservedWindows } from '../_shared/social-learning-due-evidence.mjs';
+import { completedSocialEvaluationWindows, readBoundedPages, tagDuePostsWithObservedWindows } from '../_shared/social-learning-due-evidence.mjs';
 import { verifiedSocialWindowAck, selectQualifiedSocialCohortSnapshot, pendingObservedWindowHandoff, OBSERVED_WINDOW_HANDOFF, SOCIAL_WINDOW_HANDOFF_TYPES } from '../_shared/social-learning-window-ack.mjs';
 
 const TOKEN_HASH='0ca9abe4469bea5e83355a193662d5d9455b04f7b6f76a668755e87348eadb75';
@@ -42,14 +42,18 @@ Deno.serve(async(req:Request)=>{
       // metric-ingestion engine. No provider credentials, visitor data, or
       // synthetic timestamps are introduced.
       const since=new Date(now.getTime()-100*86400000).toISOString();
-      const {data:observations,error:snapshotError}=await db.from('social_metric_snapshots')
-        .select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)
-        .gte('observed_at',since).order('observed_at',{ascending:false}).order('snapshot_id').limit(900);
-      if(snapshotError)throw snapshotError;
+      // New posts collect many observations. One page of 900 pushed every post older
+      // than about a month out of sight, so its measured windows were never evaluated.
+      const {rows:observations,complete}=await readBoundedPages(async(from:number,to:number)=>{
+        const {data,error:snapshotError}=await db.from('social_metric_snapshots')
+          .select('tenant_id,post_id,observed_at,data_quality,source,source_event_id,metrics').eq('tenant_id',tenantId)
+          .gte('observed_at',since).order('observed_at',{ascending:false}).order('snapshot_id').range(from,to);
+        if(snapshotError)throw snapshotError;
+        return data||[];
+      },{pageSize:900,maxPages:8});
       // A partial scan can prove individual windows. Unseen windows stay unknown.
-      const complete=(observations||[]).length<900;
-      const annotated=tagDuePostsWithObservedWindows(out,observations||[],{toleranceHours:6,coverageComplete:complete});
-      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_POSITIVE_ONLY',provider_rows_scanned:(observations||[]).length});
+      const annotated=tagDuePostsWithObservedWindows(out,observations,{toleranceHours:6,coverageComplete:complete});
+      return json({posts:annotated,source_window_evidence:complete?'OBSERVED_WINDOW_INDEX':'COVERAGE_TRUNCATED_POSITIVE_ONLY',provider_rows_scanned:observations.length});
     }
     if(action==='get_cohort'){
       const input=body.query||{},target=input.post||{},windowHours=Number(input.windowHours||24),tolerance=Number(input.toleranceHours||6);
