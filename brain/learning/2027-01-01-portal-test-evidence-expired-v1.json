@@ -1,0 +1,24 @@
+{
+  "fingerprint": "portal|test-fixture|hard-coded-validity-expired-on-new-year|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "TEST_FIXTURE_EXPIRES_ON_REAL_CLOCK"
+  },
+  "root_cause": "One portal test feeds evidence valid until 2027-01-01 into code that uses the real clock. It failed from 1 January 2027 on every website and portal change, including the daily blog. The product behaved correctly.",
+  "prevention_rule": "A test that runs on the real clock uses dates relative to today. Fixed dates belong only in tests that pass their own clock.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-compliance-relative-validity-20270101.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-portal-compliance-relative-validity-20270101.test.mjs",
+      "portal-v2/tests/compliance-engine.test.mjs"
+    ],
+    "production_readback": "Not applicable: test data only"
+  }
+}

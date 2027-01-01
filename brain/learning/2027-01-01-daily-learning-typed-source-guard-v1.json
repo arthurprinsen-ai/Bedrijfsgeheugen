@@ -1,0 +1,38 @@
+{
+  "fingerprint": "powerhouse|daily-compound-learning|typed-source-guard|20270101-v1",
+  "date": "2027-01-01",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "compiler": {
+    "failure_class": "DAILY_LEARNING_GUARD_EVIDENCE_ADMISSION_GAP",
+    "scope": "DAILY-COMPOUND-LEARNING",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The existing regression stage projector defaulted a missing forecast debt field to zero and stamped old daily outcome/learning receipts with the refresh time. Neither is evidence of a current, independently observed learning outcome.",
+  "prevention_rule": "Validate the exact latest canonical receipt before admission: identity, actual source time, typed integral debt, and original contract objects. Keep the existing zero-debt criterion and 48-hour source window. Reject missing, future, stale, malformed or nonzero debt; do not fall back to older evidence. Project source time, not refresh time; do not synthesize outcomes or learning. Preserve original scheduler and private function grants.",
+  "skill_targets": [
+    "powerhouse-continuity"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-learning-guard-20270101.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Malformed or missing daily evidence cannot create a passing guard while legitimate historical classifications remain unchanged.",
+    "metric": "Missing/malformed/future/stale receipts passing guard (target zero); unchanged historical source classification and exact source timestamp separately.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-daily-learning-guard-20270101.test.mjs"
+    ],
+    "local_proof": "Native SELECT-only regression: 22 fixture cases plus 4 latest-selection cases pass; 93 real historical source receipts preserve all 12 original zero-debt classifications, none changed. No existing runtime outcome mutated.",
+    "production_readback": "NOT_YET_PROVEN",
+    "truth_boundary": "A guard evaluation or valid no-op does not prove new observed business outcome or applied learning. Historical debt and true outcomes remain under their original owner.",
+    "admission_repair": "PR #6785 exact original candidate was rejected for an unclassified standalone SQL fixture. The exact SELECT-only bytes are embedded inside the already-classified Node test; SHA-256 preservation and --fixture-sql extraction are regression tested. No delivery policy changed.",
+    "migration_order_recovery": "Native Required preflight rejected the previous un-applied version 20261231234421 at tools/ci/protected-supabase-pr-migration-tests.mjs:191. Production read-only history contained 971 applied identities, last 20270101100000. Exact original SQL SHA-256 672111d25dc95a8dd5d7d013d82cb7f403e33290d3390093ef0e5ab7ea65d154 is unchanged; proposed 20270101103500 was absent in the provider snapshot. Existing projector body MD5 bcbd3f1ae8f7aeb54f88398517102529, private grants and security definer matched. Revalidate exact current main/provider history before pushing; no lock row until actual provider proof. Subsequent provider readback on 2027-01-01 confirmed #6792 applied version 20270101113000: 972 unique rows, ordered version/name MD5 68ebcd0149636ba56f66e0dd7ec7d554. #6795 locked the same history on main a2f1afa38fb0d9aa6bf1f09cf859e3286a08fa36. Version 20270101103500 is no longer admissible and 20270101113001 was not applied; SQL and fixture unchanged; native preview and terminal verification remain mandatory."
+  },
+  "acl_source_contract_recovery": "Native preview applied 973 identities and exact candidate function body 47c507550028342b6c0a649fdb74b8e8 with original ACL; source contract rejected absent explicit revocation (job 164500794933). Reassert original ACL with REVOKE EXECUTE from PUBLIC, anon, authenticated; no new grant or exemption. New full SQL SHA256 bce73199bc1971ad02521e206a57d608f48824da890274730c20c50b492ffd6e, body unchanged. Fresh preview and production proof required."
+}

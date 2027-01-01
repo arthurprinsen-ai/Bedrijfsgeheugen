@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|instagram|heartbeat-reopens-no-publish-decision|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "HEARTBEAT_OVERWRITES_TERMINAL_DECISION"
+  },
+  "root_cause": "The Instagram media router preflight writes BLOCKED on today's publication obligation every few minutes, also after an explicit NO_PUBLISH decision with an active veto was recorded. The decision survived in the evidence but the status went back to BLOCKED, so the loop board kept reporting a failure for a day that was already decided.",
+  "prevention_rule": "A heartbeat may describe its own job but never reopens a recorded terminal decision. Only a complete decision counts: SKIPPED, NO_PUBLISH, decision code and active veto.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-instagram-no-publish-terminal-20270101.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-instagram-no-publish-terminal-20270101.test.mjs"
+    ],
+    "production_readback": "Before: 1 January 2027 recorded SKIPPED at 08:59 UTC, back to BLOCKED by 09:49 UTC with decision and veto still in the evidence."
+  }
+}
