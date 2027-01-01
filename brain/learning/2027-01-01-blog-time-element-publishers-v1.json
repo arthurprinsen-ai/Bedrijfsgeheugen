@@ -1,0 +1,19 @@
+{
+  "fingerprint": "seo|ai-citability|publishers-omit-machine-readable-date|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": { "failure_class": "own_publishers_omit_time_datetime" },
+  "root_cause": "Both daily blog publishers (scripts/publish_approved_blog.py and tools/site-shell/publish_powerhouse_blog_artifact.py) wrote the article date as plain dd-mm-yyyy text in the artikelmeta line. Measured 2026-12-31: 1 of 72 articles has a time element with datetime.",
+  "prevention_rule": "A date a reader sees is also written machine-readable: the publishers emit time datetime=YYYY-MM-DD around it. The read-only ai-citability report keeps counting the signal so a regression shows.",
+  "skill_targets": ["powerhouse-innovation-opportunity", "powerhouse-technical-seo"],
+  "hypothesis": "New articles carry a time element with datetime; the share of articles with one rises from 1 of 72 as new articles publish. Whether machine-readable dates help AI citation or visits is NOT known and not claimed.",
+  "source": "Own measurement 2026-12-31 (tools/seo-technical/ai-citability.mjs); external context via Tavily 2026-12-30: aioclicks.com research on 310 Dutch SME sites (41% without a readable date).",
+  "baseline": { "measured_at": "2026-12-31", "articles": 72, "time_element": 1, "external_source_link": 27 },
+  "metric": "share of articles with a time element (datetime), measured with node tools/seo-technical/ai-citability.mjs on the built blog",
+  "review_date": "2027-01-15",
+  "decision": "PENDING: fewer than 30 observations is no conclusion; existing 71 articles are not rewritten",
+  "evaluation": { "historical_replay": ["tests/brain-blog-time-element-publishers-20270101.test.mjs"] },
+  "evidence": {
+    "tests": ["tests/brain-blog-time-element-publishers-20270101.test.mjs", "tests/brain-ai-citability-report-20261230.test.mjs"],
+    "production_readback": "PENDING: read the first article published after the merge"
+  }
+}
