@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const workflow=readFileSync(new URL('../.github/workflows/powerhouse-daily-blog.yml',import.meta.url),'utf8');
 
 test('a dropped scheduled run has another chance within the hour',()=>{
-  const minutes=[...workflow.matchAll(/- cron: '(\d+) \* \* \* \*'/g)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  const minutes=/- cron: '([\d,]+) \* \* \* \*'/.exec(workflow)[1].split(',').map(Number).sort((a,b)=>a-b);
   assert.ok(minutes.length>=3);
   minutes.forEach((m,i)=>assert.ok(((minutes[(i+1)%minutes.length]-m+60)%60)<=20));
 });
