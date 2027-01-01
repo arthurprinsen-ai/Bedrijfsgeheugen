@@ -3884,8 +3884,12 @@
     {
       "version": "20270101100000",
       "name": "loop_waiting_versus_failure_v1"
+    },
+    {
+      "version": "20270101113000",
+      "name": "loop_wait_late_daily_sources_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-01T09:07:08.193509Z"
+  "captured_at": "2027-01-01T09:45:37.578071Z"
 }
