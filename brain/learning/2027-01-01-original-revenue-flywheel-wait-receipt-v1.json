@@ -1,0 +1,48 @@
+{
+  "fingerprint": "powerhouse|revenue-flywheel|forecast-calibration-evidence-due|20261029-v1",
+  "date": "2027-01-01",
+  "parent_issue": "https://github.com/arthurprinsen-ai/Bedrijfsgeheugen/issues/4198",
+  "maturity": "OBSERVED",
+  "compiler": {
+    "failure_class": "ORIGINAL_REVENUE_FLYWHEEL_WAIT_RECEIPT_NOT_CONSUMED",
+    "scope": "REVENUE-FLYWHEEL-HEALTH",
+    "machine_enforceable": true,
+    "repeat_count": 2,
+    "security_sensitive": true
+  },
+  "root_cause": "The original health recorder marks any raw calibration_gap error without consuming the independently source-bound current wait contract. A review deadline that is scheduled and not elapsed must remain open and non-success, not be treated as completed.",
+  "prevention_rule": "Use only current original same-snapshot wait facts, require explicit is_not_success and promotion_permitted=false, keep guard false for pending calibration; actual deadline, malformed/missing evidence or other gaps remain errors. No synthetic calibrations or outcome/cost fills.",
+  "skill_targets": [
+    "powerhouse-continuity"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-revenue-flywheel-wait-receipt-20270101.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-original-revenue-flywheel-wait-receipt-20270101.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-original-revenue-flywheel-wait-receipt-20270101.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "Original recorder can distinguish an evidenced wait from an actual execution error without closing the forecast or learning guard.",
+    "metric": "Exact original natural #36 event disposition WAITING_EVIDENCE_NOT_SUCCESS only if current bound facts; genuine errors still error, guard false, no production forecast promotion.",
+    "review_date": "2027-01-02"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-original-revenue-flywheel-wait-receipt-20270101.test.mjs"
+    ],
+    "local_proof": "23/23 native SELECT-only synthetic fixture rows passed on 1 January 2027; candidate source and regression bundle proposed, no production DDL or deployment. Independent source 446 exact horizon uncalibrated, zero elapsed review deadlines, 2063 open forecast obligations and zero raw due; eight action economics gaps remain. Candidate historical replay 3/3, shadow 4/4 and canary 4/4 static integration assertions passed; final exact 23-row SQL replay also passed.",
+    "source_md5": [
+      "d6a759b289d503dcaf07cfaf11d62a63",
+      "f9a5c2bc9ecbfe972e853bdd8557172a"
+    ],
+    "migration_sha256": "7212267180b75ff62a2765e4b753b3466c11d36b75464bcac431b07df825620d",
+    "production_readback": "NOT_YET_PROVEN",
+    "truth_boundary": "Existing observed event state is only a provider observation; guard false, no claim of calibration, learned outcome, cost, revenue or all green. Separate actual economics debts are open.",
+    "evaluation_boundary": "Historical fixture executed as read-only native SQL. Shadow verifies predicates and state/guard branches against fixture; canary only verifies structural source/ACL precondition. Native protected PostgreSQL compilation and production natural readback required."
+  }
+}
