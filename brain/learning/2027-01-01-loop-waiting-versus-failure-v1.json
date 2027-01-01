@@ -1,0 +1,30 @@
+{
+  "fingerprint": "powerhouse|loop-assurance|running-term-reported-as-failure|20270101-v1",
+  "date": "2027-01-01",
+  "compiler": {
+    "failure_class": "RUNNING_TERM_AND_FAILURE_SHARE_ONE_STATUS"
+  },
+  "root_cause": "Loop assurance had only pass or fail. A forecast review planned for next week, a publication day still running and a page change waiting for measurement all counted as failures, so real failures did not stand out. Four writers were missing behind it: the hourly evaluator read only the newest 900 observations and never saw windows of older posts, a passed window could not end when an evaluation of another moment existed, nothing wrote the blog analysis receipt the handoff requires, and actions without cost evidence had no row stating that.",
+  "prevention_rule": "A status may say waiting only with a dated, still running term and complete lineage, and every term has a hard end. Waiting is AMBER, never GREEN, and never rewrites the guard verdict. A required receipt must have a writer. A bounded read must page until the source ends or report that it is partial.",
+  "skill_targets": [
+    "powerhouse-self-improvement-layer",
+    "powerhouse-social-cro-funnel"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-loop-waiting-versus-failure-20270101.test.mjs"
+    ]
+  },
+  "experiment": {
+    "hypothesis": "RED on the loop board means work that someone must do now.",
+    "metric": "open social windows older than 8 days; baseline 95 on 1 January 2027, target 0. RED loops with a running term; baseline 4, target 0.",
+    "review_date": "2027-01-08"
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-loop-waiting-versus-failure-20270101.test.mjs"
+    ],
+    "local_proof": "PostgreSQL 16 replay: waiting loops AMBER; passed deadline, structural failure, missing evidence and a 90 day old forecast RED; windows with a real value stay open",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
