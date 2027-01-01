@@ -123,7 +123,7 @@ select * from policy
        (excluded.experiment_id,excluded.content_kind);
  get diagnostics v_count=row_count;
  return v_count;
-end;$function$
+end;$function$;
 
 revoke all on function public.sync_content_publication_obligations(date,date) from public, anon, authenticated;
 grant execute on function public.sync_content_publication_obligations(date,date) to service_role;

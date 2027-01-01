@@ -69,3 +69,14 @@ test('no deployment-time materialization or side effect; existing reconciliation
   assert.doesNotMatch(parts[2],/\b(?:select|perform)\s+public\.sync_content_publication_obligations\s*\(/i);
   assert.doesNotMatch(sql,/cron\.schedule|net\.http|http_post|pg_net|vault\./i);
 });
+
+// Native Supabase Preview SQLSTATE 42601: the dollar-quoted function definition
+// must terminate as a top-level statement before the following ACL statements.
+test('all three dollar-quoted DDL blocks have a separate outer SQL terminator',()=>{
+  for(const tag of ['$preflight$','$function$','$postflight$']) {
+    const chunks=sql.split(tag);
+    assert.equal(chunks.length,3,tag);
+    assert.match(chunks[2],/^;(?=\s|$)/,tag+' outer delimiter');
+  }
+  assert.match(parts[2],/^;\s*revoke all on function/i);
+});
