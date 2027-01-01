@@ -3876,8 +3876,12 @@
     {
       "version": "20261231154500",
       "name": "security_sweep_expiry_gate_v1"
+    },
+    {
+      "version": "20270101000001",
+      "name": "canonical_content_calendar_rollover_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2026-12-31T17:16:31.467556Z"
+  "captured_at": "2027-01-01T00:30:10.602487Z"
 }
