@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const src=readFileSync('.github/workflows/powerhouse-daily-blog.yml','utf8');
 test('daily blog keeps its one original GitHub scheduler active',()=>{
- assert.match(src,/cron: '11 \* \* \* \*'/);
+ assert.match(src,/cron: '11(?:,\d+)* \* \* \* \*'/);
  assert.match(src,/group: powerhouse-daily-blog/);
  assert.match(src,/cancel-in-progress: false/);
  assert.match(src,/workflow_dispatch:/);

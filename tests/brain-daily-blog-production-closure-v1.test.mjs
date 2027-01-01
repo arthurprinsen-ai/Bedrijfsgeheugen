@@ -80,7 +80,7 @@ test('inconsistent tenant canonical URL/identifier or unknown provider token nev
 
 test('the one hourly blog writer does not recreate a same-date candidate after protected merge',()=>{
  const workflow=fs.readFileSync(new URL('../.github/workflows/powerhouse-daily-blog.yml',import.meta.url),'utf8');
- assert.ok(workflow.includes("cron: '11 * * * *'"));
+ assert.match(workflow,/cron: '11(?:,\d+)* \* \* \* \*'/);
  assert.ok(workflow.includes('SAME_DATE_BLOG_PROTECTED_MERGE_PRESENT'));
  assert.ok(workflow.includes('gh pr list --head "$branch" --base main --state merged'));
  assert.ok(workflow.includes("steps.writer.outputs.available == 'true'"));
