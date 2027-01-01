@@ -6,7 +6,9 @@ on:
   schedule:
     # Hourly reconciliation avoids a single missed GitHub schedule becoming a daily publication gap.
     # Minute 11 avoids the top-of-hour scheduler peak.
-    - cron: '11 * * * *'
+    # GitHub starts only one in five to seven hourly runs, and only a scheduled run may approve.
+    # Three start moments in the one existing schedule; the concurrency group keeps one run at a time.
+    - cron: '11,31,51 * * * *'
   push:
     branches: [main]
     paths:

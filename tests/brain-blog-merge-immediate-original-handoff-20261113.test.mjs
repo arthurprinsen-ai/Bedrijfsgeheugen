@@ -9,7 +9,7 @@ const skill=get('.agents/skills/powerhouse-social-cro-funnel/SKILL.md');
 
 test('original hourly blog workflow is also triggered by protected main blog changes without another executor',()=>{
   assert.match(workflow,/on:\s*\n\s*schedule:/);
-  assert.match(workflow,/cron:\s*'11 \* \* \* \*'/);
+  assert.match(workflow,/cron:\s*'11(?:,\d+)* \* \* \* \*'/);
   assert.match(workflow,/push:\s*\n\s*branches:\s*\[main\][\s\S]{0,380}- 'blog\/\*\*'/);
   assert.match(workflow,/concurrency:\s*\n\s*group:\s*powerhouse-daily-blog\s*\n\s*cancel-in-progress:\s*false/);
   assert.equal(workflow.split('node tools/content-growth/reconcile-merged-blog-live.mjs "$BUSINESS_DATE"').length-1,1);

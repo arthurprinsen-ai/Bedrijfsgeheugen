@@ -11,7 +11,7 @@ test('daily blog GENERATED state has a repository-native hourly closed loop', as
     readFile('tools/site-shell/publish_powerhouse_blog_artifact.py','utf8')
   ]);
 
-  assert.match(workflow, /cron: '11 \* \* \* \*'/);
+  assert.match(workflow, /cron: '11(?:,\d+)* \* \* \* \*'/);
   assert.match(workflow, /push:\s*\n\s*branches: \[main\]/);
   assert.match(workflow, /SAME_OBLIGATION_WRITER_ACTIVE/);
   assert.match(workflow, /automation\/powerhouse-blog-\$DATE/);
