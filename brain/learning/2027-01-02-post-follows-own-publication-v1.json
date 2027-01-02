@@ -1,0 +1,33 @@
+{
+  "fingerprint": "cro|post-experiment-link|own-publication|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "selection_by_last_update"
+  },
+  "root_cause": "sync_social_post_content_chain linked a post to the experiment of that day with the highest updated_at. Any correction changes that date. The closure of 2 January gave two rows the same value and the next sync moved a published post to a site experiment that never ran. Seven older company posts had been linked to a channel test in the same way, four of them to a test on the personal channel.",
+  "prevention_rule": "Link by the identity that the publication recorded, never by recency. Before changing many rows, search every reader of the touched columns, updated_at included.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-post-follows-own-publication-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "found_by": "claude-checker",
+    "links_different_from_publication": 8,
+    "local_postgres": "own publication wins, other channel never linked, existing link survives a later update, second run refuses",
+    "previous_links": {
+      "2026-10-29": "li-lus-pe-20261029",
+      "2026-11-06": "li-lus-pe-20261106",
+      "2026-11-12": "li-lus-pe-20261112",
+      "2026-11-15": "li-lus-co-20261115",
+      "2026-11-18": "li-lus-pe-20261118",
+      "2026-11-21": "li-lus-co-20261121",
+      "2026-11-24": "li-lus-co-20261124",
+      "2026-12-01": "blog-utm-attributie-20261123"
+    },
+    "production_readback": "PENDING"
+  }
+}
