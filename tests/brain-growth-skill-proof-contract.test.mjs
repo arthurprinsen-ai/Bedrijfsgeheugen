@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 test("agents and continuity skill preserve growth proof requirements",()=>{
- const agent=read("AGENTS.md"),skill=read(".agents/skills/powerhouse-continuity/SKILL.md");
+ const agent=read("docs/brain/agent-rules-archive-2026.md"),skill=read(".agents/skills/powerhouse-continuity/SKILL.md");
  for(const rule of ["createCustomerSignalCards","tenantId","Required","CodeQL","readback","merge_queue"]){
   assert.ok(agent.includes(rule),"AGENTS missing "+rule);
   assert.ok(skill.includes(rule),"skill missing "+rule);

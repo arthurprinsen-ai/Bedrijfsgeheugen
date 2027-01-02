@@ -23,6 +23,7 @@ on:
         required: false
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -74,32 +75,17 @@ jobs:
           BRANCH="writer/regulatory-source-watch/${GITHUB_RUN_ID}"
           git config user.name "bedrijfsgeheugen-bot"
           git config user.email "arthur@bedrijfsgeheugen.nl"
-          git add data/regulatory-source-state.json
+          mapfile -t CLOSURE < <(node tools/delivery/regulatory-candidate-closure.mjs files)
+          PATHS=(data/regulatory-source-state.json "${CLOSURE[@]}")
+          git add "${PATHS[@]}"
           git commit -m "Regulatory source baseline observed"
           HEAD_SHA=$(git rev-parse HEAD)
           git push origin "HEAD:$BRANCH"
+          HEAD_SHA="$HEAD_SHA" node tools/delivery/regulatory-candidate-closure.mjs body "${PATHS[@]}" > /tmp/regulatory-pr-body.md
           # Preserve the existing candidate branch when repository Actions PR creation is denied.
           # Do not weaken repository settings or claim source delivery from a pushed branch.
           set +e
-          PR_URL=$(gh pr create --base main --head "$BRANCH" --title "Regulatory source candidate ${GITHUB_RUN_ID}" --body "$(cat <<EOF
-          Obligation-ID: regulatory-source-watch-${GITHUB_RUN_ID}
-          Delivery-Lane: automation
-          Candidate-Type: implementation
-          Regulatory-Candidate-Type: source-observation
-          Base-SHA: $BASE_SHA
-
-          Writer-Lease-State: TERMINAL_DELIVERY
-          Writer-Lease-Owner: regulatory-source-watch-${GITHUB_RUN_ID}
-          Writer-Lease-Scope: data/regulatory-source-state.json
-          Writer-Lease-Head: $HEAD_SHA
-          Writer-Lease-Main-Epoch: $BASE_SHA
-          Writer-Lease-Obligation: regulatory-source-watch-${GITHUB_RUN_ID}
-          Writer-Lease-NonOwner-Action: DEFER
-          Writer-Lease-Release: MERGED_AND_PRODUCTION_READBACK_AND_LEARNING_WRITEBACK
-
-          Raw official-source evidence was persisted before this projection candidate.
-          EOF
-          )" 2> /tmp/regulatory-pr-attempt.err)
+          PR_URL=$(gh pr create --base main --head "$BRANCH" --title "Regulatory source candidate ${GITHUB_RUN_ID}" --body-file /tmp/regulatory-pr-body.md 2> /tmp/regulatory-pr-attempt.err)
           pr_status=$?
           set -e
           if [ "$pr_status" -ne 0 ]; then
@@ -112,6 +98,12 @@ jobs:
             exit "$pr_status"
           fi
           gh pr merge --auto --squash "$PR_URL"
+          # A pull request opened with the Actions token does not start its own
+          # required checks. Start the same checks on the same head by dispatch.
+          PR_NUMBER=${PR_URL##*/}
+          gh workflow run required-test.yml --ref "$BRANCH" -f pr_number="$PR_NUMBER" -f base_sha="$BASE_SHA" -f head_sha="$HEAD_SHA" -f candidate_branch="$BRANCH" -f pr_body="$(cat /tmp/regulatory-pr-body.md)" -f pr_labels_json='[]'
+          gh workflow run codeql.yml --ref "$BRANCH"
+          node tools/delivery/regulatory-candidate-closure.mjs release-older "$PR_NUMBER"
 
   retire-terminal-predecessor:
     if: github.event_name == 'workflow_dispatch' && (inputs.retire_predecessor != '' || inputs.terminal_successor != '' || inputs.terminal_run != '' || inputs.expected_head != '')

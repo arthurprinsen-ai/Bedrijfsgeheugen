@@ -32,7 +32,7 @@ test('the external-recipient incident is registered where every agent and skill 
   assert.equal(learning.fingerprint, fp);
   assert.equal(learning.mandatory_preflight, true);
   assert.match(learning.root_cause, /OPEN RCA/);
-  for (const f of ['AGENTS.md', '.agents/skills/powerhouse-continuity/SKILL.md', 'docs/learning/known-error-preflight-contract.md']) {
+  for (const f of ['docs/brain/agent-rules-archive-2026.md', '.agents/skills/powerhouse-continuity/SKILL.md', 'docs/learning/known-error-preflight-contract.md']) {
     assert.ok(readFileSync(f, 'utf8').includes(fp), f);
   }
   assert.match(readFileSync('.github/workflows/powerhouse-autonomous-engineering-optimizer.yml', 'utf8'), /egress-guard\.mjs/);

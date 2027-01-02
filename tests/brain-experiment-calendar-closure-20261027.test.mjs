@@ -29,7 +29,7 @@ test("staleness view is exposed for health checks", () => {
 });
 
 test("AGENTS.md and skill carry the rule", () => {
-  const agents = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
+  const agents = readFileSync(new URL("../docs/brain/agent-rules-archive-2026.md", import.meta.url), "utf8");
   const skill = readFileSync(new URL("../skills/powerhouse-experiment-calendar-closure.md", import.meta.url), "utf8");
   assert.match(agents, /Experiment-kalender sluit zichzelf/);
   assert.match(skill, /stale_planned/);

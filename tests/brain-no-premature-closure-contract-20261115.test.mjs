@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const agents=read('AGENTS.md');
+const agents=read('docs/brain/agent-rules-archive-2026.md');
 const playbook=read('docs/brain/groen-draaiboek.md');
 const documentation=read('docs/changes/2026-11-15-no-premature-closure-agent-contract.md');
 const registry=read('platform/agents/agent-team.mjs');

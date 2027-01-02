@@ -29,7 +29,7 @@ test('current chat learning is indexed and machine-readable before material agen
     readFile('brain/learning/chat-continuity-2026-08-30.json', 'utf8').then(JSON.parse),
     readFile('brain/learning/current-execution-lessons-2026-08-30.json', 'utf8').then(JSON.parse),
     readFile('config/delivery-prevention-rules.json', 'utf8').then(JSON.parse),
-    readFile('AGENTS.md', 'utf8'),
+    readFile('docs/brain/agent-rules-archive-2026.md', 'utf8'),
   ]);
   assert.equal(contract.version, 'BRAIN-CHAT-LEARNING-v1');
   assert.equal(contract.preflightRequired, true);

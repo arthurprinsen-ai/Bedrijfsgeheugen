@@ -29,7 +29,7 @@ test('LIVE_BEWEZEN exact-main atomic proof is durably projected', () => {
   assert.match(selfOpt, /Prefer authoritative proof composition over repeated redeploys/);
   assert.match(selfOpt, /tool\/orchestration timeout is not an application failure/);
 
-  const agents = read('AGENTS.md');
+  const agents = read('docs/brain/agent-rules-archive-2026.md');
   assert.match(agents, /Atomic LIVE_BEWEZEN production truth/);
   assert.match(agents, /verborgen fallback\/error-copy/);
 });

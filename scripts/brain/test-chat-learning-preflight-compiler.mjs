@@ -45,7 +45,7 @@ assert.deepEqual(packet.legacyFastExecution, again.legacyFastExecution);
 assert.deepEqual(packet.execution_packet_v2, again.execution_packet_v2);
 assert.deepEqual(packet.sources, again.sources);
 assert.deepEqual(packet.fingerprints, again.fingerprints);
-const agentsContract = fs.readFileSync('AGENTS.md', 'utf8');
+const agentsContract = fs.readFileSync('docs/brain/agent-rules-archive-2026.md', 'utf8');
 assert.match(agentsContract, /node scripts\/brain\/chat-learning-preflight\.mjs/);
 assert.match(agentsContract, /status: READY/);
 assert.match(agentsContract, /CHAT_LEARNING_PREFLIGHT_FAILED/);

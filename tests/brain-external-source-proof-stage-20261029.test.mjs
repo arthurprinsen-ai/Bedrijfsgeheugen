@@ -16,7 +16,7 @@ test('post-release source proof retains natural-run and historical-topic accepta
 });
 
 test('all source-domain agents route through the canonical skill and existing incident instead of inventing a parallel executor',()=>{
-  const agents=readFileSync(new URL('../AGENTS.md',import.meta.url),'utf8');
+  const agents=readFileSync(new URL('../docs/brain/agent-rules-archive-2026.md',import.meta.url),'utf8');
   const skill=readFileSync(new URL('../.agents/skills/powerhouse-source-universe-impact-engine/SKILL.md',import.meta.url),'utf8');
   assert.match(agents,/## Externe signalen — verplichte agent- en skilloverdracht/);
   assert.ok(agents.includes('.agents/skills/powerhouse-source-universe-impact-engine/SKILL.md'));

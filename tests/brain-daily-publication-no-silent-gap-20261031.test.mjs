@@ -80,7 +80,7 @@ test('original runtime and portal must consume one recovery classification witho
   readFile(new URL('../supabase/functions/powerhouse-content-loop/index.ts',import.meta.url),'utf8'),
   readFile(new URL('../portal-v2/modules/powerhouse-observability.js',import.meta.url),'utf8'),
   readFile(new URL('../.agents/skills/powerhouse-self-improvement-layer/SKILL.md',import.meta.url),'utf8'),
-  readFile(new URL('../AGENTS.md',import.meta.url),'utf8')
+  readFile(new URL('../docs/brain/agent-rules-archive-2026.md',import.meta.url),'utf8')
  ]);
  assert.match(loop,/assessDailyPublicationRecovery/);
  assert.match(loop,/recovery\.overdue\.length > 0/);

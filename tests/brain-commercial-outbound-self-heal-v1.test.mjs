@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const skill=fs.readFileSync('skills/powerhouse-commercial-outbound-self-heal.md','utf8');
-const agents=fs.readFileSync('AGENTS.md','utf8');
+const agents=fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const map=fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 
 test('commercial outbound transport errors remain recoverable and structured',()=>{

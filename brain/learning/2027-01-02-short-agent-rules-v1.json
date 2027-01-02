@@ -1,0 +1,15 @@
+{
+  "fingerprint": "powerhouse|agents|start-instructions-too-large-to-follow|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "start_instructions_grow_without_limit" },
+  "root_cause": "Every incident added a section to AGENTS.md until it held 338,342 characters. Scheduled runs of three to eight minutes could not read and weigh it, and contradicting or finished incidents stood next to binding rules.",
+  "prevention_rule": "AGENTS.md holds only what applies to every agent and stays under 12,000 characters. A lesson goes to the skill or test of its component.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "hypothesis": "With short rules, one owner per task and at most three open tasks, at least five tasks reach live proof and an outcome within 14 days.",
+  "baseline": { "agents_md_characters": 338342, "cycles_opened_30d": 3275, "cycles_with_observed_outcome_30d": 0 },
+  "metric": "AGENT_TASK rows in state FULFILLED, and tasks untouched for more than three days",
+  "review_date": "2027-01-16",
+  "decision": "PENDING",
+  "evaluation": { "historical_replay": ["tests/brain-short-agent-rules-20270102.test.mjs"] },
+  "evidence": { "tests": ["tests/brain-short-agent-rules-20270102.test.mjs"] }
+}

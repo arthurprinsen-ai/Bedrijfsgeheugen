@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const [agents,skill,policyText,migrationReadbackSql]=await Promise.all([
-  readFile('AGENTS.md','utf8'),
+  readFile('docs/brain/agent-rules-archive-2026.md','utf8'),
   readFile('.agents/skills/powerhouse-continuity/SKILL.md','utf8'),
   readFile('brain/policies/powerhouse-agent-continuity-v1.json','utf8'),
   readFile('supabase/migrations/20260925075318_powerhouse_supabase_migration_readback_unique_name_reconcile_v2.sql','utf8')
