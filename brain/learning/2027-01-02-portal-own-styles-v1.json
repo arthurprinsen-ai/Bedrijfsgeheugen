@@ -1,0 +1,17 @@
+{
+  "fingerprint": "portal|delivery|candidate-loads-live-styles|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "FALSE_GREEN", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "Two stylesheets in portal-v2/index.html had a fixed production address. A candidate or preview therefore showed live styles, and the whole page waited when that address was slow. The new browser check in #6842 timed out on exactly this.",
+  "prevention_rule": "The portal links its own styles and scripts with relative addresses.",
+  "skill_targets": ["portal-living-interface"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-portal-own-styles-20270102.test.mjs"],
+    "shadow": ["tests/brain-portal-own-styles-20270102.test.mjs"],
+    "canary": ["tests/brain-portal-own-styles-20270102.test.mjs"]
+  },
+  "evidence": {
+    "failing_run": "portal / browser on e63341652, page.goto timeout on /klantportaal?klant=demoAI",
+    "reproduction": "With every outside address blocked, the page did not reach domcontentloaded within 12 seconds before the change"
+  }
+}
