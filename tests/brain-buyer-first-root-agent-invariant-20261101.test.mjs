@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {PERSONAL_EDITORIAL_POLICY,personalEditorialViolations} from '../supabase/functions/_shared/personal-linkedin-editorial-contract.mjs';
 import {COMPANY_EDITORIAL_POLICY,companyEditorialViolations} from '../supabase/functions/_shared/company-linkedin-editorial-contract.mjs';
 
-const agents=readFileSync('AGENTS.md','utf8');
+const agents=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const skill=readFileSync('.agents/skills/powerhouse-social-cro-funnel/SKILL.md','utf8');
 
 test('original AGENTS contract permanently references the verified social incident and original provider safeguards',()=>{

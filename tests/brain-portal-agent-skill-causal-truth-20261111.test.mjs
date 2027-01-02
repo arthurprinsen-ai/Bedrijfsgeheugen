@@ -9,7 +9,7 @@ const RULE='portal|v2|production-input-causal-truth-agent-skill-borging|20261111
 
 test('AGENTS and original three Portal / Brain / Company Intelligence skills enforce one evidence contract',async()=>{
  const [agents,portal,continuity,intelligence]=await Promise.all([
-  read('AGENTS.md'),
+  read('docs/brain/agent-rules-archive-2026.md'),
   read('.agents/skills/portal-living-interface/SKILL.md'),
   read('.agents/skills/powerhouse-continuity/SKILL.md'),
   read('.agents/skills/powerhouse-company-intelligence-os/SKILL.md')

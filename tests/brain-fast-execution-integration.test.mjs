@@ -5,7 +5,7 @@ import { compileChatLearningPreflight } from '../scripts/brain/chat-learning-pre
 
 const policy = JSON.parse(fs.readFileSync('config/powerhouse-fast-execution-v1.json', 'utf8'));
 const continuity = JSON.parse(fs.readFileSync('brain/policies/powerhouse-agent-continuity-v1.json', 'utf8'));
-const agents = fs.readFileSync('AGENTS.md', 'utf8');
+const agents = fs.readFileSync('docs/brain/agent-rules-archive-2026.md', 'utf8');
 
 test('mandatory shared preflight exposes active default fast execution for every material agent/chat entrypoint', () => {
   const packet = compileChatLearningPreflight();

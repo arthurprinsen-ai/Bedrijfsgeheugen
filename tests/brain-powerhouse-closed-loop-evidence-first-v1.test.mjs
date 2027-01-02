@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const [agents,skill,doc,learningText]=await Promise.all([
-  readFile('AGENTS.md','utf8'),
+  readFile('docs/brain/agent-rules-archive-2026.md','utf8'),
   readFile('.agents/skills/powerhouse-continuity/SKILL.md','utf8'),
   readFile('docs/changes/2026-09-25-powerhouse-closed-loop-standard.md','utf8'),
   readFile('brain/learning/2026-09-25-powerhouse-closed-loop-evidence-first-v1.json','utf8')

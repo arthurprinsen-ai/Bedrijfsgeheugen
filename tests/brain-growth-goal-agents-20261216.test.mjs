@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const agents = readFileSync('AGENTS.md', 'utf8');
+const agents = readFileSync('docs/brain/agent-rules-archive-2026.md', 'utf8');
 const start = agents.indexOf('GROEIDOEL 12 MAANDEN');
 const section = agents.slice(start, agents.indexOf('\n## ', start + 10));
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const agents=fs.readFileSync('AGENTS.md','utf8');
+const agents=fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const chat=JSON.parse(fs.readFileSync('config/brain-chat-learning-contract.json','utf8'));
 const map=fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 const skills=[

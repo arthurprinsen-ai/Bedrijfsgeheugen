@@ -200,7 +200,7 @@ test('deploy-preflight CLI reports the actual Git source topology and governance
   const commonDir = spawnSync('git', ['rev-parse','--git-common-dir'], { encoding:'utf8' }).stdout.trim();
   const linked = resolve(gitDir) !== resolve(commonDir);
   const result = spawnSync(process.execPath, ['tools/brain-delivery-system.mjs','deploy-preflight','--sha',head], { encoding:'utf8' });
-  const governance = await readFile('AGENTS.md', 'utf8');
+  const governance = await readFile('docs/brain/agent-rules-archive-2026.md', 'utf8');
   assert.equal(result.status, linked ? 1 : 0);
   assert.match(linked ? result.stderr : result.stdout, linked ? /STAGE_STANDALONE_EXACT_SHA/ : /DEPLOY_SOURCE_READY/);
   assert.match(governance, /brain-delivery-system\.mjs deploy-preflight --sha/);
