@@ -1,0 +1,37 @@
+{
+  "fingerprint": "portal|agents|ux-norm-binding|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Page rules lived in one portal skill, while other agents and skills also add or change portal pages.",
+  "prevention_rule": "Every skill that links to a portal page points to docs/brain/portaal-ux-norm.md; the UX agent checks and the code quality agent can refuse.",
+  "skill_targets": [
+    "portal-living-interface",
+    "powerhouse-company-intelligence-os",
+    "powerhouse-cms-editorial",
+    "powerhouse-security-trust-center",
+    "powerhouse-need-discovery",
+    "powerhouse-foresight-prediction-intelligence",
+    "powerhouse-system-map-governance"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-ux-norm-agents-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-ux-norm-agents-20270102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-ux-norm-agents-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "decision": "Arthur, 2 January 2027",
+    "runtime_use_by_agents": "NOT_YET_PROVEN"
+  }
+}
