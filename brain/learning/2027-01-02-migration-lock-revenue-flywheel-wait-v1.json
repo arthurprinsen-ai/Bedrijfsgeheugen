@@ -1,0 +1,23 @@
+{
+  "fingerprint": "engineering|migration-lock|revenue-flywheel-wait-receipt|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "applied_migration_missing_lock_row"
+  },
+  "root_cause": "Migration 20270101142000 (original_revenue_flywheel_wait_receipt_v1) was applied in production and its SQL file is on main, but no lock row was appended. The required preflight step 'Enforce Supabase migration lock parity before merge' fails on every open change, including PR 6804 (head 785d236, run 53254055152).",
+  "prevention_rule": "Read the applied migration back from the provider, append only its verified identity with the provider UTC capture time through the protected lock-only path, and never replay SQL or weaken test expectations.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-migration-lock-pr-gate-20261105.test.mjs",
+      "tests/brain-migration-lock-append-planner-20261228.test.mjs"
+    ],
+    "production_readback": "2027-01-02 Supabase SQL: 976 applied identities, latest 20270101142000 original_revenue_flywheel_wait_receipt_v1; supabase/migrations holds 976 files; the lock held 975 rows, the only missing row being this one."
+  }
+}
