@@ -1,0 +1,19 @@
+{
+  "fingerprint": "engineering|migration-lock|agent-team|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "migration_lock_row_due_after_readback"
+  },
+  "root_cause": "A reviewed migration was applied by the normal delivery and needs its lock row after provider readback.",
+  "prevention_rule": "Read production back, then append only the observed row.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-team-all-work-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "versions": [
+      "20270102170000"
+    ]
+  }
+}
