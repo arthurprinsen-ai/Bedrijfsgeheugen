@@ -113,3 +113,9 @@ De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `t
 ## Portal pages (2 January 2027)
 
 Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.
+
+### Forecast and what-if positioning (owner direction 2027-01-02)
+
+Use the original late NL/EN daily-steering and business-OS CMS passes, with a single customer-copy source `tools/site-shell/forecast-value-copy.mjs`. Foreground looking ahead, calculated what-if scenarios where configured, input data/assumptions, ranges where supported, and comparison of expectation with actual outcome. Label revenue/cost/margin/cash-flow examples explicitly hypothetical. Do not equate a catalog or framework with live model execution or claim that all models automatically compute every scenario, guarantee accuracy, cash savings or future results. Check the existing stack first and preserve pricing, consent, routes, metadata, owners and approval scope. Require repeat generation to upgrade stale copy without duplicate sections or repeating the scenario example on the home page. Never introduce a second CMS writer. Native preview, protected release, published NL/EN readback, original agent ACK and measured outcomes remain separate gates.
+
+Owner clarification: include enterprise-wide non-financial scenarios (capacity, customers, operations, risk) as well as revenue/cost/margin/cash flow. A proposed revised task order from changed company inputs is a prototype, not a released feature unless separate protected #4420 native proof confirms it.

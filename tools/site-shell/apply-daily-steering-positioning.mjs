@@ -1,11 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { FORECAST_VALUE } from './forecast-value-copy.mjs';
 
 // The last customer-facing homepage copy projection runs after the existing V18,
 // product-led, localization, and coherence passes. It never creates a second hero.
 const COPY = Object.freeze({
   nl: {
     headline:'<span class="mark">Weet wat jouw bedrijf vandaag nodig heeft.</span>',
-    lead:'Alles vraagt aandacht. Bedrijfsgeheugen helpt je risico’s en kansen overzien, bepalen wat voorrang verdient en toetsen wat het werkelijk oplevert. Je kiest ook wat je niet hoeft te veranderen, ook als je bestaande systemen al volstaan. <strong>Onafhankelijke bedrijfsregie bovenop AFAS, Exact Online en Microsoft 365.</strong>',
+    lead:'Alles vraagt aandacht. Bedrijfsgeheugen helpt je risico’s en kansen overzien, bepalen wat voorrang verdient en toetsen wat het werkelijk oplevert. Je kiest ook wat je niet hoeft te veranderen, ook als je bestaande systemen al volstaan. '+FORECAST_VALUE.nl.hero+' <strong>Onafhankelijke bedrijfsregie bovenop AFAS, Exact Online en Microsoft 365.</strong>',
     eyebrow:'BEDRIJFSGEHEUGEN · DAGELIJKSE ONDERNEMINGSSTURING',
     kicker:'Voor ondernemers die de leiding houden',
     benefitsLabel:'Wat je terugkrijgt',
@@ -16,7 +17,7 @@ const COPY = Object.freeze({
   },
   en: {
     headline:'<span class="mark">Know what your business needs today.</span>',
-    lead:'Everything demands attention. Bedrijfsgeheugen helps you see risks and opportunities, choose priorities and check what your decisions deliver, even when your existing systems are enough. <strong>Independent business guidance on top of AFAS, Exact Online and Microsoft 365.</strong>',
+    lead:'Everything demands attention. Bedrijfsgeheugen helps you see risks and opportunities, choose priorities and check what your decisions deliver, even when your existing systems are enough. '+FORECAST_VALUE.en.hero+' <strong>Independent business guidance on top of AFAS, Exact Online and Microsoft 365.</strong>',
     eyebrow:'BEDRIJFSGEHEUGEN · EVERYDAY BUSINESS STEERING',
     kicker:'For owners who stay in charge',
     benefitsLabel:'What you get back',
@@ -112,7 +113,7 @@ const valueEscape = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&
 export function insertEntrepreneurValueFirst(html,locale='nl'){
   const content=VALUE_FIRST[locale];
   if(!content)throw new Error('VALUE_FIRST_LOCALE_UNSUPPORTED');
-  if(html.includes('data-bg-business-value-first="v1"'))return html;
+  const prior=/<section\b[^>]*data-bg-business-value-first=["']v1["'][^>]*>[\s\S]*?<\/section>/i.exec(html);
   const main=/<main\b[^>]*>/i.exec(html);
   if(!main)throw new Error('VALUE_FIRST_NO_MAIN');
   const cards=content.cards.map(([title,body])=>'<article class="bgvf-card"><h3>'+valueEscape(title)+'</h3><p>'+valueEscape(body)+'</p></article>').join('');
@@ -138,10 +139,11 @@ export function insertEntrepreneurValueFirst(html,locale='nl'){
 @media(min-width:620px) and (max-width:900px){html body #bgCookie{width:min(320px,calc(100vw - 2rem));max-width:320px;left:auto;right:1rem;margin:0}}
 </style>
 <div class="bgvf-inner"><span class="bgvf-kicker">${valueEscape(content.eyebrow)}</span>
-<h2 id="bgvf-title">${valueEscape(content.title)}</h2><p class="bgvf-intro">${valueEscape(content.intro)}</p>
+<h2 id="bgvf-title">${valueEscape(content.title)}</h2><p class="bgvf-intro">${valueEscape(content.intro+' '+FORECAST_VALUE[locale].method+' '+FORECAST_VALUE[locale].example)}</p>
 <div class="bgvf-cards">${cards}</div>
-<p class="bgvf-proof">${valueEscape(content.proof)}</p>
+<p class="bgvf-proof">${valueEscape(content.proof+' '+FORECAST_VALUE[locale].proof)}</p>
 <div class="bgvf-actions"><a href="https://www.bedrijfsgeheugen.nl/zelfscan" data-bg-conversion="bedrijfslek">${valueEscape(content.primary)}</a><a class="secondary" href="https://www.bedrijfsgeheugen.nl/product">${valueEscape(content.secondary)}</a></div></div></section>`;
+  if(prior)return prior[0]===section?html:html.replace(prior[0],section);
   // The production hero is a <div class="wrap hero"> after the first
   // predictive <section>. Never insert ahead of the real H1: it changes the
   // first-screen visibility ratio across every viewport.
