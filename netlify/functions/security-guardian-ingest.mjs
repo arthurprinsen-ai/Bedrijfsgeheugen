@@ -1,11 +1,14 @@
 /* Restricted server-only transport into canonical Security Trust Center.
  * This is NOT a customer-accessible write API. The only authorized caller
  * is the original security-operations-proof workflow on protected main,
- * authenticated with fresh signed GitHub Actions OIDC.
+ * authenticated with fresh signed GitHub Actions OIDC. The commercial
+ * heartbeat background function imports refreshGuardianHeartbeat directly;
+ * that path has no public input.
  */
 import {verifyGitHubActionsOidc} from './_security-guardian-oidc.mjs';
 import {createSecurityTrustClient} from './_security-trust-client.mjs';
-import {assertExactGuardianEvidence} from '../../tools/security/site-guardian.mjs';
+import {assertExactGuardianEvidence,runSecurityGuardian} from '../../tools/security/site-guardian.mjs';
+import managedSites from '../../config/security-managed-sites.json' with {type:'json'};
 
 const respond=(body,status)=>Response.json(body,{status,headers:{
  'cache-control':'private, no-store','vary':'authorization','x-content-type-options':'nosniff'}});
@@ -83,6 +86,37 @@ export async function storePlatformSweep(client,sweep,runId){
  }
  return wanted.length;
 }
+const GITHUB_SOURCE='existing-security-operations-proof';
+const HEARTBEAT_SOURCE='commercial-heartbeat-site-guardian';
+const RENEW_BEFORE_MS=17*60000;
+const currentHeartbeat=async client=>((await client.get('canonical'))?.snapshot?.managementObservations||[])
+ .find(o=>String(o.control_key||o.controlKey)==='SECURITY_HEARTBEAT'&&String(o.provider_key||o.providerKey)==='WEBSITE');
+const expiryOf=row=>Date.parse(String(row?.expires_at||row?.expiresAt||''));
+export async function storeGuardianHeartbeat(client,report,{source,runId}){
+ await client.observe('canonical',{
+  providerKey:'WEBSITE',controlKey:'SECURITY_HEARTBEAT',status:report.status,source,expiresAt:report.expiresAt,
+  evidence:{scope:'managed-netlify-projects',checkedAt:report.checkedAt,total:report.total,
+   verified:report.verified,warning:report.warning,failed:report.failed,runId}
+ },source===GITHUB_SOURCE?'github-actions/security-operations-proof/'+runId:source+'/'+runId);
+ const current=await currentHeartbeat(client);
+ if(!current||!(expiryOf(current)>=Date.parse(report.expiresAt)-120000)||
+  String(current.status||'').toUpperCase()!==report.status)throw Error('INDEPENDENT_SECURITY_READBACK_FAILED');
+}
+/* GitHub started this probe 8 times in 48 hours while evidence is valid for 45
+ * minutes. The existing five-minute commercial heartbeat renews it: the same
+ * probe, validation, lifetime and readback. Any failure stores nothing, so
+ * missing proof still expires. It never makes the commercial heartbeat fail.
+ */
+export async function refreshGuardianHeartbeat({client,probe=()=>runSecurityGuardian({config:managedSites}),clock=Date.now}={}){
+ try{
+  client??=createSecurityTrustClient();
+  const now=clock();
+  if(expiryOf(await currentHeartbeat(client))-now>RENEW_BEFORE_MS)return {state:'CURRENT'};
+  const report=validateSecurityGuardianReport(await probe(),clock());
+  await storeGuardianHeartbeat(client,report,{source:HEARTBEAT_SOURCE,runId:String(now)});
+  return {state:'RENEWED',status:report.status,expiresAt:report.expiresAt};
+ }catch{return {state:'NOT_RENEWED'};}
+}
 export default async request=>{
  if(request.method!=='POST')return respond({error:'METHOD_NOT_ALLOWED'},405);
  if(!/application\/json/i.test(request.headers.get('content-type')||''))return respond({error:'UNSUPPORTED_MEDIA_TYPE'},415);
@@ -102,19 +136,7 @@ export default async request=>{
    const controls=await storePlatformSweep(client,sweep,subject.runId);
    return respond({stored:true,readback:true,controls,checkedAt:sweep.checkedAt,expiresAt:sweep.expiresAt},200);
   }
-  await client.observe('canonical',{
-   providerKey:'WEBSITE',controlKey:'SECURITY_HEARTBEAT',status:report.status,
-   source:'existing-security-operations-proof',expiresAt:report.expiresAt,
-   evidence:{scope:'managed-netlify-projects',checkedAt:report.checkedAt,total:report.total,
-    verified:report.verified,warning:report.warning,failed:report.failed,runId:subject.runId}
-  },'github-actions/security-operations-proof/'+subject.runId);
-  const readback=await client.get('canonical');
-  const rows=readback?.snapshot?.managementObservations||[];
-  const current=rows.find(o=>String(o.control_key||o.controlKey)==='SECURITY_HEARTBEAT'&&
-   String(o.provider_key||o.providerKey)==='WEBSITE');
-  const expire=Date.parse(String(current?.expires_at||current?.expiresAt||''));
-  if(!current||!Number.isFinite(expire)||expire<Date.parse(report.expiresAt)-120000||
-   String(current.status||'').toUpperCase()!==report.status)throw Error('INDEPENDENT_SECURITY_READBACK_FAILED');
+  await storeGuardianHeartbeat(client,report,{source:GITHUB_SOURCE,runId:subject.runId});
   return respond({stored:true,readback:true,status:report.status,checkedAt:report.checkedAt,expiresAt:report.expiresAt},200);
  }catch{return respond({error:'SECURITY_HEARTBEAT_WRITE_OR_READBACK_FAILED'},502);}
 };
