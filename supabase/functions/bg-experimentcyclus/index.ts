@@ -9,6 +9,7 @@
 import { toChatShape, toResponsesRequest } from '../_shared/openai-responses-tools.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { runPricingCycle } from './controlled-pricing.mjs';
+import { loadOriginalCroHandoffIntake } from './original-cro-handoff-intake.mjs';
 import { MIN_RECEIPT_SESSIONS, selectReceiptSessionPages, proposalFitsReceiptFloor } from './eligible-pages.mjs';
 
 const BRON = 'bg-experimentcyclus';
@@ -19,7 +20,10 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'POST_ONLY' }, 405);
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const bewijs = (groen: boolean, detail: unknown, klasse: string | null = null) => db.rpc('bg_bewijs', { p_bron: BRON, p_groen: groen, p_detail: detail, p_foutklasse: klasse }).then(() => {}, () => {});
+  // Observe the original producer's exact handoff IDs in this existing owner run.
+  // No claim, assignment, paid call, or external side effect is added.
+  const originalHandoffIntake = await loadOriginalCroHandoffIntake(db);
+  const bewijs = (groen: boolean, detail: unknown, klasse: string | null = null) => db.rpc('bg_bewijs', { p_bron: BRON, p_groen: groen, p_detail: { ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : { detail }), original_cro_handoff_intake: originalHandoffIntake }, p_foutklasse: klasse }).then(() => {}, () => {});
   const poort = async (actie: string, voorstel: unknown = null) => { const { data, error } = await db.rpc('bg_experimentcyclus_poort', { p_actie: actie, p_voorstel: voorstel }); if (error) throw new Error(`${actie}: ${error.message}`); return data as any; };
   try {
     const beoordeeld = await poort('beoordelen');

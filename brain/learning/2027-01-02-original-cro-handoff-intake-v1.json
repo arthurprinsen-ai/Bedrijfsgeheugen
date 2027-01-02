@@ -1,0 +1,30 @@
+{
+  "fingerprint": "cro|original-source-handoff|receiver-intake-missing|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "original_cro_receiver_does_not_observe_source_handoffs"
+  },
+  "root_cause": "The named original bg-experimentcyclus owner had a weekly experiment routine but did not observe the original LinkedIn CRO handoff rows; source ANALYZED alone is not receipt, execution, or improvement.",
+  "prevention_rule": "Observe the original identity in the existing owner, reject ambiguous/divergent or unproven evidence, leave assignment, treatment, provider outcome and revenue proof open, and never create a second writer or scheduler.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-original-cro-handoff-intake-20270102.test.mjs",
+      "tests/brain-experimentcyclus-openai-only-20261103.test.mjs",
+      "tests/brain-supabase-preview-applicability-v1.test.mjs",
+      "tests/brain-cro-consent-receipt-proposal-floor-20261219.test.mjs"
+    ]
+  },
+  "evidence": {
+    "parent_issue": 4900,
+    "base_sha": "2027c8c04dcf9b71d1fb87e65bef6bd15ee33740",
+    "candidate_tests": 17,
+    "existing_owner_tests": 7,
+    "preview_policy_tests": 6,
+    "native_readonly_historical_rows": 9,
+    "production_readback": "PENDING",
+    "improvement_verified": false,
+    "ci_harness_tests": 13,
+    "native_targeted_tests": 43,
+    "prior_ci_failure": "6 of 11 failed: missing real helper injection"
+  }
+}
