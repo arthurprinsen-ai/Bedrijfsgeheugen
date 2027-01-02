@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeCustomerHtml,isPublicWebsitePath } from './customer-language-html.mjs';
 
 const root=process.cwd();
 const targets=[
@@ -53,6 +54,9 @@ for(const file of [...new Set(targets)]){
     if(!html.includes('name="apple-mobile-web-app-capable"'))html=html.replace(/<\/head>/i,appIphone+'\n</head>');
     if(!html.includes('rel="apple-touch-icon"'))html=html.replace(/<\/head>/i,appIcon+'\n</head>');
   }
+  // Last existing CMS/site-shell pass: normalize customer copy after all page
+  // generators; never touch scripts, URLs, IDs or authenticated portal data.
+  if(isPublicWebsitePath(rel))html=normalizeCustomerHtml(html,rel.startsWith('en/')?'en':'nl',routeFor(rel));
   if(html!==before){fs.writeFileSync(file,html);changed++;}
 }
 

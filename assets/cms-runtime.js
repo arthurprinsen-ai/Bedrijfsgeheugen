@@ -3,7 +3,11 @@
 (function(){
   'use strict';
   var cache=null, cacheKey='';
-  var applying=false, scheduled=false;
+  var applying=false, scheduled=false, customerCopy=null;
+  function copy(value){return customerCopy?customerCopy.customerLanguage(value,locale(),route()):String(value??'');}
+  function copyAttribute(el,name,value){
+    return customerCopy&&(customerCopy.isCustomerAttribute(name.toLowerCase(),el.localName)||(el.localName==='meta'&&name.toLowerCase()==='content'&&customerCopy.isCustomerMeta(el.getAttribute('property')||el.getAttribute('name'))))?copy(value):String(value);
+  }
 
   function locale(){
     var lang=(document.documentElement.getAttribute('lang')||'nl').toLowerCase();
@@ -34,6 +38,11 @@
         if((n==='href'||n==='src'||n==='action')&&!safeUrl(v))el.removeAttribute(a.name);
       });
     });
+    if(customerCopy){
+      var walker=document.createTreeWalker(t.content,NodeFilter.SHOW_TEXT); var node;
+      while((node=walker.nextNode()))if(!node.parentElement?.closest('pre,code,kbd,samp,textarea'))node.nodeValue=copy(node.nodeValue);
+      t.content.querySelectorAll('*').forEach(function(el){[...el.attributes].forEach(function(a){var next=copyAttribute(el,a.name,a.value);if(next!==a.value)el.setAttribute(a.name,next);});});
+    }
     return t.innerHTML;
   }
   function applyOne(item){
@@ -44,21 +53,21 @@
     var c=item.content||{};
     nodes.forEach(function(el){
       if(item.element_type==='html'&&Object.prototype.hasOwnProperty.call(c,'html'))el.innerHTML=sanitizeHtml(c.html);
-      else if(item.element_type==='text'&&Object.prototype.hasOwnProperty.call(c,'text'))el.textContent=String(c.text??'');
+      else if(item.element_type==='text'&&Object.prototype.hasOwnProperty.call(c,'text'))el.textContent=copy(c.text);
       else if(item.element_type==='link'){
-        if(Object.prototype.hasOwnProperty.call(c,'text'))el.textContent=String(c.text??'');
+        if(Object.prototype.hasOwnProperty.call(c,'text'))el.textContent=copy(c.text);
         if(Object.prototype.hasOwnProperty.call(c,'href')){var h=safeUrl(c.href);if(h)el.setAttribute('href',h);}
       }else if(item.element_type==='image'){
         if(Object.prototype.hasOwnProperty.call(c,'src')){var s=safeUrl(c.src);if(s)el.setAttribute('src',s);}
-        if(Object.prototype.hasOwnProperty.call(c,'alt'))el.setAttribute('alt',String(c.alt??''));
-      }else if(item.element_type==='meta'&&Object.prototype.hasOwnProperty.call(c,'content'))el.setAttribute('content',String(c.content??''));
+        if(Object.prototype.hasOwnProperty.call(c,'alt'))el.setAttribute('alt',copy(c.alt));
+      }else if(item.element_type==='meta'&&Object.prototype.hasOwnProperty.call(c,'content'))el.setAttribute('content',copyAttribute(el,'content',c.content??''));
       else if(item.element_type==='toggle'&&Object.prototype.hasOwnProperty.call(c,'hidden'))el.hidden=Boolean(c.hidden);
       else if(item.element_type==='attribute'&&c.attributes&&typeof c.attributes==='object'){
         Object.entries(c.attributes).forEach(function(kv){
           var name=String(kv[0]||'').trim(),value=kv[1];
           if(!name||name.toLowerCase().startsWith('on'))return;
           if((name==='href'||name==='src'||name==='action')&&!safeUrl(value))return;
-          if(value===null||value===false)el.removeAttribute(name); else el.setAttribute(name,String(value));
+          if(value===null||value===false)el.removeAttribute(name); else el.setAttribute(name,copyAttribute(el,name,value));
         });
       }
       if(Number.isFinite(Number(c.order)))el.style.order=String(Number(c.order));
@@ -75,6 +84,9 @@
     var key=surface()+'|'+locale()+'|'+route();
     if(!force&&cache&&cacheKey===key){apply(cache);return cache;}
     try{
+      // Website CMS text, not authenticated portal or tenant data. Fail closed
+      // to the already-normalized static page if the presentation module is unavailable.
+      if(surface()==='website'&&!customerCopy)customerCopy=await import('/assets/customer-language.mjs');
       var u='/api/cms-public?surface='+encodeURIComponent(surface())+'&locale='+encodeURIComponent(locale())+'&route='+encodeURIComponent(route());
       var r=await fetch(u,{headers:{accept:'application/json'},credentials:'same-origin'});
       if(!r.ok)return [];
