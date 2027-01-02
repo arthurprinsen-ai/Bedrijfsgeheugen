@@ -77,3 +77,31 @@ test('signed-in detail pages read in the order you see them', async ({ page }) =
     expect(order, id).toEqual({ dom: true, visual: true });
   }
 });
+
+test('a page change is announced to VoiceOver and TalkBack, and the page can be read aloud', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await page.addInitScript(() => {
+    window.__spoken = [];
+    const voices = [{ name: 'Extern', lang: 'nl-NL', localService: false }, { name: 'Toestel', lang: 'nl_NL', localService: true }];
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => voices, speak: item => window.__spoken.push([item.text, item.voice.name]), cancel() {}, pause() {}, resume() {} } });
+  });
+  await page.goto(`${BASE}/portal-v2/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await expect(page.locator('.welcome h1')).toContainText('Marieke', { timeout: 30000 });
+  await page.locator('[data-mobile-primary-target="actieve-acties"]').click();
+  await expect(page.locator('#pvTitle')).toBeFocused();
+  await expect(page).toHaveTitle('Actieve acties · Bedrijfsgeheugen');
+  await expect(page.locator('main.main')).toHaveJSProperty('inert', true);
+
+  await page.locator('.ra-play').click();
+  await expect(page.locator('.ra-play')).toHaveText('Pauze');
+  await expect(page.locator('.ra-stop')).toBeInViewport();
+  expect(await page.evaluate(() => window.__spoken[0][1])).toBe('Toestel');
+  await page.locator('.ra-stop').click();
+  await expect(page.locator('.ra-play')).toHaveText('Lees voor');
+
+  await page.locator('.pvclose').click();
+  await expect(page.locator('main.main')).toHaveJSProperty('inert', false);
+  await expect(page.locator('.welcome h1')).toBeFocused();
+});

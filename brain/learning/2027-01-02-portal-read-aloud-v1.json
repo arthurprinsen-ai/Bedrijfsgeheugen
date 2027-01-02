@@ -1,0 +1,18 @@
+{
+  "fingerprint": "portal|accessibility|page-change-silent-for-screen-readers|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "The portal swaps pages without a browser navigation. Title and focus stayed where they were and the covered page stayed reachable, so VoiceOver and TalkBack users did not hear that a page opened. axe reports none of this.",
+  "prevention_rule": "Every route change sets the title, focuses the page heading and makes covered content inert. Read aloud uses only an on-device Dutch voice and keeps its controls in view.",
+  "skill_targets": ["portal-living-interface"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-portal-read-aloud-20270102.test.mjs"],
+    "shadow": ["tests/brain-portal-read-aloud-20270102.test.mjs"],
+    "canary": ["tests/brain-portal-read-aloud-20270102.test.mjs"]
+  },
+  "evidence": {
+    "browser_test": "tests/integration/portal-v2-production-signed-in.spec.js with a synthetic customer and synthetic voices",
+    "real_phone": "NOT_YET_PROVEN",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

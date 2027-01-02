@@ -40,6 +40,8 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 - `tests/integration/portal-v2-production-signed-in.spec.js`: ingelogde weergave met een verzonnen klant, op de live site, na elke portaalwijziging.
 - `scripts/brain/portal-ux-norm-check.mjs`: dagelijkse controle van alle pagina's in de bestaande dagrun. Het bewijsbestand is `portal-ux-norm.json`.
 - Schermlezer: de leesvolgorde is gelijk aan de beeldvolgorde. axe slaat tekst op een verloop over, reken dat contrast zelf uit.
+- Paginawissel: eigen paginatitel, focus op de paginakop, bedekte inhoud `inert`. Dit loopt via `portal-v2/screen-reader-support.js`; nieuwe pagina's gebruiken de bestaande route en maken geen eigen focuslogica.
+- Lees voor (`portal-v2/read-aloud.js`): alleen een Nederlandse stem op het apparaat zelf, nooit een externe spraakdienst. Pauze en Stop blijven in beeld. VoiceOver en TalkBack zitten in de telefoon; uitleg staat onder Help.
 - `docs/brain/portaal-ondernemerstest.md`: draaiboek voor de test met vijf ondernemers.
 
 ## Meting 2 januari 2027, demo, lokaal
