@@ -2,6 +2,7 @@
  * Native V2 voice + signal UI. Uses existing Portal State -> BusinessInput ->
  * Brain writeback and existing router. Never starts its own background worker.
  */
+import { pickDutchVoice } from './read-aloud.js';
 import {listPortalGroups} from './page-registry.js';
 import {navigatePortal} from './router.js';
 import {askPortal} from './ask-portal.js';
@@ -57,7 +58,10 @@ export function mountVoiceSignalCenter({stateClient,domainState,openPage=navigat
   function speak(text){
     const t=String(text||'').trim();const Synth=globalThis.SpeechSynthesisUtterance;
     if(!t||!Synth||!globalThis.speechSynthesis){note(output,'Voorlezen is in deze browser niet beschikbaar.',true);return;}
-    stopSpeaking();const item=new Synth(t.slice(0,1200));item.lang='nl-NL';item.rate=1;globalThis.speechSynthesis.speak(item);
+    // Alleen een stem op het apparaat zelf: klantgegevens gaan niet naar een externe spraakdienst.
+    const voice=pickDutchVoice(globalThis.speechSynthesis.getVoices?.()||[]);
+    if(!voice){note(output,'Op dit apparaat staat nog geen Nederlandse stem.',true);return;}
+    stopSpeaking();const item=new Synth(t.slice(0,1200));item.voice=voice;item.lang='nl-NL';item.rate=1;globalThis.speechSynthesis.speak(item);
   }
   const rememberField=event=>{const field=event.target;if(!dialog.contains(field)&&eligibleVoiceField(field)&&visibleVoiceControl(field))lastPortalField=field;};
   document.addEventListener('focusin',rememberField);
