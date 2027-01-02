@@ -1,29 +1,30 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { FORECAST_VALUE } from './forecast-value-copy.mjs';
 
 // The last customer-facing homepage copy projection runs after the existing V18,
 // product-led, localization, and coherence passes. It never creates a second hero.
 const COPY = Object.freeze({
   nl: {
-    headline:'Een week vrij, <span class="mark">en je bedrijf loopt door.</span>',
-    lead:'Je weet wat er in je bedrijf gebeurt, maar het zit in <strong>je hoofd, je mailbox en losse Excel-bestanden</strong>. Bedrijfsgeheugen legt vast wie wat doet, waarom je iets besloot en wat er daarna moet gebeuren. Wat vandaag niet wordt vastgelegd, is morgen weg. Zo blus je minder brandjes en houd je weer tijd voor jezelf. <strong>Geen extra AI-tool: een laag bovenop AFAS, Exact Online en Microsoft 365.</strong> Begin gratis: in 3 minuten zie je waar tijd en kennis weglekken.',
-    eyebrow:'POWERHOUSE · DAGELIJKSE ONDERNEMINGSSTURING',
+    headline:'<span class="mark">Weet wat jouw bedrijf vandaag nodig heeft.</span>',
+    lead:'Alles vraagt aandacht. Bedrijfsgeheugen helpt je risico’s en kansen overzien, bepalen wat voorrang verdient en toetsen wat het werkelijk oplevert. Je kiest ook wat je niet hoeft te veranderen, ook als je bestaande systemen al volstaan. '+FORECAST_VALUE.nl.hero+' <strong>Onafhankelijke bedrijfsregie bovenop AFAS, Exact Online en Microsoft 365.</strong>',
+    eyebrow:'BEDRIJFSGEHEUGEN · DAGELIJKSE ONDERNEMINGSSTURING',
     kicker:'Voor ondernemers die de leiding houden',
     benefitsLabel:'Wat je terugkrijgt',
     benefits:['Kansen eerder herkennen','Risico’s tijdig begrijpen','Keuzes onderbouwen','Acties met eigenaar','Effecten meten','Continu verbeteren'],
     technologyCta:'Ontdek hoe het geheugen werkt →',
     sectionHeading:'Niet alleen inzicht. <span class="mark">Van verandering naar actie en resultaat.</span>',
-    sectionLead:'Een chatbot geeft antwoord. Een dashboard toont cijfers. Een automatisering voert een losse stap uit. Bedrijfsgeheugen verbindt juist interne en externe signalen met je strategie en bedrijfssituatie, helpt gevolgen en prioriteiten bepalen, zet acties uit met een eigenaar en gebruikt de gemeten uitkomst voor de volgende beslissing. POWERHOUSE is de motor; betere ondernemingssturing is het doel.'
+    sectionLead:'Een chatbot geeft antwoord. Een dashboard toont cijfers. Bedrijfsgeheugen helpt je interne en externe signalen afwegen: wat vraagt voorrang, welke opties heb je, wat het kost en wat je ervan verwacht? Soms is niets veranderen de beste keuze. Leg de actie, eigenaar en meetbare uitkomst vast voordat je verder stuurt.'
   },
   en: {
-    headline:'A week off, <span class="mark">and your business keeps running.</span>',
-    lead:'You know what is going on in your business, but it lives in <strong>your head, your inbox and loose spreadsheets</strong>. Bedrijfsgeheugen records who does what, why you decided something and what has to happen next. What is not captured today is gone tomorrow. Fewer fires to put out, and time for yourself again. <strong>Not another AI tool: a layer on top of AFAS, Exact Online and Microsoft 365.</strong> Start free: in 3 minutes you see where time and knowledge leak away.',
-    eyebrow:'POWERHOUSE · EVERYDAY BUSINESS STEERING',
+    headline:'<span class="mark">Know what your business needs today.</span>',
+    lead:'Everything demands attention. Bedrijfsgeheugen helps you see risks and opportunities, choose priorities and check what your decisions deliver, even when your existing systems are enough. '+FORECAST_VALUE.en.hero+' <strong>Independent business guidance on top of AFAS, Exact Online and Microsoft 365.</strong>',
+    eyebrow:'BEDRIJFSGEHEUGEN · EVERYDAY BUSINESS STEERING',
     kicker:'For owners who stay in charge',
     benefitsLabel:'What you get back',
     benefits:['Spot opportunities sooner','Understand emerging risks','Make informed decisions','Assign accountable actions','Measure real outcomes','Keep improving'],
     technologyCta:'See how the memory works →',
     sectionHeading:'Beyond insights. <span class="mark">From change to action and results.</span>',
-    sectionLead:'A chatbot answers questions. A dashboard displays figures. An automation executes one predefined step. Bedrijfsgeheugen instead connects internal and external signals to your strategy and business context, helps assess impact and priorities, assigns actions and feeds measured results into the next decision. POWERHOUSE is the engine; better daily steering is the outcome.'
+    sectionLead:'A chatbot answers questions. A dashboard displays figures. Bedrijfsgeheugen helps weigh internal and external signals: which priority, which options, what costs and what expected value? Sometimes no change is the best option. Assign an owner and verify the actual outcome before the next decision.'
   }
 });
 
@@ -31,7 +32,7 @@ function replaceFirstHero(input,copy) {
   const mainAt=input.search(/<main(?:\s|>)/i);
   if(mainAt<0)throw new Error('DAILY_STEERING_NO_MAIN');
   const pre=input.slice(0,mainAt), main=input.slice(mainAt);
-  if(main.includes('data-bg-daily-steering-title="v2"') && main.includes('data-bg-daily-steering-copy="v2"'))return input;
+  if(main.includes('data-bg-daily-steering-title="v2"') && main.includes('data-bg-daily-steering-copy="v2"') && main.includes(copy.headline) && main.includes(copy.lead))return input;
   const h1=/<h1\b[^>]*>[\s\S]*?<\/h1>/i.exec(main);
   if(!h1)throw new Error('DAILY_STEERING_NO_H1');
   let updated=main.replace(h1[0],'<h1 data-bg-daily-steering-title="v2">'+copy.headline+'</h1>');
@@ -44,7 +45,7 @@ function replaceFirstHero(input,copy) {
   const fallbackLead=/<p\b[^>]*class=["'][^"']*\blead\b[^"']*["'][^>]*>[\s\S]*?<\/p>/i.exec(nearby);
   const paragraph=originalHero||fallbackLead;
   if(paragraph){
-    const attrs=paragraph[0].match(/^<p\b([^>]*)>/i)?.[1]||' class="hero-sub"';
+    const attrs=(paragraph[0].match(/^<p\b([^>]*)>/i)?.[1]||' class="hero-sub"').replace(/\s+data-bg-daily-steering-copy=["']v2["']/i,'');
     nearby=nearby.replace(paragraph[0],'<p'+attrs+' data-bg-daily-steering-copy="v2">'+copy.lead+'</p>');
   } else {
     const finish=nearby.indexOf('</h1>')+5;
@@ -63,7 +64,7 @@ function replaceFirstHero(input,copy) {
 function positionPowerhouse(input,copy) {
   const section=/<section\b[^>]*data-section=["']ai-ecosysteem["'][^>]*>[\s\S]*?<\/section>/i.exec(input);
   if(!section)return input;
-  if(section[0].includes('data-bg-daily-steering-ecosystem="v2"'))return input;
+  if(section[0].includes('data-bg-daily-steering-ecosystem="v2"') && section[0].includes(copy.sectionLead))return input;
   let s=section[0];
   s=s.replace(/<h2\b([^>]*)>[\s\S]*?<\/h2>/i,(_,attrs)=>'<h2'+attrs+'>'+copy.sectionHeading+'</h2>');
   s=s.replace(/(<span\b[^>]*class=["'][^"']*(?:eyebrow|bg-ai-eyebrow)[^"']*["'][^>]*>)[\s\S]*?(<\/span>)/i,(_,a,z)=>a+copy.eyebrow+z);
@@ -72,7 +73,7 @@ function positionPowerhouse(input,copy) {
   s=s.replace(/<div\b[^>]*class=["'][^"']*\bbg-ai-agents\b[^"']*["'][^>]*aria-label=["'](?:Voorbeelden van AI-agents|Examples of AI agents)["'][^>]*>[\s\S]*?<\/div>/i,benefits);
   s=s.replace(/(<a\b[^>]*href=["'](?:https:\/\/www\.bedrijfsgeheugen\.nl)?\/ai-ecosysteem["'][^>]*>)[\s\S]*?(<\/a>)/i,(_,a,z)=>a+copy.technologyCta+z);
   if(s.includes('data-bg-daily-steering-ecosystem="v1"'))s=s.replace('data-bg-daily-steering-ecosystem="v1"','data-bg-daily-steering-ecosystem="v2"');
-  else s=s.replace(/^<section\b/, '<section data-bg-daily-steering-ecosystem="v2"');
+  else if(!s.includes('data-bg-daily-steering-ecosystem="v2"'))s=s.replace(/^<section\b/, '<section data-bg-daily-steering-ecosystem="v2"');
   return input.replace(section[0],s);
 }
 
@@ -112,7 +113,7 @@ const valueEscape = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&
 export function insertEntrepreneurValueFirst(html,locale='nl'){
   const content=VALUE_FIRST[locale];
   if(!content)throw new Error('VALUE_FIRST_LOCALE_UNSUPPORTED');
-  if(html.includes('data-bg-business-value-first="v1"'))return html;
+  const prior=/<section\b[^>]*data-bg-business-value-first=["']v1["'][^>]*>[\s\S]*?<\/section>/i.exec(html);
   const main=/<main\b[^>]*>/i.exec(html);
   if(!main)throw new Error('VALUE_FIRST_NO_MAIN');
   const cards=content.cards.map(([title,body])=>'<article class="bgvf-card"><h3>'+valueEscape(title)+'</h3><p>'+valueEscape(body)+'</p></article>').join('');
@@ -138,10 +139,11 @@ export function insertEntrepreneurValueFirst(html,locale='nl'){
 @media(min-width:620px) and (max-width:900px){html body #bgCookie{width:min(320px,calc(100vw - 2rem));max-width:320px;left:auto;right:1rem;margin:0}}
 </style>
 <div class="bgvf-inner"><span class="bgvf-kicker">${valueEscape(content.eyebrow)}</span>
-<h2 id="bgvf-title">${valueEscape(content.title)}</h2><p class="bgvf-intro">${valueEscape(content.intro)}</p>
+<h2 id="bgvf-title">${valueEscape(content.title)}</h2><p class="bgvf-intro">${valueEscape(content.intro+' '+FORECAST_VALUE[locale].method+' '+FORECAST_VALUE[locale].example)}</p>
 <div class="bgvf-cards">${cards}</div>
-<p class="bgvf-proof">${valueEscape(content.proof)}</p>
+<p class="bgvf-proof">${valueEscape(content.proof+' '+FORECAST_VALUE[locale].proof)}</p>
 <div class="bgvf-actions"><a href="https://www.bedrijfsgeheugen.nl/zelfscan" data-bg-conversion="bedrijfslek">${valueEscape(content.primary)}</a><a class="secondary" href="https://www.bedrijfsgeheugen.nl/product">${valueEscape(content.secondary)}</a></div></div></section>`;
+  if(prior)return prior[0]===section?html:html.replace(prior[0],section);
   // The production hero is a <div class="wrap hero"> after the first
   // predictive <section>. Never insert ahead of the real H1: it changes the
   // first-screen visibility ratio across every viewport.

@@ -31,6 +31,8 @@ VRAAG = (
     '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}}}} '
     "Eisen: 5-9 deadlines, chronologisch, alleen met bronnen onderbouwde data; bij onzekerheid het "
     "woord verwacht in het label. Laat verlopen datums staan alleen als ze nog dit jaar spelen."
+    " De lezer heeft een mkb-bedrijf: laat datums weg die alleen overheidsinstanties of grootschalige "
+    "EU-IT-systemen raken."
 )
 
 
@@ -77,6 +79,19 @@ def verlies(oud, nieuw, vandaag):
     if weg:
         return 'toekomstige deadline verdwenen: %s' % ', '.join(weg)
     return None
+
+
+def bevestigd(oud, nieuw, vandaag):
+    """True when the answer confirms the published dates.
+
+    The model words the same law differently every week. Without this check each
+    run proposed new sentences for the public page that nobody had compared with
+    the source, and the real result of the check never went live.
+    """
+    oude = {x['date'] for x in oud.get('deadlines', [])}
+    nieuwe = {x['date'] for x in nieuw['deadlines']}
+    toekomst = {d for d in oude if d >= vandaag.isoformat()}
+    return bool(oude) and nieuwe <= oude and toekomst <= nieuwe
 
 
 def output_text(response):
@@ -164,8 +179,12 @@ def main():
         print('ANTWOORD AFGEKEURD: %s' % fout)
         return 1
 
+    if bevestigd(oud, nieuw, vandaag):
+        # Same dates: keep the published wording, record only the check itself.
+        nieuw = {'peildatum': nieuw['peildatum'], 'peildatumISO': nieuw['peildatumISO']}
+    else:
+        nieuw['interpretationStatus'] = 'candidate_evidence_review'
     nieuw['sourceBaseline'] = baseline
-    nieuw['interpretationStatus'] = 'candidate_evidence_review'
     samen = dict(oud)
     samen.update(nieuw)
     if json.dumps(samen, sort_keys=True, ensure_ascii=False) == json.dumps(oud, sort_keys=True, ensure_ascii=False):

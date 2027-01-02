@@ -3,6 +3,7 @@
 // create acknowledgement is authoritative for existence; independent public readback is
 // optional (ACL-limited). This bridge ONLY registers posts for measurement: no views,
 // no reach, no outcome claim. Measurement stays with the provider reaction readback.
+import {publicCopyOnlyPublishedAt} from './linkedin-personal-public-copy-proof.mjs';
 const URN=/^urn:li:(?:share|ugcPost):([0-9]{10,25})$/;
 export const PERSONAL_SOCIAL_TENANT='canonical';
 const DAY=86400000;
@@ -16,7 +17,7 @@ export function verifiedPersonalPost(row,now=new Date()){
   if(row.status==='LIVE_PROVEN'&&!Number.isFinite(Date.parse(row.live_proven_at||'')))return null;
   const m=URN.exec(String(row.external_id||''));
   if(!m)return null;
-  const published=Date.parse(row.published_at||'');
+  const published=Date.parse(row.published_at||publicCopyOnlyPublishedAt(row)||'');
   if(!Number.isFinite(published))return null;
   const current=now instanceof Date?now.getTime():Date.parse(now);
   if(!Number.isFinite(current)||published>current+300000||current-published>35*DAY)return null;

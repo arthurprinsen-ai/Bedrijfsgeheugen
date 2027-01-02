@@ -1,0 +1,25 @@
+{
+  "fingerprint": "content|linkedin-personal|attachment-post-never-measured|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "MEASUREMENT_COUPLED_TO_UNPROVABLE_PROOF"
+  },
+  "root_cause": "The member API refuses readback of personal posts (403). The public page read was skipped for every post with an image or PDF, because text cannot prove an attachment. Without that read there was no publication time, so the post was never registered in social_posts and never measured. First case: the carousel of 2 January 2027.",
+  "prevention_rule": "Keep LIVE_PROVEN strict, and give measurement its own proof: the same public read stores author, full copy, day and URN as public_copy_only_proof with attachment_verified false. The post stays PUBLISHED and may only be measured. Guard: tests/brain-linkedin-attachment-post-measurement-20270102.test.mjs.",
+  "skill_targets": [
+    "linkedin-composio-publisher"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-linkedin-attachment-post-measurement-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "tests": [
+      "tests/brain-linkedin-attachment-post-measurement-20270102.test.mjs",
+      "tests/brain-verified-research-composer-handoff-20261109.test.mjs"
+    ],
+    "production_before": "Since 1 November 2026: 34 personal text posts LIVE_PROVEN. The first personal carousel (2 January 2027) is PUBLISHED, published_at null, measured_at null, readback 403.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

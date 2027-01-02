@@ -1,0 +1,35 @@
+{
+  "fingerprint": "website|positioning|independent-business-steering|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The previous generated hero emphasised a week off and knowledge capture; after the owner requested independent business decision guidance, old v2 markup also short-circuited copy upgrades. Related pages lacked the same decision method.",
+  "prevention": [
+    "Use the existing final NL/EN steering and business OS projection, preserve routes and controls, explicitly cover priority, alternatives including no change, costs/possible value and measured result.",
+    "Refresh old generated v2 copy without duplicate markers; keep distinct fact/demo/outcome claims and obtain original live readback and consumer ACK."
+  ],
+  "skill_targets": [
+    "powerhouse-cms-editorial"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-independent-business-steering-positioning-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-independent-business-steering-positioning-20270102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-independent-business-steering-positioning-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "local_before": "3/3 new hero tests and 4/4 new shared decision-method tests failed correctly on prior source.",
+    "local_after": "29 targeted tests pass on staged local source, including prior layout/CTA/consent tests; current main touched originals verified unchanged.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

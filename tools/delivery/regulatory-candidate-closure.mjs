@@ -62,6 +62,52 @@ export function planSuperseded(pulls,{number,runId,repo}){
     +`\n\nWriter-Lease-State: RELEASED_SUPERSEDED\nWriter-Lease-Release: SUPERSEDED_BY_NEWER_OBSERVATION\nSuperseded-By: ${number}\n`}));
 }
 
+// The weekly interpretation proposes wording or dates for the public compliance
+// page. It gets the same complete handoff, but never merges itself: a changed
+// date or sentence needs a reader who compares it with the official source.
+const INTERPRETATION='data/regelgeving.json';
+export function buildInterpretationFiles({runId,date,before,after}){
+  if(!/^\d+$/.test(String(runId))||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('REGULATORY_CANDIDATE_IDENTITY_INVALID');
+  const key=`${date}-regelgeving-bijwerken-${runId}`;
+  const dates=d=>[...new Set((d?.deadlines||[]).map(x=>x.date))].sort();
+  const added=dates(after).filter(d=>!dates(before).includes(d)),removed=dates(before).filter(d=>!dates(after).includes(d));
+  const textChanged=JSON.stringify([before?.deadlines,before?.omnibusStatus])!==JSON.stringify([after?.deadlines,after?.omnibusStatus]);
+  const verdict=textChanged?'REVIEW_REQUIRED: compare every changed line with the official source before merging':'CONFIRMED: same dates found, published wording kept';
+  const learning={
+    fingerprint:`regulatory|interpretation|${runId}`,date,
+    compiler:{failure_class:'regulatory_interpretation_candidate'},
+    root_cause:'Scheduled check of the published compliance dates; no defect is claimed.',
+    prevention_rule:'Published wording changes only when a date changes, and only after comparison with the official source.',
+    evaluation:{historical_replay:['tests/brain-regulation-interpretation-closure-20270102.test.mjs']},
+    evidence:{run_id:String(runId),verdict,dates_added:added,dates_removed:removed}
+  };
+  return {
+    [`brain/learning/${key}.json`]:JSON.stringify(learning,null,2)+'\n',
+    [`docs/changes/${key}.md`]:`# Compliance dates checked ${date}\n\n${verdict}.\n\n- Dates added: ${added.join(', ')||'none'}\n- Dates removed: ${removed.join(', ')||'none'}\n`,
+    [`docs/development-ledger-events/${key}.md`]:`# Development ledger: compliance dates ${date}\n\n- Writer: regelgeving-bijwerken, run ${runId}\n- Status: candidate, not merged\n- ${verdict}\n`
+  };
+}
+
+export function buildInterpretationBody({runId,baseSha,headSha,sourceStateSha,paths}){
+  if(!SHA.test(baseSha)||!SHA.test(headSha)||!paths.includes(INTERPRETATION))throw Error('REGULATORY_CANDIDATE_BODY_INVALID');
+  return [
+    `Obligation-ID: regulatory-interpretation-${runId}`,'Delivery-Lane: automation','Candidate-Type: implementation','Regulatory-Candidate-Type: interpretation-review',
+    `Base-SHA: ${baseSha}`,`Change-Scope: ${paths.join(', ')}`,`Scope-Budget: ${paths.length}`,'Supersedes: none',
+    `Source-State-SHA: ${sourceStateSha}`,`Candidate-Head: ${headSha}`,'',
+    'Derived interpretation. The change record says CONFIRMED or REVIEW_REQUIRED; the workflow never merges it.'
+  ].join('\n')+'\n';
+}
+
+export function planOlderInterpretations(pulls,{number,runId,repo}){
+  return pulls.filter(p=>{
+    const run=/^regulatory-interpretation-(\d+)$/.exec(line(p.body,'Obligation-ID')||'');
+    return p.state==='open'&&p.number!==number&&run&&BigInt(run[1])<BigInt(runId)
+      &&/^writer\/regelgeving-bijwerken\/[a-f0-9]{16}$/.test(p.head?.ref||'')
+      &&p.head.repo?.full_name===repo&&p.base?.ref==='main'&&p.user?.login==='github-actions[bot]'
+      &&line(p.body,'Regulatory-Candidate-Type')==='interpretation-review';
+  }).map(p=>({number:p.number,head:p.head.sha,body:`${p.body.trimEnd()}\n\nSuperseded-By: ${number}\n`}));
+}
+
 function cli([command,...args]){
   const env=process.env;
   const gh=(...a)=>JSON.parse(execFileSync('gh',['api',...a],{encoding:'utf8',maxBuffer:64e6}));
@@ -71,12 +117,22 @@ function cli([command,...args]){
     for(const [path,text] of Object.entries(files)){mkdirSync(dirname(path),{recursive:true});writeFileSync(path,text);console.log(path);}
   }else if(command==='body'){
     process.stdout.write(buildCandidateBody({runId:env.GITHUB_RUN_ID,baseSha:env.BASE_SHA,headSha:env.HEAD_SHA,paths:args}));
-  }else if(command==='release-older'){
+  }else if(command==='interpretation-files'){
+    const before=JSON.parse(execFileSync('git',['show',`HEAD:${INTERPRETATION}`],{encoding:'utf8'})),after=JSON.parse(readFileSync(INTERPRETATION,'utf8'));
+    const files=buildInterpretationFiles({runId:env.GITHUB_RUN_ID,date:after.peildatumISO,before,after});
+    for(const [path,text] of Object.entries(files)){mkdirSync(dirname(path),{recursive:true});writeFileSync(path,text);console.log(path);}
+  }else if(command==='interpretation-body'){
+    process.stdout.write(buildInterpretationBody({runId:env.GITHUB_RUN_ID,baseSha:env.BASE_SHA,headSha:env.HEAD_SHA,sourceStateSha:env.SOURCE_STATE_SHA,paths:args}));
+  }else if(command==='release-older'||command==='release-older-interpretations'){
+    const older=command==='release-older'?planSuperseded:planOlderInterpretations;
+    const owned=command==='release-older'?[STATE]:[INTERPRETATION];
     const repo=env.GITHUB_REPOSITORY,number=Number(args[0]);
     const pulls=gh('--paginate','--slurp',`repos/${repo}/pulls?state=open&base=main&per_page=100`).flat();
-    for(const item of planSuperseded(pulls,{number,runId:env.GITHUB_RUN_ID,repo})){
+    for(const item of older(pulls,{number,runId:env.GITHUB_RUN_ID,repo})){
       const live=gh(`repos/${repo}/pulls/${item.number}`);
-      if(live.head.sha!==item.head||live.changed_files!==1){console.log(`KEPT:${item.number}`);continue;}
+      const changed=gh(`repos/${repo}/pulls/${item.number}/files?per_page=100`).map(f=>f.filename);
+      const foreign=changed.some(f=>!owned.includes(f)&&!/^(brain\/learning|docs\/changes|docs\/development-ledger-events)\/\d{4}-\d{2}-\d{2}-(regulatory-source-watch|regelgeving-bijwerken)-\d+\.(json|md)$/.test(f));
+      if(live.head.sha!==item.head||foreign){console.log(`KEPT:${item.number}`);continue;}
       const closed=gh('--method','PATCH',`repos/${repo}/pulls/${item.number}`,'-f',`body=${item.body}`,'-f','state=closed');
       if(closed.state!=='closed')throw Error(`RELEASE_READBACK_FAILED:${item.number}`);
       console.log(`RELEASED:${item.number}:by:${number}`);

@@ -20,6 +20,7 @@ import {composioErrorText,readInstagramAccountCandidates,planInstagramReadFailur
 import {selectMiraProblem} from '../_shared/mira-entrepreneur-caption.mjs';
 import {validateResolvedMiraCaptionForDelivery,resolveMiraFrozenWinner,MIRA_GROWTH_EXPERIMENT_CONTRACT} from '../_shared/mira-frozen-winner-contract.mjs';
 import {INSTAGRAM_LIVE_PROOF_BATCH,INSTAGRAM_LIVE_PROOF_LOOKBACK_DAYS,instagramLiveProofCandidate,instagramLiveProof} from '../_shared/instagram-live-proof-promotion.mjs';
+import {buildPublicCopyOnlyProof,publicCopyOnlyReadDue} from '../_shared/linkedin-personal-public-copy-proof.mjs';
 import {ORIGINAL_HISTORICAL_READBACK_BATCH,originalHistoricalProviderReference,originalProviderReadbackResult,originalProviderReadbackErrorCode} from '../_shared/original-skipped-provider-readback-selection.mjs';
 
 // Protected-main promotion bootstrap: social provider-truth contract v1.
@@ -1198,8 +1199,8 @@ function instagramIdentityProven(evidence: any) {
 // Bounded independent PUBLIC LinkedIn readback owned by the ORIGINAL publisher.
 // Never creates a post, never treats a 403 as proof, never trusts caller-provided copy.
 // Live backend Composio read-only response #22797 verified on 2026-11-06.
-async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUrl){
- const fail=reason=>({ok:false,reason});
+async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUrl,attachmentPost=false){
+ const fail=(reason,mismatch=undefined)=>({ok:false,reason,...(mismatch?{mismatch}:{})});
  const urn=clean(ref),url='https://www.linkedin.com/feed/update/'+urn+'/';
  if(!/^urn:li:(?:share|ugcPost):[0-9]+$/.test(urn)||clean(canonicalUrl)!==url
    ||!/^20\d{2}-\d{2}-\d{2}$/.test(clean(runDate)))
@@ -1232,12 +1233,17 @@ async function originalLinkedInPersonalPublicReadback(db,ref,runDate,canonicalUr
   const authorMatched=/^Arthur Prinsen\b/i.test(clean(author?.name))
     &&/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/in\/arthurprinsen(?:\/|$)/i.test(clean(author?.url));
   const actualPermalink=clean(publicPost?.url);
-  const postMatched=/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/posts\/arthurprinsen_[^\s?#]+-activity-[0-9]+-[A-Za-z0-9_-]+(?:[/?#]|$)/i.test(actualPermalink);
+  const postMatched=/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/posts\/arthurprinsen_[^\s?#]+-activity-[0-9]+-[A-Za-z0-9_-]+(?:[/?#]|$)/i.test(actualPermalink)
+    // An attachment post may carry its own ugcPost id in the permalink: only this exact id counts.
+    ||(attachmentPost&&urn.startsWith('urn:li:ugcPost:')
+      &&/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/posts\/arthurprinsen_/i.test(actualPermalink)
+      &&actualPermalink.toLowerCase().includes('-ugcpost-'+urn.split(':').pop()+'-'));
   const published=new Date(clean(publicPost?.date_published));
   const validDate=Number.isFinite(published.getTime())
     &&new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(published)===runDate;
   if(!match||!first||!last||!authorMatched||!postMatched||!validDate)
-    return fail('PUBLIC_LINKEDIN_AUTHOR_COPY_DATE_OR_PERMALINK_MISMATCH');
+    return fail('PUBLIC_LINKEDIN_AUTHOR_COPY_DATE_OR_PERMALINK_MISMATCH',
+      attachmentPost?Object.entries({copy:match&&first&&last,author:authorMatched,permalink:postMatched,day:validDate}).filter(([,ok])=>!ok).map(([name])=>name):undefined);
   return {ok:true,evidence:{
    independent_public_readback_verified:true,
    readback_exact_first_85_characters_matched:true,
@@ -1334,6 +1340,14 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
           && clean(obligation?.canonical_url).includes(ref);
         const verifiedPublicPage=!expectedImageUrn && !expectedDocumentUrn && providerCreateProven && permissionLimited && !independentPublicProof
           ?await originalLinkedInPersonalPublicReadback(db,ref,runDate,clean(obligation?.canonical_url)):null;
+        // A post with an attachment keeps its strict gate: text never proves the image or PDF.
+        // The same public read only adds measurement proof; status and provider truth stay as they are.
+        const copyOnlyPage=(expectedImageUrn || expectedDocumentUrn) && providerCreateProven && permissionLimited && publicCopyOnlyReadDue(previous,ref)
+          ?await originalLinkedInPersonalPublicReadback(db,ref,runDate,clean(obligation?.canonical_url),true):null;
+        const copyOnlyProof=buildPublicCopyOnlyProof(copyOnlyPage);
+        const copyOnlyEvidence=copyOnlyProof?{public_copy_only_proof:copyOnlyProof,public_copy_only_attempt:null}
+          :copyOnlyPage?{public_copy_only_attempt:{urn:ref,checked_at:new Date().toISOString(),
+            reason:clean(copyOnlyPage.reason)||'PUBLIC_COPY_ONLY_TIME_UNAVAILABLE',mismatch:copyOnlyPage.mismatch||[]}}:{};
         if(providerCreateProven && (independentPublicProof || verifiedPublicPage?.ok===true)){
           const evidence={...previous,...(verifiedPublicPage?.ok===true?verifiedPublicPage.evidence:{}),provider:'composio',provider_post_id:ref,
             provider_create_success:true,provider_publication_ack_verified:true,
@@ -1350,7 +1364,7 @@ async function reconcileExistingProviderTruth(db: any, token: string | null, run
             evidence_source:'independent_public_linkedin_page',readback_permission_limited:permissionLimited});
           continue;
         }
-        const evidence={...previous,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,independent_public_readback_reason:clean(verifiedPublicPage?.reason)||null,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
+        const evidence={...previous,...copyOnlyEvidence,provider:'composio',provider_post_id:ref,provider_publication_ack_verified:providerCreateProven,provider_truth_verified:false,provider_truth_checked_at:new Date().toISOString(),readback_permission_limited:permissionLimited,independent_public_readback_reason:clean(verifiedPublicPage?.reason)||null,error:message,republish_forbidden:true,transport_contract:expectedDocumentUrn?LINKEDIN_DOCUMENT_TRANSPORT:expectedImageUrn?LINKEDIN_IMAGE_TRANSPORT:'linkedin-composio-direct-v2',buffer_dependency:false};
         if(providerCreateProven){
           await db.from('powerhouse_channel_decisions').update({state:'published',delivery_ref:ref,delivery_evidence:evidence,updated_at:new Date().toISOString()}).eq('run_date',runDate).eq('channel',row.channel);
           await recordObligation(db,runDate,row.channel,'PUBLISHED',ref,evidence,'Provider create acknowledgement is authoritative for side-effect existence; collect outcomes and never republish because readback/auth changed later.',null);

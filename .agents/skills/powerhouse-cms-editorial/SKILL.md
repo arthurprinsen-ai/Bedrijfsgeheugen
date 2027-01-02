@@ -21,6 +21,9 @@ Current candidate: docs/changes/2026-11-02-cms-studio-one-brain.md.
 - Evidence: original growth attribution, actual provider IDs, original Heartbeat, one incident register and ONE BRAIN.
 - Portal: exact tenant-scoped measured state; existing CMS operations link; never fabricate funnel progress.
 
+## Independent business steering — 2 January 2027
+Use the customer-facing category independent business decision guidance, not a feature inventory or unverified market-leadership claim. Establish context, priority and rationale, options including existing systems/no change, cost and potential value, then owner and measured outcome. No competitor disparagement, promised autonomy, fabricated savings or trial effect. Preserve public route/SEO/CMS authority and existing consent, CTA, plan and evidence boundaries. Canonical NL/EN home and related pages render the existing daily-steering/business-OS passes; verify actual customer output after protected release. Existing SkillOps exact consumer acknowledgment and outcome are separate.
+
 ## Required routine
 1. Identify the concrete entrepreneur or customer problem and desired business outcome, not internal dashboard jargon.
 2. Inspect versioned CMS source plus previously validated content knowledge, rights, locale and primary-source freshness.
@@ -110,3 +113,9 @@ De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `t
 ## Portal pages (2 January 2027)
 
 Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.
+
+### Forecast and what-if positioning (owner direction 2027-01-02)
+
+Use the original late NL/EN daily-steering and business-OS CMS passes, with a single customer-copy source `tools/site-shell/forecast-value-copy.mjs`. Foreground looking ahead, calculated what-if scenarios where configured, input data/assumptions, ranges where supported, and comparison of expectation with actual outcome. Label revenue/cost/margin/cash-flow examples explicitly hypothetical. Do not equate a catalog or framework with live model execution or claim that all models automatically compute every scenario, guarantee accuracy, cash savings or future results. Check the existing stack first and preserve pricing, consent, routes, metadata, owners and approval scope. Require repeat generation to upgrade stale copy without duplicate sections or repeating the scenario example on the home page. Never introduce a second CMS writer. Native preview, protected release, published NL/EN readback, original agent ACK and measured outcomes remain separate gates.
+
+Owner clarification: include enterprise-wide non-financial scenarios (capacity, customers, operations, risk) as well as revenue/cost/margin/cash flow. A proposed revised task order from changed company inputs is a prototype, not a released feature unless separate protected #4420 native proof confirms it.

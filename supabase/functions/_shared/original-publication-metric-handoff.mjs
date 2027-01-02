@@ -2,15 +2,21 @@
 // Pure identity/source/maturity check: never publishes, guesses missing metrics,
 // or creates experiment/learning outcomes.
 import {linkedInCompanyMeasurementFormat} from './linkedin-editorial-strategy.mjs';
+import {publicCopyOnlyPublishedAt,PUBLIC_COPY_ONLY_SCOPE} from './linkedin-personal-public-copy-proof.mjs';
 const clean=v=>String(v??'').trim();
 const millis=v=>Date.parse(clean(v));
 const validNumber=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 const URN=/^urn:li:(?:share|ugcPost):[0-9]+$/;
 const IG_MEDIA_ID=/^[0-9]{10,25}$/;
+// A personal post with an attachment stays PUBLISHED; its public copy proof only allows measuring.
+const copyOnlyTime=ob=>publicCopyOnlyPublishedAt(ob);
+export const originalMeasurementPublishedAt=ob=>ob?.status==='LIVE_PROVEN'?ob.published_at:copyOnlyTime(ob);
+const measurable=ob=>ob?.status==='LIVE_PROVEN'||copyOnlyTime(ob)!==null;
 function accept(ob,post,snapshot,now){
- const ref=clean(ob?.external_id),nowMs=millis(now),published=millis(ob?.published_at),
-  live=millis(ob?.live_proven_at),postPublished=millis(post?.published_at),seen=millis(snapshot?.observed_at);
- if(ob?.tenant_id!=='canonical'||ob?.status!=='LIVE_PROVEN'||
+ const copyOnly=copyOnlyTime(ob)!==null;
+ const ref=clean(ob?.external_id),nowMs=millis(now),published=millis(originalMeasurementPublishedAt(ob)),
+  live=millis(copyOnly?ob.evidence.public_copy_only_proof.checked_at:ob?.live_proven_at),postPublished=millis(post?.published_at),seen=millis(snapshot?.observed_at);
+ if(ob?.tenant_id!=='canonical'||!measurable(ob)||
     !['linkedin_personal','linkedin_company','instagram'].includes(ob.channel)||
     !(ob.channel==='instagram'?IG_MEDIA_ID.test(ref):URN.test(ref))||!Number.isFinite(nowMs)||!Number.isFinite(published)||
     !Number.isFinite(live)||!Number.isFinite(postPublished)||!Number.isFinite(seen)||
@@ -63,6 +69,8 @@ function accept(ob,post,snapshot,now){
    source:snapshot.source,data_quality:snapshot.data_quality,
    measurement_scope:isInstagram?'owned_instagram_media_insights':isPersonal?'reactions_only':'company_post_analytics',
    ...(!isInstagram&&!isPersonal?linkedInCompanyMeasurementFormat(ob):{}),
+   ...(copyOnly?{publication_proof_scope:PUBLIC_COPY_ONLY_SCOPE,attachment_verified:false,
+     account_id:clean(ob.evidence.author_urn)||null,account_url:ob.evidence.public_copy_only_proof.public_author_url}:{}),
    observed_metrics:observed,post_age_hours:Math.round((seen-published)/360000)/10,
    impression_source_available:!isPersonal&&!isInstagram,reach_source_available:isInstagram&&validNumber(m.reach),
    views_source_available:isInstagram&&validNumber(m.views),provider_post_verified:true,
@@ -81,19 +89,19 @@ export function reconcileOriginalPublicationMeasurement(ob,post,snapshot,now){
      ||old.observed_at!==proof.observed_at)return null;
    return {measured_at:ob.measured_at||old.observed_at,
      metrics:{...(ob.metrics||{}),original_provider_metric_handoff:{...old,...format}},
-     status:'LIVE_PROVEN',learned_at:ob.learned_at??null};
+     status:ob.status,learned_at:ob.learned_at??null};
  }
  const oldTime=millis(old?.observed_at);
  if(Number.isFinite(oldTime)&&millis(proof.observed_at)<=oldTime)return null; // no stale overwrite
  return {
    measured_at:ob.measured_at||proof.observed_at,
    metrics:{...(ob.metrics||{}),original_provider_metric_handoff:proof},
-   status:'LIVE_PROVEN', // never claim learn/experiment on a metrics receipt
+   status:ob.status, // never claim learn/experiment on a metrics receipt
    learned_at:ob.learned_at??null
  };
 }
 export function identifyOriginalPublicationHandoff(ob,posts,snapshots,now){
- if(ob?.status!=='LIVE_PROVEN'||!ob?.external_id)return {reason:'ORIGINAL_NOT_LIVE_PROVEN'};
+ if(!measurable(ob)||!ob?.external_id)return {reason:'ORIGINAL_NOT_LIVE_PROVEN'};
  const expectedTenant=ob.channel==='linkedin_personal'?'canonical':'bedrijfsgeheugen';
  const exact=(posts||[]).filter(p=>p.tenant_id===expectedTenant&&
   (ob.channel==='instagram'?['instagram_business','instagram_company'].includes(p.channel_kind):p.channel_kind===ob.channel)

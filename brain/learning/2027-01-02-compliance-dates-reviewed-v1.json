@@ -1,0 +1,27 @@
+{
+  "fingerprint": "regulatory|interpretation|review-20270102",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "regulatory_interpretation_candidate"
+  },
+  "root_cause": "Candidate #6828 dropped five published dates and added two that only concern public authorities and large EU IT systems.",
+  "prevention_rule": "Keep the published wording when every future date is found again. Ask the writer only for dates that affect a small company.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-regulation-interpretation-closure-20270102.test.mjs",
+      "tests/brain-regulation-published-data-20261130.test.mjs"
+    ]
+  },
+  "evidence": {
+    "candidate": 6828,
+    "future_dates_found_again": [
+      "2027-08-02",
+      "2027-12-02",
+      "2028-08-02"
+    ],
+    "not_added": [
+      "2030-08-02",
+      "2030-12-31"
+    ]
+  }
+}
