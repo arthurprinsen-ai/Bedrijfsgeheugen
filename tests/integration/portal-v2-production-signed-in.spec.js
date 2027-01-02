@@ -1,0 +1,79 @@
+const { test, expect } = require('@playwright/test');
+
+// Ingelogde weergave met een verzonnen klant: de echte clientcode, een nagebootste sessie en een nagebootste API.
+// Er gaat niets naar de server en er zijn geen klantgegevens nodig.
+const BASE = process.env.PORTAL_BROWSER_READBACK_URL || process.env.PRODUCTION_URL || process.env.PREVIEW_URL || 'https://www.bedrijfsgeheugen.nl';
+const STATE = {
+  company: { name: 'Voorbeeld Installatietechniek B.V.' }, user: { role: 'Eigenaar' },
+  portal: {
+    company: { name: 'Voorbeeld Installatietechniek B.V.' },
+    profile: { headcount: 38, hourlyCost: 52, manualHoursPerWeek: 14 },
+    metrics: { revenue: 4200000, ebitda: 504000, grossMargin: 38 },
+    roadmap: { items: [{ title: 'Kick-off', start: 1, duration: 3, progress: 40 }] }
+  }
+};
+
+test.describe.configure({ timeout: 120000 });
+
+async function signIn(page) {
+  await page.addInitScript(() => {
+    const user = { id: 'synthetic-user', email: 'eigenaar@voorbeeld.test', user_metadata: { full_name: 'Marieke Jansen' }, app_metadata: {}, jwt: async () => 'synthetic' };
+    window.netlifyIdentity = { init() {}, currentUser: () => user, on(event, fn) { if (event === 'init') setTimeout(() => fn(user), 0); }, off() {}, open() {}, close() {}, logout() {} };
+  });
+  await page.route('https://identity.netlify.com/**', route => route.abort());
+  await page.route('**/api/**', route => {
+    const request = route.request();
+    if (request.method() === 'GET' && new URL(request.url()).pathname === '/api/portal-state') return route.fulfill({ json: STATE });
+    return route.fulfill({ status: 404, json: { error: 'SYNTHETIC_NOT_FOUND' } });
+  });
+}
+
+test('signed-in phone home is readable, personal and free of overlap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await page.goto(`${BASE}/portal-v2/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await expect(page.locator('.welcome h1')).toContainText('Marieke', { timeout: 30000 });
+  await expect(page.locator('.entrepreneur-home[data-signed-in="true"] .eh-next')).toBeVisible();
+
+  await expect(page.locator('#portalAccount')).toHaveText('MJ');
+  await expect(page.locator('#portalAccountPanel .portal-popover-meta strong')).toHaveText('Marieke Jansen');
+
+  // axe slaat tekst op een verloop over; reken daarom zelf tegen de lichtste kleur van het vlak.
+  const contrasts = await page.locator('.eh-next').evaluate(card => {
+    const lum = rgb => { const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const back = lum([33, 85, 90]);
+    return [...card.querySelectorAll('h3,p')].filter(node => node.checkVisibility()).map(node => {
+      const text = lum(getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3).map(Number));
+      return { text: node.textContent.slice(0, 40), ratio: (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05) };
+    });
+  });
+  expect(contrasts.length).toBeGreaterThan(0);
+  for (const item of contrasts) expect(item.ratio, item.text).toBeGreaterThanOrEqual(4.5);
+
+  const covered = await page.locator('.portal-mobile-primary button').evaluateAll(nodes => nodes.filter(node => {
+    const box = node.getBoundingClientRect();
+    return [0.15, 0.5, 0.85].some(x => !node.contains(document.elementFromPoint(box.left + box.width * x, box.top + box.height / 2)));
+  }).map(node => node.textContent.trim()));
+  expect(covered).toEqual([]);
+
+  const ownFirst = await page.evaluate(() => {
+    const own = document.querySelector('.entrepreneur-home'), general = document.querySelector('main > [data-owner-os]');
+    return !general || Boolean(own.compareDocumentPosition(general) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(ownFirst).toBe(true);
+});
+
+test('signed-in detail pages read in the order you see them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  for (const id of ['actieve-acties', 'businesscase', 'roadmap']) {
+    await page.goto(`${BASE}/portal-v2/?page=${id}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await expect(page.locator('#portalView.open #pvNative > *').first()).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('details[data-entrepreneur-guide]')).toHaveJSProperty('open', false);
+    const order = await page.locator('#portalView .pvbody').evaluate(body => {
+      const native = body.querySelector('#pvNative'), proof = body.querySelector('[data-trusted-advisor-assurance]');
+      return { dom: Boolean(native.compareDocumentPosition(proof) & Node.DOCUMENT_POSITION_FOLLOWING), visual: proof.getBoundingClientRect().top >= native.getBoundingClientRect().bottom - 1 };
+    });
+    expect(order, id).toEqual({ dom: true, visual: true });
+  }
+});

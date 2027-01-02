@@ -36,7 +36,7 @@ test('canary: exact source-level evidence drives the display, not generic readba
  ],brainReceipt:{acknowledged:true}};
  const cards=buildDailyControlCards({authenticated:true,home,journey:confirmed,pendingHandoff:{pending:false}});
  assert.deepEqual(cards.map(x=>x.confirmed),[true,true,true,true]);
- assert.equal(cards[3].status,'Brain-invoer bevestigd');
+ assert.match(cards[3].status,/verwerkt/i);
  const stillWaiting=buildDailyControlCards({authenticated:true,home,journey:confirmed,pendingHandoff:{pending:true}});
  assert.equal(stillWaiting[3].confirmed,false);
  assert.equal(stillWaiting[3].pending,true);

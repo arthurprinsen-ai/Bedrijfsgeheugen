@@ -37,6 +37,11 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 - `tests/integration/portal-v2-mobile-shell.spec.js`: detailpagina's passen op 390 px in een echte browser.
 - Bekijk 390, 768, 1024 en 1440 px in de demo. `scrollWidth` van het document is geen bewijs: het paneel verbergt overloop.
 
+- `tests/integration/portal-v2-production-signed-in.spec.js`: ingelogde weergave met een verzonnen klant, op de live site, na elke portaalwijziging.
+- `scripts/brain/portal-ux-norm-check.mjs`: dagelijkse controle van alle pagina's in de bestaande dagrun. Het bewijsbestand is `portal-ux-norm.json`.
+- Schermlezer: de leesvolgorde is gelijk aan de beeldvolgorde. axe slaat tekst op een verloop over, reken dat contrast zelf uit.
+- `docs/brain/portaal-ondernemerstest.md`: draaiboek voor de test met vijf ondernemers.
+
 ## Meting 2 januari 2027, demo, lokaal
 
 | Punt | Voor | Na |
@@ -54,7 +59,8 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 - Op Roadmap, Canvassen en CSRD staan nog enkele vaktermen in de inhoud zelf.
 - Vijf ondernemers die zonder hulp taken uitvoeren, met SUS. Zonder die test geen claim over gebruiksgemak.
 - Core Web Vitals van echte portaalbezoekers.
-- Schermlezertest met VoiceOver en TalkBack.
+- Schermlezer: vijf ingelogde pagina's gecontroleerd met een gesimuleerde schermlezer, elke bediening heeft een naam. VoiceOver en TalkBack op een echte telefoon staan nog open.
+- Ingelogde weergave met gegevens van een echte klant. Er zijn nog geen klanten.
 - Het portaal laadt ruim dertig losse stijlbestanden; samenvoegen is een eigen wijziging.
 
 ## Bronnen

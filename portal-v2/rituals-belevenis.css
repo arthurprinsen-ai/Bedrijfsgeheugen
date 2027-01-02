@@ -116,7 +116,7 @@ html body .portalview .pvevidence :where(b,p){font-size:14px!important;color:#4a
 html body .portalview:not(.impact-mode) .pvbody{display:flex!important;flex-direction:column!important}
 html body .portalview:not(.impact-mode) .pvbody>*{flex:0 0 auto!important;min-width:0!important}
 html body .portalview:not(.impact-mode) .pvbody>.pvstatus{align-self:flex-start!important}
-html body .portalview .pvbody>.ta-assurance{order:90;margin:24px 0 0!important;background:transparent!important;border:0!important;border-top:1px solid var(--rb-lijn)!important;border-radius:0!important;box-shadow:none!important}
+html body .portalview .pvbody>.ta-assurance{margin:24px 0 0!important;background:transparent!important;border:0!important;border-top:1px solid var(--rb-lijn)!important;border-radius:0!important;box-shadow:none!important}
 html body .portalview .ta-assurance :where(.ta-kicker){font-size:12px!important;color:#4a5057!important}
 html body .portalview .ta-assurance h3{font-size:17px!important;color:var(--rb-inkt)!important}
 html body .portalview .ta-assurance p{font-size:14px!important;color:#4a5057!important}
@@ -152,3 +152,28 @@ html body .portalview .csrd-resource-dashboard :where(.csrd-resource-head p,.csr
 html body .portalview .csrd-resource-dashboard .csrd-resource-head .csrd-kicker{color:#b7b2ff!important}
 html body .portalview .csrd-resource-dashboard :where(.csrd-panelhead>span,.csrd-analytics-empty){color:#56606f!important;font-size:12px!important}
 html body .portalview .csrd-controls label{color:#56606f!important;font-size:12px!important}
+
+/* Ingelogde ontvangst (2 jan 2027): de koppen kregen inktkleur op een donker vlak en waren onleesbaar. */
+html body .main .eh-next :where(h1,h2,h3,strong){color:#fff!important}
+html body .main .eh-next :where(p,small,span):not(.eh-next-label){color:#dbeaec!important}
+html body .main .eh-next .eh-next-label{color:#a3e6d4!important}
+html body .main .eh-next .eh-main-action{background:#fff!important;color:var(--rb-inkt)!important;border-color:#fff!important;text-transform:none!important;letter-spacing:0!important;font-size:16px!important}
+html body .main .eh-next .eh-main-action:hover{background:var(--rb-goud)!important;color:var(--rb-inkt)!important}
+html body .bg-w-nav-launch{position:static!important;display:block;width:max-content;max-width:100%;margin:16px 0!important;min-height:48px!important;background:transparent!important;color:var(--rb-inkt)!important;border:1px solid var(--rb-lijn)!important;box-shadow:none!important;font:600 15px var(--rb-sans)!important}
+html body .bg-w-nav-launch[hidden]{display:none!important}
+html body>.rb-moment{display:flex!important;width:max-content!important}
+@media(min-width:901px){html body>.rb-moment{display:none!important}}
+html body .portalview details.eh-page-guide{padding:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--rb-lijn)!important;border-radius:0!important;box-shadow:none!important;margin:0 0 16px!important}
+html body .portalview details.eh-page-guide>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#4a5057;list-style:none}
+html body .portalview details.eh-page-guide>summary::-webkit-details-marker{display:none}
+html body .portalview details.eh-page-guide>summary::after{content:"+";margin-left:auto;font-size:18px}
+html body .portalview details.eh-page-guide[open]>summary::after{content:"–"}
+html body .portalview details.eh-page-guide :where(p,button){font-size:15px!important}
+@media(max-width:760px){
+ html body .main .eh-quick-grid,html body .main .eh-goal-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ html body .main .eh-quick-grid>*{min-width:0!important;padding:12px!important}
+ html body .main .eh-goal{width:auto!important;min-height:48px!important;font-size:14px!important}
+}
+html body .portalview :where(.fsv-card footer,.fsv-card footer *){font-size:12px!important;color:#56606f!important}
+html body .portalview :where(.v2roadmaptoolbar span,.v2roadmaplane header small){color:#56606f!important;font-size:12px!important}
+html body .portalview .fsv-pill.warn{color:#8a4310!important;font-size:12px!important}

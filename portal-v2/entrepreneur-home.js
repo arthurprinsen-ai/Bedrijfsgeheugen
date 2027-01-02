@@ -39,11 +39,11 @@ export function mountEntrepreneurHome({documentRef=globalThis.document,domainSta
     const model=buildEntrepreneurHomeModel(state,{authenticated:true,verifiedScanCount});
     const body=root.querySelector('.pvbody');
     if(!body)return;
-    const guide=previous||documentRef.createElement('aside');
+    const guide=previous||documentRef.createElement('details');
     guide.className='eh-page-guide';guide.dataset.entrepreneurGuide='true';
     guide.setAttribute('aria-label','Hulp bij jouw ondernemersdoel');
     guide.replaceChildren();
-    add(guide,'strong','','Waarom ben je hier?');
+    add(guide,'summary','','Waarom deze pagina?');
     const journey=buildEntrepreneurJourneyModel(state,{authenticated:true,home:model,impact,brainReceipt,tenantRuntime:getTenantRuntime()});
     const guidance=journeyGuidance(target,model,journey);
     add(guide,'p','',guidance.why);
@@ -75,6 +75,10 @@ export function mountEntrepreneurHome({documentRef=globalThis.document,domainSta
     if(!host.isConnected)return;
     updatePageGuide();
     const loggedIn=auth();
+    host.dataset.signedIn=String(loggedIn);
+    // Ingelogd staat de eigen volgende stap bovenaan; de algemene ingang volgt daarna.
+    const ownerEntry=main.querySelector(':scope > [data-owner-os]');
+    if(loggedIn&&ownerEntry&&(ownerEntry.compareDocumentPosition(host)&4))host.after(ownerEntry);
     const snapshot=domainState.snapshot?.();
     // Render only the authenticated principal's returned server snapshot. The mutable
     // domainState can still contain the preceding tenant while a login is hydrating.
