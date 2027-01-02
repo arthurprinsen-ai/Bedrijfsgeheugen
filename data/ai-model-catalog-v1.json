@@ -16362,9 +16362,9 @@
     {
       "tier": "balanced",
       "status": "legacy",
-      "input_usd_m": 0.75,
-      "output_usd_m": 3.75,
-      "cached_input_usd_m": 0.075,
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5,
+      "cached_input_usd_m": 0.15,
       "context_k": 1048.576,
       "modalities": [
         "text",
@@ -16381,7 +16381,7 @@
         "verify exact endpoint pricing and regional processing for production",
         "Paid Gemini API terms and feature-specific state must be verified for the tenant; no claim about free-tier training, EU residency, or Vertex deployment is implied.",
         "Google recommends gemini-helium instead.",
-        "Price rises on 2027-01-01 to $1.50 input and $7.50 output per million tokens."
+        "Price doubled on 2027-01-01; it was $0.75 input and $3.75 output per million tokens in 2026."
       ],
       "scores": {
         "reasoning": 9,
@@ -16441,6 +16441,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard, per 1M tokens, starting January 1, 2027",
+            "observed_value": "Input $1.50; output $7.50; cache $0.15 since 2027-01-01",
+            "checked_on": "2027-01-02"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -17129,7 +17136,7 @@
       "limitations": [
         "verify exact endpoint pricing and regional processing for production",
         "Supplier documentation does not evidence customer-paid tier, tenant settings, region, DPA, or complete ZDR enforcement.",
-        "Price rises on 2027-01-01 to $1.00 input and $18.00 output per million tokens."
+        "Price doubled on 2027-01-01; it was $0.50 input and $9.00 output per million tokens in 2026."
       ],
       "scores": {
         "reasoning": 3,
@@ -17189,6 +17196,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard, per 1M tokens, starting January 1, 2027",
+            "observed_value": "Text $1 in; audio $18 out since 2027-01-01",
+            "checked_on": "2027-01-02"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -17357,17 +17371,17 @@
         "accounting_scope": "Source receipts ≠ verified supplier claims; provider policy baseline ≠ model/tenant proof; partial/historical pricing ≠ live customer tariff"
       },
       "price_label": {
-        "nl": "Tekst $0.50 in, audio $9 uit per 1M tokens; vanaf 1 januari 2027 $1 en $18",
-        "en": "Text $0.50 in, audio $9 out per 1M tokens; $1 and $18 from 1 January 2027",
-        "checked_on": "2026-12-26",
+        "nl": "Tekst $1 in, audio $18 uit per 1M tokens",
+        "en": "Text $1 in, audio $18 out per 1M tokens",
+        "checked_on": "2027-01-02",
         "source": "https://aistudio.google.com/docs/pricing"
       }
     },
     {
       "tier": "economy",
       "status": "active",
-      "input_usd_m": 0.5,
-      "output_usd_m": 6,
+      "input_usd_m": 1,
+      "output_usd_m": 12,
       "cached_input_usd_m": null,
       "context_k": null,
       "modalities": [
@@ -17381,7 +17395,7 @@
       "limitations": [
         "verify exact endpoint pricing and regional processing for production",
         "Supplier documentation does not evidence customer-paid tier, tenant settings, region, DPA, or complete ZDR enforcement.",
-        "Price rises on 2027-01-01 to $1.00 input and $12.00 output per million tokens."
+        "Price doubled on 2027-01-01; it was $0.50 input and $6.00 output per million tokens in 2026."
       ],
       "scores": {
         "reasoning": 2,
@@ -17441,6 +17455,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard, per 1M tokens, starting January 1, 2027",
+            "observed_value": "Text $1 in; audio $12 out since 2027-01-01",
+            "checked_on": "2027-01-02"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -17616,9 +17637,9 @@
     {
       "tier": "balanced",
       "status": "deprecated",
-      "input_usd_m": 0.75,
-      "output_usd_m": 3.75,
-      "cached_input_usd_m": null,
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5,
+      "cached_input_usd_m": 0.15,
       "context_k": null,
       "modalities": [
         "text",
@@ -17630,7 +17651,8 @@
       ],
       "limitations": [
         "verify exact endpoint pricing and regional processing for production",
-        "Deprecated in official Google release notes; do not select for new deployments."
+        "Deprecated in official Google release notes; do not select for new deployments.",
+        "Price doubled on 2027-01-01; it was $0.75 input and $3.75 output per million tokens in 2026."
       ],
       "scores": {
         "reasoning": 8,
@@ -17945,9 +17967,9 @@
     {
       "tier": "balanced",
       "status": "legacy",
-      "input_usd_m": 0.75,
-      "output_usd_m": 3.75,
-      "cached_input_usd_m": 0.075,
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5,
+      "cached_input_usd_m": 0.15,
       "context_k": null,
       "modalities": [
         "text",
@@ -17961,7 +17983,7 @@
         "verify exact endpoint pricing and regional processing for production",
         "Paid Gemini API terms and feature-specific state must be verified for the tenant; no claim about free-tier training, EU residency, or Vertex deployment is implied.",
         "Google recommends gemini-helium instead.",
-        "Price rises on 2027-01-01 to $1.50 input and $7.50 output per million tokens."
+        "Price doubled on 2027-01-01; it was $0.75 input and $3.75 output per million tokens in 2026."
       ],
       "scores": {
         "reasoning": 8,
@@ -18021,6 +18043,13 @@
           "governance"
         ],
         "claim_evidence": [
+          {
+            "claim": "pricing",
+            "url": "https://aistudio.google.com/docs/pricing",
+            "locator": "Paid tier, Standard, per 1M tokens, starting January 1, 2027",
+            "observed_value": "Input $1.50; output $7.50; cache $0.15 since 2027-01-01",
+            "checked_on": "2027-01-02"
+          },
           {
             "claim": "model_id",
             "url": "https://aistudio.google.com/docs/deprecations?hl=en",
@@ -21579,7 +21608,8 @@
       "source": "https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon",
       "limitations": [
         "Input and output share one 1M-token window.",
-        "Scores are carried over from gemini-3.1-pro-preview and were not measured."
+        "Scores are carried over from gemini-3.1-pro-preview and were not measured.",
+        "From 2027-01-12 a cache write on Gemini 4 models costs 1.25 times the base input price."
       ],
       "governance": {
         "storage_residency": "unknown; verify current product/contract",
@@ -21745,7 +21775,8 @@
       "source": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon",
       "limitations": [
         "Input and output share one 1M-token window.",
-        "Scores are carried over from gemini-3.8-flash and were not measured."
+        "Scores are carried over from gemini-3.8-flash and were not measured.",
+        "From 2027-01-12 a cache write on Gemini 4 models costs 1.25 times the base input price."
       ],
       "governance": {
         "storage_residency": "unknown; verify current product/contract",
@@ -21917,7 +21948,8 @@
       "limitations": [
         "Input and output share one 1M-token window.",
         "Scores are carried over from gemini-3.8-flash and were not measured.",
-        "Google recommends gemini-helium instead, at the same price."
+        "Google recommends gemini-helium instead, at the same price.",
+        "From 2027-01-12 a cache write on Gemini 4 models costs 1.25 times the base input price."
       ],
       "governance": {
         "storage_residency": "unknown; verify current product/contract",

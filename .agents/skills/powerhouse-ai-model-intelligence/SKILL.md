@@ -159,7 +159,7 @@ Required:
 - The number of models is pinned once, in `tests/brain-ai-model-catalog-additions-20261226.test.mjs`. Other tests follow `coverage.model_count`.
 - After every change, simulate the orientation list for each goal card. Image and video questions may only list models that make images or video.
 - Models from China that can appear in the list need a Dutch `orientation_note_nl` warning.
-- Google raises prices of Gemini 3.8 Flash, 3.6 Flash and the 3.8 TTS models on 1 January 2027. Update the price fields that day. Also update the `price_label` of `gemini-3.8-flash-tts`.
+- Announced price change: put it in `limitations` and schedule a check for that day. Then update the price fields, add a receipt, rewrite the limitation as history and update any `price_label`. Include older models that are routed to the changed model (done for Google Flash on 2 January 2027).
 - A model without both token prices needs a `price_label` (`nl`, `en`, `checked_on`, `source`). Every amount must be in a supplier receipt of that date. Never use third-party prices.
 
 ## A page can lose its script in the build (26 December 2026)
