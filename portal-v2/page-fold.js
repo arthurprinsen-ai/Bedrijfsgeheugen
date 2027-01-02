@@ -49,7 +49,10 @@ export function mountPageFold({documentRef=globalThis.document}={}){
     const run=()=>foldSections(view,{pageId:view.dataset.pageId||'',open});
     new MutationObserver(run).observe(native,{childList:true,subtree:true});run();
     // Een link naar een onderdeel opent dat onderdeel ook.
-    native.addEventListener('focusin',event=>{const fold=event.target.matches?.('[data-folded]')?event.target.querySelector('.pg-fold'):event.target.closest?.('.pg-fold');if(fold)fold.open=true;});
+    native.addEventListener('focusin',event=>{
+      // De regel zelf niet: aanraken geeft eerst focus en daarna een klik, en die klik zou hem dan weer sluiten.
+      if(event.target.closest?.('summary'))return;
+      const fold=event.target.matches?.('[data-folded]')?event.target.querySelector('.pg-fold'):event.target.closest?.('.pg-fold');if(fold)fold.open=true;});
   };
   attach();
   if(!host)new MutationObserver((_,watcher)=>{attach();if(host)watcher.disconnect();}).observe(documentRef.body,{childList:true,subtree:true});

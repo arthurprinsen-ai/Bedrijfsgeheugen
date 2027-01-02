@@ -128,6 +128,15 @@ test('pages from every group share one experience on a phone', async ({ page }) 
       };
     });
     expect(faults, id).toEqual({ small: [], tap: [], codes: [] });
+    // Eén tik opent, nog een tik sluit.
+    const fold = page.locator('#portalView .pg-fold:not([open]):not(.pg-fold .pg-fold)').first();
+    if (await fold.count()) {
+      const row = await fold.elementHandle();
+      await (await row.$('summary')).click();
+      expect(await row.evaluate(node => node.open), `${id}: one tap opens`).toBe(true);
+      await (await row.$('summary')).click();
+      expect(await row.evaluate(node => node.open), `${id}: the next tap closes`).toBe(false);
+    }
   }
 });
 

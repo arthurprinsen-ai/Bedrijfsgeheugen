@@ -42,6 +42,7 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 - Schermlezer: de leesvolgorde is gelijk aan de beeldvolgorde. axe slaat tekst op een verloop over, reken dat contrast zelf uit.
 - Eén ervaring (2 januari 2027): papier, inkt en één gouden accent op elke pagina. Geen tekst onder 12 px, elke knop minstens 44 px, één donkere hoofdknop, tweede acties met een rand. De stijl staat op één plek: het laatste blok van `portal-v2/rituals-belevenis.css`. Een module zet geen eigen kleuren.
 - Lange pagina's vouwen dicht via `portal-v2/page-fold.js`: eerst de onderdelen, dan de inhoud. Nieuwe lange lijst: voeg een regel toe aan `FOLD_RULES`, bouw geen eigen uitklapper.
+- Nieuwe bediening: tik er één keer op in een echte browser en draai alle `tests/integration/portal-v2-*.spec.js` vóór het samenvoegen.
 - Voorstellen tonen wat er speelt en wat je kunt doen. Onderbouwing staat achter "Waarom en waar het geldt". Nooit interne codes of paden in beeld.
 - Een blok zonder gegevens is één regel, geen leeg scherm met knoppen.
 - Signalen op de telefoon (besluit Arthur, 2 januari 2027; vervangt 'geen push' van 12 november 2026). Eén bron: `portal-v2/attention.mjs`. Alleen wat de klant zelf vastlegde: taken met een datum, voorstellen die op akkoord wachten, een bereikte reviewdatum en eigen grenzen. De bel, 'Vandaag', het app-icoon en de melding tonen hetzelfde getal.

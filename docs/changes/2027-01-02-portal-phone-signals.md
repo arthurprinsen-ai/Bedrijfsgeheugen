@@ -7,5 +7,6 @@
 - **Privacy:** the lock screen shows a count, never names, amounts or subjects. Messages are encrypted for the device. Only browser push services are accepted as a destination.
 - **Keys:** the server creates its own signing key once and keeps it in the private `portal-phone-signals` store. Deleting that key means customers have to switch notifications on again.
 - **Fixed:** the bell showed sample activity to signed-in customers.
+- **Fixed:** the first tap on a folded row did nothing (introduced in #6819, found by the live readback). Three live checks now follow the shared back button and the folded model list.
 - **iPhone:** works after adding the portal to the home screen (iOS 16.4 or later). The portal explains this.
 - **Open:** delivery to a real phone.

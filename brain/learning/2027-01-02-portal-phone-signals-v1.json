@@ -1,19 +1,38 @@
 {
   "fingerprint": "portal|notifications|nothing-tells-the-customer-to-act|20270102-v1",
   "date": "2027-01-02",
-  "compiler": { "failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": true },
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": true
+  },
   "root_cause": "Customers had to open the portal to find out that something was due. The bell listed hidden sample activity as if it were real, because it copied every .act element without checking the sample marker.",
   "prevention_rule": "One source (portal-v2/attention.mjs) feeds the bell, the app icon, Vandaag and the phone. At most one message a day, count only, sent by the existing heartbeat to browser push services only. Sample content never reaches a customer list.",
-  "skill_targets": ["portal-living-interface"],
+  "skill_targets": [
+    "portal-living-interface"
+  ],
   "evaluation": {
-    "historical_replay": ["tests/brain-portal-phone-signals-20270102.test.mjs"],
-    "shadow": ["tests/brain-portal-phone-signals-20270102.test.mjs"],
-    "canary": ["tests/brain-portal-phone-signals-20270102.test.mjs"]
+    "historical_replay": [
+      "tests/brain-portal-phone-signals-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-phone-signals-20270102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-phone-signals-20270102.test.mjs"
+    ]
   },
   "evidence": {
     "encryption": "matches the RFC 8291 appendix A example",
     "browser_test": "tests/integration/portal-v2-production-signed-in.spec.js",
     "delivery_to_a_real_phone": "NOT_YET_PROVEN",
     "production_readback": "NOT_YET_PROVEN"
+  },
+  "related_regression": {
+    "found_by": "live readback of #6819 and the follow-up local run",
+    "fault": "The first tap on a folded row did nothing: focus opened it and the click closed it again.",
+    "prevention": "Run every portal browser spec before merging a shared interaction, and tap each new control once in a real browser."
   }
 }
