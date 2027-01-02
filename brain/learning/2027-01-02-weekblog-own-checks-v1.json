@@ -1,0 +1,14 @@
+{
+  "fingerprint": "delivery|weekblog|held-checks-stop-the-writer|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "writer_candidate_checks_never_started" },
+  "root_cause": "The weekblog writer opened its candidate with the Actions token. GitHub then held Required test and CodeQL as action_required, and the open candidate stopped every later weekblog run without an error.",
+  "prevention_rule": "A writer that opens a pull request with the Actions token also starts the required checks on that head. A successful writer run that produces nothing because of an open candidate counts as waiting, not as healthy.",
+  "evaluation": { "historical_replay": ["tests/brain-weekblog-own-checks-20270102.test.mjs"] },
+  "evidence": {
+    "candidate": 6510,
+    "checks_on_candidate": "action_required",
+    "runs_without_new_article_after_candidate": 7,
+    "production_readback": "PENDING"
+  }
+}
