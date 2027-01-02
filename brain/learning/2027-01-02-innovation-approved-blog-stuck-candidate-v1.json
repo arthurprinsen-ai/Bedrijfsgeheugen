@@ -1,0 +1,34 @@
+{
+  "fingerprint": "delivery|approved-blog|stuck-candidate-red-every-day|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {"failure_class": "approved_blog_workflow_red_daily_because_one_candidate_pr_is_stuck_without_named_owner_action"},
+  "root_cause": "Candidate PR #6549 (approved blog afas-koppelen-praktisch-stappenplan, opened 2026-12-18, Writer-Lease-State TERMINAL_DELIVERY, merge state dirty) never landed. Every scheduled approved-central-blog run since 2026-12-19 re-selects the same slug and stops at the duplicate-obligation preflight with only 'BLOCKED_DUPLICATE_OBLIGATION:6549', so 14 of 14 scheduled runs are red and nobody is pointed at the owner action. The article is not live (404 on 2027-01-02).",
+  "prevention_rule": "A blocked duplicate names every existing candidate with age in days and lease state and says to recover it through its same owner. The block itself is unchanged: no gate is lowered, no second candidate is opened.",
+  "skill_targets": ["powerhouse-innovation-opportunity"],
+  "evaluation": {"historical_replay": ["tests/brain-approved-blog-obligation-dedupe-20261209.test.mjs"]},
+  "experiment": {
+    "hypothesis": "A red run that names the stuck candidate, its age and lease lets the owner recover it, so the approved blog lands instead of the run staying red",
+    "baseline": "2026-12-19 to 2027-01-01: 14 of 14 scheduled approved-central-blog runs failed (GitHub Actions API); last 100 completed runs: 61 failure, 39 success; PR #6549 open 15 days, dirty",
+    "metric": "Scheduled approved-central-blog runs ending success per 14 days, and whether the afas-koppelen-praktisch-stappenplan article is live",
+    "review_date": "2027-01-16",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "evidence": {
+    "run_log": "Actions run 53161810627 (2027-01-01), job publish, step 'Check existing original obligation before creating candidate branch': BLOCKED_DUPLICATE_OBLIGATION:6549",
+    "pr_state": "GET pulls/6549 on 2027-01-02: open, mergeable_state dirty, created 2026-12-18T14:02:48Z, Writer-Lease-State TERMINAL_DELIVERY, Required test and CodeQL marked RECOVERY REQUIRED",
+    "stale_queue_skip": "Same run logs STALE_QUEUE_ALREADY_IN_MAIN for two older queue items, so the stale-queue guard works",
+    "not_claimed": "No effect on publication is claimed. PR #6549 itself is not touched: it holds a terminal lease and merging needs the same-owner recovery with Arthur's mandate."
+  },
+  "closures": [
+    {
+      "candidate_id": "4d2ecf41-2319-4275-9b5b-412229ce6fd2",
+      "decision": "KEEP_GUARD_CLOSE",
+      "evidence": "Actions API 2027-01-02: portal-visual-density 96 success, 3 failure, 1 cancelled in the last 100 completed runs. The scheduled failures on main (2026-10-27 run 40492765372, 2026-11-02 run 41456576182) both end in 'page.screenshot: Timeout 30000ms exceeded' in step 'Capture and measure portal', a capture timeout and not an oversized-cascade finding. No failure in the 61 days since."
+    },
+    {
+      "candidate_id": "3b1d5796-46fe-4053-b57a-e7c2ef4aa955",
+      "decision": "CLOSE_STALE_QUEUE_GUARD",
+      "evidence": "Run 53161810627 logs STALE_QUEUE_ALREADY_IN_MAIN for two already-published queue items and skips them by the scheduler, which is the behaviour the fix set. The remaining daily red of this workflow is a different cause (stuck candidate PR #6549) and is the fingerprint of this record."
+    }
+  ]
+}
