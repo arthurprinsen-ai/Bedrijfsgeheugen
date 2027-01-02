@@ -10,7 +10,8 @@
     "historical_replay": [
       "tests/brain-original-cro-handoff-intake-20270102.test.mjs",
       "tests/brain-experimentcyclus-openai-only-20261103.test.mjs",
-      "tests/brain-supabase-preview-applicability-v1.test.mjs"
+      "tests/brain-supabase-preview-applicability-v1.test.mjs",
+      "tests/brain-cro-consent-receipt-proposal-floor-20261219.test.mjs"
     ]
   },
   "evidence": {
@@ -21,6 +22,9 @@
     "preview_policy_tests": 6,
     "native_readonly_historical_rows": 9,
     "production_readback": "PENDING",
-    "improvement_verified": false
+    "improvement_verified": false,
+    "ci_harness_tests": 13,
+    "native_targeted_tests": 43,
+    "prior_ci_failure": "6 of 11 failed: missing real helper injection"
   }
 }
