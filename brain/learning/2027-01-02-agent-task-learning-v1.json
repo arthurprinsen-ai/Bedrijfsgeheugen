@@ -1,0 +1,26 @@
+{
+  "fingerprint": "powerhouse|agent-task|closed-without-lesson|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "handoff_loses_context"
+  },
+  "root_cause": "A transition replaced the whole evidence field, so a receiver could erase what the sender handed over, and a finished task left nothing the next builder had to read. The weekly compliance writer opened a one-file pull request with new wording for unchanged dates and without started checks, so no result ever landed.",
+  "prevention_rule": "Evidence is merged, never replaced. A task becomes READY only with a lesson and the file that holds it. A rejected proof moves to history. A writer delivers a complete candidate, starts its own checks and keeps published wording when the facts did not change.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-task-learning-20270102.test.mjs",
+      "tests/brain-regulation-interpretation-closure-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "local_postgres_cases": "12 of 12 as expected",
+    "held_candidates": [
+      6580,
+      6732
+    ],
+    "production_readback": "PENDING"
+  }
+}
