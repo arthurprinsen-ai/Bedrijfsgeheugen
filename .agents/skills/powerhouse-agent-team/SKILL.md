@@ -23,7 +23,8 @@ Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an o
 6. A writer delivers a complete candidate and starts its own required checks. A receiver must never have to repair an immutable head.
 7. Before choosing a task, read `powerhouse_agent_lessons_v1` (latest 20) and name in `evidence.applied_lesson` which one you used. A lesson that was needed twice becomes a test or a database rule, not another paragraph.
 8. First find out what a red check is measuring. Measured 2 January: "Social Publication Recovery" was red for 14 runs while both LinkedIn channels were live; it was the Instagram channel without a reel. Name the failing part, never "the workflow is broken".
-9. Prefer a task whose result can be seen within two weeks: replies and conversations before site experiments while qualified sessions are below 150 per 30 days.
+9. Count real starts before you repair a loop. On 2 January GitHub had started 8 of about 570 configured recovery runs in 48 hours. Let an event start urgent work; a short GitHub schedule is only a safety net. Supabase cron does run on time.
+10. Prefer a task whose result can be seen within two weeks: replies and conversations before site experiments while qualified sessions are below 150 per 30 days.
 
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
