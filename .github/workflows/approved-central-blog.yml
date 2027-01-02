@@ -96,6 +96,12 @@ jobs:
       - name: Fail closed when scheduled daily blog is missing
         if: github.event_name == 'schedule' && steps.resolve.outputs.due != 'true'
         run: |
+          # The obligation is one blog per day. The daily writer may already have met it;
+          # then an empty approved queue is not a missing blog.
+          if [ -f "config/bg-static-i18n-en.d/powerhouse-blog-$(TZ=Europe/Amsterdam date +%F).json" ]; then
+            echo "DAILY_BLOG_ALREADY_ON_MAIN"
+            exit 0
+          fi
           echo "::error::NO_DUE_BLOG: daily blog obligation has no eligible approved article"
           exit 1
 

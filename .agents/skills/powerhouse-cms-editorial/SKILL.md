@@ -113,3 +113,7 @@ De eisen van `source_contract`/`enrich_article` in de publisher gelden ook in `t
 ## Portal pages (2 January 2027)
 
 Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.
+
+## Read before merge (2 January 2027)
+
+`Approved` in the queue only means that keyword and title passed. Read the rendered article once before a merge. Reject empty questions, text that talks about the article or its call to action, non-words, and claims about customers that do not exist. Two of two queue candidates failed this on 2 January (#6549, #6831).
