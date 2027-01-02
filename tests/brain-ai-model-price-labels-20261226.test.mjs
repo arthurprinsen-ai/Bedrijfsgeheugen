@@ -13,7 +13,7 @@ test('every amount on a label comes from a supplier receipt of that date',()=>{
   for(const m of labelled){
     const p=m.price_label;
     assert.ok(p.nl&&p.en,m.id);
-    assert.match(p.checked_on,/^2026-\d\d-\d\d$/);
+    assert.match(p.checked_on,/^20\d\d-\d\d-\d\d$/);
     assert.deepEqual(amounts(p.nl),amounts(p.en),m.id);
     if(!amounts(p.nl).length)continue;
     const receipt=receipts(m).find(r=>r.checked_on===p.checked_on&&r.url===p.source&&amounts(p.nl).every(v=>amounts(r.observed_value).includes(v)));

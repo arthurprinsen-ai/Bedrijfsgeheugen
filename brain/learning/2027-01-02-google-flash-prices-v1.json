@@ -1,0 +1,14 @@
+{
+  "fingerprint": "website|modelwijzer|google-flash-price-rise-2027|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {"failure_class": "RUNTIME_INVARIANT", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false},
+  "root_cause": "An announced price change lived only in text, so the calculation kept the old price after the date.",
+  "prevention_rule": "Schedule a check for the date of an announced price change and update price fields, receipt, limitation and label together, including models routed to the changed model.",
+  "skill_targets": ["powerhouse-ai-model-intelligence"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-ai-model-google-prices-20270102.test.mjs"],
+    "shadow": ["tests/brain-ai-model-google-prices-20270102.test.mjs"],
+    "canary": ["tests/brain-ai-model-google-prices-20270102.test.mjs"]
+  },
+  "evidence": {"source": "https://aistudio.google.com/docs/pricing read on 2027-01-02", "production_readback": "NOT_YET_PROVEN"}
+}
