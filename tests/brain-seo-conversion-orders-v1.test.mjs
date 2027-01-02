@@ -114,7 +114,7 @@ test('behavioral revenue writeback stays synchronized',()=>{
 
 
 test('chat and agent order-first inheritance stays canonical',()=>{
-  const agents=readFileSync('AGENTS.md','utf8');
+  const agents=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
   const continuity=readFileSync('.agents/skills/powerhouse-continuity/SKILL.md','utf8');
   const learning=JSON.parse(readFileSync('brain/learning/2026-09-29-seo-conversion-orders-v1.json','utf8'));
 

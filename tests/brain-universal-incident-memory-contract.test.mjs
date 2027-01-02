@@ -8,7 +8,7 @@ const read = p => readFileSync(p,'utf8');
 const tag = 'powerhouse|incident-learning|fingerprint-preflight-recurrence-prevention|20261022-v1';
 
 test('universal incident learning is registered in shared agent instruction and existing continuity skill', () => {
-  const agents = read('AGENTS.md');
+  const agents = read('docs/brain/agent-rules-archive-2026.md');
   const skill = read('.agents/skills/powerhouse-continuity/SKILL.md');
   assert.match(agents, /Universele incidentleerpoort/);
   assert.ok(agents.includes(tag));

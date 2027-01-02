@@ -115,7 +115,7 @@ test('schema domains can conflict without touching the same file', async () => {
 
 test('AGENTS contract changes are automation-scoped instead of four-lane runtime fan-out', async () => {
   const policy = JSON.parse(await readFile('config/brain-delivery-system.json', 'utf8'));
-  const plan = createDeliveryPlan({ changedPaths:['AGENTS.md'], headSha:'a11ce1234567890b', policy });
+  const plan = createDeliveryPlan({ changedPaths:['docs/brain/agent-rules-archive-2026.md'], headSha:'a11ce1234567890b', policy });
   assert.deepEqual(plan.lanes.map(lane => lane.id), ['automation']);
 });
 
@@ -200,7 +200,7 @@ test('deploy-preflight CLI reports the actual Git source topology and governance
   const commonDir = spawnSync('git', ['rev-parse','--git-common-dir'], { encoding:'utf8' }).stdout.trim();
   const linked = resolve(gitDir) !== resolve(commonDir);
   const result = spawnSync(process.execPath, ['tools/brain-delivery-system.mjs','deploy-preflight','--sha',head], { encoding:'utf8' });
-  const governance = await readFile('AGENTS.md', 'utf8');
+  const governance = await readFile('docs/brain/agent-rules-archive-2026.md', 'utf8');
   assert.equal(result.status, linked ? 1 : 0);
   assert.match(linked ? result.stderr : result.stdout, linked ? /STAGE_STANDALONE_EXACT_SHA/ : /DEPLOY_SOURCE_READY/);
   assert.match(governance, /brain-delivery-system\.mjs deploy-preflight --sha/);
@@ -404,7 +404,7 @@ test('delivery-control workflow edits stay in control-plane lanes without portal
       '.github/workflows/production-source-snapshot.yml',
       '.github/workflows/powerhouse-delivery-recovery-supervisor.yml',
       '.github/workflows/required-test.yml',
-      'AGENTS.md',
+      'docs/brain/agent-rules-archive-2026.md',
       'tests/brain-ci-critical-path-acceleration-v1.test.mjs',
       'tests/brain-delivery-system.test.mjs',
       'tools/brain-delivery-system.mjs'

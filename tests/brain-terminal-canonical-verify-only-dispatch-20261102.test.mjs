@@ -36,7 +36,7 @@ test('still requires real successful BRAIN exact candidate and protected main so
 });
 
 test('read-only verification cannot schedule duplicate publisher, skip source or claim commerce',()=>{
-  const policy=readFileSync('AGENTS.md','utf8');
+  const policy=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
   assert.match(policy,/P0_20261101_LINKEDIN_BUYER_FIRST_EDITORIAL_INVARIANT_V1/);
   assert.doesNotMatch(terminal,/schedule:/);
   assert.doesNotMatch(terminal,/Make\.com|Buffer.*publish/);

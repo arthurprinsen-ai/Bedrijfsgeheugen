@@ -61,6 +61,6 @@ test('the admin endpoint serves it, a deploy follows and the stopped decision ma
   assert.ok(endpoint.indexOf('isPowerhouseAdmin(user')<endpoint.indexOf('loadAgentCollaboration({'));
   assert.match(read('tools/delivery/netlify-deployment-applicability.mjs'),/agent-collaboration-readback\.mjs/);
   assert.equal(OWNER_DECISIONS[0].status,'Stopgezet');
-  assert.match(read('AGENTS.md'),/Vault-route stilgezet/);
+  assert.match(read('docs/brain/agent-rules-archive-2026.md'),/Vault-route stilgezet/);
   assert.equal(Object.keys(HANDOFF_CAUSES).length,4);
 });

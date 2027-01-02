@@ -32,7 +32,7 @@ test('no source, changed source state, stale event or contradictory health impli
 test('original incident fingerprints, agents and human docs are linked',()=>{
   const root=new URL('../',import.meta.url);
   const learning=JSON.parse(readFileSync(new URL('brain/learning/2026-10-30-two-runtime-evidence-debts-v1.json',root),'utf8'));
-  const agents=readFileSync(new URL('AGENTS.md',root),'utf8');
+  const agents=readFileSync(new URL('docs/brain/agent-rules-archive-2026.md',root),'utf8');
   const skill=readFileSync(new URL('.agents/skills/powerhouse-continuity/SKILL.md',root),'utf8');
   assert.equal(learning.maturity,'OBSERVED');
   assert.equal(learning.evidence.private_company_due+learning.evidence.private_person_due,2085);

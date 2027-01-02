@@ -90,7 +90,7 @@ test('one owner-only existing source, original skill compiler and visible portal
  const original=readFileSync('netlify/functions/powerhouse-cro-other-data.mjs','utf8');
  const portal=readFileSync('portal-v2/modules/andere-data.js','utf8');
  const skill=readFileSync('.agents/skills/powerhouse-self-improvement-layer/SKILL.md','utf8');
- const agents=readFileSync('AGENTS.md','utf8');
+ const agents=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
  assert.match(original,/isPowerhouseAdmin\(user/);
  assert.match(original,/croConversionEvidence:conversionProof/);
  assert.match(portal,/data-powerhouse-autonomous-innovation/);

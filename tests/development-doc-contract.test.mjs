@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 
 const required = [
-  'AGENTS.md',
+  'docs/brain/agent-rules-archive-2026.md',
   'docs/development-operating-system.md',
   'docs/development-ledger.md',
   'docs/self-healing-agents.md',
@@ -19,7 +19,7 @@ const required = [
 
 test('mandatory development knowledge contract exists and is referenced', async () => {
   for (const path of required) await access(path);
-  const agents = await readFile('AGENTS.md', 'utf8');
+  const agents = await readFile('docs/brain/agent-rules-archive-2026.md', 'utf8');
   for (const path of [
     'docs/development-operating-system.md',
     'docs/development-ledger.md',
@@ -132,7 +132,7 @@ test('shared memory contracts use scoped branch execution and PRs use the consol
 
 test('production promotion guardian contract is machine enforced', async () => {
   const [agents, os, selfHealing, obligations, policy, obligationPolicy, workflow] = await Promise.all([
-    readFile('AGENTS.md', 'utf8'),
+    readFile('docs/brain/agent-rules-archive-2026.md', 'utf8'),
     readFile('docs/development-operating-system.md', 'utf8'),
     readFile('docs/self-healing-agents.md', 'utf8'),
     readFile('docs/outcome-obligations.md', 'utf8'),

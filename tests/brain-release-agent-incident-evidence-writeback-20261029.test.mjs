@@ -6,7 +6,7 @@ const root=new URL('../',import.meta.url);
 const source=async file=>readFile(new URL(file,root),'utf8');
 
 test('agent and continuity skill inherit canonical incident fingerprint and provider evidence truth',async()=>{
-  const [agents,skill]=await Promise.all([source('AGENTS.md'),source('.agents/skills/powerhouse-continuity/SKILL.md')]);
+  const [agents,skill]=await Promise.all([source('docs/brain/agent-rules-archive-2026.md'),source('.agents/skills/powerhouse-continuity/SKILL.md')]);
   for(const text of [agents,skill]){
     assert.match(text,/powerhouse\|release-agent-incident-evidence\|20261029/);
     assert.match(text,/brain_failure_registry/);
@@ -24,7 +24,7 @@ test('agent and continuity skill inherit canonical incident fingerprint and prov
 });
 
 test('no success inflation: exact protected release, two tenants, provider source and customer proof stay distinct',async()=>{
- const [agents,skill]=await Promise.all([source('AGENTS.md'),source('.agents/skills/powerhouse-continuity/SKILL.md')]);
+ const [agents,skill]=await Promise.all([source('docs/brain/agent-rules-archive-2026.md'),source('.agents/skills/powerhouse-continuity/SKILL.md')]);
  assert.match(agents,/AUTHENTICATED_PRODUCTION_READBACK/);
  assert.match(agents,/REAL_CUSTOMER_OUTCOME/);
  assert.match(skill,/tenant_count_verified=2/);

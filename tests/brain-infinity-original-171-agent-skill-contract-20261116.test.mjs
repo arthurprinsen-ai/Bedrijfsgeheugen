@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=(path)=>readFileSync(path,'utf8');
-const globalRule=read('AGENTS.md');
+const globalRule=read('docs/brain/agent-rules-archive-2026.md');
 const recovery=read('.agents/skills/powerhouse-recovery-proof/SKILL.md');
 const source=read('.agents/skills/powerhouse-source-universe-impact-engine/SKILL.md');
 const agents=read('platform/agents/agent-team.mjs');

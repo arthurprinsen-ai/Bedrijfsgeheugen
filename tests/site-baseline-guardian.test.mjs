@@ -74,7 +74,7 @@ test('future protected content edits require an explicit machine-readable scope 
 
 test('self-healing policy explicitly covers semantic content drift', () => {
   const selfHealing = read('docs/self-healing-agents.md');
-  const agents = read('AGENTS.md');
+  const agents = read('docs/brain/agent-rules-archive-2026.md');
   assert.match(selfHealing, /semantic content drift/i);
   assert.match(selfHealing, /last-known-good/i);
   assert.match(agents, /accepted website baseline/i);

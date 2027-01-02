@@ -26,7 +26,7 @@ test('the link on the dark card is readable for a relative and an absolute href'
 });
 
 test('every agent reads that the paid Vault route is stopped, without opening its gate',()=>{
-  const agents=read('AGENTS.md');
+  const agents=read('docs/brain/agent-rules-archive-2026.md');
   assert.ok(agents.indexOf('Vault-route stilgezet')>600);
   assert.match(agents,/STOPGEZET: niet groen/);
   assert.match(read('.agents/skills/powerhouse-delivery-concurrency/SKILL.md'),/Stopped \(Arthur, 2026-12-27\)/);

@@ -96,7 +96,7 @@ test('admin-only original endpoint and one original portal route consume all thr
  const api=readFileSync('netlify/functions/powerhouse-cro-other-data.mjs','utf8');
  const ui=readFileSync('portal-v2/modules/andere-data.js','utf8');
  const projection=readFileSync('netlify/functions/_powerhouse-compound-improvement-proof.mjs','utf8');
- const agents=readFileSync('AGENTS.md','utf8');
+ const agents=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
  assert.match(api,/isPowerhouseAdmin\(user/);
  assert.match(api,/select\(base,key,'powerhouse_action_learning_readiness_v1'/);
  assert.match(api,/select\(base,key,'powerhouse_revenue_flywheel_v1'/);

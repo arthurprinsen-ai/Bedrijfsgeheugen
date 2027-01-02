@@ -27,7 +27,7 @@ test('SEO and Brain authorities inherit category-to-revenue contract',()=>{
   const growth=JSON.parse(fs.readFileSync('config/seo-growth-loop.json','utf8'));
   assert.equal(growth.optimization.category_capture.company_brain.product_rename_forbidden,true);
   assert.deepEqual(growth.optimization.category_capture.company_brain.terminal_outcomes,['paid_order','realized_revenue']);
-  assert.match(fs.readFileSync('AGENTS.md','utf8'),/commercial-positioning\|company-brain-to-bedrijfsgeheugen\|orders-loop\|v1/);
+  assert.match(fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8'),/commercial-positioning\|company-brain-to-bedrijfsgeheugen\|orders-loop\|v1/);
   assert.match(fs.readFileSync('.agents/skills/powerhouse-seo-conversion-orders/SKILL.md','utf8'),/seo\|company-brain\|category-capture-to-revenue\|v1/);
   assert.match(fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8'),/companyBrainCanonicalOwner:'\/company-brain'/);
 });
