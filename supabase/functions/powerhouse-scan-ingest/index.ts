@@ -131,6 +131,52 @@ Deno.serve(async(req:Request)=>{
   if(!url||!key)return json({error:'SERVER_CONFIG'},500);
   const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 
+  // Risk-report intake is private service-to-service only. The public proxy
+  // denies this action; preserve the anonymous selfscan contract unchanged.
+  if(body?.action==='risk_report_scan'){
+    const version='risk-scan-v1',canonical=`${ORIGIN}/bedrijfsrisicoscan`;
+    const key=clean(body?.submission_key,120),input=safeObj(body?.scan);
+    const domains=['strategy','market','customers','finance','people','knowledge','process','supplier','systems','cyber','data','ai','legal','change','continuity'];
+    const ids=domains.flatMap(d=>[0,1,2].map(n=>`${d}-${n}`));
+    if(body?.canonical!==canonical||input.version!==version||!validKey(key)||!Array.isArray(input.answers)||input.answers.length!==ids.length)return json({error:'INVALID_RISK_SCAN'},422);
+    const map=new Map<string,number|string>();
+    for(const entry of input.answers){
+      const a=safeObj(entry),id=typeof a.id==='string'?a.id:'',v=a.value;
+      if(!ids.includes(id)||map.has(id)||!(v==='?'||v==='NVT'||typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=3))return json({error:'INVALID_RISK_ANSWER'},422);
+      map.set(id,v as string|number);
+    }
+    const answers=ids.map(id=>({id,value:map.get(id)!}));
+    const requestDigest=await sha256(JSON.stringify([version,key,answers]));
+    if(input.request_digest!==requestDigest)return json({error:'INVALID_RISK_DIGEST'},422);
+    const known=answers.filter(a=>typeof a.value==='number');
+    const unknown=answers.filter(a=>a.value==='?').length,notApplicable=answers.filter(a=>a.value==='NVT').length;
+    const risk=(values:number[])=>values.length?Math.round(100*(1-values.reduce((a,b)=>a+b,0)/values.length/3)):null;
+    const summary={overall:risk(known.map(a=>a.value as number)),known:known.length,unknown,notApplicable,domains:Object.fromEntries(domains.map(d=>{const set=answers.filter(a=>a.id.startsWith(d+'-'));const values=set.filter(a=>typeof a.value==='number').map(a=>a.value as number);return [d,{known:values.length,unknown:set.filter(a=>a.value==='?').length,notApplicable:set.filter(a=>a.value==='NVT').length,risk:risk(values)}]}))};
+    // Existing scan score is a maturity score. Risk assessment deliberately has
+    // NULL maturity score/empty maturity dimensions, to keep benchmarks honest.
+    const row={submission_key:key,schema_version:2,soort:'bedrijfsrisico_scan',scan_datum:new Date().toISOString().slice(0,10),score:null,niveaus:{},taken:[],doel:'individueel bedrijfsrisicorapport',bron:'website',bron_url:canonical,organisatie_id:null,tenant_identity_status:'unverified',company_key:null,payload:{contract:version,request_digest:requestDigest,truth_class:'SELF_REPORTED',score_semantics:'RISK_NOT_MATURITY',risk_assessment:summary,benchmark_consent:false}};
+    const {data:created,error:insertError}=await client.from('scan_inzendingen').upsert(row,{onConflict:'submission_key',ignoreDuplicates:true}).select('id,submission_key,soort,payload').maybeSingle();
+    if(insertError)return json({error:'RISK_SCAN_STORE_FAILED'},503);
+    let stored=created;
+    if(!stored){const r=await client.from('scan_inzendingen').select('id,submission_key,soort,payload').eq('submission_key',key).maybeSingle();if(r.error||!r.data)return json({error:'RISK_SCAN_READBACK_FAILED'},503);stored=r.data;}
+    if(stored.soort!=='bedrijfsrisico_scan'||safeObj(stored.payload).request_digest!==requestDigest)return json({error:'SUBMISSION_CONFLICT'},409);
+    const dedupe=`risk-scan:${key}`;
+    const eventRow={dedupe_key:dedupe,event_type:'scan_submitted',source:'website.bedrijfsrisico',channel:'website',topic_key:'business_risk_assessment',occurred_at:new Date().toISOString(),evidence:{scan_id:stored.id,submission_key:key,canonical},context:{scan_kind:'bedrijfsrisico_scan',tenant_identity_status:'unverified',truth_class:'SELF_REPORTED',known:summary.known,unknown:summary.unknown,not_applicable:summary.notApplicable,learning_scope:'aggregate_only'},state:'observed',data_quality:'OBSERVED'};
+    const eventWrite=await client.from('powerhouse_runtime_events').upsert(eventRow,{onConflict:'dedupe_key',ignoreDuplicates:true}).select('event_id,dedupe_key').maybeSingle();
+    if(eventWrite.error)return json({error:'RISK_SCAN_EVENT_FAILED'},503);
+    let event=eventWrite.data;
+    if(!event){const read=await client.from('powerhouse_runtime_events').select('event_id,dedupe_key').eq('dedupe_key',dedupe).maybeSingle();if(read.error||!read.data)return json({error:'RISK_SCAN_EVENT_READBACK_FAILED'},503);event=read.data;}
+    if(event.dedupe_key!==dedupe||!event.event_id)return json({error:'RISK_SCAN_EVENT_READBACK_FAILED'},503);
+    const link=await client.from('scan_inzendingen').update({powerhouse_event_id:event.event_id,bijgewerkt_op:new Date().toISOString()}).eq('id',stored.id);
+    if(link.error)return json({error:'RISK_SCAN_EVENT_LINK_FAILED'},503);
+    // Existing anonymous event spine. Not a lead/marketing permission/customer outcome.
+    const {error:eventError}=await client.from('growth_events').upsert({event_id:dedupe,event_type:'scan_completed',canonical,intent:'bedrijfsrisico_scan',intent_owner:'bedrijfsgeheugen',source:'website',medium:'unattributed',occurred_at:new Date().toISOString(),page_role:'diagnosis',funnel_stage:'assessment',value:0,is_robot:false,payload:{scan_id:stored.id,scan_kind:'bedrijfsrisico_scan',privacy_scope:'no_pii',measurement_scope:'REPORT_REQUESTED_ANONYMOUS_RISK_SCAN'}},{onConflict:'event_id',ignoreDuplicates:true});
+    if(eventError)return json({error:'RISK_SCAN_GROWTH_HANDOFF_FAILED'},503);
+    const receipt=await client.from('growth_events').select('event_id,event_type,payload').eq('event_id',dedupe).maybeSingle();
+    if(receipt.error||receipt.data?.event_id!==dedupe||receipt.data?.event_type!=='scan_completed'||String(safeObj(receipt.data?.payload).scan_id||'')!==String(stored.id))return json({error:'RISK_SCAN_GROWTH_HANDOFF_UNCONFIRMED'},503);
+    return json({ok:true,stored:true,deduped:!created,submission_key:key,risk_contract:version,scan_id:stored.id,event_id:event.event_id,growth_event_id:dedupe,growth_event_readback_proven:true},created?201:200);
+  }
+
   if(body?.action==='health'){
     const {count,error}=await client.from('scan_inzendingen').select('*',{count:'exact',head:true});
     if(error)return json({ok:false,error:'SCAN_STORE_UNAVAILABLE'},503);
@@ -156,6 +202,7 @@ Deno.serve(async(req:Request)=>{
     }
     const {data:scan,error:scanError}=await client.from('scan_inzendingen').select('id,submission_key,soort,score,niveaus,scan_datum,tenant_identity_status,organisatie_id,company_key,klant_slug,powerhouse_event_id').eq('submission_key',submissionKey).maybeSingle();
     if(scanError||!scan)return json({error:'SCAN_NOT_FOUND'},404);
+    if(scan.soort==='bedrijfsrisico_scan')return json({error:'RISK_SCAN_CLAIM_REQUIRES_VERIFIED_IDENTITY'},403);
     if(scan.organisatie_id&&(!org||scan.organisatie_id!==org.id))return json({error:'SCAN_ALREADY_CLAIMED'},409);
     const companyKey=org?`org:${org.slug||org.id}`:`tenant:${tenantId}`;
     // A receipt is never sufficient to transfer an already-verified scan across tenants.

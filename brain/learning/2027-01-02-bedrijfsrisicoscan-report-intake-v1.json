@@ -1,0 +1,40 @@
+{
+  "fingerprint": "growth|bedrijfsrisicoscan|value-first-private-report-receipt|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "report_gate_or_false_qualified_lead"
+  },
+  "root_cause": "A new report could incorrectly block the free score, generate a false qualified lead, confuse report request with marketing consent, or expose an unconfirmed PDF receipt.",
+  "prevention_rule": "Value first, no PII prior to explicit report request; separate marketing request from verified permission. Same existing private stores and one submission key; never qualify a report request. Preserve selfscan engine. Use same-source canonical latest editorial PDF design with actual answers, registered/demo-labelled evidence, current price, transparent scenario; no false deployment or revenue claim.",
+  "skill_targets": [
+    "powerhouse-toolchain-authority",
+    "seo-revenue-growth",
+    "powerhouse-persuasion-revenue",
+    "powerhouse-growth-swarm",
+    "powerhouse-manual-sales-handoff",
+    "linkedin-composio-publisher",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-bedrijfsrisicoscan-report-intake.test.mjs",
+      "tests/brain-bedrijfsrisicoscan-browser-contract.test.mjs"
+    ]
+  },
+  "evidence": {
+    "scope": "isolated source candidate only",
+    "main_inspected": "728e7ce42fa73eaf2bba04a23cb6fb64484ce3f7",
+    "local_node_tests_passed": 9,
+    "actual_browser": "PENDING",
+    "provider_readback": "PENDING",
+    "pdf_visual_readback": "PENDING",
+    "static_i18n_en_dynamic": "LOCAL_NL_EN_VM_PARITY_PLUS_ACTUAL_171_ROUTES_STATIC_I18N_ZERO_UNTRANSLATED",
+    "skillops_receiver_ack": "PENDING",
+    "verified_optins": null,
+    "qualified_lead_outcomes": null,
+    "paid_orders": null,
+    "forecast_existing_source_tests_passed": 20,
+    "cms_shell_root_cause": "Existing main extraction, empty node pruning, empty heading/TOC and discarded external stylesheet. Complete source inside main, nonempty placeholders, meaningful heading, scoped inline CSS. Working render actual NL/EN readback retained all 26 anchors/report/style/heading; clean final build underway.",
+    "latest_main_blob_recheck": "7277e7b47023baf3dc42a4072a126fbe492a6536 (five edited existing blobs unchanged)"
+  }
+}
