@@ -21,6 +21,7 @@ import { mountVoiceSignalCenter } from './voice-signals.js';
 import { mountReadAloud } from './read-aloud.js';
 import { mountPageFold } from './page-fold.js';
 import { mountAppFeel } from './app-feel.js';
+import { mountPhoneSignals } from './phone-signals.js';
 import { mountScreenReaderSupport } from './screen-reader-support.js';
 import { mountDataImport } from './data-import.js';
 import { renderImportedDataOnPage } from './imported-data-pages.js';
@@ -502,7 +503,7 @@ portalStateClient.subscribe(snap=>{
  }
 });
 portalDomainState.subscribe(snap=>{applyOverviewDashboard(document,snap.state||{});refreshConfirmedImportedPage();if(el('allPages')?.dataset.hub==='project')renderHubGroups('project')});
-mountSources();mountModules();renderHubGroups('portal');mountPreviewControl();mountCanonicalDesktopNavigation();ensureNavigationStyles();enhancePortalShell();mountLegacyParity({openPage:openPortalPage});mountGlobalActions({stateClient:portalStateClient});mountVoiceSignalCenter({stateClient:portalStateClient,domainState:portalDomainState});mountPageFold();mountAppFeel({subscribeRoute:subscribePortalRoute});mountScreenReaderSupport({subscribeRoute:subscribePortalRoute,initialTarget:new URLSearchParams(location.search).get('page')||'overzicht'});mountReadAloud({subscribeRoute:subscribePortalRoute,stateClient:portalStateClient});mountDataImport({stateClient:portalStateClient,domainState:portalDomainState});
+mountSources();mountModules();renderHubGroups('portal');mountPreviewControl();mountCanonicalDesktopNavigation();ensureNavigationStyles();enhancePortalShell();mountLegacyParity({openPage:openPortalPage});mountGlobalActions({stateClient:portalStateClient});mountVoiceSignalCenter({stateClient:portalStateClient,domainState:portalDomainState});mountPageFold();mountPhoneSignals({stateClient:portalStateClient,domainState:portalDomainState,navigate:navigatePortal});mountAppFeel({subscribeRoute:subscribePortalRoute});mountScreenReaderSupport({subscribeRoute:subscribePortalRoute,initialTarget:new URLSearchParams(location.search).get('page')||'overzicht'});mountReadAloud({subscribeRoute:subscribePortalRoute,stateClient:portalStateClient});mountDataImport({stateClient:portalStateClient,domainState:portalDomainState});
 bindPortalNavigation({
  openPage:gatedOpenPage,
  openHub,

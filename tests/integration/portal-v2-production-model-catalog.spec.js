@@ -17,13 +17,22 @@ async function open(page,pageId){
   return view;
 }
 
+// Every model is one row; opening the row shows the model itself.
+async function openModel(view,id){
+  const model=view.locator(`.strategic-model[data-model-id="${id}"]`);
+  await expect(model.locator('.pg-fold')).toHaveJSProperty('open',false);
+  await expect(model.locator('.model-conclusion')).toBeHidden();
+  await model.locator('.pg-fold>summary').click();
+  await expect(model.locator('.model-conclusion')).toBeVisible();
+}
+
 test('Strategiemodellen opens the specialist catalogue and never falls through to Canvassen',async({page})=>{
   await bootDemo(page);
   const view=await open(page,'strategiemodellen');
   await expect(view.locator('[data-functional-workspace="strategiemodellen"]')).toBeVisible();
   await expect(view.locator('[data-model-catalog] [data-model-jump]')).toHaveCount(20);
   await expect(view.locator('.strategic-model[data-model-id]')).toHaveCount(20);
-  await view.locator('[data-model-jump="toc"]').click();
+  await openModel(view,'toc');
   await expect(view).toHaveAttribute('data-page-id','strategiemodellen');
   await expect(view.locator('[data-model-id="toc"]')).toBeVisible();
 });
@@ -36,7 +45,7 @@ test('Alle modellen exposes the complete old-portal 20 plus 8 model catalogue',a
   await expect(view.locator('.strategic-model[data-model-id]')).toHaveCount(28);
   await expect(view.locator('.finance-model[data-model-id]')).toHaveCount(8);
   await expect(view.locator('[data-model-catalog-count]')).toContainText('Alle 28 modellen uit het oude portaal');
-  await view.locator('[data-model-jump="dupont"]').click();
+  await openModel(view,'dupont');
   await expect(view).toHaveAttribute('data-page-id','modellen');
   await expect(view.locator('[data-model-id="dupont"]')).toBeVisible();
 });
