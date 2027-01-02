@@ -1,0 +1,68 @@
+# UX-norm voor het klantportaal
+
+Besluit Arthur, 2 januari 2027: het portaal krijgt het hoogste gebruiksgemak, met als doel dat een ondernemer snel en gemakkelijk ziet hoe zijn bedrijf ervoor staat. De lat is Red Dot-niveau. Dat is een ambitie: een jury kent een award toe, een test niet.
+
+Geldt voor elke wijziging aan `portal-v2/`. De uitstraling volgt de Rituals-richting van 17 november 2026: papier, inkt, een geel detail, rust.
+
+## Wat de bronnen vragen
+
+| Bron | Eis | Norm in het portaal |
+| --- | --- | --- |
+| Red Dot, Brands & Communication Design | Idee, vorm, impact | Eigen karakter, een stijl op alle schermen, direct te begrijpen |
+| W3C, WCAG 2.2 AA | Aanraakvlak minstens 24 x 24 px, focus niet bedekt, tekstcontrast 4,5 op 1 | AA op elk scherm; hoofdacties 44 px of hoger |
+| Google, Core Web Vitals | LCP tot 2,5 s, INP tot 200 ms, CLS tot 0,1, op het 75e percentiel | Zelfde grenzen, gemeten bij echte bezoekers |
+| Nielsen Norman Group, heuristieken | Taal van de gebruiker, consistentie, zichtbare status, weinig ruis | Geen intern jargon; dezelfde actie heet overal hetzelfde |
+| Nielsen Norman Group, reactietijd | 0,1 s voelt direct, 1 s houdt de gedachte vast, 10 s is de grens | Elke klik geeft direct reactie; langer dan 1 s toont voortgang |
+| System Usability Scale | 68 is gemiddeld | Doel 85 of hoger, met echte ondernemers |
+| European Accessibility Act | WCAG voor bepaalde consumentendiensten; micro-ondernemingen die diensten leveren zijn uitgezonderd | We volgen AA uit eigen keuze; of de wet op het portaal van toepassing is, is niet juridisch getoetst |
+
+## Tien regels
+
+1. Een scherm beantwoordt een vraag. Eerst het antwoord, dan de volgende stap, dan de onderbouwing.
+2. Een donkere knop per blok. De knoptekst zegt waar je uitkomt.
+3. Elke paginatitel staat er een keer.
+4. Gewone taal. Geen outcome, evidence, tenant, recovery of runtime in klantzicht.
+5. Een leeg scherm zegt wat ontbreekt en wat je kunt doen. Nooit een voorbeeldcijfer als klantcijfer.
+6. Geen bediening die niets doet.
+7. Niets zweeft over inhoud, behalve de onderbalk.
+8. Tekst is minstens 12 px, lopende tekst minstens 14 px.
+9. De inhoud past op 390 px. Alleen borden en tabellen schuiven, binnen hun eigen blok en ook met het toetsenbord.
+10. Detailpagina's gebruiken dezelfde letter, kleuren en vlakken als Overzicht.
+
+De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voor minimale maten.
+
+## Hoe je het controleert
+
+- `tests/brain-portal-ux-norm-20270102.test.mjs`: taal, bestaande bestemmingen, geen loze bediening, kolombreedte.
+- `tests/integration/portal-v2-mobile-shell.spec.js`: detailpagina's passen op 390 px in een echte browser.
+- Bekijk 390, 768, 1024 en 1440 px in de demo. `scrollWidth` van het document is geen bewijs: het paneel verbergt overloop.
+
+## Meting 2 januari 2027, demo, lokaal
+
+| Punt | Voor | Na |
+| --- | --- | --- |
+| Detailpagina op 390 px | Kolom 471 px, rechts afgekapt | Past |
+| Contrastfouten (axe), twaalf gecontroleerde pagina's | 3 tot 15 per pagina | 0 |
+| Canvasvelden zonder toegankelijke naam | 43 | 0 |
+| Invoerlijsten zonder opmaak (AI-scan en soortgelijk) | Ja | Nee |
+| Kleinste tekst op detailpagina's | 9,5 px | 10,9 px, een label |
+| Zwevende knop over inhoud | Ja | Nee |
+
+## Nog open
+
+- Overzicht heeft nog grafiekteksten van 8 tot 10 px.
+- Op Roadmap, Canvassen en CSRD staan nog enkele vaktermen in de inhoud zelf.
+- Vijf ondernemers die zonder hulp taken uitvoeren, met SUS. Zonder die test geen claim over gebruiksgemak.
+- Core Web Vitals van echte portaalbezoekers.
+- Schermlezertest met VoiceOver en TalkBack.
+- Het portaal laadt ruim dertig losse stijlbestanden; samenvoegen is een eigen wijziging.
+
+## Bronnen
+
+- https://www.red-dot.org/bcd/red-dot-jury
+- https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
+- https://web.dev/articles/defining-core-web-vitals-thresholds
+- https://www.nngroup.com/articles/ten-usability-heuristics/
+- https://www.nngroup.com/articles/website-response-times/
+- https://measuringu.com/sus/
+- https://ondernemersplein.overheid.nl/wetten-en-regels/regels-voor-digitale-toegankelijkheid/

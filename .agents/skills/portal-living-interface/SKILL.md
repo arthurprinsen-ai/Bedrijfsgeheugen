@@ -495,3 +495,9 @@ After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440p
 - The live tab shows, in this order: loop totals, why it is not green, the next action, agent collaboration, owner decisions. Internal keys and codes stay secondary to plain Dutch.
 - Agent handoffs come from the stored result of `powerhouse-handoff-watch-v1`, never from `powerhouse_agent_handoff_status_v1` in a polling page: that view aggregates the full health log.
 - A decision that stops a route is added to `OWNER_DECISIONS` in the same change as `AGENTS.md`.
+
+## UX norm (2 January 2027)
+
+- Read `docs/brain/portaal-ux-norm.md` before any portal change: ten rules, sources, measurements and open points.
+- At 390px measure element edges inside `#pvNative`. Document `scrollWidth` stays 0 while the panel clips content.
+- One rem is 14px in the portal. Use px for minimum sizes.

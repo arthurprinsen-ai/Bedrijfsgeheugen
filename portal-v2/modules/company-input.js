@@ -96,7 +96,7 @@ function renderAnalysis(root,state){
 }
 
 function renderReview(root,state,schema){
- root.innerHTML=`<div class="v2reviewlist">${schema.map(field=>{const value=valueAt(state,field.path);return `<article><div><small>${field.legacyFieldId}</small><b>${field.label}</b></div><strong>${value==null||value===''?'Nog niet ingevuld':String(value)}</strong></article>`}).join('')}</div>`;
+ root.innerHTML=`<div class="v2reviewlist">${schema.map(field=>{const value=valueAt(state,field.path);return `<article><div><b>${field.label}</b></div><strong>${value==null||value===''?'Nog niet ingevuld':String(value)}</strong></article>`}).join('')}</div>`;
 }
 
 function renderForm(root,state,schema){

@@ -1,0 +1,33 @@
+{
+  "fingerprint": "portal|ux|detail-pages-clipped-on-phone-and-internal-jargon|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The detail grid had no minmax(0,1fr), so one wide child stretched the column to 471px on a 390px screen. The panel hides overflow, so the document width check stayed green.",
+  "prevention_rule": "Measure element edges inside the panel at 390px, not only document scrollWidth. Follow docs/brain/portaal-ux-norm.md for every portal change.",
+  "skill_targets": [
+    "portal-living-interface"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-portal-ux-norm-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-portal-ux-norm-20270102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-portal-ux-norm-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "local_before": "Column 471px at 390px; 5 to 11 contrast failures per phone page.",
+    "local_after": "No clipped elements on the checked pages; 0 contrast failures on the checked phone pages.",
+    "production_readback": "NOT_YET_PROVEN",
+    "user_test": "NOT_YET_PROVEN"
+  }
+}

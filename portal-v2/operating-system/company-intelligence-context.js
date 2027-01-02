@@ -81,7 +81,7 @@ export function buildCompanyIntelligenceContext(input={},surface='executive-cock
 function stage(icon,label,item,copy){return `<article class="ci-stage"><span>${icon}</span><small>${esc(label)}</small><strong>${esc(title(item,copy))}</strong><em>${item?esc(evidenceLabel(item)):'nog geen bewezen context'}</em></article>`;}
 export function renderCompanyIntelligenceContext(input={},surface='executive-cockpit'){
   const model=buildCompanyIntelligenceContext(input,surface);
-  if(!model.available)return '<section class="ci-context ci-context-empty" data-company-intelligence-context data-context-surface="'+esc(surface)+'"><div><small>Powerhouse Intelligence</small><strong>Nog onvoldoende bewezen context</strong><p>Zodra tenant-scoped bewijs beschikbaar is, verschijnt hier de keten van signaal naar besluit, actie, resultaat en learning.</p></div></section>';
+  if(!model.available)return '<section class="ci-context ci-context-empty" data-company-intelligence-context data-context-surface="'+esc(surface)+'"><div><small>Powerhouse Intelligence</small><br><strong>Nog te weinig gegevens voor een advies</strong><p>Vul je gegevens aan of koppel een systeem. Dan zie je hier wat er speelt, wat je kunt doen en wat het opleverde.</p></div></section>';
   // Only show graph arrows for explicit matching IDs. Unrelated nodes may
   // appear in the five-stage overview but never as a fabricated causal chain.
   const nodeById=new Map(model.graph.nodes.map(node=>[node.id,node]));

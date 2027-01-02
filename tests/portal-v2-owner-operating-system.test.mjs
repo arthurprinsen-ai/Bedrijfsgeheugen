@@ -18,7 +18,7 @@ test('fresh state without authenticated tenant evidence has no financial or acti
  assert.deepEqual(m.finance,{revenue:null,cash30Days:null,margin:null});
  assert.equal(m.autonomousExecutionVerified,false);
  const markup=renderOwnerOperatingHtml({});
- assert.match(markup,/Geen geauthenticeerde bedrijfsprojectie/);
+ assert.match(markup,/nog geen gekoppelde bedrijfsgegevens/);
  assert.doesNotMatch(markup,/€ 184\.200/);
 });
 test('filters stale, low-confidence and cross-tenant items before showing opportunities',()=>{

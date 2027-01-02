@@ -48,7 +48,7 @@ const COPY = {
   'ai-scan':['AI-scan: kansenkaart','Prioriteer AI-kansen op waarde, haalbaarheid, risico en benodigde data.'],
   kansenkaart:['Kansenkaart','Eén overzicht van commerciële, operationele en digitale verbeterkansen.'],
   'csrd-impact':['CSRD & Impact','Van CO₂, water en circulariteit tot social, governance, readiness, acties en auditbewijs in één klantwaardige impactcockpit.'],
-  'gegevens-invullen':['Je gegevens invullen','Vul ontbrekende bedrijfscontext direct in V2 aan en zie onmiddellijk wat dat verandert in scores, risico’s en advies.'],
+  'gegevens-invullen':['Je gegevens invullen','Vul aan wat nog ontbreekt en zie meteen wat dat verandert in je scores, risico’s en advies.'],
   'ingevulde-gegevens':['Wat je hebt ingevuld','Controleer alle vastgelegde bedrijfsgegevens, bron, eigenaar, actualiteit en volledigheid.'],
   businesscase:['Businesscase','Vertaal verbeterkansen naar investering, baten, tijdwinst, risico en terugverdientijd.'],
   'cijfers-maatstaven':['Cijfers en maatstaven','Vergelijk KPI’s, benchmarks en trends en maak afwijkingen direct bespreekbaar.'],
@@ -57,7 +57,7 @@ const COPY = {
   'branche-markt':['Branche en markt','Vergelijk de organisatie met marktontwikkelingen, concurrentie en relevante benchmarks.'],
   onderzoek:['Onderzoek','Bundel analyses, hypotheses, bevindingen, bronnen en conclusies in één traceerbaar overzicht.'],
   ondernemersdata:['Actueel & externe data','Zie wat er buiten je bedrijf verandert: wetgeving, markt, technologie, cyber, economie, keten, mensen, energie, kapitaal en meer.'],
-  omgevingsradar:['Omgevingsradar','Eén levende radar van bronnen naar signalen, bedrijfsspecifieke impact, volgende acties, outcomes en leren.'],
+  omgevingsradar:['Omgevingsradar','Zie wat er buiten je bedrijf verandert, wat dat voor jou betekent en wat je kunt doen.'],
   'wet-regelgeving':['Wet- & regelgeving','Volg wettelijke verplichtingen, toepasselijkheid, mijlpalen, deadlines, bron en laatste controle.'],
   'arbeidsmarkt-personeel':['Arbeidsmarkt & personeel','Volg UWV-, CBS- en andere arbeidsmarktsignalen die personeelsplanning, schaarste, verzuim en lonen kunnen raken.'],
   'subsidies-regelingen':['Subsidies & regelingen','Volg RVO-regelingen, subsidies en relevante ondernemersregelingen vanuit de bron.'],
@@ -69,37 +69,37 @@ const COPY = {
   'compliance-command-center':['Compliance Command Center','Controleer welke beoordelingen nog openstaan en waar bewijs ontbreekt voordat je een conclusie over naleving trekt.'],
   'ai-capabilities':['AI-capabilities','Bekijk wat AI kan doen en controleer per toepassing of je organisatie die al gebruikt.'],
   'strategy-dna':['Strategy DNA','Leg ambitie, klantbelofte, strategische keuzes, capabilities, bewijs en uitvoeringsritme vast en vertaal dit direct naar uitvoering.'],
-  strategiemodellen:['Strategiemodellen','Gebruik strategische modellen binnen dezelfde V2-context en koppel ze direct aan uitvoering.'],
+  strategiemodellen:['Strategiemodellen','Kies een model, vul het in en maak er acties van.'],
   modellen:['Alle modellen','Werk met alle relevante analyse- en beslismodellen zonder het portaal te verlaten.'],
   canvassen:['Canvassen','Leg strategie, organisatie, klantwaarde en uitvoering vast in interactieve canvassen.'],
   eindconclusie:['De eindconclusie','Vat bewijs, analyses, risico’s, kansen en prioriteiten samen tot één bestuurlijke conclusie.'],
-  'due-diligence':['Due diligence','Onderzoek organisatie, data, processen, technologie, risico’s en verbeterpotentieel vanuit één V2-dossier.'],
+  'due-diligence':['Due diligence','Onderzoek organisatie, data, processen, technologie, risico’s en verbeterpotentieel vanuit één dossier.'],
   exit:['Exit','Maak overdraagbaarheid, afhankelijkheden, risico’s, waardedrijvers en exit-readiness zichtbaar.'],
-  'strategie-naar-maandagochtend':['Van strategie naar maandagochtend','Vertaal richting naar concrete thema’s, capabilities, processen, systemen, data, acties en outcomes.'],
+  'strategie-naar-maandagochtend':['Van strategie naar maandagochtend','Maak van je strategie concrete acties voor deze week.'],
   'actueel-houden':['Actueel houden','Laat zien welke informatie veroudert, wie eigenaar is en welke update nodig is.'],
   wijzigingen:['Wijzigingen','Volg wat veranderde, welk onderdeel geraakt wordt en welke opvolging nodig is.'],
   advies:['Advies','Zet analyse om in geprioriteerd, uitlegbaar en uitvoerbaar advies met eigenaar en bewijs.'],
   offerte:['Offerte','Vertaal scope en gewenste uitkomst naar een concrete aanpak en voorstel.'],
   roadmap:['Roadmap','Plan initiatieven, afhankelijkheden, mijlpalen, voortgang en gerealiseerde waarde.'],
   uitvoeringsladder:['Uitvoeringsladder','Maak zichtbaar waar een onderwerp staat van tellen en vastleggen tot koppelen, meten, borgen en resultaat.'],
-  'taken-werkstromen':['Taken & werkstromen','Stuur acties, eigenaren, deadlines, afhankelijkheden, status en bewijs vanuit V2.'],
-  koppelingen:['Koppelingen','Beheer databronnen en systemen als native onderdeel van V2, inclusief readiness, synchronisatie, foutstatus en evidence.'],
-  gebruikers:['Gebruikers','Beheer gebruikers, rollen, rechten en verantwoordelijkheden binnen V2.'],
-  documenten:['Documenten','Beheer bedrijfsdocumenten, metadata, actualiteit, bron, eigenaar en AI-verwerking in V2.'],
+  'taken-werkstromen':['Taken & werkstromen','Zie wie wat doet, wanneer het klaar moet zijn en wat vastloopt.'],
+  koppelingen:['Koppelingen','Koppel je systemen en zie of de gegevens goed binnenkomen.'],
+  gebruikers:['Gebruikers','Bepaal wie toegang heeft en wat iemand mag.'],
+  documenten:['Documenten','Bewaar je bedrijfsdocumenten met eigenaar, bron en datum.'],
   instellingen:['Instellingen','Beheer organisatie-, portaal-, notificatie-, data- en governance-instellingen vanuit één plek.'],
   audit:['Audit','Maak besluiten, wijzigingen, bewijs, controles en verantwoordelijkheden auditbaar.'],
   bronnenstatus:['Bronnenstatus','Zie welke bronnen beschikbaar zijn, welke aandacht vragen en waar bewijs ontbreekt.'],
-  datahubstatus:['Datahubstatus','Volg structurering, verrijking en verbinding van bedrijfsdata zonder onbewezen live-status te tonen.'],
+  datahubstatus:['Datahubstatus','Zie welke gegevens zijn verwerkt en met elkaar verbonden.'],
   'brain-verwerking':['Brain-verwerking','Volg hoe je invoer en gekoppelde bronnen worden verwerkt. Bekijk welke stappen zijn vastgelegd en welk bewijs nog ontbreekt.'],
   agentstatus:['Mijn AI-medewerkers','Bekijk wat jouw digitale medewerkers doen, waarom ze dat doen en wat het oplevert.'],
   rekenwijze:['Hoe dit portaal rekent','Bekijk de formule, benodigde invoer en uitkomst van de getoonde berekeningen. Dit zijn berekeningen op basis van beschikbare gegevens; een berekende baat is nog geen gerealiseerde winst en een scenario is geen gemeten resultaat.'],
   'andere-data':['Andere data','Websitebezoeken, interactiekwaliteit, geregistreerde CRO-experimenten, hypotheses, controlevarianten en resultaten met betrouwbaarheidsstatus.'],
   'powerhouse-control-center':['Powerhouse Control Center','Volg dagelijks wat AI, chats, agents, workflows en infrastructuur doen: activiteit, fouten, learnings, skills, delivery, kosten en bewijs in één filterbare cockpit.'],
-  'actieve-acties':['Actieve acties','Van inzicht naar concrete uitvoering, eigenaar, voortgang en bewijs.'],
-  'recovery-obligations':['Open recovery obligations','Elke containment of blokkade blijft zichtbaar totdat root cause, fix, test en heractivatie aantoonbaar gesloten zijn.'],
-  'outcomes-evidence':['Outcomes & evidence','Vergelijk het beoogde resultaat met de meting na een actie. Een uitgevoerde actie kan nog op een meting wachten.'],
+  'actieve-acties':['Actieve acties','Wat er nu loopt, wie het doet en hoe ver het is.'],
+  'recovery-obligations':['Openstaand herstel','Elk probleem blijft hier staan tot de oorzaak is opgelost en dat is getest.'],
+  'outcomes-evidence':['Resultaat & bewijs','Vergelijk het beoogde resultaat met de meting na een actie. Een uitgevoerde actie kan nog op een meting wachten.'],
   'learning-writeback':['Relevantie & verbeteringen','Bekijk welke lessen uit eerdere acties zijn vastgelegd en welke verbeteringen nog moeten worden getoetst.'],
-  'self-heal':['Self-heal / recovery','Detecteer problemen, herstel binnen grenzen, verifieer en heractiveer gecontroleerd.'],
+  'self-heal':['Automatisch herstel','Zie welke problemen zijn gevonden, wat is hersteld en of dat is gecontroleerd.'],
   audittrail:['Audittrail','Maak besluiten, acties, wijzigingen en bewijs terugvindbaar in één traceerbare keten.']
 };
 
@@ -176,14 +176,14 @@ export function pagePresentation(pageId, state) {
     description,
     kind:'native-v2',
     evidenceLabel: pageId==='csrd-impact'
-      ? 'Impactdata + evidence in één traceerbare cockpit'
+      ? 'Impactcijfers met hun bewijs'
       : pageId==='ai-modelkeuze'
-         ? 'Klantvoorkeuren · geen provideractivatie of compliance-certificering'
+         ? 'Jouw voorkeuren. Er wordt nog niets geactiveerd.'
          : BRAIN_PAGES.has(pageId)
-        ? 'Native Portal V2 · status alleen met runtime-evidence'
+        ? 'We tonen hier alleen wat echt gemeten is'
         : content.derived
-          ? 'Native Portal V2 · cijfers berekend op je eigen gegevens'
-          : 'Native Portal V2 · nog geen eigen gegevens ingevuld'
+          ? 'Berekend op je eigen gegevens'
+          : 'Nog geen eigen gegevens ingevuld'
   };
 }
 
@@ -245,21 +245,28 @@ function impactSummary(impact){
 function esc(value=''){
   return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function renderMetrics(block){return `<section class="pvmodule pvmetrics" data-derived="${block.derived?'true':'false'}"><div class="pvmodulehead"><span>01</span><h3>${esc(block.title)}</h3></div><div class="pvmetricgrid">${block.items.map(([label,value])=>`<article><small>${esc(label)}</small><strong>${esc(value)}</strong></article>`).join('')}</div></section>`;}
-function renderWorklist(block){return `<section class="pvmodule"><div class="pvmodulehead"><span>02</span><h3>${esc(block.title)}</h3></div><div class="pvworklist">${block.items.map(([label,value])=>`<article><div><b>${esc(label)}</b><p>${esc(value)}</p></div><span>→</span></article>`).join('')}</div></section>`;}
-function renderActions(block){return `<section class="pvmodule"><div class="pvmodulehead"><span>03</span><h3>${esc(block.title)}</h3></div><div class="pvactions">${block.items.map(([label,pageId],index)=>`<button type="button" data-pv-page="${esc(pageId)}" class="${index===0?'primary':''}"><span>${esc(label)}</span><i>→</i></button>`).join('')}</div></section>`;}
+function renderMetrics(block){return `<section class="pvmodule pvmetrics" data-derived="${block.derived?'true':'false'}"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><div class="pvmetricgrid">${block.items.map(([label,value])=>`<article><small>${esc(label)}</small><strong>${esc(value)}</strong></article>`).join('')}</div></section>`;}
+function renderWorklist(block){return `<section class="pvmodule"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><div class="pvworklist">${block.items.map(([label,value])=>`<article><div><b>${esc(label)}</b><p>${esc(value)}</p></div><span>→</span></article>`).join('')}</div></section>`;}
+function renderActions(block){
+  // De eerste stap staat al bovenaan als hoofdactie; hier alleen de overige routes.
+  const overig=block.items.slice(1);
+  if(!overig.length)return '';
+  return `<section class="pvmodule pvmore"><div class="pvmodulehead"><h3>Ook handig</h3></div><div class="pvactions">${overig.map(([label,pageId])=>`<button type="button" data-pv-page="${esc(pageId)}"><span>${esc(label)}</span><i aria-hidden="true">→</i></button>`).join('')}</div></section>`;
+}
+function renderNextStep(blocks){
+  // De knoptekst is de route zelf, zodat je weet waar je uitkomt.
+  const first=blocks.find(block=>block.type==='actions')?.items?.[0];
+  if(!first)return '';
+  return `<div class="pvnativehero"><span>Volgende stap</span><button type="button" class="pvprimary" data-pv-page="${esc(first[1])}">${esc(first[0])} <span aria-hidden="true">→</span></button></div>`;
+}
 
-function renderEmpty(block){return `<section class="pvmodule pvempty"><div class="pvmodulehead"><span>—</span><h3>${esc(block.title)}</h3></div><p class="pvemptycopy">${esc(block.copy)}</p></section>`;}
+function renderEmpty(block){return `<section class="pvmodule pvempty"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><p class="pvemptycopy">${esc(block.copy)}</p></section>`;}
 
 function renderNative(native,view){
   const blocks=Array.isArray(view.blocks)?view.blocks:[];
-  const visual=view.visual?`<section class="pvmodule pvvisual"><div class="pvmodulehead"><span>◷</span><h3>Beeld bij deze cijfers</h3></div><div class="v2visualgrid">${view.visual}</div></section>`:'';
-  native.innerHTML=`<div class="pvnativehero"><div><span>Zelfstandig onderdeel</span><h3>${esc(view.title)}</h3><p>${esc(view.description)}</p></div><button type="button" class="pvprimary">${esc(view.primaryAction || 'Open onderdeel')} <span>→</span></button></div>${blocks.map(block=>block.type==='metrics'?renderMetrics(block):block.type==='worklist'?renderWorklist(block):block.type==='empty'?renderEmpty(block):block.type==='actions'?renderActions(block):'').join('')}${visual}<div class="pvevidence"><b>Herkomst van deze cijfers</b><p>${view.derived?'Alle getallen hierboven zijn berekend op je eigen ingevoerde gegevens, met dezelfde formules als het vorige portaal.':'Er staan nog geen eigen gegevens in dit onderdeel. Het portaal toont bewust geen voorbeeldcijfers.'}</p></div>`;
+  const visual=view.visual?`<section class="pvmodule pvvisual"><div class="pvmodulehead"><h3>Beeld bij deze cijfers</h3></div><div class="v2visualgrid">${view.visual}</div></section>`:'';
+  native.innerHTML=`${renderNextStep(blocks)}${blocks.map(block=>block.type==='metrics'?renderMetrics(block):block.type==='worklist'?renderWorklist(block):block.type==='empty'?renderEmpty(block):block.type==='actions'?renderActions(block):'').join('')}${visual}<div class="pvevidence"><b>Herkomst van deze cijfers</b><p>${view.derived?'Alle getallen hierboven zijn berekend op je eigen ingevoerde gegevens, met dezelfde formules als het vorige portaal.':'Er staan nog geen eigen gegevens in dit onderdeel. Het portaal toont bewust geen voorbeeldcijfers.'}</p></div>`;
   native.querySelectorAll('[data-pv-page]').forEach(btn=>btn.addEventListener('click',()=>openPortalPage(btn.dataset.pvPage)));
-  native.querySelector('.pvprimary')?.addEventListener('click',()=>{
-    const first=blocks.find(block=>block.type==='actions')?.items?.[0]?.[1];
-    if(first) openPortalPage(first);
-  });
 }
 
 function renderCompanyWorkspace(native,contract,view,pageId){
@@ -310,7 +317,7 @@ function renderAiCapabilitiesWorkspace(native,contract,view){
       content.querySelectorAll('[data-pv-page]').forEach(btn=>btn.addEventListener('click',()=>openPortalPage(btn.dataset.pvPage)));
       return;
     }
-    content.innerHTML=`<section class="pvmodule"><div class="pvmodulehead"><span>✓</span><h3>Bewijs & herkomst</h3></div><p>Scores worden tenant-scoped opgeslagen in <code>${esc(contract.dataSlice)}</code>. ${values.length} capabilities hebben een vastgelegde score; ${scanned} daarvan hebben scanherkomst. Onbekende waarden blijven bewust leeg.</p></section>`;
+    content.innerHTML=`<section class="pvmodule"><div class="pvmodulehead"><span>✓</span><h3>Bewijs & herkomst</h3></div><p>Je scores worden alleen voor jouw bedrijf bewaard in <code>${esc(contract.dataSlice)}</code>. ${values.length} capabilities hebben een vastgelegde score; ${scanned} daarvan hebben scanherkomst. Onbekende waarden blijven bewust leeg.</p></section>`;
   };
   workspace=mountWorkspace(native,contract,{
     title:view.title,

@@ -109,7 +109,7 @@ const PAGES=Object.freeze({
   'ingevulde-gegevens':{slice:'portal.inputs',
     metrics:s=>[
       ['Compleetheid',pct(calc('answer-completeness',s))],
-      ['Records',String(Object.keys(at(s,'portal.inputs')||{}).length)],
+      ['Vastgelegd',String(Object.keys(at(s,'portal.inputs')||{}).length)],
       ['Herkomst','Eigen invoer'],
       ['Opslag','Server-bevestigd']
     ]},
@@ -556,8 +556,8 @@ function runtimeMetrics(pageId,state){
   const bouwer=RUNTIME_METRICS[pageId];
   if(bouwer){try{return bouwer(items,s,state);}catch{return null;}}
   return [
-    ['Records',String(items.length)],
-    ['Gezond',String(items.filter(item=>item.status==='ok'||item.healthy===true).length)],
+    ['Vastgelegd',String(items.length)],
+    ['Op orde',String(items.filter(item=>item.status==='ok'||item.healthy===true).length)],
     ['Aandacht',String(items.filter(item=>item.status&&item.status!=='ok').length)],
     ['Bijgewerkt',String(s.updatedAt||EMPTY)]
   ];
@@ -606,7 +606,7 @@ export function hasPageData(pageId,state={}){
  */
 export function pageMetrics(pageId,state={}){
   if(RUNTIME_PAGES[pageId]){
-    return runtimeMetrics(pageId,state)||[['Records',EMPTY],['Gezond',EMPTY],['Aandacht',EMPTY],['Bijgewerkt',EMPTY]];
+    return runtimeMetrics(pageId,state)||[['Vastgelegd',EMPTY],['Op orde',EMPTY],['Aandacht',EMPTY],['Bijgewerkt',EMPTY]];
   }
   const definition=PAGES[pageId];
   if(!definition)return [];
@@ -630,7 +630,7 @@ export function pageWorklist(pageId,state={}){
 }
 
 export function emptyStateCopy(pageId){
-  if(RUNTIME_PAGES[pageId])return 'Nog geen runtime-evidence voor dit onderdeel. Er wordt geen status getoond die niet gemeten is.';
+  if(RUNTIME_PAGES[pageId])return 'Hier is nog niets gemeten. Zodra er een echte meting is, zie je die hier.';
   return 'Nog geen gegevens ingevuld voor dit onderdeel. Zodra je de velden invult, rekent het portaal deze cijfers door.';
 }
 

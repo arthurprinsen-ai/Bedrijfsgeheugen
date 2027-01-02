@@ -26,7 +26,7 @@ test('shadow/canary tenant projection never mixes isolated customer context',()=
   assert.match(a,/Tenant A probleem/);
   assert.match(b,/Tenant B geheim/);
   assert.equal(buildCompanyIntelligenceContext({},'executive-cockpit').available,false);
-  assert.match(renderCompanyIntelligenceContext({},'executive-cockpit'),/Nog onvoldoende bewezen context/);
+  assert.match(renderCompanyIntelligenceContext({},'executive-cockpit'),/Nog te weinig gegevens voor een advies/);
 });
 
 test('canary keeps expected and realized value semantically separate',()=>{

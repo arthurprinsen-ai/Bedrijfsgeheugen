@@ -53,7 +53,7 @@ function boardMarkup(items){
   const cards=laneItems.map(cardMarkup).join('');
   return `<section class="v2roadmaplane" data-sprint="${sprint}" aria-label="Sprint ${sprint}"><header><b>Sprint ${sprint}</b><small>${laneItems.length} kaart(en)</small></header><div class="v2roadmapdrop" data-sprint="${sprint}">${cards||'<p class="v2roadmapempty">Sleep of verplaats een kaart hierheen</p>'}</div></section>`;
  }).join('');
- return `<div class="v2roadmaptoolbar"><div><strong>Uitvoeringsbord</strong><span>Sleep op desktop; gebruik pijlen op mobiel.</span></div><button type="button" data-add-roadmap data-repeat-add>+ Kaart toevoegen</button></div><div class="v2roadmapboard" data-roadmap-board>${lanes}</div>`;
+ return `<div class="v2roadmaptoolbar"><div><strong>Uitvoeringsbord</strong><span>Sleep op desktop; gebruik pijlen op mobiel.</span></div><button type="button" data-add-roadmap data-repeat-add>+ Kaart toevoegen</button></div><div class="v2roadmapboard" tabindex="0" role="region" aria-label="Uitvoeringsbord, schuif opzij voor meer sprints" data-roadmap-board>${lanes}</div>`;
 }
 
 export function mountRoadmapBoard(root,{domainState,onSaveStatus}={}){
