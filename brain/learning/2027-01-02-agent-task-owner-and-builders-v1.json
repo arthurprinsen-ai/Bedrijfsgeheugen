@@ -11,7 +11,8 @@
   ],
   "evaluation": {
     "historical_replay": [
-      "tests/brain-agent-task-owner-builders-20270102.test.mjs"
+      "tests/brain-agent-task-owner-builders-20270102.test.mjs",
+      "tests/brain-portal-prediction-audience-20270102.test.mjs"
     ]
   },
   "evidence": {
