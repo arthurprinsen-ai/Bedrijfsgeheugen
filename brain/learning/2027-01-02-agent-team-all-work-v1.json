@@ -1,0 +1,23 @@
+{
+  "fingerprint": "powerhouse|agent-team|only-builder-and-checker-worked|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "team_limit_blocks_specialists"
+  },
+  "root_cause": "One limit of three tasks for the whole team meant that a builder and a checker worked while thirteen specialist agents had no task of their own. A result also named no receiver.",
+  "prevention_rule": "Limit work per agent, not per team. A result names the colleague who can use it, and the receiver refers to it in the next task.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-team-all-work-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "registered_agents": 13,
+    "agents_with_a_task_before": 0,
+    "local_postgres_cases": "9 of 9 as expected",
+    "production_readback": "PENDING"
+  }
+}

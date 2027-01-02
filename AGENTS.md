@@ -11,7 +11,7 @@ Een nieuwe les hoort bij de skill of test van het onderdeel, niet hier. Hier kom
 ## Zo werk je samen
 
 1. **Eén eigenaar per taak, van idee tot meting.** Andere agents leveren informatie en bouwen niet mee aan dezelfde taak.
-2. **Hoogstens drie open taken.** Ze staan in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`). De database weigert de vierde. Maak eerst iets af.
+2. **Elke agent werkt aan één taak tegelijk, alle agents tegelijk.** Taken staan in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`). De database weigert een tweede lopende taak per agent. `powerhouse_agent_work_v1` toont wie werkt en wie stilstaat.
 3. **Lever compleet over.** De ontvanger mag niets hoeven aanvullen: doel, bewijs, volgende stap en wat er nog niet klopt.
 4. **De ontvanger tekent af.** Een nieuwe rij in een tabel is aanbod, geen ontvangst.
 5. **Een ander controleert.** Wie bouwde, sluit de taak niet. Sluiten vraagt live bewijs en een uitkomst.
