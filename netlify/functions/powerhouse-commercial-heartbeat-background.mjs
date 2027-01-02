@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { refreshGuardianHeartbeat } from './security-guardian-ingest.mjs';
 
 const MAX_ATTEMPTS=4;
 const DELAYS_MS=[0,5_000,15_000,30_000];
@@ -63,13 +64,35 @@ async function observeDataSovereignty({siteUrl,baseUrl,token}){
   }
 }
 
+// Daily phone signals ride on this existing heartbeat: no second scheduler, and never a reason for the heartbeat to fail.
+async function sendPhoneSignals(){
+  try{
+    const [{getStore},{sendDailySignals},{createPortalProjectionStore},{createSupabasePortalProjectionStore},{createEuPrimaryPortalStore}]=await Promise.all([
+      import('@netlify/blobs'),import('../../platform/notifications/phone-signals.mjs'),import('./_portal-read-model-store.mjs'),
+      import('./_portal-supabase-store.mjs'),import('./_portal-eu-primary-store.mjs')
+    ]);
+    const counts=await sendDailySignals({
+      store:getStore({name:'portal-phone-signals',consistency:'strong'}),
+      readState:tenantId=>createEuPrimaryPortalStore({euStore:createSupabasePortalProjectionStore(),fallbackStore:createPortalProjectionStore()}).get(tenantId)
+    });
+    if(counts.state==='RUN')console.log(JSON.stringify({event:'portal-phone-signals',...counts}));
+  }catch(error){
+    console.error(JSON.stringify({event:'portal-phone-signals',state:'FAILED',reason:String(error?.message||'UNKNOWN').slice(0,80)}));
+  }
+}
+
 export default async function handler(request){
   if(request.method!=='POST')throw new Error('HEARTBEAT_BACKGROUND_POST_ONLY');
   if(!authorized(request))throw new Error('HEARTBEAT_BACKGROUND_UNAUTHORIZED');
+  // Security evidence rides on this tick; a slow probe never holds the commercial heartbeat longer than a minute.
+  const security=await Promise.race([refreshGuardianHeartbeat(),sleep(60_000).then(()=>({state:'STILL_RUNNING'}))]);
+  if(security.state!=='CURRENT')console.log(JSON.stringify({event:'security-site-heartbeat',...security}));
 
   const baseUrl=requiredEnv('BG_PORTAL_EU_SUPABASE_URL').replace(/\/$/,'');
   const siteUrl=requiredEnv('URL').replace(/\/$/,'');
   const token=requiredEnv('BG_PORTAL_EU_SERVICE_TOKEN');
+
+  await sendPhoneSignals();
 
   let lastFailure='UNKNOWN';
   for(let attempt=1;attempt<=MAX_ATTEMPTS;attempt++){

@@ -17,6 +17,14 @@ on:
       - 'supabase/functions/powerhouse-blog-export/**'
       # Same original hourly workflow: protected main blog merge also wakes its existing proof reconciler.
       - 'blog/**'
+  # GitHub started 7 of 144 scheduled runs in 48 hours (measured 2 January 2027), so approval came 39 minutes
+  # to more than 6 hours after the veto window. A successful Required test of another branch also starts it.
+  # It runs protected main only and uses nothing from the tested branch.
+  workflow_run:
+    workflows: ['Required test']
+    types: [completed]
+    # A blog branch never starts its own publisher: that could loop, and its live proof needs a deploy first.
+    branches-ignore: ['automation/powerhouse-blog-*']
   workflow_dispatch:
     inputs:
       business_date:
@@ -51,11 +59,25 @@ jobs:
         id: day
         env:
           REQUESTED_DATE: ${{ github.event.inputs.business_date || '' }}
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ github.event.workflow_run.conclusion }}:${{ github.event.workflow_run.head_repository.full_name }}
         run: |
           set -euo pipefail
           date="${REQUESTED_DATE:-$(TZ=Europe/Amsterdam date +%F)}"
           node -e "if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(process.argv[1])) process.exit(1)" "$date"
-          echo "run=true" >> "$GITHUB_OUTPUT"
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            # An event start only approves, creates or proves live. An open candidate waits for a person, and a
+            # failure waits for the schedule, so events never restart tests or repeat paid translation calls.
+            repo="repos/$GITHUB_REPOSITORY"
+            open="$(gh api "$repo/pulls?state=open&head=${GITHUB_REPOSITORY%%/*}:automation/powerhouse-blog-$date" --jq 'length' || echo unknown)"
+            last="$(gh api "$repo/actions/workflows/powerhouse-daily-blog.yml/runs?status=completed&per_page=100" --jq '[.workflow_runs[] | select(.conclusion=="failure" or (.conclusion=="success" and .event!="workflow_run"))] | sort_by(.created_at) | last | .conclusion // "unknown"' || echo unknown)"
+            if [ "$TESTED" != "success:$GITHUB_REPOSITORY" ] || [ "$open" != 0 ] || [ "$last" != success ]; then
+              run=false
+              echo "EVENT_START_LEFT_TO_SCHEDULE:$date:tested=$TESTED:open_candidates=$open:last_full_run=$last"
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "date=$date" >> "$GITHUB_OUTPUT"
 
       - name: Deny any public draft exporter or internal PR evidence regression
