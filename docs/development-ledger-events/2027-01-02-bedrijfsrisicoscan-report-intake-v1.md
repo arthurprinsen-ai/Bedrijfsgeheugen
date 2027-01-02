@@ -21,3 +21,6 @@ Canonical inventory: generate and reverify on actual shared owner terminal main;
 
 
 A4 print regression follow-up: native browser job 165186268459 measured 1137 x 703 CSS pixels on NL desktop, over 1034 x 705 acceptance. Apply print-only border-box and compact cover spacing, preserve all content, colors and original tests. Exact four-case Chromium and PDF review remain required. No migration or provider changes in this patch.
+
+
+Four-variant native replay: job 165202181329 generated 11 A4 NL desktop PDF pages; EN desktop back measured 1077 x 703 vs 1034 x 705 acceptance, and independent visual QA identified unreadable dark paragraphs. Source compacts the back and fixes branded contrast; runner collects all four independent cases and preserves available artifacts while failing on any original geometry/content check. Native four-case results and independent visual review remain pending. No migration or provider changes.

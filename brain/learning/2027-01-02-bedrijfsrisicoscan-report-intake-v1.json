@@ -54,6 +54,22 @@
       "root_cause": "Print cover inherits large min-height, padding, logo and card spacing; explicit border-box plus compact print-only spacing is required.",
       "repair": "Preserve content, branded colors, layout and original full-page geometry/PDF checks. No clipping, no threshold relaxation.",
       "actual_native_pdf_status": "PENDING"
+    },
+    "a4_four_variant_native_replay": {
+      "failed_workflow": 53343104237,
+      "failed_job": 165202181329,
+      "failed_head": "768e17ab6be7ab42546243343adabeaf5b1905b2",
+      "observed_nl_pdf_pages": 11,
+      "nl_cover_px": 983,
+      "nl_back_px": 1031,
+      "en_back_px": 1077,
+      "acceptance_max_px": [
+        1034,
+        705
+      ],
+      "visual_review": "Independent rendered NL all-page review identified dark-on-dark text and orphan CTA.",
+      "repair": "Compact closing page, explicit branded text contrast, mobile wrapping; collect all four independent failing or passing cases and retain available PDF evidence with unchanged geometry/content assertions.",
+      "actual_native_pdf_status": "PENDING"
     }
   }
 }

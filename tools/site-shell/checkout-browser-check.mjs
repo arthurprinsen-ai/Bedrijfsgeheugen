@@ -73,11 +73,12 @@ async function verifyRiskScan(browser,base){
  mkdirSync(out,{recursive:true});
  const ids=['strategy','market','customers','finance','people','knowledge','process','supplier','systems','cyber','data','ai','legal','change','continuity'].flatMap(x=>[0,1,2].map(n=>`${x}-${n}`));
  const options=[0,1,2,3,'?','NVT'];
- const evidence=[];
+ const evidence=[],failures=[];
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   for(const lang of ['nl','en']){
    const path=(lang==='en'?'/en':'')+'/bedrijfsrisicoscan';
    const key=`${lang}-${viewport.width}`;
+   const record={key,status:'FAIL',receipt:'mock-only',visualReview:'PENDING_INDEPENDENT_ALL_PAGE_REVIEW',providerEffects:'NONE'};evidence.push(record);
    const context=await browser.newContext({viewport,serviceWorkers:'block'});
    const page=await context.newPage();
    const requests=[],blocked=[],errors=[];let printCalled=0;
@@ -155,13 +156,20 @@ async function verifyRiskScan(browser,base){
      const ancestors=[];let el=document.querySelector('#reportbody .paper.cover');while(el){const cs=getComputedStyle(el);ancestors.push({tag:el.tagName,id:el.id,display:cs.display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height});el=el.parentElement;}
      return {styleReady:document.getElementById('bg-risk-report-print-layout')?.media==='print',cover:visible(document.querySelector('#reportbody .paper.cover')),back:visible(document.querySelector('#reportbody .paper.back')),input:visible(document.querySelector('#risk-scan .risk-input')),controls:visible(document.querySelector('#printControls')),chrome:[...document.querySelectorAll('body > header,body > footer')].some(visible),ancestors};
     });
+    record.printState=printState;
     assert.ok(printState.styleReady&&printState.cover&&printState.back&&!printState.input&&!printState.controls&&!printState.chrome,`${key} print layout is hidden or contains non-report UI: ${JSON.stringify(printState)}`);
     const geometry=await page.evaluate(()=>Object.fromEntries(['cover','back'].map(name=>{const el=document.querySelector(`.paper.${name}`);return[name,{height:Math.max(el.offsetHeight,el.scrollHeight),width:Math.max(el.offsetWidth,el.scrollWidth)}]})));
-    for(const [name,g] of Object.entries(geometry)){assert.ok(g.height>0&&g.width>0&&g.height<=1034&&g.width<=705,`${key} ${name} does not fit one printable A4 page: ${JSON.stringify(g)}`);}
+    record.geometry=geometry;console.log(`RISK_SCAN_PRINT_GEOMETRY ${key} ${JSON.stringify(geometry)}`);
+    // Measure both branded pages and preserve available PDF/screenshots even when an A4 gate fails.
+    const geometryFailures=[];
+    for(const [name,g] of Object.entries(geometry)){
+     try{assert.ok(g.height>0&&g.width>0&&g.height<=1034&&g.width<=705,`${key} ${name} does not fit one printable A4 page: ${JSON.stringify(g)}`);}catch(error){geometryFailures.push(String(error.message||error));}
+    }
+    record.geometryFailures=geometryFailures;
     await page.locator('.paper.cover').screenshot({path:join(out,`${key}-cover-print.png`)});await back.screenshot({path:join(out,`${key}-back-print.png`)});
     const pdfPath=join(out,`${key}.pdf`),pdf=await page.pdf({path:pdfPath,format:'A4',printBackground:true,preferCSSPageSize:true});
     assert.equal(pdf.subarray(0,5).toString(),'%PDF-');const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
-    assert.ok(pages>=3&&pages<=18,`${key} PDF page objects=${pages}`);
+    record.pages=pages;assert.ok(pages>=3&&pages<=18,`${key} PDF page objects=${pages}`);
     // Use already present Poppler only, never install a new dependency. In
     // its absence the actual PDF and print screenshots remain mandatory
     // manual independent visual review artifacts; do not mark pixels green.
@@ -170,11 +178,17 @@ async function verifyRiskScan(browser,base){
     if(!extracted.error){assert.equal(extracted.status,0,extracted.stderr);const textPages=extracted.stdout.split('\f').filter(x=>x.trim());assert.equal(textPages.length,pages);const last=textPages.at(-1).replace(/\s+/g,' ');assert.match(last,lang==='nl'?/Waakt over je bedrijf[.]/:/Watches over your business[.]/);assert.match(last,/€\s*701/);assert.match(last,lang==='nl'?/30 dagen gratis/:/30 days/);assert.match(last,lang==='nl'?/scenario’s/:/scenarios/);assert.doesNotMatch(extracted.stdout,/risk-ci-fixture@example\.invalid/);actualPageText='PASS_ALL_PAGES_LAST_PAGE_COMPLETE';}
     const render=spawnSync('pdftoppm',['-r','96','-png',pdfPath,join(out,`${key}-pdf-page`)],{encoding:'utf8'});
     if(!render.error){assert.equal(render.status,0,render.stderr);assert.equal(readdirSync(out).filter(f=>f.startsWith(`${key}-pdf-page-`)&&f.endsWith('.png')).length,pages);raster='ACTUAL_PDF_PAGES_RENDERED_REVIEW_REQUIRED';}
-    assert.deepEqual(errors,[],`${key} uncaught browser errors`);evidence.push({key,score,coverage,pages,geometry,actualPageText,raster,receipt:'mock-only',visualReview:'PENDING_INDEPENDENT_ALL_PAGE_REVIEW',providerEffects:'NONE',blockedNonTargetRequests:blocked.length});
+    Object.assign(record,{score,coverage,pages,geometry,actualPageText,raster,blockedNonTargetRequests:blocked.length});
+    assert.deepEqual(errors,[],`${key} uncaught browser errors`);
+    assert.equal(geometryFailures.length,0,geometryFailures.join(' | '));
+    record.status='PASS';
     console.log(`RISK_SCAN_BROWSER_FIXTURE_OK ${key}; ${pages} real PDF pages; ${actualPageText}; ${raster}; no real provider`);
-   }catch(error){await page.screenshot({path:join(out,`${key}-FAIL.png`),fullPage:false}).catch(()=>{});throw error;}
+   }catch(error){record.error=String(error.message||error);failures.push(`${key}: ${record.error}`);console.error(`RISK_SCAN_BROWSER_FIXTURE_FAIL ${key}: ${record.error}`);await page.screenshot({path:join(out,`${key}-FAIL.png`),fullPage:false}).catch(()=>{});}
    finally{writeFileSync(join(out,'report.json'),JSON.stringify(evidence,null,2)+'\n');await context.close();}
   }
  }
- assert.equal(evidence.length,4);console.log('RISK_SCAN_BROWSER_FIXTURES_OK NL/EN desktop/mobile; actual PDF artifacts; independent visual/provider gates remain separate');
+ assert.equal(evidence.length,4);
+ assert.equal(failures.length,0,`RISK_SCAN_BROWSER_FIXTURES_FAILED ${failures.length}/4: ${failures.join(' | ')}`);
+ assert.ok(evidence.every(record=>record.status==='PASS'));
+ console.log('RISK_SCAN_BROWSER_FIXTURES_OK NL/EN desktop/mobile; actual PDF artifacts; independent visual/provider gates remain separate');
 }
