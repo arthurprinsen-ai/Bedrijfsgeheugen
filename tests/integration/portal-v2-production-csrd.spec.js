@@ -34,7 +34,9 @@ test('production Portal V2 renders the canonical CSRD & Impact module', async ({
   await expect(cockpit, 'CSRD cockpit must render under the selected V2 page').toBeVisible();
   await expect(cockpit.getByText('CSRD Readiness', { exact: true })).toBeVisible();
   await expect(page.getByText('Voorbeelddata · geen live claim', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sluit CSRD dashboard' })).toBeVisible();
+  // One way back on every page: the shared button, not a second close control.
+  await expect(page.getByRole('button', { name: 'Sluit CSRD dashboard' })).toBeHidden();
+  await expect(view.locator('.pvclose')).toBeVisible();
 
   const bodyText = await page.locator('body').innerText();
   expect(bodyText).toContain('CO₂ & Klimaat');
@@ -44,6 +46,9 @@ test('production Portal V2 renders the canonical CSRD & Impact module', async ({
   expect(bodyText).toContain('Governance');
   expect(bodyText).not.toMatch(/●\s*Live data/i);
   expect(bodyText).not.toMatch(/audit-ready/i);
+
+  await view.locator('.pvclose').click();
+  await expect(view).toHaveAttribute('aria-hidden', 'true');
 
   for (const asset of ['/portal-v2/csrd-impact.js', '/portal-v2/csrd-impact.css']) {
     const assetResponse = await request.get(`${BASE_URL}${asset}?bg_dom_readback=${nonce}`);

@@ -1,0 +1,24 @@
+{
+  "fingerprint": "engineering|daily-blog|approval-waits-for-dropped-schedule|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "schedule_starvation"
+  },
+  "root_cause": "GitHub started 7 of 144 scheduled daily blog runs in 48 hours. Only a started run approves the blog after the veto window and records its live proof, so approval came 39 to 379 minutes late on seven days in a row. Of 39 workflows with a schedule, daily ones did all start, about five to nine hours late.",
+  "prevention_rule": "Measure the damage per workflow, not only missing starts. Let an event start the work that waits, but never let it touch a candidate that waits for a person, repeat after a failure, or answer its own branch.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-event-start-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "approval_wait_minutes_27_dec_to_2_jan": [97, 39, 166, 379, 147, 171, 89],
+    "replayed_first_event_minutes": [12, 4, 6, 9, 11, 87, 6],
+    "replay_source": "308 Required test runs, success on another branch, first one after the veto window",
+    "not_solved": "GitHub holds the pull request checks of a bot branch until a person approves them; that stays",
+    "production_readback": "PENDING"
+  }
+}
