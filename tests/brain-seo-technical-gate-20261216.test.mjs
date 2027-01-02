@@ -95,3 +95,12 @@ test('the noindex demo portal is an accepted link target, other unlisted portal 
   assert.deepEqual(check('/portaal/demo'), []);
   assert.deepEqual(check('/portaal/onbekend'), ['INTERNAL_TARGET_NOT_IN_FINAL_SITEMAP:/portaal/onbekend']);
 });
+
+// Website customer vocabulary is a part of the existing website release contract.
+import './site-shell-customer-language.test.mjs';
+
+test('website technical gate rejects reintroduced internal product labels in the final built HTML',async()=>{
+  const root=await fixture('<a href="/target">Powerhouse Agents</a>');
+  try {const result=await auditBuiltSite(root,origin);assert.ok(result.issues.some(x=>x.rule==='customer-language'&&isBlocking(x)));}
+  finally {await rm(root,{recursive:true,force:true});}
+});

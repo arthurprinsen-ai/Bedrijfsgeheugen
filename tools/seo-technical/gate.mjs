@@ -2,13 +2,15 @@
 // Usage: node tools/seo-technical/gate.mjs [root] [--strict] [--json out.json]
 // Structural errors fail the run. Daily blog articles and text-length advice
 // only warn, so the gate never stops the blog publisher.
-import { writeFile } from 'node:fs/promises';
+import { writeFile,readFile } from 'node:fs/promises';
+import {join} from 'node:path';
+import {normalizeCustomerHtml,isPublicWebsitePath} from '../site-shell/customer-language-html.mjs';
 import { auditPage, auditSite, isNoindex } from './rules.mjs';
 import { loadBuiltSite, ORIGIN } from './site.mjs';
 
 export const ADVISORY_RULES = new Set(['title-long', 'description-length', 'duplicate-title', 'duplicate-description']);
 
-export const isBlocking = issue => !ADVISORY_RULES.has(issue.rule) && !/\/(en\/)?blog\/[^/]+/.test(new URL(issue.url).pathname);
+export const isBlocking = issue => issue.rule==='customer-language' || !ADVISORY_RULES.has(issue.rule) && !/\/(en\/)?blog\/[^/]+/.test(new URL(issue.url).pathname);
 
 export async function auditBuiltSite(root = '.', origin = ORIGIN) {
   const site = await loadBuiltSite(root, origin);
@@ -18,6 +20,22 @@ export async function auditBuiltSite(root = '.', origin = ORIGIN) {
     issues.push(...auditPage(url, page, site));
   }
   issues.push(...auditSite(site.pages, site));
+  // Enforce the single customer-language policy on final sitemap pages and
+  // the existing public CMS route inventory (including non-indexed pages).
+  const checked=new Set();
+  const verify=(html,url,route,locale)=>{
+    if(checked.has(url))return;checked.add(url);
+    if(normalizeCustomerHtml(html,locale,route)!==html)issues.push({rule:'customer-language',url,detail:'Internal product label remains in customer-facing text or metadata'});
+  };
+  for(const [url,{file,html}] of site.files){const route=new URL(url).pathname;if(isPublicWebsitePath(route.slice(1)))verify(html,url,route,site.locale(url));}
+  let inventory;
+  try{inventory=JSON.parse(await readFile(join(root,'site','cms-inventory.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  for(const {file,route} of inventory?.pages||[]){
+    if(!isPublicWebsitePath(file))continue;
+    const url=new URL(route,origin).href;
+    if(checked.has(url))continue;
+    verify(await readFile(join(root,file),'utf8'),url,route,file.startsWith('en/')?'en':'nl');
+  }
   return { pages: site.pages, issues };
 }
 
