@@ -12,5 +12,5 @@ test('canonical English pricing H1 patch covers parser text-node fragments', asy
 
 test('production browser proof still rejects the Dutch pricing H1 on English route', async () => {
   const source = await readFile('tools/site-shell/verify-pricing-i18n-production.mjs','utf8');
-  assert.match(source, /English route still shows the Dutch pricing H1/);
+  assert.match(source, /English route still shows Dutch pricing hero copy/);
 });

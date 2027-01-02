@@ -1,4 +1,6 @@
 import { fileURLToPath } from 'node:url';
+import { pricingLabel } from '../delivery/verify-pricing-production-content.mjs';
+import { customerLanguage } from '../../assets/customer-language.mjs';
 
 async function expectVisible(locator, label) {
   if (!await locator.isVisible().catch(()=>false)) throw new Error(label + ' is not visible');
@@ -88,7 +90,7 @@ async function switchPublicLocale(page, locale, expectedPath) {
   if (/Switching language failed\. Try again\./i.test(body)) throw new Error('language switch exposed runtime translation failure on ' + expectedPath);
 }
 
-// Compatibility contract: English route still shows the Dutch pricing H1
+// Verify the actual rendered language and the canonical pricing labels.
 async function run() {
   const baseUrl = process.env.BASE_URL || 'https://www.bedrijfsgeheugen.nl';
   const { chromium } = await import('playwright');
@@ -104,9 +106,10 @@ async function run() {
     await saasPanel.waitFor({state:'visible',timeout:20_000});
     await expectVisible(consultingPanel,'consulting pricing section');
     const body = await page.locator('body').innerText();
-    for (const token of ['Powerhouse SaaS','Starter','Pro','Groei','Enterprise']) {
+    for (const token of [pricingLabel('nl'),'Starter','Pro','Groei','Enterprise']) {
       if (!body.includes(token)) throw new Error('pricing SaaS token missing: '+token);
     }
+    if(customerLanguage(body,'nl','/prijzen')!==body)throw new Error('Dutch pricing shows retired customer vocabulary');
     const consultingText=await consultingPanel.innerText();
     for (const token of ['Directie & AI Workshop','Bedrijfsgeheugen Scan','Build Sprint','Transformation / Fractional Lead']) {
       if (!consultingText.includes(token)) throw new Error('consulting pricing token missing: '+token);
@@ -124,7 +127,9 @@ async function run() {
 
     await switchPublicLocale(page, 'en', '/en/prijzen');
     const pricingEnglish = await page.locator('body').innerText();
-    if (!/Powerhouse SaaS/i.test(pricingEnglish)) throw new Error('English route has no visible Powerhouse SaaS text');
+    if (!pricingEnglish.includes(pricingLabel('en'))) throw new Error('English route has no visible canonical Bedrijfsgeheugen plans label');
+    if(customerLanguage(pricingEnglish,'en','/en/prijzen')!==pricingEnglish)throw new Error('English pricing shows retired customer vocabulary');
+    for (const token of ['Starter','Pro','Growth','Enterprise']) if(!pricingEnglish.includes(token))throw new Error('English pricing plan missing: '+token);
     if (/Kies software of expertise/i.test(pricingEnglish)) throw new Error('English route still shows Dutch pricing hero copy');
     await switchPublicLocale(page, 'nl', '/prijzen');
 
