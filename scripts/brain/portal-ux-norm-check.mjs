@@ -8,6 +8,8 @@ import { pagePresentation } from '../../portal-v2/page-shell.js';
 import { listPortalGroups } from '../../portal-v2/page-registry.js';
 import { emptyStateCopy } from '../../portal-v2/page-metrics.js';
 import { PAGE_NAVIGATION } from '../../portal-v2/native-pages.js';
+import { attentionItems, pushMessage } from '../../portal-v2/attention.mjs';
+import { pickDutchVoice } from '../../portal-v2/read-aloud.js';
 import { DEFAULT_AGENT_TEAM } from '../../platform/agents/agent-team.mjs';
 
 export const JARGON = /runtime-evidence|tenant-scoped|recovery obligation|root cause|Native Portal|\boutcomes?\b|containment/i;
@@ -18,7 +20,9 @@ export function checkPortalUxNorm({
   navigation = PAGE_NAVIGATION,
   present = id => pagePresentation(id, {}),
   html = readFileSync('portal-v2/index.html', 'utf8'),
-  css = readFileSync('portal-v2/rituals-belevenis.css', 'utf8')
+  css = readFileSync('portal-v2/rituals-belevenis.css', 'utf8'),
+  heartbeat = readFileSync('netlify/functions/powerhouse-commercial-heartbeat-background.mjs', 'utf8'),
+  message = pushMessage, pickVoice = pickDutchVoice
 } = {}) {
   const violations = [];
   const known = new Set(pages.map(page => page.id));
@@ -38,6 +42,15 @@ export function checkPortalUxNorm({
     if (!html.includes(`./${file}`)) violations.push({ rule: 'styles-linked', page: '*', text: file });
   for (const grid of ['pvnative', 'v2workspacecontent'])
     if (!new RegExp(`\\.${grid}\\{[^}]*minmax\\(0,\\s*1fr\\)`).test(css)) violations.push({ rule: 'fits-phone', page: '*', text: grid });
+  // Signals and voice: run the real functions with a marked customer and see whether the mark leaks.
+  const mark = 'Klant Proefnaam';
+  const waiting = attentionItems({ portal: { tasks: { items: [{ id: '1', title: mark, due: '2027-01-01' }] } } }, { today: '2027-01-02' });
+  const lockScreen = message(waiting);
+  if (waiting.length !== 1 || lockScreen?.count !== 1) violations.push({ rule: 'signal-counts-what-waits', page: '*', text: String(lockScreen?.count) });
+  if (JSON.stringify(lockScreen || {}).includes(mark)) violations.push({ rule: 'lock-screen-shows-no-customer-detail', page: '*', text: 'pushMessage' });
+  if (message([])) violations.push({ rule: 'nothing-waiting-is-no-message', page: '*', text: 'pushMessage' });
+  if (!/await sendPhoneSignals\(\)/.test(heartbeat)) violations.push({ rule: 'signals-use-existing-heartbeat', page: '*', text: 'powerhouse-commercial-heartbeat-background' });
+  if (pickVoice([{ lang: 'nl-NL', localService: false }])) violations.push({ rule: 'voice-stays-on-device', page: '*', text: 'pickDutchVoice' });
   return { pagesChecked: pages.length, violations };
 }
 

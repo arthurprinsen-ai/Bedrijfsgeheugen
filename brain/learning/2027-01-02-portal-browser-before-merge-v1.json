@@ -1,0 +1,17 @@
+{
+  "fingerprint": "portal|delivery|browser-specs-only-after-merge|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "FALSE_GREEN", "scope": "DELIVERY", "machine_enforceable": true, "repeat_count": 1, "security_sensitive": false },
+  "root_cause": "The portal browser specs ran against production after a merge. The required checks were green while the first tap on every folded row did nothing, so the fault reached customers for about an hour.",
+  "prevention_rule": "The required portal lane serves the candidate and runs all portal browser specs before the merge.",
+  "skill_targets": ["portal-living-interface"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-portal-browser-before-merge-20270102.test.mjs"],
+    "shadow": ["tests/brain-portal-browser-before-merge-20270102.test.mjs"],
+    "canary": ["tests/brain-portal-browser-before-merge-20270102.test.mjs"]
+  },
+  "evidence": {
+    "replay": "Removing the fix from portal-v2/page-fold.js makes both model catalogue specs fail locally; with the fix they pass",
+    "first_enforced_run": "the pull request that adds the job"
+  }
+}
