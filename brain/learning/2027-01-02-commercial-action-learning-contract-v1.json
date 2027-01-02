@@ -1,0 +1,10 @@
+{
+  "fingerprint": "commercial|action-memory|cross-channel-receipt-next-learning|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {"failure_class":"DATA_INTEGRITY","scope":"RUNTIME","machine_enforceable":false,"repeat_count":1,"security_sensitive":false},
+  "root_cause": "Observed commercial actions and source-proven conversations are not yet demonstrably joined to every original production outcome and next-treatment receipt across channels.",
+  "prevention_rule": "Bind original commercial agents and skills to one source policy for stage separation, provider proof, negative and missing outcomes, existing outcome attribution, and actual subsequent treatment. Preserve all original writer and contact gates.",
+  "skill_targets": ["powerhouse-social-cro-funnel","powerhouse-agent-team"],
+  "evaluation": {"historical_replay":["tests/brain-commercial-action-learning-contract-20270102.test.mjs"],"shadow":["tests/brain-commercial-action-learning-contract-20270102.test.mjs"],"canary":["tests/brain-commercial-action-learning-contract-20270102.test.mjs"]},
+  "evidence": {"before":"Read-only schema and stage separation reviewed against original action/outcome and learning records; cross-channel receipt attribution remains open.","after":"Source policy and binding guards only; no provider dispatch, database write, changed runtime job or measured commercial effect.","runtime_consumer_ack":"OPEN","business_effect":"UNKNOWN"}
+}
