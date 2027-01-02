@@ -427,11 +427,15 @@ jobs:
           trap 'rm -f "$inventory"' EXIT
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$inventory"
           node scripts/brain/preflight-weekblog-candidate.mjs guard "$inventory" | jq -e '.ready == true' >/dev/null
-          gh pr create \
+          pr_url=$(gh pr create \
             --base main \
             --head "$CANDIDATE_BRANCH" \
             --title "Weekblog candidate: $SLUG" \
-            --body-file "$CANDIDATE_BODY"
+            --body-file "$CANDIDATE_BODY")
+          # A pull request opened with the Actions token does not start its own
+          # required checks. Start the same checks on the same head by dispatch.
+          gh workflow run required-test.yml --ref "$CANDIDATE_BRANCH" -f pr_number="${pr_url##*/}" -f base_sha="$BASE_SHA" -f head_sha="$(git rev-parse HEAD)" -f candidate_branch="$CANDIDATE_BRANCH" -f pr_body="$(cat "$CANDIDATE_BODY")" -f pr_labels_json='[]'
+          gh workflow run codeql.yml --ref "$CANDIDATE_BRANCH"
 
 
       - name: Dispatch immutable read-only writer shadow
