@@ -19,3 +19,18 @@ test('print-only shell isolation is installed after CMS scoping and cannot hide 
   assert.match(styles[0].textContent,/#risk-scan #report\s*\{/);
   t.run('installRiskPrintLayout()');assert.equal(styles.length,1,'print stylesheet must be idempotent');
 });
+
+
+test('request retry puts focus on the correct control and scrolls it into a safe centered view',async()=>{
+ const t=setup('en-GB'),scrolls=[],el=t.get;
+ for(const id of ['email','requested','submit'])el(id).scrollIntoView=options=>scrolls.push([id,JSON.parse(JSON.stringify(options))]);
+ for(let i=0;i<15;i++){for(let j=0;j<3;j++){const id=t.run(`domains[${i}].id`)+'-'+j;el('questions').handler.change({target:{type:'radio',name:id,value:'1'}})}el('next').onclick()}
+ const submit=()=>el('lead').onsubmit({preventDefault(){}});
+ function check(expected,requests){assert.equal(t.focus(),expected);assert.deepEqual(scrolls.at(-1),[expected,{block:'center',inline:'nearest',behavior:'instant'}]);assert.equal(t.wireCalls.length,requests);assert.equal(el('submit').disabled,false);assert.equal(el('report').hidden,true)}
+ await submit();check('email',0);
+ el('email').value='risk-test@example.invalid';await submit();check('requested',0);
+ el('requested').checked=true;t.fail(true);await submit();check('submit',1);
+ t.fail(false);t.malformed(true);await submit();check('submit',2);
+ const key=JSON.parse(t.wireCalls[0][1].body).submissionKey;assert.equal(JSON.parse(t.wireCalls[1][1].body).submissionKey,key);
+ t.malformed(false);await submit();assert.equal(el('report').hidden,false);assert.equal(t.focus(),'reportTitle');assert.equal(scrolls.length,4);assert.equal(JSON.parse(t.wireCalls.at(-1)[1].body).submissionKey,key);
+});

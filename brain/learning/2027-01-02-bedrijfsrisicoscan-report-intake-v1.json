@@ -70,6 +70,21 @@
       "visual_review": "Independent rendered NL all-page review identified dark-on-dark text and orphan CTA.",
       "repair": "Compact closing page, explicit branded text contrast, mobile wrapping; collect all four independent failing or passing cases and retain available PDF evidence with unchanged geometry/content assertions.",
       "actual_native_pdf_status": "PENDING"
+    },
+    "mobile_native_retry_replay": {
+      "failed_workflow": 53346968468,
+      "failed_job": 165214140025,
+      "failed_head": "9014f14b386865d5a733652074865f0ae7856485",
+      "passing_variants": [
+        "nl-1440",
+        "en-1440",
+        "nl-390"
+      ],
+      "failing_variant": "en-390",
+      "observed_failure": "Real submit click intercepted by sticky header and floating ritual on retry; status layout unstable.",
+      "repair": "Reserve status height and safe scroll margins, min-size submit and focus/center only after real error; retain native pointer clicks and all thresholds. Compact roadmap footer without hiding content.",
+      "visual_review": "32 actual prior pages independently reviewed; all A4 and branded contrast corrected, NL footer-only page noted.",
+      "actual_native_pdf_status": "PENDING"
     }
   }
 }

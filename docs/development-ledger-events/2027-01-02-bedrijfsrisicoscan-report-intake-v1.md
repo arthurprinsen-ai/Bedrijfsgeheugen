@@ -24,3 +24,6 @@ A4 print regression follow-up: native browser job 165186268459 measured 1137 x 7
 
 
 Four-variant native replay: job 165202181329 generated 11 A4 NL desktop PDF pages; EN desktop back measured 1077 x 703 vs 1034 x 705 acceptance, and independent visual QA identified unreadable dark paragraphs. Source compacts the back and fixes branded contrast; runner collects all four independent cases and preserves available artifacts while failing on any original geometry/content check. Native four-case results and independent visual review remain pending. No migration or provider changes.
+
+
+Mobile retry follow-up: native job 165214140025 passed three report variants and generated 32 A4 pages; en-390 real submit click was intercepted by sticky header and floating control after failed receipt. Stabilize status space and accessible retry focus/scroll with real-handler regression; compact interior footer without removing content. Original pointer click, all four geometry/PDF checks and consent/receipt constraints preserved. Native replay and independent page review remain required. No provider or migration changes.
