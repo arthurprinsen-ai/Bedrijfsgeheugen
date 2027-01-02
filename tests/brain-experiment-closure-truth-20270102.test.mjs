@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const sql = read('supabase/migrations/20270102180000_experiment_closure_truth_v1.sql');
+const sql = read('supabase/migrations/20270102182000_experiment_closure_truth_v1.sql');
 const fn = sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION'), sql.indexOf('END $$;'));
 const unstarted = fn.slice(fn.indexOf("NOT LIKE 'rci-%'") - 900);
 
