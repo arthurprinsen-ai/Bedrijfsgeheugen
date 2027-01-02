@@ -11,7 +11,7 @@ Sales, revenue, customer, content, marketing, analytics/CFO, operations and engi
 
 ## Way of working since 2 January 2027 (binding)
 
-Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an observed outcome, 495 content handoffs were open and 171 of 246 experiments were never carried out. More supply does not help; finishing does.
+Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an observed outcome, 495 content handoffs were open and most of 246 experiment rows ended without a usable measurement (first reported as 171 never carried out; that label was wrong, see `skills/powerhouse-experiment-calendar-closure.md`). More supply does not help; finishing does.
 
 1. One owner takes a task from idea to measurement. Other agents supply information and do not build on the same task.
 2. All registered agents work at the same time (Arthur, 2 January 2027). Each has one task in progress, in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`); the owner is the `agent_id`. The database refuses a second one. Work that waits for a check or a person does not stop the agent, up to three unfinished tasks. Create with `brain_create_obligation`, move with `brain_transition_obligation` and the version you just read.
