@@ -1,0 +1,10 @@
+{
+  "fingerprint":"website|customer-language|pricing-readback-oracle-drift|20270102-v1",
+  "date":"2027-01-02",
+  "compiler":{"failure_class":"RUNTIME_INVARIANT","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "root_cause":"Production pricing verification asserted the retired Powerhouse SaaS literal after protected website customer language release #6811.",
+  "prevention_rule":"Consume canonical customer language in existing production pricing checks, preserve exact plan and navigation requirements and reject both old-only and mixed labels. Never lower readback acceptance.",
+  "skill_targets":["powerhouse-green-assurance"],
+  "evaluation":{"historical_replay":["tests/brain-pricing-production-proof-semantic.test.mjs"],"shadow":["tests/brain-pricing-production-proof-semantic.test.mjs"],"canary":["tests/brain-pricing-production-proof-semantic.test.mjs"]},
+  "evidence":{"before":"Run 53288425582 job 165027068793: pricing SaaS token missing: Powerhouse SaaS. Netlify 6b38d9b9939141491e1d1de0 exact fb7266f customer copy independently confirmed.","after":"21 local tests; current live captured pricing page passes corrected static verifier; new protected native readback not yet proven."}
+}

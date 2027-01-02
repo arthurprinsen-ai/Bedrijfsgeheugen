@@ -4,7 +4,7 @@ import {verifyPricingProductionContent} from '../tools/delivery/verify-pricing-p
 
 const page=(starter='<h3 class="plan-title">Starter</h3>')=>`
 <html><body>
-<button data-tab="saas">Powerhouse SaaS</button>
+<button data-tab="saas">Bedrijfsgeheugen abonnementen</button>
 <button class="tab" data-tab='consulting'>Consulting & workshops</button>
 ${starter}
 <h3>Pro</h3><h3>Groei</h3><h3>Enterprise</h3>
@@ -31,4 +31,15 @@ test('pricing production proof still fails closed when a canonical offer is abse
   const result=verifyPricingProductionContent(page().replace('Build Sprint',''));
   assert.equal(result.ok,false);
   assert.ok(result.missingText.includes('Build Sprint'));
+});
+
+test('current live pricing proof rejects the retired label and retains all plan checks',()=>{
+  const legacy=verifyPricingProductionContent(page().replace('Bedrijfsgeheugen abonnementen','Powerhouse SaaS'));
+  assert.equal(legacy.ok,false);
+  assert.ok(legacy.missingText.includes('Bedrijfsgeheugen abonnementen'));
+  assert.equal(verifyPricingProductionContent(page().replace('Groei','')).ok,false);
+});
+
+test('current production proof rejects a page mixing new and retired labels',()=>{
+  assert.equal(verifyPricingProductionContent(page().replace('</body>','<p>Powerhouse SaaS</p></body>')).ok,false);
 });
