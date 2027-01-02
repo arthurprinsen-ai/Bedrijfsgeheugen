@@ -1,0 +1,35 @@
+{
+  "fingerprint": "blog|production-receipt|resume-consumer-ack|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "DATA_INTEGRITY",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "The original LIVE_PROVEN path returned before the named blog channel consumer confirmed its matching receipt; a partial write or interrupted RPC could remain unresolved.",
+  "prevention_rule": "The same authorized reconciler must independently read the original blog decision, resume only the missing same-date receipt and verify exact immutable source identity and consumer readback. Never republish or overwrite conflicting receipts.",
+  "skill_targets": [
+    "powerhouse-continuity",
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-daily-blog-production-closure-v1.test.mjs",
+      "tests/brain-blog-receipt-resume-review.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-blog-receipt-resume-review.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-blog-receipt-resume-review.test.mjs"
+    ]
+  },
+  "evidence": {
+    "before": "Exact original script: six of seven new injected regressions fail; production obligation APPROVED and channel receipt missing, cause not yet proven.",
+    "after": "14/14 dependency-free tests on exact main candidate; mocked HTTP and fault injection only. Eight preview applicability tests pass. No production write or actual receipt proof.",
+    "runtime_consumer_ack": "OPEN",
+    "business_effect": "UNKNOWN"
+  }
+}

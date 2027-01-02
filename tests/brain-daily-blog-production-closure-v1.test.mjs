@@ -13,8 +13,10 @@ const fixture={
  release:{context:'production',production_authority:'BG169',commit_ref:deploy,deploy_id:'6adc82cbce4be5e81dfcb273'},
  relation:{status:'ahead'},
  html:'<!doctype html><html><head><link rel="canonical" href="'+canonical+'"></head><body><article data-content-id="blog:'+slug+'"><h1>Real blog title</h1></article></body></html>',
+ channel:[{run_date:date,channel:'blog',decision:'publish',state:'content_ready',delivery_ref:null}],
+ channelFinal:[{run_date:date,channel:'blog',decision:'publish',state:'published',delivery_ref:'6adc82cbce4be5e81dfcb273'}],
  recorded:{status:'LIVE_PROVEN'},reconciled:{run_date:date,live_proven_reconciled:1},
- final:[{status:'LIVE_PROVEN',slug,content_id:'blog:'+slug,canonical_url:canonical,external_id:'6adc82cbce4be5e81dfcb273'}]
+ final:[{status:'LIVE_PROVEN',slug,content_id:'blog:'+slug,canonical_url:canonical,external_id:'6adc82cbce4be5e81dfcb273',live_proven_at:'2026-10-24T13:20:00Z'}]
 };
 function mock(overrides={}){
  const data={...fixture,...overrides},calls=[];
@@ -25,6 +27,7 @@ function mock(overrides={}){
   else if(u.pathname==='/blog/'+slug+'/')value=data.html;
   else if(u.pathname.endsWith('/rpc/record_content_publication_state'))value=data.recorded;
   else if(u.pathname.endsWith('/rpc/powerhouse_reconcile_terminal_publication_state'))value=data.reconciled;
+  else if(u.pathname.endsWith('/powerhouse_channel_decisions'))value=calls.some(x=>x.url.endsWith('rpc/powerhouse_reconcile_terminal_publication_state'))?data.channelFinal:data.channel;
   else if(u.pathname.endsWith('/content_publication_obligations'))value=calls.filter(x=>x.url.includes('content_publication_obligations')).length===0?data.obligation:data.final;
   else throw Error('UNMOCKED_OUTBOUND_URL:'+url);
   calls.push({url,opts});
@@ -47,7 +50,7 @@ test('not merged means never write, even if public URL happens to resolve',async
  assert.equal(result.state,'NO_MERGED_DAILY_BLOG');assert.equal(t.calls.length,1);
 });
 test('existing LIVE_PROVEN state is idempotent; no extra write or public assumption',async()=>{
- const t=mock({obligation:[{...fixture.obligation[0],status:'LIVE_PROVEN'}]});
+ const t=mock({obligation:fixture.final,channel:fixture.channelFinal});
  const result=await reconcileMergedDailyBlog({...expected,fetcher:t.fetcher});
  assert.equal(result.state,'ALREADY_LIVE_RECORDED');
  assert.equal(t.calls.filter(x=>x.opts.method==='POST').length,0);

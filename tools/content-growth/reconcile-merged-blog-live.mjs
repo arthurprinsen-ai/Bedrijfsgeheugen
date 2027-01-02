@@ -11,6 +11,7 @@ const SHA=/^[0-9a-f]{40}$/;
 const SLUG=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 const terminal=new Set(['LIVE_PROVEN','MEASURED','LEARNED']);
+const deliveryTerminal=new Set(['published','measured','learned']);
 const auth=(key)=>({apikey:key,authorization:'Bearer '+key,'content-type':'application/json'});
 function verifyDate(date){
  if(!DATE.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('BLOG_PROOF_INVALID_DATE');
@@ -29,6 +30,50 @@ function validArticle(html,canonical,contentId){
   && x.includes('href="'+canonical+'"')||/\brel\s*=\s*(['"])canonical\1/i.test(x)
   && x.includes("href='"+canonical+"'"));
  return matches.length===1&&(html.includes('data-content-id="'+contentId+'"')||html.includes("data-content-id='"+contentId+"'"));
+}
+// A persisted source receipt is not a consumer acknowledgement. Resume the
+// existing receiver independently, without a second publication or new writer.
+async function readBlogDecision({fetcher,endpoint,headers,date}){
+ const rows=await read(await fetcher(endpoint+'powerhouse_channel_decisions?run_date=eq.'+date+
+  '&channel=eq.blog&select=run_date,channel,decision,state,delivery_ref',
+  {headers,signal:AbortSignal.timeout(12000)}),'CHANNEL_DECISION');
+ if(!Array.isArray(rows)||rows.length!==1||rows[0].run_date!==date||
+   rows[0].channel!=='blog'||rows[0].decision!=='publish')throw Error('BLOG_PROOF_CHANNEL_DECISION_REQUIRED');
+ return rows[0];
+}
+function receiptMatches(row,externalId){
+ return row.delivery_ref===externalId&&deliveryTerminal.has(row.state);
+}
+async function reconcileBlogDecision(context,externalId){
+ const {fetcher,endpoint,headers,date}=context;
+ const before=await readBlogDecision(context);
+ if(receiptMatches(before,externalId))return {run_date:date,already_reconciled:true};
+ // Never replace a different receipt, or infer missing terminal evidence.
+ if(before.delivery_ref!=null||deliveryTerminal.has(before.state))
+  throw Error('BLOG_PROOF_CHANNEL_RECEIPT_CONFLICT');
+ const reconciled=await read(await fetcher(endpoint+'rpc/powerhouse_reconcile_terminal_publication_state',{
+  method:'POST',headers,body:JSON.stringify({p_run_date:date}),signal:AbortSignal.timeout(15000)
+ }),'CHANNEL_RPC');
+ if(reconciled.run_date!==date)throw Error('BLOG_PROOF_CHANNEL_RECONCILIATION_MISMATCH');
+ const after=await readBlogDecision(context);
+ if(!receiptMatches(after,externalId))throw Error('BLOG_PROOF_CHANNEL_READBACK_FAILED');
+ return reconciled;
+}
+function hasLiveIdentity(entry){
+ return typeof entry.external_id==='string'&&entry.external_id.trim()===entry.external_id&&
+  entry.external_id.length>0&&typeof entry.live_proven_at==='string'&&
+  Number.isFinite(Date.parse(entry.live_proven_at));
+}
+async function verifyPublication({fetcher,endpoint,headers},condition,entry,externalId){
+ const proof=await read(await fetcher(endpoint+'content_publication_obligations?'+condition,{
+  headers,signal:AbortSignal.timeout(12000)
+ }),'FINAL_READBACK');
+ if(!Array.isArray(proof)||proof.length!==1||!terminal.has(proof[0].status)||
+   !hasLiveIdentity(proof[0])||proof[0].external_id!==externalId||
+   proof[0].slug!==entry.slug||proof[0].content_id!==entry.content_id||
+   proof[0].canonical_url!==entry.canonical_url)
+  throw Error('BLOG_PROOF_DATABASE_READBACK_FAILED');
+ return proof[0];
 }
 export async function reconcileMergedDailyBlog({
  date,gitHubToken,supabaseKey,supabaseUrl=SUPABASE,fetcher=fetch,now=new Date(),repository=REPO
@@ -58,7 +103,18 @@ export async function reconcileMergedDailyBlog({
  const slug=String(entry.slug||''),id=String(entry.content_id||'');
  const canonical=PUBLIC+'/blog/'+slug+'/';
  if(!SLUG.test(slug)||id!=='blog:'+slug||entry.canonical_url!==canonical)throw Error('BLOG_PROOF_ARTIFACT_LINEAGE_INVALID');
- if(terminal.has(entry.status))return {state:'ALREADY_LIVE_RECORDED',date,canonical_verified:true,slug,existing_state:entry.status};
+ const context={fetcher,endpoint,headers:auth(supabaseKey),date};
+ if(terminal.has(entry.status)){
+  // The existing RPC explicitly reconciles LIVE_PROVEN, not historical
+  // MEASURED / LEARNED rows. Preserve those without reopening history.
+  if(entry.status!=='LIVE_PROVEN')return {state:'ALREADY_LIVE_RECORDED',date,
+   canonical_verified:true,slug,existing_state:entry.status,resume_state:'HISTORICAL_TERMINAL_NOT_REPLAYED'};
+  if(!hasLiveIdentity(entry))throw Error('BLOG_PROOF_TERMINAL_SOURCE_IDENTITY_REQUIRED');
+  const channel=await reconcileBlogDecision(context,entry.external_id);
+  const proof=await verifyPublication(context,condition,entry,entry.external_id);
+  return {state:'ALREADY_LIVE_RECORDED',date,canonical_verified:true,slug,
+   existing_state:entry.status,publication_status:proof.status,channel_reconciliation:channel};
+ }
  const release=await read(await fetcher(PUBLIC+'/release.json?proof_date='+date,
   {headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(15000)}),'NETLIFY_RELEASE');
  if(release.context!=='production'||release.production_authority!=='BG169'
@@ -95,17 +151,10 @@ export async function reconcileMergedDailyBlog({
   method:'POST',headers:auth(supabaseKey),body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)
  }),'PUBLICATION_RPC');
  if(!terminal.has(recorded.status))throw Error('BLOG_PROOF_CANONICAL_TERMINAL_WRITE_NOT_PROVEN');
- const reconcile=await read(await fetcher(endpoint+'rpc/powerhouse_reconcile_terminal_publication_state',{
-  method:'POST',headers:auth(supabaseKey),body:JSON.stringify({p_run_date:date}),signal:AbortSignal.timeout(15000)
- }),'CHANNEL_RPC');
- if(reconcile.run_date!==date)throw Error('BLOG_PROOF_CHANNEL_RECONCILIATION_MISMATCH');
- const proof=await read(await fetcher(endpoint+'content_publication_obligations?'+condition,{
-  headers:auth(supabaseKey),signal:AbortSignal.timeout(12000)
- }),'FINAL_READBACK');
- if(!Array.isArray(proof)||proof.length!==1||!terminal.has(proof[0].status)
-   ||proof[0].external_id!==String(release.deploy_id))throw Error('BLOG_PROOF_DATABASE_READBACK_FAILED');
+ const reconcile=await reconcileBlogDecision(context,String(release.deploy_id));
+ const proof=await verifyPublication(context,condition,entry,String(release.deploy_id));
  return {state:'LIVE_PROVEN',date,slug,canonical_verified:true,netlify_deploy_id:String(release.deploy_id),
-  merged_pr:pr.number,publication_status:proof[0].status,channel_reconciliation:reconcile};
+  merged_pr:pr.number,publication_status:proof.status,channel_reconciliation:reconcile};
 }
 if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
  try{
