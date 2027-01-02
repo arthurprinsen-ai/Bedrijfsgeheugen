@@ -1,0 +1,22 @@
+{
+  "fingerprint": "seo|afas-exact-article|title-and-answer-miss-observed-query|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "click_rate_task_started_on_pages_outside_click_range" },
+  "root_cause": "The most shown query of the article, afas exact online koppeling, asks about connecting the two packages to each other; the article only covered connecting either package to other systems. Separately, nearly all impressions since September 2026 are at positions 60 to 90, where a title cannot earn a click.",
+  "prevention_rule": "Check the average position before a click-rate task: beyond position 20 improve the answer and measure position first, clicks second. After changing an article read the built Dutch and English page, because the glossary splits sentences around a term and the page shell rebuilds the head.",
+  "skill_targets": ["powerhouse-technical-seo"],
+  "evaluation": { "historical_replay": ["tests/brain-afas-exact-online-answer-20270102.test.mjs"] },
+  "experiment": {
+    "hypothesis": "answering the observed question first brings the article back inside the first 20 positions for its existing AFAS and Exact queries",
+    "metric": "Search Console impressions-weighted position, then clicks, for queries containing both afas and exact on /blog/afas-exact-koppelen/",
+    "baseline": "August 2026: position 12.4 on 45 impressions and 0 clicks (all queries). December 2026: position 55.0 on 10 impressions and 0 clicks (all queries).",
+    "review_date": "2027-01-30",
+    "decision_options": ["KEEP", "ROLLBACK", "NO_ACTION_EVIDENCE_INSUFFICIENT"]
+  },
+  "open_question": "Site-wide impressions fell from 370 in the week of 31 August 2026 to 19 in the next week. The shared page shell reached every page on 31 August. That is coincidence in time, not a proven cause.",
+  "evidence": {
+    "tests": ["tests/brain-afas-exact-online-answer-20270102.test.mjs"],
+    "local_build": "full Netlify build entry: SEO_TECHNICAL_GATE blocking=0, no Dutch left in the English article",
+    "production_readback": "NOT_YET_PROVEN: needs merge, deploy and a live check"
+  }
+}

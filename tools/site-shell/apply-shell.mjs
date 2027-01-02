@@ -420,6 +420,9 @@ export function applyCanonicalShell(html, shell, pad, stijlBasis = null) {
   if (eigenRobots) uit = /<meta name="robots"/i.test(uit) ? uit.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, eigenRobots) : uit.replace('</head>', `${eigenRobots}\n</head>`);
   if (eigen.og.length) { uit = uit.replace(/<meta property="og:[^"]*" content="[^"]*"\s*\/?>\s*/gi, ''); uit = uit.replace('</head>', eigen.og.join('\n') + '\n</head>'); }
   if (eigen.tw.length) { uit = uit.replace(/<meta name="twitter:[^"]*" content="[^"]*"\s*\/?>\s*/gi, ''); uit = uit.replace('</head>', eigen.tw.join('\n') + '\n</head>'); }
+  // An updated article keeps its own dates; without them the build shows the publication date.
+  const articleDates = (html.match(/<meta property="article:(?:published|modified)_time" content="[^"]*"\s*\/?>/gi) || []).filter(tag => !uit.includes(tag));
+  if (articleDates.length) uit = uit.replace('</head>', () => articleDates.join('\n') + '\n</head>');
   const canonUrl = (eigen.canon && (eigen.canon.match(/href="([^"]*)"/) || [])[1]) || null;
   eigen.data = schoneSchemas(eigen.data, canonUrl);
   if (eigen.data.length) uit = uit.replace('</head>', eigen.data.join('\n') + '\n</head>');

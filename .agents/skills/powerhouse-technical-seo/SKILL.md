@@ -42,6 +42,8 @@ so the daily publisher is never stopped; still fix what the gate prints for them
 - A title, H1 or `og:title` must be a complete phrase a person would search for. Never ship a cut-off
   fragment such as "Op: wat verandert er voor jou?". Changing a title also changes `blog/index.html`,
   `blog/rss.xml`, the JSON-LD, the breadcrumb and the English cache.
+- Before a click-rate task read the position in `bg_zoekprestaties`. Beyond position 20 a title earns no clicks: improve the answer and measure position first.
+- After an article change read the built Dutch and English page. The glossary splits a sentence after the first use of a term, so each part needs its own English line.
 - Compare page weight and mobile speed with the previous run; a passing gate says nothing about speed.
 
 ## Rules for new work
