@@ -29,9 +29,13 @@ export function applyCustomerBranding({state={},user=null,root=globalThis.docume
   if(!label){label=root.createElement('span');label.dataset.customerBrandLabel='true';const nodes=[...brandNode.childNodes].filter(n=>n.nodeType===3);nodes.forEach(n=>n.remove());brandNode.appendChild(label)}
   label.textContent=brand.customerName;
  }
- const avatar=root.querySelector('.profile .avatar');if(avatar)avatar.textContent=brand.userInitials;
- const profileName=root.querySelector('.profile strong');if(profileName)profileName.textContent=brand.userName;
- const profileRole=root.querySelector('.profile small');if(profileRole)profileRole.textContent=brand.role||'Gebruiker';
+ // Zijbalk, accountknop en accountmenu tonen dezelfde ingelogde persoon.
+ const account=root.querySelector('#portalAccount');if(account)account.textContent=brand.userInitials;
+ for(const place of ['.profile','#portalAccountPanel .portal-popover-meta']){
+  const avatar=root.querySelector(`${place} .avatar`);if(avatar)avatar.textContent=brand.userInitials;
+  const profileName=root.querySelector(`${place} strong`);if(profileName)profileName.textContent=brand.userName;
+  const profileRole=root.querySelector(`${place} small`);if(profileRole)profileRole.textContent=brand.role||'Gebruiker';
+ }
  const welcome=root.querySelector('.welcome h1');if(welcome)welcome.textContent=`Welkom terug, ${brand.userName.split(/\s+/)[0]||'daar'}`;
  root.documentElement?.setAttribute('data-customer-brand',brand.customerName);
  return brand;

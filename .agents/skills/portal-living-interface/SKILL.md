@@ -506,3 +506,7 @@ After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440p
 - Every control has a consumer and every stylesheet a page needs is linked in `portal-v2/index.html`. Input lists stayed unstyled for weeks because a dynamic loader never ran.
 - Give every field a label. Run axe on the page at 390px and 1440px before the PR.
 - `agent-website-ux` owns this check; `agent-code-quality` rejects a page change without it. Regression: `tests/brain-portal-ux-norm-20270102.test.mjs`, phone fit: `tests/integration/portal-v2-mobile-shell.spec.js`.
+- Test signed in too: `tests/integration/portal-v2-production-signed-in.spec.js` uses a synthetic customer. The demo hides signed-in blocks.
+- axe skips text on gradients. Compute that contrast yourself.
+- Keep DOM order equal to visual order; do not move blocks with CSS `order`.
+- The daily run applies the norm with `scripts/brain/portal-ux-norm-check.mjs`. A rule in an agent task or skill alone is not an executed check.

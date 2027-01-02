@@ -9,7 +9,7 @@ const route=page=>Boolean(findPage(page));
 const unique=values=>[...new Set(values)];
 const PAGE_HINTS=Object.freeze({
   overzicht:'Dit overzicht helpt je kiezen waar je vandaag als ondernemer aandacht aan geeft.',
-  besturen:'Leg keuzes en doelen vast. Veranderingen worden alleen als verwerkt getoond na de canonieke bevestiging.',
+  besturen:'Leg je keuzes en doelen vast. Je ziet het zodra een wijziging is verwerkt.',
   realiseren:'Leg uitvoering en eigenaar vast. Een voorstel is nog geen uitgevoerde actie.',
   'data-intelligence':'Controleer de oorsprong, toestemming en actualiteit van je gegevens voordat je conclusies trekt.',
   'actueel-externe-data':'Externe signalen zijn context, niet automatisch feiten of bewezen kansen voor jouw onderneming.',

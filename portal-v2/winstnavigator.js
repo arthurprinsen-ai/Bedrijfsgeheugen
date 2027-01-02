@@ -65,7 +65,8 @@ export function mountWinstnavigator({domainState,stateClient}={}){
  const hub=el('div',undefined,'bg-w-nav-hub');hub.append(el('small','JOUW BEDRIJF'),el('strong','Alles raakt elkaar'),el('span','Conceptuele relaties — geen automatische causaliteit'));orbit.append(hub);
  const detail=el('section',undefined,'bg-w-nav-detail');content.append(orbit,detail);
  const foot=el('footer','Bestaande Foresight-data · geen voorbeeldcijfers · bron en onzekerheid blijven zichtbaar');
- dialog.append(head,content,foot);document.body.append(launch,dialog);
+ dialog.append(head,content,foot);// In de pagina zelf, niet zwevend: de knop lag over Resultaat en Meer in de onderbalk.
+ (document.querySelector('main.main')||document.body).append(launch);document.body.append(dialog);
  const ui={metric:'profit',days:90,sensitivity:0,subject:'',idx:null,model:null};
  const subjectOf=s=>(s&&(s.mode==='authenticated'||s.mode==='empty')&&s.user&&!stateClient.isDemo?.())?String(s.user.id||''):'';
  const isAllowed=()=>!!subjectOf(stateClient.getSnapshot());
