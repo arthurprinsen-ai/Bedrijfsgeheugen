@@ -18,3 +18,6 @@ Canonical inventory: generate and reverify on actual shared owner terminal main;
 2027-01-02: actual Chromium print screenshot timeout occurred because scoped body selector hid the containing wrap. Regression now explicitly fails if the report or any layout geometry is hidden, and the print-only runtime stylesheet excludes unrelated UI without touching screen layout. No production or provider changes in this patch.
 
 2027-01-02: final reserved candidate migration pair after original portal terminal; CSS print isolation restored through existing first-party runtime, exact generator regenerated. SQL bytes unchanged. No production migration or form write.
+
+
+A4 print regression follow-up: native browser job 165186268459 measured 1137 x 703 CSS pixels on NL desktop, over 1034 x 705 acceptance. Apply print-only border-box and compact cover spacing, preserve all content, colors and original tests. Exact four-case Chromium and PDF review remain required. No migration or provider changes in this patch.
