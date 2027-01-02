@@ -1,0 +1,22 @@
+{
+  "fingerprint": "content|approved-blog|template-residue-passes-quality|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "unfilled_template_passes_quality_gate"
+  },
+  "root_cause": "The approved queue checked keyword, title length and a method heading, but not whether a template field was filled. Candidate #6831 had the FAQ 'vraag? antwoord.' twice and instructions about a call-to-action. One article with the same FAQ was already public.",
+  "prevention_rule": "Check what the reader sees, not only keyword positions. An approved status is not proof of quality: read the text before a merge.",
+  "skill_targets": [
+    "powerhouse-cms-editorial"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-template-residue-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "rejected_candidate": 6831,
+    "repaired_public_page": "/blog/koppeling-mobiele-betalingen-voor-mkb/",
+    "production_readback": "PENDING"
+  }
+}
