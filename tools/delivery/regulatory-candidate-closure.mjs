@@ -108,7 +108,53 @@ export function planOlderInterpretations(pulls,{number,runId,repo}){
   }).map(p=>({number:p.number,head:p.head.sha,body:`${p.body.trimEnd()}\n\nSuperseded-By: ${number}\n`}));
 }
 
-function cli([command,...args]){
+// Main accepts only an up-to-date branch. Between opening a candidate and green
+// checks main often moves, and nothing else updates an observation, so the
+// writer follows its own pull request until it is merged.
+const REQUIRED=['test','hygiene / admission','CodeQL javascript-typescript','CodeQL python'];
+export function planFollowUp({pr,checks,behindBy,updates,maxUpdates=3}){
+  if(pr.merged)return 'MERGED';
+  if(pr.state!=='open')return 'CLOSED';
+  const latest=REQUIRED.map(name=>checks.filter(c=>c.name===name).sort((a,b)=>b.id-a.id)[0]);
+  if(latest.some(c=>c?.status==='completed'&&c.conclusion!=='success'))return 'FAILED';
+  if(latest.some(c=>c?.status!=='completed'))return 'WAIT';
+  if(behindBy>0)return updates<maxUpdates?'UPDATE':'UPDATE_LIMIT';
+  return 'WAIT';
+}
+export function rebindBody(body,{baseSha,headSha}){
+  const swap=(text,key,value)=>{const next=text.replace(new RegExp(`^${key}: .*$`,'m'),`${key}: ${value}`);if(next===text&&!text.includes(`${key}: ${value}`))throw Error(`BODY_FIELD_MISSING:${key}`);return next;};
+  return [['Base-SHA',baseSha],['Writer-Lease-Main-Epoch',baseSha],['Writer-Lease-Head',headSha]].reduce((text,[k,v])=>swap(text,k,v),body);
+}
+const sleep=s=>new Promise(r=>setTimeout(r,s*1000));
+async function follow(number,{minutes=75}={}){
+  const repo=process.env.GITHUB_REPOSITORY,run=(...a)=>execFileSync('gh',a,{encoding:'utf8',maxBuffer:64e6});
+  const gh=(...a)=>JSON.parse(run('api',...a));
+  const end=Date.now()+minutes*60000;let updates=0;
+  while(Date.now()<end){
+    const pr=gh(`repos/${repo}/pulls/${number}`),main=gh(`repos/${repo}/git/ref/heads/main`).object.sha;
+    const checks=gh(`repos/${repo}/commits/${pr.head.sha}/check-runs?per_page=100`).check_runs;
+    const behindBy=gh(`repos/${repo}/compare/${main}...${pr.head.sha}`).behind_by;
+    const step=planFollowUp({pr,checks,behindBy,updates});
+    console.log(`FOLLOW:${number}:${pr.head.sha.slice(0,8)}:behind=${behindBy}:${step}`);
+    if(step==='MERGED')return;
+    if(step==='UPDATE'){
+      gh('--method','PUT',`repos/${repo}/pulls/${number}/update-branch`,'-f',`expected_head_sha=${pr.head.sha}`);updates++;
+      let next=pr;
+      for(let i=0;i<20&&next.head.sha===pr.head.sha;i++){await sleep(3);next=gh(`repos/${repo}/pulls/${number}`);}
+      if(next.head.sha===pr.head.sha)throw Error('BRANCH_UPDATE_NOT_OBSERVED');
+      // The branch now contains main as it was during the update, which may be newer than read above.
+      const baseSha=gh(`repos/${repo}/compare/main...${next.head.sha}`).merge_base_commit.sha;
+      const body=rebindBody(pr.body,{baseSha,headSha:next.head.sha});
+      gh('--method','PATCH',`repos/${repo}/pulls/${number}`,'-f',`body=${body}`);
+      run('workflow','run','required-test.yml','--ref',pr.head.ref,'-f',`pr_number=${number}`,'-f',`base_sha=${baseSha}`,'-f',`head_sha=${next.head.sha}`,'-f',`candidate_branch=${pr.head.ref}`,'-f',`pr_body=${body}`,'-f','pr_labels_json=[]');
+      run('workflow','run','codeql.yml','--ref',pr.head.ref);
+    }else if(step!=='WAIT')throw Error(`CANDIDATE_NOT_MERGED:${step}:${number}`);
+    await sleep(60);
+  }
+  throw Error(`CANDIDATE_NOT_MERGED:TIMEOUT:${number}`);
+}
+
+async function cli([command,...args]){
   const env=process.env;
   const gh=(...a)=>JSON.parse(execFileSync('gh',['api',...a],{encoding:'utf8',maxBuffer:64e6}));
   if(command==='files'){
@@ -137,6 +183,8 @@ function cli([command,...args]){
       if(closed.state!=='closed')throw Error(`RELEASE_READBACK_FAILED:${item.number}`);
       console.log(`RELEASED:${item.number}:by:${number}`);
     }
+  }else if(command==='follow'){
+    await follow(Number(args[0]));
   }else throw Error('UNKNOWN_COMMAND');
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)cli(process.argv.slice(2));
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await cli(process.argv.slice(2));
