@@ -230,7 +230,7 @@ function renderSecurity(root,security,sovereignty,scope,adminView=false){
   ${renderSafetyCompass(summary,observations,security?.generatedAt,findings)}
   ${adminView?renderSecurityAdminMetrics(summary,findings,db,overallPosture):''}
   ${renderSecurityPlatforms(observations)}
-  ${adminView?'<section class="trust-section" data-safety-admin-findings><header><h3>Beheer: volledige risicoregistratie</h3>':'<section class="trust-section" data-safety-customer-findings><header><h3>Open punten en opvolging</h3>'}<p>Automatisch afgeleid uit runtime-, database- en managementplane-evidence.</p></header>
+  ${adminView?'<section class="trust-section" data-safety-admin-findings><header><h3>Beheer: volledige risicoregistratie</h3>':'<section class="trust-section" data-safety-customer-findings><header><h3>Open punten en opvolging</h3>'}<p>Automatisch gecontroleerd in de systemen zelf.</p></header>
    <div class="trust-findings">${adminView?(findings.map(f=>`<article><div>${status(f.severity)}</div><div><b>${esc(f.title||f.key)}</b><p>${esc(f.detail||f.reason||'Geen detail')}</p></div></article>`).join('')||'<p>Geen open punten in deze snapshot; dit is geen garantie.</p>'):(findings.length?'<p>Er staan '+findings.length+' aandachtspunten open. Om misbruik te voorkomen tonen we hier geen technische kwetsbaarheidsdetails. De opvolging blijft zichtbaar in de bewijsstatus.</p>':'<p>In deze snapshot zijn geen open punten geregistreerd. Dat sluit onbekende risico’s niet uit.</p>')}</div>
   </section>
   <section class="trust-section"><header><h3>Provider assurance</h3><p>Provider-certificeringen en verklaringen zijn expliciet géén Bedrijfsgeheugen-certificering.</p></header>
@@ -303,7 +303,7 @@ export async function mountSecurityTrustWorkspace(root,{pageId='trust-center',st
    }catch(error){
     if(!authorized())return;
     sovereignty=null;security=null;activation=null;
-    root.innerHTML='<div class="trust-denied"><b>Trustdata kon niet veilig worden geladen.</b><span>'+esc(error.message)+'</span></div>';
+    root.innerHTML='<div class="trust-denied"><b>Deze gegevens zijn nu niet te laden.</b><span>We tonen liever niets dan iets dat niet klopt. Probeer het later opnieuw.</span></div>';
    }
   })().finally(()=>{
    clearTimeout(timeout);inFlight=null;controller=null;

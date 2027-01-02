@@ -35,7 +35,7 @@ jobs:
   observe:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.retire_predecessor == '' && inputs.terminal_successor == '' && inputs.terminal_run == '' && inputs.expected_head == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
         with:
@@ -104,6 +104,7 @@ jobs:
           gh workflow run required-test.yml --ref "$BRANCH" -f pr_number="$PR_NUMBER" -f base_sha="$BASE_SHA" -f head_sha="$HEAD_SHA" -f candidate_branch="$BRANCH" -f pr_body="$(cat /tmp/regulatory-pr-body.md)" -f pr_labels_json='[]'
           gh workflow run codeql.yml --ref "$BRANCH"
           node tools/delivery/regulatory-candidate-closure.mjs release-older "$PR_NUMBER"
+          node tools/delivery/regulatory-candidate-closure.mjs follow "$PR_NUMBER"
 
   retire-terminal-predecessor:
     if: github.event_name == 'workflow_dispatch' && (inputs.retire_predecessor != '' || inputs.terminal_successor != '' || inputs.terminal_run != '' || inputs.expected_head != '')

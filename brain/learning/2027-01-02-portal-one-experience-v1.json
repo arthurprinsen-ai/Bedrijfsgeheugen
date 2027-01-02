@@ -1,0 +1,19 @@
+{
+  "fingerprint": "portal|ux|per-page-styling-and-protected-deep-links|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "FALSE_GREEN", "scope": "RUNTIME", "machine_enforceable": true, "repeat_count": 2, "security_sensitive": false },
+  "root_cause": "Earlier checks sampled pages. Measuring all 78 signed-in pages on a phone showed 2523 texts under 12px, 636 controls under 44px, 81 unstyled buttons, internal codes in advice, and six protected pages that never opened from a link because the access check ran before the customer was known. Read aloud was missing on pages opened from a link.",
+  "prevention_rule": "Measure every registered page signed in, with disclosures open as well. Style through the shared layer, not per module. Keep a requested protected page and open it after sign-in.",
+  "skill_targets": ["portal-living-interface"],
+  "evaluation": {
+    "historical_replay": ["tests/brain-portal-one-experience-20270102.test.mjs"],
+    "shadow": ["tests/brain-portal-one-experience-20270102.test.mjs"],
+    "canary": ["tests/brain-portal-one-experience-20270102.test.mjs"]
+  },
+  "evidence": {
+    "measured": "78 pages at 390x844 with a synthetic customer: small text 2523 to 0, small controls 636 to 0, unstyled buttons 81 to 0",
+    "browser_test": "tests/integration/portal-v2-production-signed-in.spec.js samples twelve pages",
+    "real_customer_data": "NOT_YET_PROVEN",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}

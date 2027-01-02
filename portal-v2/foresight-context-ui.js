@@ -1,6 +1,7 @@
 
 import {buildBusinessContext} from '../brain/context/business-context-engine.mjs';
 import {mountForesightScenarioStudio} from './foresight-scenario-studio.js';
+import {findPage} from './page-registry.js';
 import {contextualCardsForPage,toRoadmapProposal,inventoryPortalCustomerFields,CONTEXTUAL_ACTION_PAGES} from './contextual-action-cards.js';
 
 const CONTEXT_PAGES=new Set(['bedrijfssituatie','cijfers-maatstaven','businesscase','waarde-financiering','branche-markt','roadmap','actieve-acties','due-diligence','exit','outcomes-evidence','learning-writeback','brain-verwerking','trust-center','powerhouse-control-center',...CONTEXTUAL_ACTION_PAGES]);
@@ -115,7 +116,8 @@ function sectionMarkup({pageId,state,quality,overview=false}={}){
 }
 function bind(section,openPage){section?.querySelectorAll?.('[data-fsv-page]').forEach(btn=>btn.addEventListener('click',()=>openPage?.(btn.dataset.fsvPage)));}
 
-const CARD_TITLES={P1:'Hoog — direct beoordelen',P2:'Middel — plannen',P3:'Laag — bewaken'};
+const CARD_TITLES={P1:'Nu doen',P2:'Plannen',P3:'In de gaten houden'};
+const pageLabel=id=>id==='overzicht'?'Overzicht':findPage(id)?.label||String(id||'').replaceAll('-',' ');
 function contextualActionMarkup(pageId,state){
   const cards=contextualCardsForPage(pageId,state);
   const inventory=pageId==='gegevens-invullen'?inventoryPortalCustomerFields():[];
@@ -128,25 +130,35 @@ function contextualActionMarkup(pageId,state){
       '<p>Invoer: '+esc(field.pages.join(', '))+' · Modellen: '+esc(field.modelFamilies.join(', '))+'</p>'+
       '<p>Impact: '+esc(field.affectedPages.join(', '))+' · Opslagstatus: niet afzonderlijk met klant-ACK bewezen</p></article>').join('')+
     '</div></details>':'';
-  const cardsHtml=cards.slice(0,12).map(card=>{
+  const cardMarkups=cards.slice(0,12).map(card=>{
     const pages=card.pages.filter(id=>id!==pageId).slice(0,card.regulatoryImpact?card.pages.length:8);
-    return '<article class="fsv-card" data-context-card="'+esc(card.id)+'"><header><div><span class="fsv-kicker">'+esc(card.priority)+' · '+esc(card.sourcePath)+'</span><h4>'+esc(card.title)+'</h4></div><b class="fsv-pill warn">'+esc(CARD_TITLES[card.priority]||'Beoordelen')+'</b></header>'+
-      '<p>'+esc(card.description)+'</p>'+(card.externalBasis?'<p><strong>Waarom hier:</strong> '+esc(card.externalBasis.reden)+'</p><p><small>Bron: '+esc(card.externalBasis.bron)+' · peildatum '+esc(card.externalBasis.peildatum)+' · herzien uiterlijk '+esc(card.externalBasis.herzienUiterlijk)+(card.externalBasis.verouderd?' · <b>bron is over zijn herzieningsdatum: aandacht één niveau lager gezet</b>':'')+'</small></p>':'')+'<p><strong>Volgende actie:</strong> '+esc(card.action)+'</p>'+
-      (card.regulatoryImpact?
-        '<p><strong>Wettelijk onderwerp:</strong> '+esc(card.regulatoryImpact.framework)+
-        ' · <strong>Ingangsdatum:</strong> '+esc(card.regulatoryImpact.effectiveDate||'nog te verifiëren')+
+    const basis=card.externalBasis,impact=card.regulatoryImpact;
+    const financial=card.financialImpact?.status==='SCENARIO_ONLY'&&Number.isFinite(card.financialImpact.amount)
+      ?'Financieel scenario (geen gerealiseerde besparing): '+new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(card.financialImpact.amount)+' · '+esc(card.financialImpact.label||'Indicatie')
+      :'Financiële impact: niet gekwantificeerd';
+    // Eerst wat er speelt en wat je kunt doen; de onderbouwing staat een tik verder.
+    return '<article class="fsv-card" data-context-card="'+esc(card.id)+'"><header><div><h4>'+esc(card.title)+'</h4></div><b class="fsv-pill warn">'+esc(CARD_TITLES[card.priority]||'Beoordelen')+'</b></header>'+
+      '<p>'+esc(card.description)+'</p><p><strong>Volgende actie:</strong> '+esc(card.action)+'</p>'+
+      '<div class="fsv-actions"><button type="button" data-context-add-roadmap="'+esc(card.id)+'">Zet op de roadmap</button></div>'+
+      '<details class="fsv-why"><summary>Waarom en waar het geldt</summary>'+
+      (basis?'<p><strong>Waarom hier:</strong> '+esc(basis.reden)+'</p><p><small>Bron: '+esc(basis.bron)+' · peildatum '+esc(basis.peildatum)+' · herzien uiterlijk '+esc(basis.herzienUiterlijk)+(basis.verouderd?' · <b>bron is over zijn herzieningsdatum: aandacht één niveau lager gezet</b>':'')+'</small></p>':'')+
+      (impact?
+        '<p><strong>Wettelijk onderwerp:</strong> '+esc(impact.framework)+
+        ' · <strong>Ingangsdatum:</strong> '+esc(impact.effectiveDate||'nog te verifiëren')+
         ' · <strong>Toepasselijkheid:</strong> menselijke beoordeling vereist</p>'+
-        '<p><strong>Risico- en uitvoeringsimpact:</strong> '+esc(card.regulatoryImpact.domainLabels.join('; ')||'Nog niet in een domein geclassificeerd')+'</p>'+
-        '<p><strong>Te beoordelen:</strong> '+esc(card.regulatoryImpact.requiredReviews.join(' · '))+'</p>'+
-        (card.regulatoryImpact.missingEvidence.length?'<p><strong>Ontbrekend bewijs:</strong> '+esc(card.regulatoryImpact.missingEvidence.join(' · '))+'</p>':'')+
-        '<p><strong>Geraakte pagina’s en waarom:</strong> '+card.regulatoryImpact.impactByPage.map(x=>'<span>'+esc(x.page)+' ('+esc(x.why)+')</span>').join(' · ')+'</p>'+
-        (card.regulatoryImpact.sourceUrl?'<p><small>Opgegeven bron: '+esc(card.regulatoryImpact.sourceUrl)+'</small></p>':'')+
+        '<p><strong>Risico- en uitvoeringsimpact:</strong> '+esc(impact.domainLabels.join('; ')||'Nog niet in een domein geclassificeerd')+'</p>'+
+        '<p><strong>Te beoordelen:</strong> '+esc(impact.requiredReviews.join(' · '))+'</p>'+
+        (impact.missingEvidence.length?'<p><strong>Ontbrekend bewijs:</strong> '+esc(impact.missingEvidence.join(' · '))+'</p>':'')+
+        '<p><strong>Geraakte pagina’s en waarom:</strong></p><ul>'+impact.impactByPage.map(x=>'<li>'+esc(pageLabel(x.page))+': '+esc(x.why)+'</li>').join('')+'</ul>'+
+        (impact.sourceUrl?'<p><small>Opgegeven bron: '+esc(impact.sourceUrl)+'</small></p>':'')+
         '<p><small>€-effect, juridische plicht, sancties en gerealiseerde gevolgen: niet vastgesteld.</small></p>':'')+
-      '<p><small>'+(card.financialImpact?.status==='SCENARIO_ONLY'&&Number.isFinite(card.financialImpact.amount)?'Financieel scenario (geen gerealiseerde besparing): '+new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(card.financialImpact.amount)+' · '+esc(card.financialImpact.label||'Indicatie'):'Financiële impact: niet gekwantificeerd')+' · voorstel ter beoordeling · bron: klantinvoer / geprojecteerd signaal.</small></p>'+
-      '<div class="fsv-actions">'+pages.map(id=>'<button type="button" data-fsv-page="'+esc(id)+'">'+esc(id.replaceAll('-',' '))+' →</button>').join('')+
-      '<button type="button" data-context-add-roadmap="'+esc(card.id)+'">Als voorstel op roadmap →</button></div></article>';
-  }).join('');
-  return '<section class="fsv-context" data-contextual-impact-cards="'+esc(pageId)+'">'+header+inventoryHtml+'<div class="fsv-grid">'+cardsHtml+'</div><p data-contextual-save-status aria-live="polite"></p></section>';
+      '<p><small>'+financial+' · voorstel ter beoordeling · bron: klantinvoer / geprojecteerd signaal.</small></p>'+
+      '<div class="fsv-actions fsv-links">'+pages.map(id=>'<button type="button" data-fsv-page="'+esc(id)+'">'+esc(pageLabel(id))+'</button>').join('')+'</div></details></article>';
+  });
+  const first=cardMarkups.slice(0,2).join(''),rest=cardMarkups.slice(2);
+  const cardsHtml=first;
+  const moreHtml=rest.length?'<details class="pg-fold fsv-more"><summary><span class="pg-fold-title">Nog '+rest.length+(rest.length===1?' voorstel':' voorstellen')+'</span></summary><div class="fsv-grid">'+rest.join('')+'</div></details>':'';
+  return '<section class="fsv-context" data-contextual-impact-cards="'+esc(pageId)+'">'+header+inventoryHtml+'<div class="fsv-grid">'+cardsHtml+'</div>'+moreHtml+'<p data-contextual-save-status aria-live="polite"></p></section>';
 }
 function mountContextualActionCandidates(host,pageId,openPage){
   host.querySelector?.('[data-contextual-impact-cards]')?.remove();
