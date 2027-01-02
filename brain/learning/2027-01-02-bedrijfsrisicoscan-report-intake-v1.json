@@ -5,7 +5,7 @@
     "failure_class": "report_gate_or_false_qualified_lead"
   },
   "root_cause": "A new report could incorrectly block the free score, generate a false qualified lead, confuse report request with marketing consent, or expose an unconfirmed PDF receipt.",
-  "prevention_rule": "Value first, no PII prior to explicit report request; separate marketing request from verified permission. Same existing private stores and one submission key; never qualify a report request. Preserve selfscan engine. Use same-source canonical latest editorial PDF design with actual answers, registered/demo-labelled evidence, current price, transparent scenario; no false deployment or revenue claim.",
+  "prevention_rule": "Value first, no PII prior to explicit report request; separate marketing request from verified permission. Same existing private stores and one submission key; never qualify a report request. Preserve selfscan engine. Use same-source canonical latest editorial PDF design with actual answers, registered/demo-labelled evidence, current price, transparent scenario; no false deployment or revenue claim. Register each new root public route in the existing explicit website lane and run createDeliveryPlan on all changed paths before protected admission.",
   "skill_targets": [
     "powerhouse-toolchain-authority",
     "seo-revenue-growth",
@@ -18,7 +18,8 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-bedrijfsrisicoscan-report-intake.test.mjs",
-      "tests/brain-bedrijfsrisicoscan-browser-contract.test.mjs"
+      "tests/brain-bedrijfsrisicoscan-browser-contract.test.mjs",
+      "tests/brain-delivery-system.test.mjs"
     ]
   },
   "evidence": {
@@ -35,6 +36,7 @@
     "paid_orders": null,
     "forecast_existing_source_tests_passed": 20,
     "cms_shell_root_cause": "Existing main extraction, empty node pruning, empty heading/TOC and discarded external stylesheet. Complete source inside main, nonempty placeholders, meaningful heading, scoped inline CSS. Working render actual NL/EN readback retained all 26 anchors/report/style/heading; clean final build underway.",
-    "latest_main_blob_recheck": "7277e7b47023baf3dc42a4072a126fbe492a6536 (five edited existing blobs unchanged)"
+    "latest_main_blob_recheck": "7277e7b47023baf3dc42a4072a126fbe492a6536 (five edited existing blobs unchanged)",
+    "native_admission_failure": "Required run 53316265461, job 165114444538: CONTROL_PLANE_ADMISSION_ERROR, unclassified delivery path: bedrijfsrisicoscan.html; exact website lane registration only; no wildcard or bypass."
   }
 }

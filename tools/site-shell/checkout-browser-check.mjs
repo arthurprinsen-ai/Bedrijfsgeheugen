@@ -1,6 +1,9 @@
 import { serveHeavyMediaLocally } from '../ci/serve-heavy-media-locally.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {existsSync,mkdirSync,writeFileSync,readdirSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {join} from 'node:path';
 const base=String(process.env.UI_VR_BASE_URL||'').replace(/\/$/,'');
 if(!base)throw Error('UI_VR_BASE_URL_REQUIRED');
 const browser=await chromium.launch({headless:true});
@@ -57,4 +60,115 @@ try{
   }
  }
  console.log('CHECKOUT_BROWSER_FIXTURES_OK desktop/mobile NL/EN; no provider purchase');
+ if(existsSync('bedrijfsrisicoscan.html')) await verifyRiskScan(browser,base);
 }finally{await browser.close();}
+
+// Same existing CI browser job and artifact-upload directory. All form/API
+// calls are intercepted before navigation: never contact a live lead store.
+// A real PDF is emitted for independent all-page visual review; no fixture
+// receipt, screenshot or generated PDF is evidence of provider storage.
+async function verifyRiskScan(browser,base){
+ const origin=new URL(base).origin;
+ const out='.artifacts/sitewide-mobile-interactions-20261111/bedrijfsrisicoscan';
+ mkdirSync(out,{recursive:true});
+ const ids=['strategy','market','customers','finance','people','knowledge','process','supplier','systems','cyber','data','ai','legal','change','continuity'].flatMap(x=>[0,1,2].map(n=>`${x}-${n}`));
+ const options=[0,1,2,3,'?','NVT'];
+ const evidence=[];
+ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+  for(const lang of ['nl','en']){
+   const path=(lang==='en'?'/en':'')+'/bedrijfsrisicoscan';
+   const key=`${lang}-${viewport.width}`;
+   const context=await browser.newContext({viewport,serviceWorkers:'block'});
+   const page=await context.newPage();
+   const requests=[],blocked=[],errors=[];let printCalled=0;
+   page.on('pageerror',error=>errors.push(String(error.message||error)));
+   await context.addInitScript(()=>{window.__riskPrintCalls=0;window.print=()=>{window.__riskPrintCalls++}});
+   // Only the exact preview/local candidate may return GET assets. Map
+   // canonical absolute static assets back to that candidate; no production
+   // fallback. No external traffic or unmocked state-changing request.
+   await context.route('**/*',async route=>{
+    const request=route.request(),u=new URL(request.url()),method=request.method();
+    if(method==='POST'&&u.pathname==='/api/bedrijfsrisicoscan-rapport'&&u.origin===origin){
+     const body=request.postDataJSON();requests.push(body);
+     const status=requests.length===1?503:200;
+     const result=requests.length===1?{ok:false,error:'FIXTURE_STORAGE_UNAVAILABLE'}:requests.length===2?{reportReady:true}:{ok:true,reportReady:true,requestId:'synthetic-fixture-only',reportVersion:'risk-scan-v1',emailVerified:false,delivery:'download'};
+     await route.fulfill({status,contentType:'application/json',body:JSON.stringify(result)});return;
+    }
+    if(!['GET','HEAD'].includes(method)||u.pathname.startsWith('/api/')||request.resourceType()==='media'){
+     blocked.push(`${method} ${u.pathname}`);await route.abort();return;
+    }
+    const canonicalAsset=u.origin==='https://www.bedrijfsgeheugen.nl'&&u.pathname.startsWith('/assets/');
+    if(u.origin!==origin&&!canonicalAsset){await route.abort();return;}
+    // Do not follow redirects behind the interceptor. Browser navigation is
+    // separately asserted to remain on the exact candidate origin/path.
+    const response=await route.fetch({url:`${origin}${u.pathname}${u.search}`,maxRedirects:0,timeout:30000});
+    await route.fulfill({response});
+   });
+   try{
+    await page.goto(`${base}${path}`,{waitUntil:'domcontentloaded',timeout:45000});
+    assert.equal(new URL(page.url()).origin,origin);assert.equal(new URL(page.url()).pathname,path);
+    assert.equal(await page.locator('html').getAttribute('lang').then(x=>x.startsWith(lang)),true);
+    const deny=page.locator('#bgCookieDeny');if(await deny.isVisible())await deny.click();
+    const next=page.locator('#risk-scan #next');await page.waitForFunction(()=>document.querySelectorAll('#questions fieldset').length===3);
+    await next.click();await page.waitForFunction(()=>document.activeElement?.type==='radio');
+    assert.match(await page.locator('#quizError').textContent(),lang==='nl'?/Beantwoord alle drie/:/Answer all three/);
+    // A real keyboard selection participates in the first answer group.
+    await page.keyboard.press('Space');assert.equal(await page.locator('#questions fieldset').first().locator('input').first().isChecked(),true);
+    await page.screenshot({path:join(out,`${key}-scan.png`),fullPage:false});
+    const answered=[];
+    for(let i=0;i<15;i++){
+     const groups=page.locator('#questions fieldset');assert.equal(await groups.count(),3);
+     for(let j=0;j<3;j++){const v=options[(i+j)%6];const radio=groups.nth(j).locator('input').nth((i+j)%6);assert.equal(await radio.getAttribute('name'),ids[i*3+j]);await radio.check();answered.push({id:ids[i*3+j],value:v});}
+     await next.click();
+    }
+    const known=answered.filter(a=>typeof a.value==='number'),excluded=answered.filter(a=>a.value==='NVT').length;
+    const score=Math.round(100*(1-known.reduce((n,a)=>n+a.value,0)/known.length/3)),coverage=Math.round(known.length/(45-excluded)*100);
+    assert.equal(await page.locator('#result').isVisible(),true);assert.equal(await page.locator('#report').isVisible(),false);
+    assert.match(await page.locator('#stats').innerText(),new RegExp(`${score}/100`));assert.match(await page.locator('#stats').innerText(),new RegExp(`${coverage}%`));
+    assert.equal(requests.length,0);assert.equal(await page.locator('#marketing').isChecked(),false);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,`${key} result overflows viewport`);
+    await page.screenshot({path:join(out,`${key}-result.png`),fullPage:false});
+    await page.locator('#submit').click();assert.equal(requests.length,0);
+    await page.locator('#email').fill('risk-ci-fixture@example.invalid');await page.locator('#submit').click();assert.equal(requests.length,0,'email alone may not submit');
+    await page.locator('#requested').check();
+    for(let attempt=1;attempt<=2;attempt++){
+     await page.locator('#submit').click();await page.waitForFunction(({n})=>document.querySelector('#submit')?.disabled===false&&document.querySelector('#sendStatus')?.className.includes('error'),{n:attempt});
+     assert.equal(requests.length,attempt);assert.equal(await page.locator('#report').isVisible(),false,`${key}: failed/malformed receipt unlocked report`);
+    }
+    await page.locator('#submit').click();await page.locator('#reportTitle').waitFor({state:'visible'});assert.equal(requests.length,3);
+    assert.equal(new Set(requests.map(r=>r.submissionKey)).size,1,'idempotency key changed on retry');
+    for(const r of requests){assert.deepEqual(r.answers,answered);assert.equal(r.reportRequested,true);assert.equal(r.marketingOptIn,false);assert.equal(r.email,'risk-ci-fixture@example.invalid');}
+    const report=page.locator('#reportbody');assert.equal(await report.locator('.paper.cover').count(),1);assert.equal(await report.locator('.paper.back').count(),1);assert.equal(await report.locator('.report-row').count(),18);
+    assert.doesNotMatch(await report.innerText(),/risk-ci-fixture@example\.invalid/);assert.doesNotMatch(page.url(),/example\.invalid/);
+    await page.waitForFunction(()=>{const img=document.querySelector('.back-device img');return img?.complete&&img.naturalWidth===1500&&img.naturalHeight===1014});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,`${key} report overflows viewport`);
+    const back=report.locator('.paper.back');const backText=await back.innerText();
+    for(const value of ['20 + 8','45','86','€ 99','€ 299','€ 749','€ 701'])assert.ok(backText.includes(value),`${key} missing ${value}`);
+    assert.match(backText,lang==='nl'?/scenario’s/:/scenarios/);assert.match(backText,lang==='nl'?/geen live klantdata/:/no live customer data/);
+    await page.locator('#print').click();printCalled=await page.evaluate(()=>window.__riskPrintCalls);assert.equal(printCalled,1);
+    await back.screenshot({path:join(out,`${key}-back-screen.png`)});
+    // A4 printable area with 12mm margins: 186×273mm, at 96 CSS dpi.
+    // Browser print media geometry is tested before generating real PDF bytes.
+    await page.emulateMedia({media:'print'});await page.setViewportSize({width:703,height:1032});await page.evaluate(()=>document.fonts.ready);
+    const geometry=await page.evaluate(()=>Object.fromEntries(['cover','back'].map(name=>{const el=document.querySelector(`.paper.${name}`);return[name,{height:Math.max(el.offsetHeight,el.scrollHeight),width:Math.max(el.offsetWidth,el.scrollWidth)}]})));
+    for(const [name,g] of Object.entries(geometry)){assert.ok(g.height<=1034&&g.width<=705,`${key} ${name} does not fit one printable A4 page: ${JSON.stringify(g)}`);}
+    await page.locator('.paper.cover').screenshot({path:join(out,`${key}-cover-print.png`)});await back.screenshot({path:join(out,`${key}-back-print.png`)});
+    const pdfPath=join(out,`${key}.pdf`),pdf=await page.pdf({path:pdfPath,format:'A4',printBackground:true,preferCSSPageSize:true});
+    assert.equal(pdf.subarray(0,5).toString(),'%PDF-');const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
+    assert.ok(pages>=3&&pages<=18,`${key} PDF page objects=${pages}`);
+    // Use already present Poppler only, never install a new dependency. In
+    // its absence the actual PDF and print screenshots remain mandatory
+    // manual independent visual review artifacts; do not mark pixels green.
+    const extracted=spawnSync('pdftotext',['-layout',pdfPath,'-'],{encoding:'utf8'});
+    let actualPageText='REVIEW_REQUIRED_TOOL_ABSENT',raster='REVIEW_REQUIRED_TOOL_ABSENT';
+    if(!extracted.error){assert.equal(extracted.status,0,extracted.stderr);const textPages=extracted.stdout.split('\f').filter(x=>x.trim());assert.equal(textPages.length,pages);const last=textPages.at(-1).replace(/\s+/g,' ');assert.match(last,lang==='nl'?/Waakt over je bedrijf[.]/:/Watches over your business[.]/);assert.match(last,/€\s*701/);assert.match(last,lang==='nl'?/30 dagen gratis/:/30 days/);assert.match(last,lang==='nl'?/scenario’s/:/scenarios/);assert.doesNotMatch(extracted.stdout,/risk-ci-fixture@example\.invalid/);actualPageText='PASS_ALL_PAGES_LAST_PAGE_COMPLETE';}
+    const render=spawnSync('pdftoppm',['-r','96','-png',pdfPath,join(out,`${key}-pdf-page`)],{encoding:'utf8'});
+    if(!render.error){assert.equal(render.status,0,render.stderr);assert.equal(readdirSync(out).filter(f=>f.startsWith(`${key}-pdf-page-`)&&f.endsWith('.png')).length,pages);raster='ACTUAL_PDF_PAGES_RENDERED_REVIEW_REQUIRED';}
+    assert.deepEqual(errors,[],`${key} uncaught browser errors`);evidence.push({key,score,coverage,pages,geometry,actualPageText,raster,receipt:'mock-only',visualReview:'PENDING_INDEPENDENT_ALL_PAGE_REVIEW',providerEffects:'NONE',blockedNonTargetRequests:blocked.length});
+    console.log(`RISK_SCAN_BROWSER_FIXTURE_OK ${key}; ${pages} real PDF pages; ${actualPageText}; ${raster}; no real provider`);
+   }catch(error){await page.screenshot({path:join(out,`${key}-FAIL.png`),fullPage:false}).catch(()=>{});throw error;}
+   finally{writeFileSync(join(out,'report.json'),JSON.stringify(evidence,null,2)+'\n');await context.close();}
+  }
+ }
+ assert.equal(evidence.length,4);console.log('RISK_SCAN_BROWSER_FIXTURES_OK NL/EN desktop/mobile; actual PDF artifacts; independent visual/provider gates remain separate');
+}

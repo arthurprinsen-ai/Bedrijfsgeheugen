@@ -435,3 +435,13 @@ test('root .gitignore is classified to the protected backend lane without wideni
     'unknown hidden paths must remain fail-closed'
   );
 });
+
+test('business risk scan is an explicitly registered website route, unknown root stays denied', async () => {
+  const policy = JSON.parse(await readFile('config/brain-delivery-system.json', 'utf8'));
+  const plan = createDeliveryPlan({ changedPaths: ['bedrijfsrisicoscan.html'], headSha: 'abcdef1234567890', policy });
+  assert.deepEqual(plan.lanes.map(lane => lane.id), ['website']);
+  assert.equal(plan.lanes[0].owner, 'agent-website-ux');
+  assert.equal(plan.integration.required, true);
+  assert.equal(plan.production.exactShaRequired, true);
+  assert.throws(() => createDeliveryPlan({changedPaths:['bedrijfsrisicoscan-not-registered.html'],headSha:'abcdef1234567890',policy}), /unclassified delivery path/);
+});
