@@ -1,4 +1,5 @@
 import {readFile,writeFile} from 'node:fs/promises';
+import { FORECAST_VALUE } from './forecast-value-copy.mjs';
 
 // One canonical website build pass, AFTER pricing/locales/daily positioning.
 // No second funnel, publisher, scheduler, price catalog or billing authority.
@@ -45,13 +46,13 @@ const COPY={
  }
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function markup(locale,page,planAnchor){
+function markup(locale,page,planAnchor,includeExample){
  const x=COPY[locale][page==='price'?'price':'home'],scan=locale==='en'?'/en/zelfscan':'/zelfscan',pricing=locale==='en'?'/en/prijzen':'/prijzen';
  return `<section class="bg-one-roof" data-bg-business-os-journey="v1" aria-labelledby="bgor-title">
  <span class="bgor-eyebrow">${esc(x.eyebrow)}</span>
  <h2 id="bgor-title">${esc(x.title)}</h2>
  <p>${esc(x.intro)}</p>
- <div class="bgor-steps">${DECISION_STAGES[locale].map(([title,description])=>`<article class="bgor-step"><strong>${esc(title)}</strong><p>${esc(description)}</p></article>`).join('')}</div>
+ <div class="bgor-steps">${DECISION_STAGES[locale].map(([title,description],i)=>`<article class="bgor-step"><strong>${esc(title)}</strong><p>${esc(description+(i===1?' '+FORECAST_VALUE[locale].method+(includeExample?' '+FORECAST_VALUE[locale].example:''):i===2?' '+FORECAST_VALUE[locale].proof:''))}</p></article>`).join('')}</div>
  <div class="bgor-actions">
   <a href="${ORIGIN+scan}" data-bg-conversion="bedrijfslek" data-bg-funnel-stage="discover">${esc(x.cta)}</a>
   <a href="${ORIGIN}/portaal-demo" data-bg-funnel-stage="consider">${esc(x.second)}</a>
@@ -63,12 +64,15 @@ export function applyBusinessOSPositioning(input,{locale='nl',page='home'}={}){
  if(!['nl','en'].includes(locale)||!['home','price','product','how'].includes(page))throw new Error('ONE_ROOF_SCOPE_INVALID');
  const original=String(input||'');
  if(!original.includes('<main')||!original.includes('</main>'))return original;
- if(original.includes('data-bg-business-os-journey="v1"') && original.includes(DECISION_STAGES[locale][0][0]))return original;
- let html=original.replace(/<section\b[^>]*data-bg-business-os-journey=["']v1["'][^>]*>[\s\S]*?<\/section>\s*/i,'');
+ const previous=/<section\b[^>]*data-bg-business-os-journey=["']v1["'][^>]*>[\s\S]*?<\/section>/i.exec(original);
+ let html=original;
  if(!html.includes('id="bg-one-roof-style"'))html=html.replace('</head>',STYLE+'\n</head>');
  // The commercial pricing build replaces the source section, so link to what exists.
  const planAnchor=!/id=["']prijzen-pakketten["']/.test(html)&&/id=["']saas["']/.test(html)?'#saas':'#prijzen-pakketten';
- const block=markup(locale,page,planAnchor);
+ const valueSection=/<section\b[^>]*data-bg-business-value-first=["']v1["'][^>]*>[\s\S]*?<\/section>/i.exec(html);
+ const hasHomepageExample=page==='home'&&valueSection?.[0].includes(esc(FORECAST_VALUE[locale].example));
+ const block=markup(locale,page,planAnchor,!hasHomepageExample);
+ if(previous){if(previous[0]===block)return html;return html.replace(previous[0],block);}
  // Place after the existing H1 hero and before the existing value section.
  // The original hero and the original conversion/canonical pricing stay intact.
  const spots=page==='home'
