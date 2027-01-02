@@ -117,3 +117,7 @@ Op 15 december 2026 stonden 26 open PR's, waarvan 21 verouderd of dubbel. Opruim
 5. **Supabase Preview `duplicate key schema_migrations_pkey`**: `reset_branch` op de preview-branch van de PR, wachten tot Supabase Preview groen is, dan Required test opnieuw draaien. Een rerun direct na de reset geeft 404 "Resource has been removed".
 6. Schrijven via de git-data-API (blobs, trees, commits) is geblokkeerd; gebruik `git push`. De lokale clone is ondiep: eerst `git fetch --unshallow`.
 7. Merge is geen live-bewijs: lees `release.json` terug en vergelijk `commit_ref` met de merge.
+
+### Alle open PR's rood op `preflight` en `test` vlak na een migratie
+
+Melding: `all local executable SQL must be justified by provider-readback lock`. De migratie staat op main, de lockregel nog niet. Dat raakt elke PR, ook als die geen SQL heeft (gemeten op 2 januari 2027: #6828 en #6830). Niets aan de PR zelf wijzigen. Eerst productie teruglezen, dan de lockregel mergen, dan main in de PR mergen. Open de lock-PR daarom direct na de migratie.
