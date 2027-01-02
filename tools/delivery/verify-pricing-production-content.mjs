@@ -1,7 +1,10 @@
 import fs from 'node:fs';
+import {customerLanguage} from '../../assets/customer-language.mjs';
+
+export const pricingLabel=locale=>customerLanguage('Powerhouse SaaS',locale,'/prijzen');
 
 export const REQUIRED_TEXT=Object.freeze([
-  'Powerhouse SaaS',
+  pricingLabel('nl'),
   'Consulting & workshops',
   'Starter',
   'Pro',
@@ -31,7 +34,8 @@ export function verifyPricingProductionContent(html=''){
   const source=String(html);
   const text=normalizePricingHtml(source);
   const missingText=REQUIRED_TEXT.filter(item=>!text.includes(item));
-  return Object.freeze({ok:missingText.length===0,missingText});
+  const retiredCustomerTerms=customerLanguage(text,'nl','/prijzen')!==text;
+  return Object.freeze({ok:missingText.length===0&&!retiredCustomerTerms,missingText,retiredCustomerTerms});
 }
 
 if(import.meta.url===`file://${process.argv[1]}`){
