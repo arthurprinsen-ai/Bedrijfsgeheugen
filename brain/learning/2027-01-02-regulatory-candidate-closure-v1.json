@@ -1,0 +1,14 @@
+{
+  "fingerprint": "regulatory|source-watch|candidate-can-never-merge|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "writer_opens_incomplete_candidate_without_checks" },
+  "root_cause": "The regulatory writer opened a one-file pull request every day. Admission requires a learning record, documentation and ledger entry, and the required checks did not report on those heads, so auto-merge waited forever. Invisible page noise counted as a source change, so a new candidate appeared almost daily. 18 stayed open between 15 December 2026 and 2 January 2027.",
+  "prevention_rule": "A writer hands over a complete candidate, starts the required checks on its exact head and keeps one open candidate. A receiver must never have to complete an immutable head.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-regulatory-candidate-closure-20270102.test.mjs"] },
+  "evidence": {
+    "supervisor_message": "REGULATORY_SOURCE_CLOSURE_OWNER_REQUIRED",
+    "open_candidates_before": 18,
+    "production_readback": "PENDING: the next run opens one complete candidate and releases the older ones"
+  }
+}
