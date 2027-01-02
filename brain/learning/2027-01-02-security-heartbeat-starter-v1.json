@@ -13,6 +13,13 @@
   "evaluation": {
     "historical_replay": [
       "tests/brain-security-heartbeat-refresh-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-security-heartbeat-refresh-20270102.test.mjs",
+      "tests/brain-security-guardian-continuous-20261120.test.mjs"
     ]
   },
   "evidence": {
