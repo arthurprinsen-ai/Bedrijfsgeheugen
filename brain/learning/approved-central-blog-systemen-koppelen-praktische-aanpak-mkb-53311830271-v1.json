@@ -1,0 +1,39 @@
+{
+  "fingerprint": "native-brain-blog:2026-12-04:systemen-koppelen-praktische-aanpak-mkb|systemen-koppelen-praktische-aanpak-mkb|candidate-delivery|53311830271",
+  "observed_at": "2027-01-02",
+  "obligation_id": "approved-central-blog|native-brain-blog:2026-12-04:systemen-koppelen-praktische-aanpak-mkb|42cda36a-ac8a-819f-a3d1-c2d11a4e0b29",
+  "source": {
+    "content_id": "native-brain-blog:2026-12-04:systemen-koppelen-praktische-aanpak-mkb",
+    "queue_page": "42cda36a-ac8a-819f-a3d1-c2d11a4e0b29",
+    "source_hash": "51df6fafcca69ade8e1e613e87b3fbe1a6a4ebeb4fcd0b5172e2e73ae7d62d04",
+    "writer_run_id": "53311830271",
+    "source_base_sha": "9cc053dea88f6cbfe15ce62a48a40f875f38ab9d",
+    "slug": "systemen-koppelen-praktische-aanpak-mkb"
+  },
+  "root_causes": [
+    "An approved queue article is only a source candidate; creation of HTML, PR, and CI do not constitute public publication."
+  ],
+  "prevention": [
+    "Preserve the exact approved source, queue page, immutable hash and producer run across the original candidate, protected BG169 release and public readback.",
+    "Keep the original queue Pending until independently verified exact production URL and release SHA, then reconcile ONE BRAIN and Heartbeat.",
+    "Never duplicate canonical or redirected pages."
+  ],
+  "evidence": {
+    "candidate_url": "https://www.bedrijfsgeheugen.nl/blog/systemen-koppelen-praktische-aanpak-mkb/",
+    "writer_source_base_sha": "9cc053dea88f6cbfe15ce62a48a40f875f38ab9d",
+    "provider_readback": "NOT_YET_PROVEN"
+  },
+  "compiler": {
+    "failure_class": "GITHUB_DELIVERY",
+    "scope": "GITHUB",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-approved-central-blog-candidate-contract-20261123.test.mjs"
+    ]
+  },
+  "current_state": "CANDIDATE_NOT_LIVE"
+}
