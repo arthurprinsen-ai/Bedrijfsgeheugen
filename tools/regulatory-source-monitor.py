@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
-import argparse, hashlib, json, os, pathlib, re, sys, urllib.request
+import argparse, hashlib, html, json, os, pathlib, re, sys, urllib.request
 from datetime import datetime, timezone
 
 UA='Bedrijfsgeheugen-Regulatory-Watch/1.0 (+https://www.bedrijfsgeheugen.nl)'
-def stable_bytes(raw, content_type):
+NORMALIZATION='visible-text-v2'
+def legacy_stable_bytes(raw, content_type):
     if 'html' not in (content_type or '').lower():
         return raw
     text=raw.decode('utf-8','replace')
     text=re.sub(r'\s+',' ',text).strip()
+    return text.encode('utf-8')
+
+def stable_bytes(raw, content_type):
+    """Hash what a reader sees. Nonces, build ids and script bundles change on
+    every request and made an unchanged regulation look new each day."""
+    if 'html' not in (content_type or '').lower():
+        return raw
+    text=raw.decode('utf-8','replace')
+    text=re.sub(r'<!--.*?-->',' ',text,flags=re.S)
+    text=re.sub(r'<(script|style|noscript|svg|template)\b.*?</\1\s*>',' ',text,flags=re.S|re.I)
+    text=re.sub(r'<[^>]+>',' ',text)
+    text=re.sub(r'\s+',' ',html.unescape(text)).strip()
     return text.encode('utf-8')
 
 def fetch(source):
@@ -17,7 +30,7 @@ def fetch(source):
         content_type=response.headers.get('Content-Type','')
         stable=stable_bytes(raw,content_type)
         return {
-            'raw':raw,'stable':stable,'status':getattr(response,'status',200),
+            'raw':raw,'stable':stable,'legacyStable':legacy_stable_bytes(raw,content_type),'status':getattr(response,'status',200),
             'etag':response.headers.get('ETag'),'lastModified':response.headers.get('Last-Modified'),
             'contentType':content_type,'finalUrl':response.geturl()
         }
@@ -73,11 +86,15 @@ def main():
         previous=old.get(source['id'],{})
         quality=response_quality(source,result)
         verified=quality=='VERIFIED_HTTP_DOCUMENT'
-        changed=bool(verified and previous.get('contentSha256') and previous.get('contentSha256')!=sha)
+        # The first run after a normalization change compares with the hash of the
+        # old method, so a real change is still reported and never hidden.
+        rebaseline=bool(verified and previous.get('contentSha256') and previous.get('normalization')!=NORMALIZATION)
+        comparable=hashlib.sha256(result['legacyStable']).hexdigest() if rebaseline else sha
+        changed=bool(verified and previous.get('contentSha256') and previous.get('contentSha256')!=comparable)
         record={
           'id':source['id'],'framework':source['framework'],'authority':source['authority'],'jurisdiction':source['jurisdiction'],
           'url':source['url'],'finalUrl':result['finalUrl'],'checkedAt':now,'httpStatus':result['status'],
-          'contentType':result['contentType'],'contentSha256':sha,'rawSha256':raw_sha,'bytes':len(result['raw']),
+          'contentType':result['contentType'],'normalization':NORMALIZATION,'contentSha256':sha,'rawSha256':raw_sha,'bytes':len(result['raw']),
           'etag':result['etag'],'lastModified':result['lastModified'],'previousSha256':previous.get('contentSha256'),
           'changed':changed,'firstObservation':verified and not bool(previous.get('contentSha256')),
           'sourceContentVerified':verified,'verification':quality,
@@ -97,7 +114,7 @@ def main():
             continue
         checks['sources'][source['id']]=record
         first=record['firstObservation']
-        if changed or first:
+        if changed or first or rebaseline:
             out['sources'][source['id']]=record
             out['checkedAt']=now
             if changed: changes.append(record)
