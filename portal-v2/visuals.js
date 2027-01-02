@@ -36,7 +36,7 @@ const AMBER='var(--saas-amber,#f59e0b)';
 const LINE='var(--saas-line,#e7e9f6)';
 
 function frame(viewBox,title,body){
-  return `<figure class="v2visual"><figcaption>${esc(title)}</figcaption><svg viewBox="${viewBox}" role="img" aria-label="${esc(title)}" preserveAspectRatio="xMidYMid meet">${body}</svg></figure>`;
+  return `<figure class="v2visual"><figcaption>${esc(title)}</figcaption><svg viewBox="${viewBox}" role="${/tabindex=/.test(body)?'group':'img'}" aria-label="${esc(title)}" preserveAspectRatio="xMidYMid meet">${body}</svg></figure>`;
 }
 
 

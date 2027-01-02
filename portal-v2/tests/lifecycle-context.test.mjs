@@ -33,11 +33,11 @@ test('native lifecycle pages render context, models, connections and Scale core'
   const page=nativePageContent('bedrijfssituatie',state);
   assert.ok(page);
   const titles=page.blocks.map(x=>x.title);
-  assert.ok(titles.includes('Contextstatus'));
+  assert.ok(titles.includes('Waar je nu staat'));
   assert.ok(titles.includes('Powerhouse-verbindingen'));
   assert.ok(titles.includes('Relevante modellen'));
   assert.ok(titles.includes('Verbonden portaalonderdelen'));
-  assert.ok(titles.includes('Scale — volledige kernintelligentie'));
+  assert.ok(titles.includes('Wat alle pakketten gebruiken'));
   assert.equal(page.lifecycle.stage,'buy');
 });
 
@@ -70,7 +70,7 @@ test('bedrijfssituatie page returns living company journey instead of a package-
   }};
   const page=nativePageContent('bedrijfssituatie',state);
   const titles=page.blocks.map(b=>b.title);
-  for(const expected of ['Waar staat het bedrijf nu?','Wat speelt tegelijk?','Nu weten / nu beslissen / nu doen','Bedrijfsgezondheid','Volwassenheid per capability','Bedrijfsreis — wat kan hierna komen?']){
+  for(const expected of ['Waar staat het bedrijf nu?','Wat speelt tegelijk?','Nu weten / nu beslissen / nu doen','Bedrijfsgezondheid','Hoe ver je bent per onderdeel','Bedrijfsreis — wat kan hierna komen?']){
     assert.ok(titles.includes(expected),expected);
   }
   assert.equal(page.businessContext.primary.stage,'professionalize');

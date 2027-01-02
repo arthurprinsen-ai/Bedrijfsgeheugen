@@ -150,5 +150,8 @@ export function mountReadAloud({documentRef=globalThis.document,windowRef=global
   stateClient?.subscribe?.(()=>{const now=person();if(now!==current){current=now;reader.stop();}});
   const route=()=>{reader.stop();say('');requestAnimationFrame(()=>requestAnimationFrame(place));};
   subscribeRoute?.(route);place();route();
+  // Bij een directe link opent de pagina pas na het inloggen, zonder nieuwe route.
+  const follow=()=>{const root=documentRef.getElementById('portalView');if(!root)return false;new MutationObserver(place).observe(root,{attributes:true,attributeFilter:['class','data-page-id']});place();return true;};
+  if(!follow())new MutationObserver((_,watcher)=>{if(follow())watcher.disconnect();}).observe(documentRef.body,{childList:true});
   return {reader,bar};
 }
