@@ -1,0 +1,29 @@
+{
+  "fingerprint": "regulatory|interpretation|53310483168",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "regulatory_interpretation_candidate"
+  },
+  "root_cause": "Scheduled check of the published compliance dates; no defect is claimed.",
+  "prevention_rule": "Published wording changes only when a date changes, and only after comparison with the official source.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-regulation-interpretation-closure-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_id": "53310483168",
+    "verdict": "REVIEW_REQUIRED: compare every changed line with the official source before merging",
+    "dates_added": [
+      "2030-08-02",
+      "2030-12-31"
+    ],
+    "dates_removed": [
+      "2025-02-02",
+      "2025-08-02",
+      "2026-08-02",
+      "2026-08-15",
+      "2026-12-02"
+    ]
+  }
+}
