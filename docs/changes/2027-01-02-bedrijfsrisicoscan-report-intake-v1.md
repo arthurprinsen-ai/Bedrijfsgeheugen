@@ -21,3 +21,5 @@ Required #53316265461 job 165114444538 rejected the new root public route (`uncl
 
 ## Canonical inventory recovery
 The original protected preflight detected a new function missing from the source inventory. After the shared portal owner reached terminal closure, synchronize actual main and regenerate the existing System Map and entry hash using the original generator. The second deterministic readback must pass. No manual digest, new writer, provider shortcut, or weakened check.
+
+Protected preflight order correction: new, not-yet-production-applied migrations now use 20270102173000 and 20270102173500; SQL bytes unchanged. The production lock had advanced to 20270102170000. Native isolated preview replay and exact-head required checks remain mandatory before landing.
