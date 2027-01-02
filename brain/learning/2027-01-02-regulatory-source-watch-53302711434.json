@@ -1,0 +1,48 @@
+{
+  "fingerprint": "regulatory|source-watch|observation|53302711434",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "regulatory_source_observation"
+  },
+  "root_cause": "Scheduled observation of official regulatory sources; no defect is claimed.",
+  "prevention_rule": "A changed source text asks for a human review of the regulation register. It is never a legal conclusion.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-regulatory-candidate-closure-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "run_id": "53302711434",
+    "checked_at": "2027-01-02T13:17:43.169002Z",
+    "sources": [
+      {
+        "id": "eu-ai-act",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "contentSha256": "57bd25f7111c652b9594a85ad14eceed66c4d14a75eaeda4c075052d843b6a51",
+        "previousSha256": "ecb7e9fc78bfc6bf5dd13a18951b5f67b4c47a3b3ddbb79d13dccf14ba30723a",
+        "changed": true
+      },
+      {
+        "id": "eu-gdpr",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+        "contentSha256": "44ef036fa848fe60e068314567623cba26b815876aede655d49305a58241754f",
+        "previousSha256": "f39166d899377c850657a96ce8398c3a90e0683f2cbaa9b2ca7610d82c50f4c9",
+        "changed": true
+      },
+      {
+        "id": "eu-nis2-directive",
+        "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+        "contentSha256": "03c4ffcdd99320fe7ecb1a4586c2181e2e97796cf6e56cdb67fe71fc775f2848",
+        "previousSha256": "418fbe6b8b59abdb1418e50d76e0f3a6a9ce13178e9690af5547351f2085d1e4",
+        "changed": true
+      },
+      {
+        "id": "nl-cyberbeveiligingswet",
+        "url": "https://www.ncsc.nl/cyberbeveiligingswet-nis2",
+        "contentSha256": "c659833913ad3eb561480d251abfd469230987ea13a2c146db983e10518104a9",
+        "previousSha256": "ee08292600e872f492abb87134f4afc1918d2eae965b085a69ab1488c6af058e",
+        "changed": true
+      }
+    ]
+  }
+}
