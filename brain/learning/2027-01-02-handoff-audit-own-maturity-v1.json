@@ -1,0 +1,17 @@
+{
+  "fingerprint": "powerhouse|content-handoff|audit-contradicts-own-maturity|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "alarm_before_actionable_and_window_before_deadline" },
+  "root_cause": "The handoff audit escalated an experiment outcome as not claimed after 8 hours, although it starts 8 days after measurement. Its 8-day publication window also closed before that deadline, so a real miss disappeared and could never become overdue.",
+  "prevention_rule": "An alarm starts no earlier than the stage's own actionable time, and the audited window always outlasts the longest deadline inside it. Before removing a false alarm, prove that the later real alarm can still fire.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-handoff-audit-own-maturity-20270102.test.mjs"] },
+  "evidence": {
+    "red_before": { "total": 15, "experiment_not_yet_actionable": 7, "blog_without_measurement": 6, "instagram_blocked": 1, "personal_linkedin_unproven": 1 },
+    "measured_publications_since_2026_11_01": 110,
+    "deadline_reachable_inside_old_window": 0,
+    "explicit_owner_claims_in_248_handoffs": 0,
+    "production_dry_run_rolled_back": { "red_total": 17, "false_alarms_removed": 7, "hidden_overdue_revealed": 9, "visible_as_waiting": 20, "proven_complete": 0 },
+    "production_readback": "PENDING"
+  }
+}

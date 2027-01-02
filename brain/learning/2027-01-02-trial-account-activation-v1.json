@@ -1,0 +1,24 @@
+{
+  "fingerprint": "saas|trial|account-activation-excludes-trial-provider|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "producer_consumer_contract_drift"
+  },
+  "root_cause": "The free trial stores its subscription with provider 'trial', but resolvePaidInvitation only accepted provider mollie or stripe. Account activation therefore answered paid_organisation_not_resolved for every trial customer, while every purchase button on the pricing page starts a trial. The existing tests replaced the store with a stub, so the query itself was never exercised.",
+  "prevention_rule": "When a writer adds a new provider or state to a shared table, every reader that filters on that column is checked in the same change, and the test runs the real store query against rows the writer produces.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-trial-account-activation-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "trial_buttons_on_pricing_page": 4,
+    "direct_payment_buttons_on_pricing_page": 0,
+    "before": "activation of a trial customer returns 409 in the regression test",
+    "after": "activation of a trial customer returns 200 in the regression test",
+    "production_readback": "PENDING"
+  }
+}

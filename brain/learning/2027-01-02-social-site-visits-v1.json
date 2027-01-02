@@ -1,0 +1,26 @@
+{
+  "fingerprint": "marketing|social-site-visits|link-check-counted-as-visitor|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "automatic_traffic_counted_as_human"
+  },
+  "root_cause": "Every published company post is opened by an automatic link check within minutes. It uses a normal browser agent, so bg-interactie does not flag it. The existing click-burst rule misses it because three of the four buttons share one label. Each post therefore appeared to bring one visitor.",
+  "prevention_rule": "Count social visits only from powerhouse_social_site_visits_v1. Call a session a possible visitor only when the automatic pattern is excluded, and compare posts only from 30 such visits per group.",
+  "skill_targets": [
+    "powerhouse-linkedin-company-growth"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-social-site-visits-view-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "sessions_with_dated_company_link_since_2026_11_24": 36,
+    "of_which_automatic": 36,
+    "company_posts_measured_30d": 23,
+    "company_impressions_30d": 131,
+    "company_provider_clicks_30d": 1,
+    "personal_reactions_30d_19_posts": 131,
+    "production_readback": "PENDING"
+  }
+}

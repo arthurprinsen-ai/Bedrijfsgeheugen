@@ -1,0 +1,32 @@
+{
+  "fingerprint": "powerhouse|experiment-closure|closed-label-without-evidence-check|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "false_outcome_label"
+  },
+  "root_cause": "The closure wrote 'not carried out' for every expired calendar row without looking for publication evidence or for the second copy of the same row. Planned experiments outside the calendar had no closing rule at all, and the health view did not count them.",
+  "prevention_rule": "A closure names what happened and checks evidence before it says not done. Each experiment type has an end state, and the health view counts every type. Count unique experiments, not rows.",
+  "skill_targets": [
+    "powerhouse-agent-team",
+    "powerhouse-experiment-calendar-closure"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-experiment-closure-truth-20270102.test.mjs",
+      "tests/brain-experiment-calendar-closure-20261027.test.mjs"
+    ]
+  },
+  "evidence": {
+    "rows_total": 246,
+    "labelled_not_carried_out_before": 171,
+    "production_dry_run_rolled_back": {
+      "duplicate_rows": 111,
+      "published_without_measurement": 49,
+      "closed_unstarted": 4,
+      "not_carried_out_after": 15,
+      "second_run_changes": 0,
+      "previous_decision_kept": "164 of 164"
+    },
+    "production_readback": "PENDING"
+  }
+}
