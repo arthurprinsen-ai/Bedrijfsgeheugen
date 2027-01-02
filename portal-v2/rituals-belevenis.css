@@ -77,3 +77,78 @@ html body .sidebar .nav details.portal-single-nav-group>summary:after{color:rgba
 html body .sidebar .nav details.portal-single-nav-group>summary:hover{background:rgba(255,255,255,.06)!important}
 html body .sidebar .nav .portal-single-nav-group+.portal-single-nav-group{border-top-color:rgba(255,255,255,.16)!important}
 html body .sidebar .nav .portal-single-nav-group button:not(.active) .ico{color:rgba(255,255,255,.7)!important}
+
+/* Detailpagina's (UX-norm 2 jan 2027, docs/brain/portaal-ux-norm.md): zelfde papier, inkt en letter als Overzicht.
+   De kolom mag nooit breder worden dan het scherm; brede inhoud schuift binnen haar eigen blok. */
+html body .portalview .pvnative{grid-template-columns:minmax(0,1fr)!important}
+html body .portalview .pvnative>*{min-width:0!important;max-width:100%!important}
+html body .portalview:not(.impact-mode) :where(.pvpanel,.pvbody){background:var(--rb-papier)!important}
+html body .portalview:not(.impact-mode) .pvhead{background:var(--rb-papier)!important;border-bottom-color:var(--rb-lijn)!important}
+html body .portalview .pvhead h2{font-family:var(--rb-serif)!important;font-weight:450!important;font-size:clamp(24px,2.6vw,30px)!important;line-height:1.15!important;letter-spacing:-.012em!important;color:var(--rb-inkt)!important}
+html body .portalview .pvhead p{font-size:15px!important;line-height:1.55!important;color:#4a5057!important}
+html body .portalview .pvkicker{font-size:12px!important;font-weight:600!important;color:#4a5057!important}
+html body .portalview .pvclose{min-height:44px!important;font-size:14px!important;font-weight:600!important;border-radius:999px!important;color:var(--rb-inkt)!important;background:#fff!important;border-color:var(--rb-lijn)!important}
+html body .portalview .pvstatus{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:14px!important;color:#4a5057!important}
+html body .portalview .pvstatus strong{font-weight:450!important}
+html body .portalview .pvdot{background:var(--rb-goud)!important;border:1px solid var(--rb-inkt)!important;box-shadow:none!important}
+
+html body .portalview .v2workspacecontent{grid-template-columns:minmax(0,1fr)!important}
+html body .portalview .v2workspacecontent>*{min-width:0!important;max-width:100%!important}
+
+/* Eén volgende stap, als enige donkere knop */
+html body .portalview .pvnativehero{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;flex-wrap:wrap!important}
+html body .portalview .pvnativehero>span{font-size:14px;color:#4a5057}
+html body .portalview .pvnativehero .pvprimary{min-height:48px;padding:12px 22px!important;border-radius:999px!important;background:var(--rb-inkt)!important;color:#fff!important;font-size:16px!important;font-weight:600!important}
+
+html body .portalview .pvnative>.pvmodule{background:#fff!important;border:1px solid var(--rb-lijn)!important;border-radius:18px!important;box-shadow:none!important}
+html body .portalview .pvnative>.pvmodule:hover{transform:none!important}
+html body .portalview .pvmodulehead h3{font-size:17px!important;font-weight:600!important;color:var(--rb-inkt)!important}
+html body .portalview .pvmetricgrid article{background:transparent!important;border:0!important;border-top:1px solid var(--rb-lijn)!important;border-radius:0!important;padding:12px 0!important}
+html body .portalview .pvmetricgrid small{font-size:13px!important;color:#4a5057!important}
+html body .portalview .pvmetricgrid strong{font-size:22px!important;font-variant-numeric:tabular-nums;color:var(--rb-inkt)!important;opacity:1!important}
+html body .portalview .pvempty{opacity:1!important}
+html body .portalview .pvemptycopy{opacity:1!important;font-size:15px!important;text-align:left!important;color:#4a5057!important}
+html body .portalview .pvmore .pvactions button{min-height:48px!important;background:transparent!important;border:1px solid var(--rb-lijn)!important;border-radius:12px!important;color:var(--rb-inkt)!important;font-size:15px!important}
+html body .portalview .pvevidence{background:transparent!important;border:0!important;border-left:2px solid var(--rb-goud)!important;border-radius:0!important;color:#4a5057!important}
+html body .portalview .pvevidence :where(b,p){font-size:14px!important;color:#4a5057!important}
+
+/* Herkomst en zekerheid staat onder de inhoud: eerst het antwoord, dan de onderbouwing. */
+html body .portalview:not(.impact-mode) .pvbody{display:flex!important;flex-direction:column!important}
+html body .portalview:not(.impact-mode) .pvbody>*{flex:0 0 auto!important;min-width:0!important}
+html body .portalview:not(.impact-mode) .pvbody>.pvstatus{align-self:flex-start!important}
+html body .portalview .pvbody>.ta-assurance{order:90;margin:24px 0 0!important;background:transparent!important;border:0!important;border-top:1px solid var(--rb-lijn)!important;border-radius:0!important;box-shadow:none!important}
+html body .portalview .ta-assurance :where(.ta-kicker){font-size:12px!important;color:#4a5057!important}
+html body .portalview .ta-assurance h3{font-size:17px!important;color:var(--rb-inkt)!important}
+html body .portalview .ta-assurance p{font-size:14px!important;color:#4a5057!important}
+html body .portalview .ta-assurance .ta-why{min-height:44px!important;background:transparent!important;color:var(--rb-inkt)!important;border:1px solid var(--rb-lijn)!important;border-radius:999px!important;font-size:14px!important}
+
+/* Het geheugenritueel zweeft in het portaal niet meer over knoppen en cijfers. */
+html body>.rb-moment{position:static!important;transform:none!important;margin:8px auto calc(112px + env(safe-area-inset-bottom))!important}
+@media(min-width:901px){html body>.rb-moment{display:none!important}}
+
+/* Leesbaarheid: niets onder 12px in kop en ontvangst, contrast minstens 4,5 op 1. */
+html body .topbar .smallbtn{font-size:12px!important;letter-spacing:.08em!important;color:#4a5057!important}
+html body .topbar .smallbtn.ai{color:#fff!important;font-size:13px!important}
+html body .main .topbar .smallbtn.topaction-icon{font-size:14px!important}
+html body .main .topbar .welcome p{color:#4a5057!important}
+html body .main :where(.owner-eyebrow,.legacy-kicker,.eh-eyebrow,.daily-steering-eyebrow){font-size:12px!important;opacity:1!important;color:#4a5057!important}
+html body .main .eh-truth{opacity:1!important;font-size:13px!important;color:#4a5057!important}
+html body .main .ovz-cijfer>span{color:#5b6579!important}
+html body .main .eh-main-action{font-size:14px!important}
+html body .main :where(.eh-status,.ovz-sub,.ovz-uitleg,.glance-kicker){font-size:12px!important}
+html body .main :where(.ovz-kaart,.executive-glance) :where(button,span:not(.ovz-cijfer *),small,em,b){font-size:max(12px,1em)}
+html body .portalview :where(.ng-inspect,.pfs-eyebrow,.fsv-kicker,[class*="__eyebrow"],[class*="__caveat"],[class*="__number"]){font-size:12px!important}
+html body .portalview :where(.bg-award-nav,.bg-kw,.bg-afas-live) :where(li,small,span,strong){font-size:max(12px,1em)}
+html body .portalview .pfs-studio :where(label,select,input){min-width:0!important;max-width:100%!important}
+html body .portalview .pfs-studio select{width:100%!important}
+
+/* Werkruimte: de titel en uitleg staan al in de kop; hier blijft alleen de opslagstatus zichtbaar. */
+html body .portalview .v2workspacebar{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;justify-content:flex-start!important}
+html body .portalview .v2workspacebar>div,html body .portalview .v2workspacedescription{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html body .portalview .v2savestatus[data-save-status="idle"]{display:none!important}
+html body .portalview :where(.v2reviewlist article small,.v2roadmapempty){color:#56606f!important;font-size:12px!important}
+html body .portalview .csrd-resource-dashboard .csrd-resource-head h3{color:#eef8ff!important}
+html body .portalview .csrd-resource-dashboard :where(.csrd-resource-head p,.csrd-resource-kpis small,.csrd-resource-kpis span){color:#b9c7d6!important}
+html body .portalview .csrd-resource-dashboard .csrd-resource-head .csrd-kicker{color:#b7b2ff!important}
+html body .portalview .csrd-resource-dashboard :where(.csrd-panelhead>span,.csrd-analytics-empty){color:#56606f!important;font-size:12px!important}
+html body .portalview .csrd-controls label{color:#56606f!important;font-size:12px!important}

@@ -69,7 +69,7 @@ function groupedForm(groups,state){
 }
 
 function groupedReview(groups,state){
- return `<section class="v2inputgroup"><header><h2>Wat je hebt ingevuld</h2></header><p>Alle vastgelegde bedrijfsgegevens uit dezelfde tenant-state. Ontbrekende velden blijven expliciet leeg.</p></section><div class="v2fullinputreview">${groups.map(group=>`<section class="v2inputgroup" data-input-review-group="${esc(group.id)}"><header><h3>${esc(displayGroupLabel(group))}</h3></header><div class="v2reviewlist">${group.fields.map(field=>{const value=valueAt(state,field.path);return `<article><div><small>${esc(field.legacyFieldId)}</small><b>${esc(field.label)}</b></div><strong>${value==null||value===''?'Nog niet ingevuld':esc(value)}</strong></article>`}).join('')}</div></section>`).join('')}</div>`;
+ return `<section class="v2inputgroup"><header><h2>Wat je hebt ingevuld</h2></header><p>Alles wat je zelf hebt ingevuld. Wat ontbreekt, blijft leeg.</p></section><div class="v2fullinputreview">${groups.map(group=>`<section class="v2inputgroup" data-input-review-group="${esc(group.id)}"><header><h3>${esc(displayGroupLabel(group))}</h3></header><div class="v2reviewlist">${group.fields.map(field=>{const value=valueAt(state,field.path);return `<article><div><b>${esc(field.label)}</b></div><strong>${value==null||value===''?'Nog niet ingevuld':esc(value)}</strong></article>`}).join('')}</div></section>`).join('')}</div>`;
 }
 
 export function mountFullCompanyInput(root,{domainState,reviewOnly=false,onSaveStatus}={}){

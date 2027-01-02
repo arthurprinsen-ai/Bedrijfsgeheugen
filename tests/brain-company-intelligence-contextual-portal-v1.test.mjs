@@ -27,7 +27,7 @@ test('Company Intelligence OS is projected contextually instead of as a separate
 });
 
 test('context projection fails closed when tenant evidence is missing',()=>{
- assert.match(context,/Nog onvoldoende bewezen context/);
+ assert.match(context,/Nog te weinig gegevens voor een advies/);
  assert.doesNotMatch(context,/powerhouse_company_graph_nodes_v1/);
  assert.doesNotMatch(context,/powerhouse_system_of_context_v1/);
 });

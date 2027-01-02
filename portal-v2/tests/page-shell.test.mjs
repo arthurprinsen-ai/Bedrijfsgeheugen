@@ -10,7 +10,8 @@ test('Brain and Powerhouse pages render natively without inventing live evidence
   const view=pagePresentation('self-heal');
   assert.equal(view.kind,'native-v2');
   assert.ok(view.sectionId,'een pagina hoort in een zijbalkgroep te staan');
-  assert.match(view.evidenceLabel,/runtime-evidence/i);
+  assert.match(view.evidenceLabel,/alleen .*gemeten/i);
+  assert.doesNotMatch(view.evidenceLabel,/live|actief|geverifieerd/i);
   assert.equal(view.derived,false);
 });
 

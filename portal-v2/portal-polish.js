@@ -11,5 +11,3 @@ async function ask(){
  }catch(error){answer.textContent=error.message||'Vraag kon niet worden opgehaald.'}finally{send.disabled=false}
 }
 send?.addEventListener('click',ask);input?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();ask()}});
-const period=byId('portalPeriod');
-period?.addEventListener('change',()=>{document.documentElement.dataset.portalPeriod=period.value;document.dispatchEvent(new CustomEvent('bg:portal-period-change',{detail:{period:period.value}}))});

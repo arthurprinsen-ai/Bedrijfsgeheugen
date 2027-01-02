@@ -98,14 +98,35 @@ test('demoAI stays compact after asynchronous Portal V2 hydration', async ({ pag
   expect(actionGeometry[0].height).toBeGreaterThanOrEqual(40);
   expect(actionGeometry[0].height).toBeLessThanOrEqual(48);
 
-  // Periode is intentionally a real selector, not a fake button.
-  const period = page.locator('#portalPeriod');
-  await expect(period).toBeVisible();
-  await expect(period).toHaveValue('2025-05');
+  // De periodekeuze had geen enkele afnemer en stond vast op 2025: geen bediening die niets doet.
+  await expect(page.locator('#portalPeriod')).toHaveCount(0);
 
   // The authenticated/customer cockpit may intentionally replace the static KPI strip.
   // The regression contract is layout stability, not preservation of pre-hydration demo content.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
+});
+
+// Learning 2 jan 2027: documentElement.scrollWidth bleef 0 terwijl elke detailpagina rechts werd afgekapt,
+// omdat het paneel zelf de overloop verbergt. Meet daarom de elementen, niet alleen het document.
+test('detail pages fit the phone and nothing floats over them', async ({ page }) => {
+  const preview = process.env.PREVIEW_URL;
+  if (!preview) throw new Error('PREVIEW_URL is required');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${preview}/klantportaal?klant=demoAI&bg_fit=${Date.now()}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => Boolean(globalThis.__BG_PORTAL_DOMAIN_STATE__?.initialized?.()), undefined, { timeout: 30000 });
+  for (const id of ['actieve-acties', 'roadmap', 'koppelingen', 'outcomes-evidence', 'businesscase']) {
+    await page.evaluate(async pageId => { (await import('/portal-v2/page-shell.js')).openPortalPage(pageId); }, id);
+    await expect(page.locator('#portalView.open')).toBeVisible();
+    await expect(page.locator('#pvNative > *').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const scrolls = node => { for (let p = node.parentElement; p && p.id !== 'pvNative'; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return true; return false; };
+      return [...document.querySelectorAll('#pvNative *')]
+        .filter(node => node.checkVisibility() && node.getBoundingClientRect().right > innerWidth + 1 && !scrolls(node))
+        .slice(0, 3).map(node => `${node.tagName}.${node.className}`);
+    }), { message: `${id} past niet op 390px` }).toEqual([]);
+    const floats = await page.evaluate(() => { const pill = document.querySelector('body > .rb-moment'); return pill ? getComputedStyle(pill).position === 'fixed' : false; });
+    expect(floats).toBe(false);
+  }
 });

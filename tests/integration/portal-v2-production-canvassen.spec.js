@@ -59,7 +59,7 @@ test('Canvassen production binds edits to canonical domain state and confirms a 
 
   await answer.fill(original);
   await workspace.locator('[data-canvas-save]').click();
-  await expect(workspace.locator('[data-canvas-status]')).toHaveText('Opgeslagen en server-bevestigd.');
+  await expect(workspace.locator('[data-canvas-status]')).toHaveText('Opgeslagen.');
   await expect.poll(()=>page.evaluate(()=>globalThis.__BG_PORTAL_DOMAIN_STATE__.status())).toBe('saved');
   expect(await page.evaluate(()=>globalThis.__BG_PORTAL_DOMAIN_STATE__.get('portal.canvases.bmc.answer'))).toBe(original);
 
