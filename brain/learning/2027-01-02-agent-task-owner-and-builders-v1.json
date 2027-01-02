@@ -1,0 +1,21 @@
+{
+  "fingerprint": "agents|task-guard|owner-and-builder-history|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "guard_checks_insert_but_not_update"
+  },
+  "root_cause": "The guard checked the registered owner only when a task was created. A status text passed in the owner position of brain_transition_obligation replaced the owner, so the security agent showed NEVER_WORKED while it had built a repair. The check on approving your own work compared with the last builder name only, so a task that changed hands could be approved by its first builder.",
+  "prevention_rule": "A rule about a field is enforced on every write of that field, and a separation of duties uses the full history instead of the latest value.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-task-owner-builders-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "local_postgres": "unknown owner refused, damaged row repairable, four forms of self approval refused, independent approval accepted",
+    "production_readback": "PENDING"
+  }
+}
