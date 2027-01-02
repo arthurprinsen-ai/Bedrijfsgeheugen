@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const agents=readFileSync(new URL('../AGENTS.md',import.meta.url),'utf8');
+const agents=readFileSync(new URL('../docs/brain/agent-rules-archive-2026.md',import.meta.url),'utf8');
 const skill=readFileSync(new URL('../.agents/skills/powerhouse-continuity/SKILL.md',import.meta.url),'utf8');
 const lesson=JSON.parse(readFileSync(new URL('../brain/learning/2026-11-17-website-publication-proof-agent-contract-v1.json',import.meta.url),'utf8'));
 const playbook=readFileSync(new URL('../docs/brain/groen-draaiboek.md',import.meta.url),'utf8');

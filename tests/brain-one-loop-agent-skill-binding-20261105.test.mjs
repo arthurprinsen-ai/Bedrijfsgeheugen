@@ -42,7 +42,7 @@ test('existing reliability, data, Portal, growth and social agents use canonical
 });
 
 test('universal agents and existing skills require original one-owner routing and honest action proof',async()=>{
- const global=await read('AGENTS.md');
+ const global=await read('docs/brain/agent-rules-archive-2026.md');
  assert.match(global,/CANONICAL AGENT CONTRACT: Heartbeat/);
  for(const k of ['powerhouse_loop_assurance_registry_v1','brain_obligations',
   'powerhouse_loop_assurance_state_v1','powerhouse_loop_assurance_receipts_v1',

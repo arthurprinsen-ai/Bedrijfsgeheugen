@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const playbook = readFileSync(new URL('../docs/brain/groen-draaiboek.md', import.meta.url), 'utf8');
-const agents = readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
+const agents = readFileSync(new URL('../docs/brain/agent-rules-archive-2026.md', import.meta.url), 'utf8');
 
 test('green playbook has the ordered path to live and both gate tables', () => {
   for (const heading of ['## 1. De vijf minuten', '## 2. De weg naar live', '## 3. Rode check of melding', '## 4. Publicatieblokkades', '## 5. Niet bewezen', '## 6. Meting 8 november', '## 7. Wat de zelfbewaking-alarmen betekenen']) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const agents = fs.readFileSync('AGENTS.md','utf8');
+const agents = fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const map = fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 const skill = fs.readFileSync('.agents/skills/powerhouse-system-map-governance/SKILL.md','utf8');
 const doc = fs.readFileSync('docs/powerhouse/POWERHOUSE_SYSTEM_MAP_GOVERNANCE.md','utf8');

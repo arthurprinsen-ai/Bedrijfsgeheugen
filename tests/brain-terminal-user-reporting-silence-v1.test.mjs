@@ -20,7 +20,7 @@ test('Powerhouse hides internal delivery state from routine user chat', () => {
   assert.match(continuity, /never surface branch refs, commit SHAs, PR-head\/ref synchronization/);
   assert.match(continuity, /interruption does not justify a status handoff/i);
 
-  const agents = read('AGENTS.md');
+  const agents = read('docs/brain/agent-rules-archive-2026.md');
   assert.match(agents, /chat is geen CI-console|SHA's, PR-head-sync, queued\/running gates/i);
 
   const systemMap = read('platform/system-map/canonical-system-map.mjs');
@@ -30,7 +30,7 @@ test('Powerhouse hides internal delivery state from routine user chat', () => {
 
 
 test('terminal continuation v2 keeps ownership through internal blockers and interruption', () => {
-  const agents = read('AGENTS.md');
+  const agents = read('docs/brain/agent-rules-archive-2026.md');
   const skill = read('.agents/skills/powerhouse-continuity/SKILL.md');
   const truth = read('config/powerhouse-truth-status-contract.json');
   const learning = read('brain/learning/terminal-user-reporting-silence-20260928-v1.json');

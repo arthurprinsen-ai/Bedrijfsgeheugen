@@ -115,7 +115,7 @@ test('a second authority, missing proof or empty instrumentation contract fails 
 });
 
 test('agent instructions link the existing enforceable Lean loop rather than a parallel system', () => {
-  const agents = fs.readFileSync('AGENTS.md','utf8');
+  const agents = fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
   assert.match(agents, /ONE BRAIN Lean\/PDCA observability/);
   assert.match(agents, /powerhouse-incident-register-and-self-fix-v1.json/);
   assert.match(agents, /MEASURE → ANALYZE → HYPOTHESIZE → PRIORITIZE → IMPLEMENT → VERIFY → LEARN → REMEASURE/);

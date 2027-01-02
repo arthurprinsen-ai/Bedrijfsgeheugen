@@ -34,7 +34,7 @@ test('active workflow state releases the agent instead of creating a polling loo
 
 
 test('AGENTS contract hard-bounds workflow observation before remote wait',()=>{
-  const agents=readFileSync(new URL('../AGENTS.md',import.meta.url),'utf8');
+  const agents=readFileSync(new URL('../docs/brain/agent-rules-archive-2026.md',import.meta.url),'utf8');
   assert.match(agents,/github\|workflow-observation\|bounded-single-snapshot\|v1/);
   assert.match(agents,/exact één top-level snapshot/i);
   assert.match(agents,/maximaal één mislukte workflow/i);

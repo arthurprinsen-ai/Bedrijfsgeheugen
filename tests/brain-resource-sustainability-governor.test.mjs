@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('resource sustainability governor is canonical and fail-closed', async () => {
   const policy=JSON.parse(await readFile('config/brain-cost-policy.json','utf8'));
-  const agents=await readFile('AGENTS.md','utf8');
+  const agents=await readFile('docs/brain/agent-rules-archive-2026.md','utf8');
   const skill=await readFile('.agents/skills/powerhouse-resource-sustainability/SKILL.md','utf8');
 
   assert.ok(policy.schemaVersion>=2,'schemaVersion must not regress below the governed baseline');

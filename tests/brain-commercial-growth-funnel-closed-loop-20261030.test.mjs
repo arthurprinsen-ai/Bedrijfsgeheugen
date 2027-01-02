@@ -105,7 +105,7 @@ test('original owner-only route, single portfolio, no side effects or new cron',
  const api=readFileSync('netlify/functions/powerhouse-cro-other-data.mjs','utf8');
  const ui=readFileSync('portal-v2/modules/andere-data.js','utf8');
  const adapter=readFileSync('netlify/functions/_powerhouse-commercial-growth-funnel.mjs','utf8');
- const docs=readFileSync('AGENTS.md','utf8');
+ const docs=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
  assert.match(api,/isPowerhouseAdmin\(user/);
  assert.match(api,/projectCommercialGrowthFunnel/);
  assert.match(ui,/data-one-brain-commercial-funnel/);

@@ -9,6 +9,18 @@ description: Use when working on any Powerhouse agent (revenue, sales, marketing
 
 Sales, revenue, customer, content, marketing, analytics/CFO, operations and engineering consume [the shared commercial memory contract](../powerhouse-social-cro-funnel/references/commercial-action-learning.md) before the next original post, comment, DM, newsletter or email. Capture actual execution, reply, objection, HOLD/SKIP, qualified outcome, cost and application of the next learning with original provider and consumer evidence. No second writer or new scheduler; source policy is not runtime acknowledgement.
 
+## Way of working since 2 January 2027 (binding)
+
+Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an observed outcome, 495 content handoffs were open and 171 of 246 experiments were never carried out. More supply does not help; finishing does.
+
+1. One owner takes a task from idea to measurement. Other agents supply information and do not build on the same task.
+2. At most three open tasks, in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`). The database refuses a fourth. Create with `brain_create_obligation`, move with `brain_transition_obligation` and the version you just read.
+3. States: `OPEN` accepted, `RUNNING` building, `READY` live and waiting for the check, `FULFILLED` checked with an outcome, `CANCELLED` not done with a reason.
+4. `READY` needs `built_by` and `live_proof`. `FULFILLED` needs `verified_by`, different from `built_by`, and `outcome`. An outcome may be "no effect measured"; it may never be invented.
+5. A handoff is accepted by its receiver. `PRODUCING` in `powerhouse_agent_handoff_status_v1` means supply only.
+6. A writer delivers a complete candidate and starts its own required checks. A receiver must never have to repair an immutable head.
+7. Prefer a task whose result can be seen within two weeks: replies and conversations before site experiments while qualified sessions are below 150 per 30 days.
+
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
 

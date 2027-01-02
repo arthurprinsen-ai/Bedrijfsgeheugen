@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const AGENTS_PATH = new URL('../AGENTS.md', import.meta.url);
+const AGENTS_PATH = new URL('../docs/brain/agent-rules-archive-2026.md', import.meta.url);
 const COMPLETION_CONTRACT_PATH = new URL('../config/nonterminal-ci-completion-contract.json', import.meta.url);
 
 test('AGENTS delivery synchronization rule includes semantic contract overlap', async () => {
