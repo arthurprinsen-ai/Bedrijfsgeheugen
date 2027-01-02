@@ -1,0 +1,14 @@
+{
+  "fingerprint": "powerhouse|content-handoff|unsent-email-has-no-end-state|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "handoff_without_end_state" },
+  "root_cause": "The handoff writer knew no end state for an email action that expired or was skipped before anything was sent, nor for a day without a prepared newsletter. Each stayed OPEN forever and hid the handoffs that do need work.",
+  "prevention_rule": "Every handoff has an honest end state for not done. CANCELLED means not sent; it never counts as sent, measured or learned.",
+  "skill_targets": ["powerhouse-agent-team"],
+  "evaluation": { "historical_replay": ["tests/brain-unsent-email-handoff-closes-20270102.test.mjs", "tests/brain-agent-task-guard-20270102.test.mjs"] },
+  "evidence": {
+    "open_before": 495,
+    "production_dry_run_rolled_back": { "unsent_email_closed": 194, "newsletter_days_closed": 53, "sent_without_readback_kept_open": 9 },
+    "production_readback": "PENDING"
+  }
+}

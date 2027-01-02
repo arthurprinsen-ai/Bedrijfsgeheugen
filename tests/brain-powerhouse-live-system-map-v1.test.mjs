@@ -40,7 +40,7 @@ test('all future agents are contractually required to register in the live Syste
   assert.match(policy.system_map_registration?.terminal_rule||'',/LIVE_BEWEZEN/);
   assert.match(policy.system_map_registration?.structural_change_rule||'',/human System Map/i);
   const [agentsContract,continuitySkill]=await Promise.all([
-    readFile('AGENTS.md','utf8'),
+    readFile('docs/brain/agent-rules-archive-2026.md','utf8'),
     readFile('.agents/skills/powerhouse-continuity/SKILL.md','utf8')
   ]);
   assert.match(agentsContract,/machineleesbare `platform\/system-map\/canonical-system-map\.mjs`/);

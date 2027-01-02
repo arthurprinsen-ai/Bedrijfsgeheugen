@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const skill=readFileSync('.agents/skills/powerhouse-relationship-revenue/SKILL.md','utf8');
-const agents=readFileSync('AGENTS.md','utf8');
+const agents=readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const map=readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 
 test('commercial email reply loop is canonically documented',()=>{

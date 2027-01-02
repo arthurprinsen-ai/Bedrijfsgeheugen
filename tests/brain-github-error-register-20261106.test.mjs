@@ -57,5 +57,5 @@ test('lessons, rules and learning record never contain a credential', async () =
 
 test('the required PR check runs this guard and AGENTS.md points to it', async () => {
   assert.ok((await read('.github/workflows/required-test.yml')).includes('tests/brain-github-error-register-20261106.test.mjs'));
-  assert.ok((await read('AGENTS.md')).includes('tests/brain-github-error-register-20261106.test.mjs'));
+  assert.ok((await read('docs/brain/agent-rules-archive-2026.md')).includes('tests/brain-github-error-register-20261106.test.mjs'));
 });

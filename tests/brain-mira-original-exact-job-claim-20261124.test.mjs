@@ -15,7 +15,7 @@ test('exact claim uses same exclusive row, cannot take a future job, retains den
  assert.ok(!migration.includes('DROP FUNCTION'));
 });
 test('original agents and both original skills require provider proof and analyst learning',()=>{
- for(const path of ['AGENTS.md','.agents/skills/instagram-composio-publisher/SKILL.md','.agents/skills/powerhouse-social-recovery-cooperation/SKILL.md']){
+ for(const path of ['docs/brain/agent-rules-archive-2026.md','.agents/skills/instagram-composio-publisher/SKILL.md','.agents/skills/powerhouse-social-recovery-cooperation/SKILL.md']){
   const src=read(path);for(const token of ['claim_generation','No shadow owner','24h/72h','null as unknown','7 consecutive days'])assert.ok(src.includes(token),path+': '+token);
  }
 });

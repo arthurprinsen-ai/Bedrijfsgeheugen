@@ -270,6 +270,8 @@
         "scripts/security-operations-proof.mjs",
         "supabase/",
         "tests/agent-fabric",
+        "tests/agents-delivery-contract.test.mjs",
+        "tests/site-baseline-guardian.test.mjs",
         "tests/approved-blog-",
         "tests/approved-central-blog-",
         "tests/brain-",

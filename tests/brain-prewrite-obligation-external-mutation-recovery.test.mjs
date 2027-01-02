@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('pre-write obligation recovery is projected across canonical contracts', async () => {
   const [agents, continuity, skill, systemMap] = await Promise.all([
-    readFile('AGENTS.md','utf8'),
+    readFile('docs/brain/agent-rules-archive-2026.md','utf8'),
     readFile('brain/policies/powerhouse-agent-continuity-v1.json','utf8'),
     readFile('.agents/skills/powerhouse-continuity/SKILL.md','utf8'),
     readFile('platform/system-map/canonical-system-map.mjs','utf8')

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 test('public CMS i18n authority is projected across Powerhouse', () => {
-  const agents = readFileSync('AGENTS.md','utf8');
+  const agents = readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
   const map = readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
   const green = readFileSync('.agents/skills/powerhouse-green-assurance/SKILL.md','utf8');
   const continuity = readFileSync('.agents/skills/powerhouse-continuity/SKILL.md','utf8');

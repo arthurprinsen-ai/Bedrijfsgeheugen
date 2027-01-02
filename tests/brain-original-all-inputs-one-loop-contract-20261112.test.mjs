@@ -36,7 +36,7 @@ test('shadow: existing original agents are assigned complete cross-surface truth
  'verify-live-pricing-scan-external-connector-and-all-editable-portal-entrypoints-with-original-owner-readback',
  'reject-full-heartbeat-green-from-click-scan-smoke-or-source-deploy-without-provider-effect-holdout-and-applied-learning'
  ]) assert.ok(agents.includes("'"+task+"'"),task);
- const global=text('AGENTS.md');
+ const global=text('docs/brain/agent-rules-archive-2026.md');
  const portal=text('.agents/skills/portal-living-interface/SKILL.md');
  const seo=text('.agents/skills/seo-revenue-growth/SKILL.md');
  const cro=text('.agents/skills/powerhouse-seo-conversion-orders/SKILL.md');

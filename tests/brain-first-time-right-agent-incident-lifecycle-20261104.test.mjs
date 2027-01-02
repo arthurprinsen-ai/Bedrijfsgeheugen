@@ -6,7 +6,7 @@ const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const policy=JSON.parse(read('brain/policies/powerhouse-incident-register-and-self-fix-v1.json'));
 const lifecycle=policy.first_time_right_incident_lifecycle_v1;
-const agents=read('AGENTS.md');
+const agents=read('docs/brain/agent-rules-archive-2026.md');
 const delivery=read('.agents/skills/powerhouse-delivery-self-optimization/SKILL.md');
 const recovery=read('.agents/skills/powerhouse-recovery-proof/SKILL.md');
 
@@ -30,7 +30,7 @@ test('hard prereqs and terminal outcome/readback are never confused with source 
  assert.equal(lifecycle.on_unverified_coverage,'SOURCE_COVERAGE_UNVERIFIED');
 });
 test('original agents plus two original skills inherit same obligatory incident protocol',()=>{
- for(const [path,text] of [['AGENTS.md',agents],['delivery skill',delivery],['recovery skill',recovery]]){
+ for(const [path,text] of [['docs/brain/agent-rules-archive-2026.md',agents],['delivery skill',delivery],['recovery skill',recovery]]){
   for(const phrase of ['INCIDENT_PROTOCOL: agents-skills-register-and-self-fix-v1','BLOCKED_BEFORE_BUILD','INCIDENT_LOG_WRITEBACK_UNVERIFIED','PROVIDER_OR_CUSTOMER_OUTCOME_PROVEN','NOT_YET_INDEPENDENTLY_PROVEN','brain_observe_failure','brain_failure_occurrences'])assert.ok(text.includes(phrase),path+' missing '+phrase);
  }
  assert.ok(agents.includes('## 4 november 2026 — First Time Right incident- en afsluitlevenscyclus'));

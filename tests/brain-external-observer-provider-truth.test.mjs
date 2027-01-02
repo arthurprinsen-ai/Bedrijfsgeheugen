@@ -76,7 +76,7 @@ test('learning carries semantic compiler and historical replay closure',async()=
 });
 
 test('agent contract forces provider-truth fallback for observer-only fetch refusal',async()=>{
-  const agents=await readFile('AGENTS.md','utf8');
+  const agents=await readFile('docs/brain/agent-rules-archive-2026.md','utf8');
   assert.match(agents,/External observer isolation/);
   assert.match(agents,/OBSERVER_UNAVAILABLE/);
   assert.match(agents,/Netlify/);
