@@ -31,6 +31,8 @@ VRAAG = (
     '"kort":"<max 4 woorden>"}}],"fines":{{"aiActLow":3,"aiActHigh":7,"nis2":2}}}} '
     "Eisen: 5-9 deadlines, chronologisch, alleen met bronnen onderbouwde data; bij onzekerheid het "
     "woord verwacht in het label. Laat verlopen datums staan alleen als ze nog dit jaar spelen."
+    " De lezer heeft een mkb-bedrijf: laat datums weg die alleen overheidsinstanties of grootschalige "
+    "EU-IT-systemen raken."
 )
 
 
