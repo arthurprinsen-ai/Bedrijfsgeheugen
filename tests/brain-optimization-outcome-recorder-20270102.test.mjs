@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {ADVANCED_CANDIDATE_STATUSES} from '../scripts/brain/innovation-original-owner-readback.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const sql=read('supabase/migrations/20270102183000_optimization_outcome_recorder_v1.sql').replace(/--.*$/gm,'');
+const sql=read('supabase/migrations/20270102193000_optimization_outcome_recorder_v1.sql').replace(/--.*$/gm,'');
 const skill=read('.agents/skills/powerhouse-innovation-opportunity/SKILL.md');
 
 test('a result needs metric, baseline, observation, limit, source and sample size',()=>{
