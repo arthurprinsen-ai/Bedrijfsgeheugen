@@ -38,11 +38,11 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 - Bekijk 390, 768, 1024 en 1440 px in de demo. `scrollWidth` van het document is geen bewijs: het paneel verbergt overloop.
 
 - `tests/integration/portal-v2-production-signed-in.spec.js`: ingelogde weergave met een verzonnen klant, op de live site, na elke portaalwijziging.
-- `scripts/brain/portal-ux-norm-check.mjs`: dagelijkse controle van alle pagina's in de bestaande dagrun. Het bewijsbestand is `portal-ux-norm.json`.
+- `scripts/brain/portal-ux-norm-check.mjs`: dagelijkse controle van alle pagina's in de bestaande dagrun. Controleert ook of een melding alleen een aantal toont en of voorlezen op het toestel blijft. Het bewijsbestand is `portal-ux-norm.json`.
 - Schermlezer: de leesvolgorde is gelijk aan de beeldvolgorde. axe slaat tekst op een verloop over, reken dat contrast zelf uit.
 - Eén ervaring (2 januari 2027): papier, inkt en één gouden accent op elke pagina. Geen tekst onder 12 px, elke knop minstens 44 px, één donkere hoofdknop, tweede acties met een rand. De stijl staat op één plek: het laatste blok van `portal-v2/rituals-belevenis.css`. Een module zet geen eigen kleuren.
 - Lange pagina's vouwen dicht via `portal-v2/page-fold.js`: eerst de onderdelen, dan de inhoud. Nieuwe lange lijst: voeg een regel toe aan `FOLD_RULES`, bouw geen eigen uitklapper.
-- Nieuwe bediening: tik er één keer op in een echte browser en draai alle `tests/integration/portal-v2-*.spec.js` vóór het samenvoegen.
+- Nieuwe bediening: tik er één keer op in een echte browser. De job `browser` in `.github/workflows/lane-portal.yml` draait alle portaalcontroles op de wijziging zelf, vóór het samenvoegen. Lokaal: `node tools/ci/serve-portal-candidate.mjs`.
 - Voorstellen tonen wat er speelt en wat je kunt doen. Onderbouwing staat achter "Waarom en waar het geldt". Nooit interne codes of paden in beeld.
 - Een blok zonder gegevens is één regel, geen leeg scherm met knoppen.
 - Signalen op de telefoon (besluit Arthur, 2 januari 2027; vervangt 'geen push' van 12 november 2026). Eén bron: `portal-v2/attention.mjs`. Alleen wat de klant zelf vastlegde: taken met een datum, voorstellen die op akkoord wachten, een bereikte reviewdatum en eigen grenzen. De bel, 'Vandaag', het app-icoon en de melding tonen hetzelfde getal.
@@ -61,13 +61,13 @@ De basisletter van het portaal is 14 px: 1 rem is hier dus 14 px. Gebruik px voo
 | Contrastfouten (axe), twaalf gecontroleerde pagina's | 3 tot 15 per pagina | 0 |
 | Canvasvelden zonder toegankelijke naam | 43 | 0 |
 | Invoerlijsten zonder opmaak (AI-scan en soortgelijk) | Ja | Nee |
-| Kleinste tekst op detailpagina's | 9,5 px | 10,9 px, een label |
+| Kleinste tekst op detailpagina's | 9,5 px | 12 px |
 | Zwevende knop over inhoud | Ja | Nee |
 
 ## Nog open
 
-- Overzicht heeft nog grafiekteksten van 8 tot 10 px.
-- Op Roadmap, Canvassen en CSRD staan nog enkele vaktermen in de inhoud zelf.
+- Op Canvassen, CSRD en Powerhouse Control Center staan nog enkele vaktermen in de inhoud zelf.
+- Een melding op een echte telefoon.
 - Vijf ondernemers die zonder hulp taken uitvoeren, met SUS. Zonder die test geen claim over gebruiksgemak.
 - Core Web Vitals van echte portaalbezoekers.
 - Schermlezer: vijf ingelogde pagina's gecontroleerd met een gesimuleerde schermlezer, elke bediening heeft een naam. VoiceOver en TalkBack op een echte telefoon staan nog open.

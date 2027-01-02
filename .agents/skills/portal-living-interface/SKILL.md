@@ -496,6 +496,21 @@ After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440p
 - Agent handoffs come from the stored result of `powerhouse-handoff-watch-v1`, never from `powerhouse_agent_handoff_status_v1` in a polling page: that view aggregates the full health log.
 - A decision that stops a route is added to `OWNER_DECISIONS` in the same change as `AGENTS.md`.
 
+## Portal change checklist (2 January 2027)
+
+Use this for every portal change. Details and reasons: `docs/brain/portaal-ux-norm.md`.
+
+1. **Measure all pages, not a sample.** Signed in, at 390px, with every disclosure open. Sampling twelve pages missed 2,523 small texts and six pages that never opened from a link.
+2. **Style once.** Colors, buttons and sizes live in the last block of `portal-v2/rituals-belevenis.css`. A module adds no colors of its own.
+3. **Fold, do not stack.** Long lists go through `FOLD_RULES` in `portal-v2/page-fold.js`. Original fields move along; never copy them.
+4. **Tap it once.** A focus handler that opens a row and a click that toggles it cancel each other out. That bug was live for an hour.
+5. **Run every portal browser spec before the merge.** `node tools/ci/serve-portal-candidate.mjs`, then `PRODUCTION_URL=http://localhost:4175 npx playwright test tests/integration/portal-v2-production-*.spec.js`. The `browser` job in `lane-portal.yml` enforces this.
+6. **Signals have one source.** `portal-v2/attention.mjs` feeds the bell, Vandaag, the app icon and the phone. One message a day at most, count only, sent by the existing heartbeat.
+7. **Customer text stays on the device.** Read aloud accepts only a voice with `localService === true`.
+8. **Deep links must work after sign-in.** The access check can run before the customer is known; keep the requested page and open it afterwards.
+9. **Sample content never leaves its section.** Skip `[data-portal-sample-only]` in every list you build from the page.
+10. **Say what is not proven.** A real phone, a real screen reader and real customers each need their own test.
+
 ## UX norm (2 January 2027)
 
 - Read `docs/brain/portaal-ux-norm.md` before any portal change: ten rules, sources, measurements and open points.

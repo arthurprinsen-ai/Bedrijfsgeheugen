@@ -31,3 +31,31 @@ jobs:
         run: |
           python -m unittest tests/portal-parity-source-contract.py -v
           python .github/scripts/portal_parity.py
+
+  # Runs every portal browser spec on the candidate itself. On 2 January 2027 these specs ran only after the merge,
+  # and a fold that ignored the first tap reached customers.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.head_sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: PLAYWRIGHT_PACKAGE=@playwright/test@1.61.0 bash tools/ci/install-chromium.sh
+      - name: Serve the candidate portal on loopback
+        run: |
+          nohup node tools/ci/serve-portal-candidate.mjs 4175 >/tmp/portal-candidate.log 2>&1 &
+          curl --fail --silent --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:4175/portal-v2/
+      - name: Tap, read and measure the portal as a customer
+        env:
+          PRODUCTION_URL: http://localhost:4175
+          PREVIEW_URL: http://localhost:4175
+          PORTAL_BROWSER_READBACK_URL: http://localhost:4175
+          PORTAL_EXACT_COPY_URL: http://localhost:4175
+        run: |
+          specs="$(ls tests/integration/portal-v2-production-*.spec.js tests/integration/portal-v2-mobile-shell.spec.js | grep -v visual-regression)"
+          npx playwright test $specs --workers=2

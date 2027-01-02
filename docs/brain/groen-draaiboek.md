@@ -58,6 +58,11 @@ Bij RED/PENDING/autorisatiegebrek: houd dezelfde originele verplichting OPEN, vi
 | Cross-browser: time-out op 181 apt-pakketten | Playwright install met deps over trage mirror | Versie-passende prebuilt Playwright-container |
 | `ffmpeg-static` postinstall HTTP 504 | Niet-gerelateerde npm-postinstall | Lifecycle-scripts alleen onderdrukken voor screenshot-only CI; browsers en CLS-gates blijven |
 | Janitor `branch_archive_sweep` 403 op archieftag | Koppeling mist recht om tags te maken | Eigenaar is #5333; geen tweede fix |
+| `BLOCKED_LINEAGE_AMBIGUOUS` | Twee open PR's raken dezelfde bestanden | Eén PR openhouden; de andere sluiten met een reden. Geen `Supersedes` naar een PR die nog open staat |
+| `HARD_SCOPE_LIMIT_EXCEEDED` | Te veel bestanden in één PR (44 werd geweigerd, 34 mocht) | Splitsen in stappen die na elkaar landen; de tweede pas openen als de eerste op main staat |
+| `unclassified delivery path: artifacts/...png` | Een lokale testronde liet schermafdrukken achter en `git add -A` nam ze mee | Uit de commit halen; kijk vóór elke commit naar `git status --short` |
+| `portal / browser` | Een klanthandeling in het portaal werkt niet op deze versie | Lokaal: `node tools/ci/serve-portal-candidate.mjs`, daarna de spec draaien met `PRODUCTION_URL=http://localhost:4175` |
+| Steeds opnieuw 405 terwijl alles groen is | Main schuift sneller op dan de checks duren | Bijwerken, `Base-SHA` in de PR-tekst gelijkzetten, wachten en direct na groen mergen; in één doorlopende lus |
 | Wijziging in `.html` verdwijnt na deploy | HTML is invoer, generators overschrijven | Beginnen bij `netlify.toml` en `tools/` |
 
 ## 4. Publicatieblokkades
