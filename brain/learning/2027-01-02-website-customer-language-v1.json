@@ -1,0 +1,10 @@
+{
+  "fingerprint": "website|customer-language|sitewide-public-labels|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {"failure_class":"RUNTIME_INVARIANT","scope":"RUNTIME","machine_enforceable":true,"repeat_count":1,"security_sensitive":false},
+  "root_cause":"Public copies, generated pricing fragments and CMS overlays retained internal architecture labels after prior website copy changes.",
+  "prevention_rule":"Normalize only customer-facing text and selected metadata in the existing final site/CMS pass, reuse the same vocabulary for website CMS overlays, preserve URLs, identifiers, template code and tenant data. Require native rendered readback after release.",
+  "skill_targets":["powerhouse-cms-editorial"],
+  "evaluation":{"historical_replay":["tests/brain-website-customer-language-20270102.test.mjs"],"shadow":["tests/brain-website-customer-language-20270102.test.mjs"],"canary":["tests/brain-website-customer-language-20270102.test.mjs"]},
+  "evidence":{"local_before":"Public /prijzen, /en/prijzen and /systeemstatus retained Powerhouse labels; mapping and integration regression failed on original source.","local_after":"29 targeted tests passed on candidate incl source-location transformation and navigation preservation.","production_readback":"NOT_YET_PROVEN"}
+}
