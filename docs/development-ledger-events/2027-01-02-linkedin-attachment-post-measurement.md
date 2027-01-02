@@ -1,0 +1,1 @@
+- 2027-01-02 | fingerprint content|linkedin-personal|attachment-post-never-measured|20270102-v1 | personal LinkedIn attachment posts get measurement-only public copy proof and stay PUBLISHED; owner powerhouse-social-publisher; parent #4198; production readback pending.

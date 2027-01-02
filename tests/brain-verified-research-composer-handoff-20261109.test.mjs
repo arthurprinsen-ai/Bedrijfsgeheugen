@@ -207,7 +207,9 @@ test('the original six-hour provider reader is sole write owner; write is origin
  const ts=readFileSync(new URL('../supabase/functions/bg-social-metrics-sync/index.ts',import.meta.url),'utf8');
  assert.match(ts,/identifyOriginalPublicationHandoff\(ob,\[post\],snapshots\|\|\[\],now\.toISOString\(\)\)/);
  assert.match(ts,/\.from\('content_publication_obligations'\)/);
- assert.match(ts,/\.eq\('status','LIVE_PROVEN'\)\.eq\('updated_at',ob\.updated_at\)/);
+ // The write only succeeds on the exact status and version that were read.
+ assert.match(ts,/\.eq\('status',ob\.status\)\.eq\('updated_at',ob\.updated_at\)/);
+ assert.match(ts,/\.eq\('tenant_id','canonical'\)\.eq\('status','LIVE_PROVEN'\)\s*\.in\('channel'/);
  assert.match(ts,/measured_at:result\.patch\.measured_at/);
  assert.match(ts,/original_publication_metric_handoff:originalMetricHandoff/);
  assert.match(ts,/learning_proven:false/);
