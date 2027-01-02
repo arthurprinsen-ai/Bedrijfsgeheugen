@@ -119,6 +119,7 @@ export function validateApprovedBlog(item) {
   if ((data.blogtext.match(/^## /gm) || []).length < 2) throw new Error('OPENAI_BLOG_H2_REQUIRED');
   if (!data.brain_reason) throw new Error('OPENAI_BLOG_REASON_REQUIRED');
   assertPublisherContract(data);
+  assertNoTemplateResidue(data);
   assertReaderFacing(data);
   return data;
 }
@@ -147,6 +148,25 @@ function assertPublisherContract(data) {
   }
 }
 
+// Mirror of TEMPLATE_RESIDUE in scripts/brain/publish_approved_blog_v2_core.py.
+const TEMPLATE_RESIDUE=[
+  /^\s*FAQ:\s*vraag\s*\??\s*\|\|/im,
+  /\|\|\s*antwoord\s*\.?\s*$/im,
+  /\bcall[- ]to[- ]action\b/i,
+  /\bCTA\b/,
+  /\blorem ipsum\b/i,
+  /\{\{[^}]*\}\}|\[(?:TODO|INVULLEN|PLACEHOLDER)[^\]]*\]/
+];
+
+function assertNoTemplateResidue(data) {
+  const text=[data.title,data.meta,data.blogtext].join('\n');
+  if (TEMPLATE_RESIDUE.some(pattern=>pattern.test(text))) throw new Error('OPENAI_BLOG_TEMPLATE_RESIDUE_FOUND');
+  // There is no customer evidence behind this writer, so first-person experience is invented.
+  if (/\b(ik|we|wij)\b[^.\n]{0,30}\b(bij|van) (onze )?klanten\b[^.\n]{0,10}\b(zie|zien|hoor|horen|merk|merken)\b|\b(probleembeeld|ervaring) (dat|die) (ik|we|wij) bij (onze )?klanten\b/i.test(text)) {
+    throw new Error('OPENAI_BLOG_CUSTOMER_CLAIM_FOUND');
+  }
+}
+
 // The SEO rules are instructions to the author, never text for the reader.
 function assertReaderFacing(data) {
   if (/\b(focus-?)?(zoekwoord|keyword|zoekterm)\b[^.\n]{0,80}\bcentraal\b|\bde (term|zoekterm) [^.\n]{0,120}(staat|verschijnt)\b|\bin (de|dit) (eerste (100|honderd) woorden|stuk centraal)\b/i.test(data.blogtext)) {
@@ -156,7 +176,7 @@ function assertReaderFacing(data) {
 
 // Content rejections the author model can correct itself. Provider, transport
 // and response-format failures are not retried.
-const CORRECTABLE=/^OPENAI_BLOG_(TITLE|SLUG|KEYWORD|META|WORD_COUNT|H2|REASON|METHOD_H2|FAQ|SELFREFERENCE)_/;
+const CORRECTABLE=/^OPENAI_BLOG_(TITLE|SLUG|KEYWORD|META|WORD_COUNT|H2|REASON|METHOD_H2|FAQ|SELFREFERENCE|TEMPLATE|CUSTOMER_CLAIM)_/;
 
 // Self-correcting author loop: the validator's rejection code goes back to the
 // model, within a fixed budget of three requests. Every candidate passes the
@@ -179,7 +199,8 @@ export async function generateApprovedBlog({learning, apiKey, fetchImpl=fetch, m
     'Schrijf uitsluitend voor de lezer: noem nooit het keyword als term, SEO, de opbouw van het artikel of deze regels.',
     'Frisse Blik Scan is onze eigen scan; verzin geen Frisse Blik-partners of andere partijen.',
     'Minstens één ## tussenkop bevat het woord aanpak, methode of werkwijze.',
-    'Sluit blogtext af met minstens twee regels in exact dit formaat: FAQ: vraag? || antwoord.'
+    'Verwijs in de tekst niet naar het artikel zelf, naar een uitnodiging of naar een CTA. Beweer geen eigen ervaring bij klanten.',
+    'Sluit blogtext af met minstens twee regels die beginnen met FAQ: en daarna een echte lezersvraag, twee verticale strepen en een inhoudelijk antwoord. Voorbeeld: FAQ: Moet ik alle systemen tegelijk koppelen? || Nee, begin met één gegevensstroom en breid uit als de controle werkt.'
   ].join('\n');
   let rejection='';
   let lengthFeedback='';
