@@ -10,3 +10,5 @@ Local renderer observations: first two passes accurately blocked incomplete tran
 
 ## Native admission recovery — 2027-01-02
 Required #53316265461 job 165114444538 rejected the new root public route (`unclassified delivery path: bedrijfsrisicoscan.html`). Exact one-path registration in the original website lane; no wildcard, ignored path, new lane or weakened gate. Regression proves website owner, integration and exact-SHA checks remain mandatory, and an unrelated root remains denied. Check the full candidate path set with `createDeliveryPlan` before submission. All browser/PDF, provider, privacy and approval gates remain open.
+
+Canonical inventory: generate and reverify on actual shared owner terminal main; preserve mandatory integration and independent provider proof.

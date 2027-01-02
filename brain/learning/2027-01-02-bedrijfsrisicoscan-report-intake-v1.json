@@ -37,6 +37,7 @@
     "forecast_existing_source_tests_passed": 20,
     "cms_shell_root_cause": "Existing main extraction, empty node pruning, empty heading/TOC and discarded external stylesheet. Complete source inside main, nonempty placeholders, meaningful heading, scoped inline CSS. Working render actual NL/EN readback retained all 26 anchors/report/style/heading; clean final build underway.",
     "latest_main_blob_recheck": "7277e7b47023baf3dc42a4072a126fbe492a6536 (five edited existing blobs unchanged)",
-    "native_admission_failure": "Required run 53316265461, job 165114444538: CONTROL_PLANE_ADMISSION_ERROR, unclassified delivery path: bedrijfsrisicoscan.html; exact website lane registration only; no wildcard or bypass."
+    "native_admission_failure": "Required run 53316265461, job 165114444538: CONTROL_PLANE_ADMISSION_ERROR, unclassified delivery path: bedrijfsrisicoscan.html; exact website lane registration only; no wildcard or bypass.",
+    "system_map_recovery": "After exact shared owner terminal closure, canonical inventory generator adds new function and stamps the original portal entry; verify deterministic generator and required integration gate before protected publication."
   }
 }
