@@ -117,3 +117,9 @@ Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and
 ## Read before merge (2 January 2027)
 
 `Approved` in the queue only means that keyword and title passed. Read the rendered article once before a merge. Reject empty questions, text that talks about the article or its call to action, non-words, and claims about customers that do not exist. Two of two queue candidates failed this on 2 January (#6549, #6831).
+
+### Forecast and what-if positioning (owner direction 2027-01-02)
+
+Use the original late NL/EN daily-steering and business-OS CMS passes, with a single customer-copy source `tools/site-shell/forecast-value-copy.mjs`. Foreground looking ahead, calculated what-if scenarios where configured, input data/assumptions, ranges where supported, and comparison of expectation with actual outcome. Label revenue/cost/margin/cash-flow examples explicitly hypothetical. Do not equate a catalog or framework with live model execution or claim that all models automatically compute every scenario, guarantee accuracy, cash savings or future results. Check the existing stack first and preserve pricing, consent, routes, metadata, owners and approval scope. Require repeat generation to upgrade stale copy without duplicate sections or repeating the scenario example on the home page. Never introduce a second CMS writer. Native preview, protected release, published NL/EN readback, original agent ACK and measured outcomes remain separate gates.
+
+Owner clarification: include enterprise-wide non-financial scenarios (capacity, customers, operations, risk) as well as revenue/cost/margin/cash flow. A proposed revised task order from changed company inputs is a prototype, not a released feature unless separate protected #4420 native proof confirms it.
