@@ -22,6 +22,11 @@ Deno.serve(async(req:Request)=>{
   const attributionRootKey=clean(lead.attribution_root_key,300);
   const metadata=lead.metadata&&typeof lead.metadata==='object'&&!Array.isArray(lead.metadata)?lead.metadata:{};
   const metadataBytes=new TextEncoder().encode(JSON.stringify(metadata)).length;
+  const isRiskReport=source==='bedrijfsrisicoscan_report_request';
+  if(isRiskReport&&(
+    canonical!==`${ORIGIN}/bedrijfsrisicoscan`||metadata.report_version!=='risk-scan-v1'||metadata.purpose!=='requested_report_download'||metadata.report_requested!==true||metadata.email_verified!==false||metadata.marketing_permission_verified!==false||metadata.qualification_status!=='not_qualified'||typeof metadata.marketing_requested!=='boolean'||typeof metadata.submission_key!=='string'||idempotencyKey!==`risk-report:${metadata.submission_key}`||typeof metadata.scan_id!=='string'||typeof metadata.request_digest!=='string'||!(/^[a-f0-9]{64}$/).test(metadata.request_digest)
+  ))return json({error:'INVALID_REPORT_REQUEST'},422);
+
   if(!validEmail(email)||!idempotencyKey||!source||!validCanonical(canonical)||metadataBytes>16000)return json({error:'INVALID_LEAD'},422);
   const url=Deno.env.get('SUPABASE_URL');const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if(!url||!key)return json({error:'SERVER_CONFIG'},500);
@@ -29,8 +34,14 @@ Deno.serve(async(req:Request)=>{
   const row={idempotency_key:idempotencyKey,source,email,canonical:canonical||null,attribution_root_key:attributionRootKey||null,status:'new',metadata};
   const {data,error}=await client.from('commercial_leads').upsert(row,{onConflict:'idempotency_key',ignoreDuplicates:true}).select('lead_id,idempotency_key,status,created_at,expires_at').maybeSingle();
   if(error){console.error('LEAD_STORE_FAILED',error.message);return json({error:'LEAD_STORE_FAILED'},500);}
-  if(data)return json({stored:true,deduped:false,lead:data},201);
-  const {data:existing,error:readError}=await client.from('commercial_leads').select('lead_id,idempotency_key,status,created_at,expires_at').eq('idempotency_key',idempotencyKey).maybeSingle();
+  if(data)return json({stored:true,deduped:false,lead:data,...(isRiskReport?{report_request_contract:'risk-scan-v1'}:{})},201);
+  const {data:existing,error:readError}=await client.from('commercial_leads').select(isRiskReport?'lead_id,idempotency_key,status,created_at,expires_at,email,source,metadata':'lead_id,idempotency_key,status,created_at,expires_at').eq('idempotency_key',idempotencyKey).maybeSingle();
   if(readError||!existing)return json({error:'LEAD_READBACK_FAILED'},500);
+  if(isRiskReport){
+    const prior=(existing as any);
+    if(prior.email!==email||prior.source!==source||prior.metadata?.request_digest!==metadata.request_digest||prior.metadata?.scan_id!==metadata.scan_id)return json({error:'SUBMISSION_CONFLICT'},409);
+    const {email:_email,source:_source,metadata:_metadata,...receipt}=prior;
+    return json({stored:true,deduped:true,lead:receipt,report_request_contract:'risk-scan-v1'},200);
+  }
   return json({stored:true,deduped:true,lead:existing},200);
 });
