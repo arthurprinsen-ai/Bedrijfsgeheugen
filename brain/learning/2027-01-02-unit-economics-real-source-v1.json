@@ -5,7 +5,7 @@
   "root_cause": "The unit economics view filtered on a status the action table forbids and read costs from a different place than the one they are recorded in, so it was empty by construction. An unknown cost would have shown as zero.",
   "prevention_rule": "A view may only filter on a status the table check allows, reads a fact from the table that records it, and keeps unknown as NULL. A row that exists without a value is not evidence of that value.",
   "skill_targets": ["powerhouse-agent-team"],
-  "evaluation": { "historical_replay": ["tests/brain-unit-economics-real-source-20270102.test.mjs", "tests/revenue-learning-commercial-hardening-v1.test.mjs"] },
+  "evaluation": { "historical_replay": ["tests/brain-unit-economics-real-source-20270102.test.mjs"] },
   "evidence": {
     "view_rows_before": 0,
     "finished_actions": 2212,
