@@ -12,6 +12,9 @@ Voorkom dat dagelijkse `rci-*` kalenderregels in `social_experiments` eindeloos 
 - Controle: `select * from public.powerhouse_calendar_experiment_staleness_v1` moet `stale_planned=0`, `stale_active=0` en `stale_unstarted=0` geven. Anders is de closure stuk en opent de agent een herstelverplichting.
 - Een kalenderregel die als voltooid telt, moet een gemeten uitkomst hebben; sluit nooit met `COMPLETE` zonder meetbewijs.
 
+## Bij welk experiment hoort een bericht
+Het experiment uit de publicatie zelf (`content_publication_obligations.experiment_id`) wint. Daarna telt de koppeling die er al is, en pas dan de datum. Een experiment dat een ander kanaal noemt, wordt nooit gekoppeld. Een LinkedIn-test telt zijn berichten via `social_learning_applications`, niet via `bg_post_kenmerken`. Kies nooit op `updated_at`: een sluiting of correctie verandert die datum.
+
 ## Preventie
 Een nieuw experimenttype krijgt in dezelfde PR een sluitregel en een staleness-controle, met test.
 

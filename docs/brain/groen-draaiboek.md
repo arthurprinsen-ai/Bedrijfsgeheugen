@@ -121,3 +121,15 @@ Op 15 december 2026 stonden 26 open PR's, waarvan 21 verouderd of dubbel. Opruim
 ### Alle open PR's rood op `preflight` en `test` vlak na een migratie
 
 Melding: `all local executable SQL must be justified by provider-readback lock`. De migratie staat op main, de lockregel nog niet. Dat raakt elke PR, ook als die geen SQL heeft (gemeten op 2 januari 2027: #6828 en #6830). Niets aan de PR zelf wijzigen. Eerst productie teruglezen, dan de lockregel mergen, dan main in de PR mergen. Open de lock-PR daarom direct na de migratie.
+
+### `STATIC_I18N_PREPARE_NETWORK_REQUIRED: 1 missing translation(s)` bij een gewijzigde titel
+
+De bouw maakt zelf teksten uit de titel, zoals "Vergelijking tussen de huidige situatie en de situatie met ...". Die staan niet in het artikel en missen dus een Engelse regel. Draai de volledige bouw lokaal en zet de gemelde tekst in een eigen bestand onder `config/bg-static-i18n-en.d/`, los van de teksten die een test op de pagina zoekt (gemeten op 2 januari 2027: #6845).
+
+### `LEARNING_EVALUATION_TEST_PATH_INVALID`
+
+`evaluation.historical_replay` accepteert alleen tests onder `tests/brain-`. Controleer vooraf lokaal met `POWERHOUSE_BASE_SHA=<main> POWERHOUSE_HEAD_SHA=<head> node scripts/brain/learning-canonicalization-gate.mjs`.
+
+### Twee keer snel achter elkaar pushen met een migratie
+
+De tweede push botst met de testdatabase die nog opbouwt en geeft `duplicate key schema_migrations_pkey`. Werk de PR-tekst eerst bij, push daarna één keer, en wacht tot `Supabase Preview` klaar is voordat je opnieuw pusht.
