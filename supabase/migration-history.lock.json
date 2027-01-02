@@ -3940,8 +3940,16 @@
     {
       "version": "20270102183000",
       "name": "forecast_verdict_evidence_v1"
+    },
+    {
+      "version": "20270102193000",
+      "name": "optimization_outcome_recorder_v1"
+    },
+    {
+      "version": "20270102200000",
+      "name": "agent_task_owner_and_builders_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-02T16:39:34.269Z"
+  "captured_at": "2027-01-02T17:07:04.440Z"
 }

@@ -1,0 +1,20 @@
+{
+  "fingerprint": "engineering|migration-lock|agent-round-two|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "migration_lock_row_due_after_readback"
+  },
+  "root_cause": "Two reviewed migrations were applied by the normal delivery and need their lock rows after provider readback.",
+  "prevention_rule": "Read production back, then append only the observed rows.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-agent-task-owner-builders-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "versions": [
+      "20270102193000",
+      "20270102200000"
+    ]
+  }
+}

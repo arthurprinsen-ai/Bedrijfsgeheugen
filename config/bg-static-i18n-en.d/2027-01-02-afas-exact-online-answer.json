@@ -1,0 +1,22 @@
+{
+  "AFAS Exact Online koppeling: opties, kosten en aanpak": "AFAS Exact Online integration: options, costs and approach",
+  "AFAS en Exact Online koppelen? Lees wanneer dat zinvol is, welke drie routes er zijn, wat het kost en hoe u in vijf stappen begint.": "Connecting AFAS and Exact Online? See when it makes sense, which three routes exist, what it costs and how to start in five steps.",
+  "Kunt u AFAS en Exact Online aan elkaar koppelen?": "Can you connect AFAS and Exact Online to each other?",
+  "Ja. AFAS Profit en Exact Online hebben allebei een koppelvlak, dus gegevens kunnen van het ene pakket naar het andere zonder overtikken. Dat is zinvol als beide pakketten een eigen taak houden. Drie situaties waarin dat speelt:": "Yes. AFAS Profit and Exact Online both have an API, so data can move from one package to the other without retyping. That makes sense when each package keeps its own job. Three situations where this applies:",
+  "Salaris in AFAS, boekhouding in Exact Online.": "Payroll in AFAS, accounting in Exact Online.",
+  "De loonjournaalpost gaat na elke salarisverwerking naar het grootboek.": "The payroll journal entry goes to the general ledger after every payroll run.",
+  "Uren en projecten in AFAS, facturen in Exact Online.": "Hours and projects in AFAS, invoices in Exact Online.",
+  "Goedgekeurde uren staan klaar als conceptfactuur.": "Approved hours are ready as a draft invoice.",
+  "Twee bedrijven, twee pakketten.": "Two companies, two packages.",
+  "Na een overname komen de cijfers van beide administraties in één rapportage.": "After an acquisition, the figures from both administrations come together in one report.",
+  "Voor salarissen kan AFAS Profit de journaalposten exporteren naar een ander financieel pakket. De oude exportdefinitie voor Exact Globe onderhoudt AFAS niet meer. Test daarom eerst één periode voordat u erop vertrouwt. Bron:": "For payroll, AFAS Profit can export the journal entries to another financial package. AFAS no longer maintains the old export definition for Exact Globe. So test one period first before you rely on it. Source:",
+  "AFAS Help Center over het exporteren van journaalposten": "AFAS Help Center on exporting journal entries",
+  "Laat u de koppeling door ons bouwen, reken dan op € 3.500 tot € 6.000 voor één richting en € 6.000 tot € 12.000 voor twee richtingen met uitzonderingen. Lees verder over de": "If we build the integration for you, expect € 3,500 to € 6,000 for one direction and € 6,000 to € 12,000 for two directions with exceptions. Read more about the",
+  "AFAS-koppeling": "AFAS integration",
+  "of de": "or the",
+  "Exact Online-koppeling": "Exact Online integration",
+  "hebben allebei een koppelvlak, dus gegevens kunnen van het ene pakket naar het andere zonder overtikken. Dat is zinvol als beide pakketten een eigen taak houden. Drie situaties waarin dat speelt:": "both have an API, so data can move from one package to the other without retyping. That makes sense when each package keeps its own job. Three situations where this applies:",
+  "Ja. AFAS Profit en Exact Online": "Yes. AFAS Profit and Exact Online",
+  "Ja. AFAS Profit en": "Yes. AFAS Profit and",
+  "Inhoudelijk bijgewerkt 2027-01-02": "Content updated 2027-01-02"
+}
