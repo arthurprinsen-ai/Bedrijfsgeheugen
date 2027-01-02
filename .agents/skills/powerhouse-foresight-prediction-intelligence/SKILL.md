@@ -170,3 +170,7 @@ Read ONLY original source rows for `powerhouse_one_brain_runtime_health_v1`, the
 ## Forecast calibration debt classification
 
 In the original Revenue Flywheel, retain the horizon-ended uncalibrated count and original calibration gap. Distinguish exact ID/key/revision lineage, genuine current deadline due, private waiting, public reported uncertainty, missing evidence and missing lineage. None is observed calibration outcome or permission to change a forecast. Reuse the original forecast expiry/review and health-event cadence, no extra scheduler. Verify exact protected PostgreSQL replay, source/consumer and provider readback before operational claims.
+
+## Portal pages (2 January 2027)
+
+Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.

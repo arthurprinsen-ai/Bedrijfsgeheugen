@@ -197,3 +197,7 @@ Fingerprint `powerhouse|security|daily-sweep-repair-loop|20261226-v1`. Same agen
 ## Rebuild completeness (2026-12-29)
 
 A green preview proves that migrations run, not that the result equals production. For recovery claims, compare the rebuilt catalog with production: tables, columns, functions, views and triggers, by name and definition. An object that only exists in production gets an existence-guarded migration in the same change. A schema rebuild is never proof of a data restore; RTO and RPO need an isolated restore exercise.
+
+## Portal pages (2 January 2027)
+
+Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.

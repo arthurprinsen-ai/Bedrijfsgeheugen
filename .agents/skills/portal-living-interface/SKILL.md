@@ -501,3 +501,8 @@ After adding a tool to the portal header, look at 390, 768, 1024, 1280 and 1440p
 - Read `docs/brain/portaal-ux-norm.md` before any portal change: ten rules, sources, measurements and open points.
 - At 390px measure element edges inside `#pvNative`. Document `scrollWidth` stays 0 while the panel clips content.
 - One rem is 14px in the portal. Use px for minimum sizes.
+- Per page, in order: one answer, one next step named after its destination, then the details, then sources and certainty.
+- Customer view shows no internal field ids, database terms or English process words. Empty pages say what is missing and what to do.
+- Every control has a consumer and every stylesheet a page needs is linked in `portal-v2/index.html`. Input lists stayed unstyled for weeks because a dynamic loader never ran.
+- Give every field a label. Run axe on the page at 390px and 1440px before the PR.
+- `agent-website-ux` owns this check; `agent-code-quality` rejects a page change without it. Regression: `tests/brain-portal-ux-norm-20270102.test.mjs`, phone fit: `tests/integration/portal-v2-mobile-shell.spec.js`.
