@@ -1,0 +1,29 @@
+{
+  "fingerprint": "security|site-heartbeat|starter-slower-than-evidence-lifetime|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "schedule_starvation",
+    "security_sensitive": true
+  },
+  "root_cause": "Site evidence is valid for 45 minutes, but its only starter was a GitHub schedule that ran 8 times in 48 hours. Starting after other workflows would not have helped enough: even the busiest one covers 57 percent, with gaps of 4 hours at night.",
+  "prevention_rule": "Evidence with a lifetime gets a starter whose measured interval is shorter than half that lifetime. Count stored observations, not configured slots. Never extend the lifetime to hide a missing start.",
+  "skill_targets": [
+    "powerhouse-security-trust-center"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-security-heartbeat-refresh-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "window_hours": 48,
+    "current_share_percent_before": 13.9,
+    "stored_probes_before": 8,
+    "existing_heartbeat_ticks": 577,
+    "existing_heartbeat_longest_gap_minutes": 10.4,
+    "replayed_share_percent_after": 100,
+    "replayed_smallest_margin_minutes": 14.9,
+    "replay_is_a_simulation": true,
+    "production_readback": "PENDING"
+  }
+}

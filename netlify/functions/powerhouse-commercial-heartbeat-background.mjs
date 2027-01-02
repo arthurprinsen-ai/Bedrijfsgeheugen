@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { refreshGuardianHeartbeat } from './security-guardian-ingest.mjs';
 
 const MAX_ATTEMPTS=4;
 const DELAYS_MS=[0,5_000,15_000,30_000];
@@ -66,6 +67,9 @@ async function observeDataSovereignty({siteUrl,baseUrl,token}){
 export default async function handler(request){
   if(request.method!=='POST')throw new Error('HEARTBEAT_BACKGROUND_POST_ONLY');
   if(!authorized(request))throw new Error('HEARTBEAT_BACKGROUND_UNAUTHORIZED');
+  // Security evidence rides on this tick; a slow probe never holds the commercial heartbeat longer than a minute.
+  const security=await Promise.race([refreshGuardianHeartbeat(),sleep(60_000).then(()=>({state:'STILL_RUNNING'}))]);
+  if(security.state!=='CURRENT')console.log(JSON.stringify({event:'security-site-heartbeat',...security}));
 
   const baseUrl=requiredEnv('BG_PORTAL_EU_SUPABASE_URL').replace(/\/$/,'');
   const siteUrl=requiredEnv('URL').replace(/\/$/,'');
