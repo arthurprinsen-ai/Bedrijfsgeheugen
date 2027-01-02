@@ -552,3 +552,8 @@ In de **bestaande** `powerhouse-social-publisher` mag alleen een echte onafhanke
 - `LINKEDIN_DOCUMENT_ASSET_STORE_FAILED:<reason>` names the refusal. Fix the store; never publish the text without its approved document.
 - LinkedIn gives the upload address as `/dms-uploads/sp/v2/<document ID>/ads-uploadedDocument/<code>/0`. Accept it only for the registered document. `UPLOAD_ENDPOINT_UNVERIFIED` means nothing was uploaded; one new registration may follow.
 - A post without an attachment clears the attachment fields of an earlier draft; read-back must never look for a file the post never had.
+
+## Measuring a personal post with an attachment (2 January 2027)
+- LinkedIn refuses API readback of personal posts (403) and the public page shows no attachment data. A personal image or PDF post therefore stays `PUBLISHED`; text never proves the attachment.
+- The publisher reads the public page at most once an hour until author, full copy, day and URN match, and stores that as `public_copy_only_proof` with `attachment_verified: false`. `public_copy_only_attempt.mismatch` names what differed.
+- That proof only allows measuring. Never turn it into `provider_truth_verified` or `LIVE_PROVEN`.

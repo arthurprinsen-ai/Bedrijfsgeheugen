@@ -5,7 +5,7 @@ import { verifiedCompanyPostBatch, companyCampaignCandidate, confirmedCompanyCam
 import { buildVerifiedCompanyMetricSnapshots, evaluateCompanyExperimentHandoffs } from '../_shared/linked-company-analytics.mjs';
 import { stageOriginalWindsorCompanySources, originalCompanySourceProviderHealth, readOriginalWindsorCompanySourcePair } from '../_shared/original-windsor-company-stage.mjs';
 import { verifiedPersonalPostBatch } from '../_shared/verified-personal-publication-registry.mjs';
-import { identifyOriginalPublicationHandoff } from '../_shared/original-publication-metric-handoff.mjs';
+import { identifyOriginalPublicationHandoff, originalMeasurementPublishedAt } from '../_shared/original-publication-metric-handoff.mjs';
 import {isLinkedInPostNotFound,classifyMissingPosts,isUnresolvableLegacyIdentity,settleMissingPostHandoffs} from '../_shared/provider-post-availability.mjs';
 import {selectOriginalInstagramPost,observedProviderMetricNumber,originalProviderPollReceiptIdentity,originalProviderPollAuditEvent,assertOriginalProviderPollReceipt,originalProviderMetricSnapshotIdentity,originalCompanySourceBrainFailureInput} from '../_shared/original-provider-poll-receipt.mjs';
 
@@ -332,8 +332,16 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
   .gte('publication_date',since).lte('publication_date',localDay())
   .not('live_proven_at','is',null).order('publication_date',{ascending:false}).limit(22);
  if(error)throw new Error('ORIGINAL_METRIC_OBLIGATION_READ:'+error.message);
+ // Personal posts with an attachment cannot become LIVE_PROVEN. Measure them on public copy proof only.
+ const {data:copyOnly,error:copyOnlyError}=await db.from('content_publication_obligations')
+  .select('tenant_id,publication_date,channel,status,external_id,published_at,live_proven_at,measured_at,learned_at,metrics,evidence,updated_at')
+  .eq('tenant_id','canonical').eq('status','PUBLISHED').eq('channel','linkedin_personal')
+  .not('evidence->public_copy_only_proof','is',null)
+  .gte('publication_date',since).lte('publication_date',localDay()).order('publication_date',{ascending:false}).limit(10);
+ if(copyOnlyError)throw new Error('COPY_ONLY_METRIC_OBLIGATION_READ:'+copyOnlyError.message);
+ const candidates=[...(obs||[]),...(copyOnly||[])];
  let savedCount=0,overdue=0,errors=0;const stages:any[]=[];
- for(const ob of obs||[]){
+ for(const ob of candidates){
   const kind=ob.channel==='linkedin_personal'?'canonical':'bedrijfsgeheugen';
   // The SAME original #177 owns all social media metric receipts. For IG,
   // the identity is numeric Meta media ID plus owned-brand channel kind.
@@ -357,7 +365,7 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
   if(se){errors++;stages.push({day:ob.publication_date,channel:ob.channel,stage:'METRIC_READ_ERROR'});continue;}
   const result=identifyOriginalPublicationHandoff(ob,[post],snapshots||[],now.toISOString());
   if(!result.patch){
-   const age=(now.getTime()-Date.parse(ob.published_at))/3600000;
+   const age=(now.getTime()-Date.parse(originalMeasurementPublishedAt(ob)))/3600000;
    const isOverdue=Number.isFinite(age)&&age>78&&result.reason!=='ALREADY_RECONCILED';
    if(isOverdue)overdue++;
    stages.push({day:ob.publication_date,channel:ob.channel,external_id:ob.external_id,
@@ -368,7 +376,7 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
    .update({metrics:result.patch.metrics,measured_at:result.patch.measured_at,updated_at:now.toISOString()})
    .eq('tenant_id','canonical').eq('publication_date',ob.publication_date)
    .eq('channel',ob.channel).eq('external_id',ob.external_id)
-   .eq('status','LIVE_PROVEN').eq('updated_at',ob.updated_at)
+   .eq('status',ob.status).eq('updated_at',ob.updated_at)
    .select('measured_at,metrics').maybeSingle();
   if(we||!updated||updated.metrics?.original_provider_metric_handoff?.source_event_id!==proof.source_event_id){
    errors++;stages.push({day:ob.publication_date,channel:ob.channel,stage:'ORIGINAL_CAS_OR_READBACK_FAILED'});continue;
@@ -378,7 +386,7 @@ async function reconcileOriginalPublicationMetricHandoffs(db:any){
     metric_scope:proof.measurement_scope});
  }
  return {contract:'POWERHOUSE_ORIGINAL_PUBLICATION_METRIC_HANDOFF_V1',
-   eligible:(obs||[]).length,recorded:savedCount,overdue_count:overdue,failed_count:errors,
+   eligible:candidates.length,recorded:savedCount,overdue_count:overdue,failed_count:errors,
    results:stages,learning_proven:false,provider_metric_scope_preserved:true};
 }
 
