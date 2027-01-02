@@ -25,6 +25,7 @@ export function checkPortalUxNorm({
   for (const { id } of pages) {
     const view = present(id);
     if (!view) continue;
+    if (!String(view.description || '').trim()) violations.push({ rule: 'page-explains-itself', page: id, text: view.title });
     for (const text of [view.title, view.description, view.evidenceLabel, emptyStateCopy(id)])
       if (JARGON.test(String(text))) violations.push({ rule: 'plain-language', page: id, text: String(text) });
   }

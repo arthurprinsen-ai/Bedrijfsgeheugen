@@ -19,6 +19,8 @@ import { mountPowerhouseRuntimeBridge } from './powerhouse-runtime-bridge.js?bg_
 import { mountControlPlaneCockpit } from './control-plane-cockpit.js';
 import { mountVoiceSignalCenter } from './voice-signals.js';
 import { mountReadAloud } from './read-aloud.js';
+import { mountPageFold } from './page-fold.js';
+import { mountAppFeel } from './app-feel.js';
 import { mountScreenReaderSupport } from './screen-reader-support.js';
 import { mountDataImport } from './data-import.js';
 import { renderImportedDataOnPage } from './imported-data-pages.js';
@@ -110,11 +112,14 @@ async function promptProtectedTrustLogin(){
  const identity=await ensureIdentityWidget();
  identity?.open?.('login');
 }
+let pendingProtectedPage='';
 function gatedOpenPage(pageId){
  if(isProtectedTrustPage(pageId)&&!hasProtectedTrustAccess()){
+   // Bij een directe link of verversen is de klantcontext er nog niet. Onthoud de pagina en open hem na het inloggen.
+   pendingProtectedPage=pageId;
    closePortalPage();closeHub();
    navigatePortal('overzicht',{replace:true});
-   promptProtectedTrustLogin().catch(()=>null);
+   if(!portalStateClient.currentUser?.())promptProtectedTrustLogin().catch(()=>null);
    return false;
  }
  if(portalSubscription?.plan && !planAllowsPage(portalSubscription.plan,pageId)){
@@ -497,7 +502,7 @@ portalStateClient.subscribe(snap=>{
  }
 });
 portalDomainState.subscribe(snap=>{applyOverviewDashboard(document,snap.state||{});refreshConfirmedImportedPage();if(el('allPages')?.dataset.hub==='project')renderHubGroups('project')});
-mountSources();mountModules();renderHubGroups('portal');mountPreviewControl();mountCanonicalDesktopNavigation();ensureNavigationStyles();enhancePortalShell();mountLegacyParity({openPage:openPortalPage});mountGlobalActions({stateClient:portalStateClient});mountVoiceSignalCenter({stateClient:portalStateClient,domainState:portalDomainState});mountScreenReaderSupport({subscribeRoute:subscribePortalRoute,initialTarget:new URLSearchParams(location.search).get('page')||'overzicht'});mountReadAloud({subscribeRoute:subscribePortalRoute,stateClient:portalStateClient});mountDataImport({stateClient:portalStateClient,domainState:portalDomainState});
+mountSources();mountModules();renderHubGroups('portal');mountPreviewControl();mountCanonicalDesktopNavigation();ensureNavigationStyles();enhancePortalShell();mountLegacyParity({openPage:openPortalPage});mountGlobalActions({stateClient:portalStateClient});mountVoiceSignalCenter({stateClient:portalStateClient,domainState:portalDomainState});mountPageFold();mountAppFeel({subscribeRoute:subscribePortalRoute});mountScreenReaderSupport({subscribeRoute:subscribePortalRoute,initialTarget:new URLSearchParams(location.search).get('page')||'overzicht'});mountReadAloud({subscribeRoute:subscribePortalRoute,stateClient:portalStateClient});mountDataImport({stateClient:portalStateClient,domainState:portalDomainState});
 bindPortalNavigation({
  openPage:gatedOpenPage,
  openHub,
@@ -554,6 +559,9 @@ ensureIdentityWidget().then(identity=>{
    const requested=new URL(location.href).searchParams.get('page');
    const view=document.getElementById('portalView');
    if(requested&&view?.getAttribute('aria-hidden')==='true')gatedOpenPage(requested);
+   else if(pendingProtectedPage&&!requested&&hasProtectedTrustAccess()){
+    const target=pendingProtectedPage;pendingProtectedPage='';navigatePortal(target);
+   }
   }catch{return null;}
  };
  identity?.on?.('login',refreshDomainState);

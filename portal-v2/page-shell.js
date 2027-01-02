@@ -95,6 +95,19 @@ const COPY = {
   rekenwijze:['Hoe dit portaal rekent','Bekijk de formule, benodigde invoer en uitkomst van de getoonde berekeningen. Dit zijn berekeningen op basis van beschikbare gegevens; een berekende baat is nog geen gerealiseerde winst en een scenario is geen gemeten resultaat.'],
   'andere-data':['Andere data','Websitebezoeken, interactiekwaliteit, geregistreerde CRO-experimenten, hypotheses, controlevarianten en resultaten met betrouwbaarheidsstatus.'],
   'powerhouse-control-center':['Powerhouse Control Center','Volg dagelijks wat AI, chats, agents, workflows en infrastructuur doen: activiteit, fouten, learnings, skills, delivery, kosten en bewijs in één filterbare cockpit.'],
+  bedrijfssituatie:['Bedrijfssituatie en context','Vertel waar je bedrijf nu staat en waar je heen wilt. Het portaal past adviezen daarop aan.'],
+  'model-bcg':['BCG-matrix','Zie welke producten of diensten groeien, geld opleveren of aandacht vragen.'],
+  'os:impact-engine':['Impact in euro’s','Zie wat een verbetering kan opleveren en waar die schatting op rust.'],
+  'os:scenario-simulator':['Scenario’s','Probeer uit wat er gebeurt als omzet, kosten of capaciteit veranderen.'],
+  'os:next-best-actions':['Volgende acties en besluiten','Zie welke stap nu het meeste helpt en wie moet beslissen.'],
+  'os:evidence-health':['Kwaliteit van je gegevens','Zie welke gegevens betrouwbaar zijn en welke je eerst moet controleren.'],
+  'os:capability-graph':['Wat je bedrijf kan','Zie waar je bedrijf sterk in is en wat nog ontbreekt.'],
+  'os:monitoring-learning':['Volgen en leren','Volg of acties werken en wat je ervan leert.'],
+  'eu-ai-act-audit':['EU AI Act-controle','Controleer per AI-toepassing welke regels kunnen gelden en welk bewijs ontbreekt.'],
+  billing:['Facturen en abonnement','Bekijk je pakket en je facturen.'],
+  'frisse-blik':['Frisse Blik Scan','Meet in een paar minuten waar de grootste kansen liggen.'],
+  'portfolio-control':['Portfolio','Vergelijk je bedrijfsonderdelen en bepaal waar je in investeert.'],
+  'herstel-continuiteit':['Herstel en continuïteit','Zorg dat je bedrijf doordraait als iets of iemand uitvalt.'],
   'actieve-acties':['Actieve acties','Wat er nu loopt, wie het doet en hoe ver het is.'],
   'recovery-obligations':['Openstaand herstel','Elk probleem blijft hier staan tot de oorzaak is opgelost en dat is getest.'],
   'outcomes-evidence':['Resultaat & bewijs','Vergelijk het beoogde resultaat met de meting na een actie. Een uitgevoerde actie kan nog op een meting wachten.'],
@@ -164,7 +177,7 @@ function portalStateSnapshot(){
 export function pagePresentation(pageId, state) {
   const page=findPage(pageId);
   if(!page) return null;
-  const [title,description]=COPY[pageId] || [page.label,`${page.label} is een standaardonderdeel van Portal V2.`];
+  const [title,description]=COPY[pageId] || [page.label,''];
   const model=state ?? portalStateSnapshot();
   const content=nativePageContent(pageId, model) || {};
   const visual=pageVisual(pageId, model);
@@ -246,7 +259,7 @@ function esc(value=''){
   return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 function renderMetrics(block){return `<section class="pvmodule pvmetrics" data-derived="${block.derived?'true':'false'}"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><div class="pvmetricgrid">${block.items.map(([label,value])=>`<article><small>${esc(label)}</small><strong>${esc(value)}</strong></article>`).join('')}</div></section>`;}
-function renderWorklist(block){return `<section class="pvmodule"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><div class="pvworklist">${block.items.map(([label,value])=>`<article><div><b>${esc(label)}</b><p>${esc(value)}</p></div><span>→</span></article>`).join('')}</div></section>`;}
+function renderWorklist(block){return `<section class="pvmodule"><div class="pvmodulehead"><h3>${esc(block.title)}</h3></div><div class="pvworklist">${block.items.map(([label,value])=>`<article><div><b>${esc(label)}</b><p>${esc(value)}</p></div></article>`).join('')}</div></section>`;}
 function renderActions(block){
   // De eerste stap staat al bovenaan als hoofdactie; hier alleen de overige routes.
   const overig=block.items.slice(1);

@@ -1,3 +1,4 @@
+import {findPage} from './page-registry.js';
 import { pageMetrics, pageWorklist, hasPageData, emptyStateCopy } from './page-metrics.js';
 import { buildBcgModel } from './models/bcg.js';
 import { buildLifecycleProjection, LIFECYCLE_CONTEXTS, SCALE_CORE_SURFACES } from './lifecycle-context.js';
@@ -7,6 +8,10 @@ import { buildLifecycleProjection, LIFECYCLE_CONTEXTS, SCALE_CORE_SURFACES } fro
  * Dit zijn routelabels, geen klantgegevens — daarom staan ze hier vast.
  * Alle getallen komen uit page-metrics.js en dus uit de klantstate.
  */
+const PLAIN=Object.freeze({unknown:'nog niet bekend',good:'goed',healthy:'goed',attention:'vraagt aandacht',risk:'risico',critical:'urgent',stable:'stabiel',
+  cash:'Geld op de rekening',margin:'Marge',growth:'Groei',data:'Gegevens',strategy:'Strategie',process:'Processen',technology:'Systemen',people:'Mensen',governance:'Regels en toezicht',
+  dupont:'DuPont-analyse',ansoff:'Ansoff-groeimatrix',businesscase:'Businesscase','impact-engine':'Impact in euro’s',bcg:'BCG-matrix',swot:'SWOT'});
+const plain=value=>{const key=String(value??'');return PLAIN[key]||(/^[a-z0-9:-]+$/.test(key)?(key.charAt(0).toUpperCase()+key.slice(1)).replace(/^Os:/,'').replaceAll('-',' '):key);};
 export const PAGE_NAVIGATION = Object.freeze({
   overzicht:["Open businesscase",[["Open businesscase","businesscase"],["Open profiel","profiel"],["Open advies","advies"]]],
   bedrijfssituatie:["Open context",[["Open Impact Engine","os:impact-engine"],["Open scenario’s","os:scenario-simulator"],["Open besluiten","os:next-best-actions"]]],
@@ -92,28 +97,28 @@ function specialistContent(pageId,model,navigation){
     const primaryKnown=business.evidenceMode!=='unproven-default';
     const stageLabel=primaryKnown?business.primary.label:'—';
     const overlays=[...business.eventLabels,...business.goalLabels];
-    const healthRows=Object.entries(business.health).map(([key,value])=>[key,String(value)]);
-    const maturityRows=Object.entries(business.maturity).map(([key,value])=>[key,value==null?'—':Math.round(value*100)+'%']);
-    const connected=[['Bronnen',String(projection.connected.sources)],['Acties',String(projection.connected.actions)],['Outcomes',String(projection.connected.outcomes)],['Risico’s',String(projection.connected.risks)]];
+    const healthRows=Object.entries(business.health).map(([key,value])=>[plain(key),plain(value)]);
+    const maturityRows=Object.entries(business.maturity).map(([key,value])=>[plain(key),value==null?'—':Math.round(value*100)+'%']);
+    const connected=[['Bronnen',String(projection.connected.sources)],['Acties',String(projection.connected.actions)],['Resultaten',String(projection.connected.outcomes)],['Risico’s',String(projection.connected.risks)]];
     const historyRows=(business.history||[]).slice(-8).map(item=>[item.label,item.observedAt?('Vastgelegd '+item.observedAt):'Vastgelegde historische context']);
     const nextStages=(business.journey.next||[]).map(id=>[projection.stages[id]?.label||id,'Waarschijnlijke volgende bedrijfsfase wanneer de huidige context verandert']);
-    const nowRows=(business.priorities||[]).map(id=>[id,'Nu relevant op basis van fase, gebeurtenis en doel']);
-    const modelRows=(business.models||[]).map(name=>[name,'Actief/relevant in deze bedrijfscontext']);
-    const pageRows=(business.pages||[]).map(id=>[id,'Wordt door Powerhouse vanuit dezelfde context aangestuurd']);
-    const overlayRows=overlays.length?overlays.map(x=>[x,'Actieve context-overlay']):[['—','Geen aanvullende gebeurtenis of ondernemersdoel vastgelegd']];
+    const nowRows=(business.priorities||[]).map(id=>[plain(id),'Nu relevant op basis van fase, gebeurtenis en doel']);
+    const modelRows=(business.models||[]).map(name=>[plain(name),'Past bij waar je bedrijf nu staat']);
+    const pageRows=(business.pages||[]).map(id=>[findPage(id)?.label||plain(id),'Gebruikt dezelfde gegevens']);
+    const overlayRows=overlays.length?overlays.map(x=>[x,'Speelt nu']):[['—','Geen aanvullende gebeurtenis of ondernemersdoel vastgelegd']];
     const blocks=[
-      {type:'metrics',title:'Contextstatus',items:[['Primaire fase',stageLabel],['Actieve overlays',overlays.length?String(overlays.length):'—'],['Plan',projection.plan.code||'—'],['Contextbewijs',primaryKnown?Math.round((business.primary.confidence||0)*100)+'%':'—']],derived:primaryKnown},
-      {type:'worklist',title:'Waar staat het bedrijf nu?',items:[[stageLabel,overlays.length?overlays.join(' · '):(primaryKnown?'Geen aanvullende overlays':'Nog niet bewezen')]],derived:primaryKnown||overlays.length>0},
+      {type:'metrics',title:'Waar je nu staat',items:[['Primaire fase',stageLabel],['Wat er speelt',overlays.length?String(overlays.length):'—'],['Plan',projection.plan.code||'—'],['Zekerheid',primaryKnown?Math.round((business.primary.confidence||0)*100)+'%':'—']],derived:primaryKnown},
+      {type:'worklist',title:'Waar staat het bedrijf nu?',items:[[stageLabel,overlays.length?overlays.join(' · '):(primaryKnown?'Verder speelt er niets':'Nog niet bewezen')]],derived:primaryKnown||overlays.length>0},
       {type:'worklist',title:'Wat speelt tegelijk?',items:overlayRows,derived:overlays.length>0},
       {type:'worklist',title:'Nu weten / nu beslissen / nu doen',items:nowRows.length?nowRows:[['—','Nog onvoldoende context om prioriteiten als feit te presenteren']],derived:nowRows.length>0&&primaryKnown},
       {type:'worklist',title:'Bedrijfsgezondheid',items:healthRows,derived:Object.values(business.health).some(v=>v!=='unknown')},
-      {type:'worklist',title:'Volwassenheid per capability',items:maturityRows,derived:Object.values(business.maturity).some(v=>v!=null)},
+      {type:'worklist',title:'Hoe ver je bent per onderdeel',items:maturityRows,derived:Object.values(business.maturity).some(v=>v!=null)},
       {type:'worklist',title:'Relevante modellen',items:modelRows,derived:true},
       {type:'worklist',title:'Verbonden portaalonderdelen',items:pageRows,derived:true},
       {type:'worklist',title:'Powerhouse-verbindingen',items:connected,derived:true},
       {type:'worklist',title:'Bedrijfsreis — historie',items:historyRows.length?historyRows:[['—','Nog geen eerdere contextmomenten vastgelegd']],derived:historyRows.length>0},
       {type:'worklist',title:'Bedrijfsreis — wat kan hierna komen?',items:nextStages.length?nextStages:[['—','Geen volgende fase afgeleid']],derived:primaryKnown},
-      {type:'worklist',title:'Scale — volledige kernintelligentie',items:SCALE_CORE_SURFACES.map(name=>[name,'Dezelfde intelligence-kern; pakketgrenzen sturen schaal, snelheid, autonomie, governance en begeleiding.']),derived:false},
+      {type:'worklist',title:'Wat alle pakketten gebruiken',items:SCALE_CORE_SURFACES.map(name=>[name,'Zit in elk pakket; je pakket bepaalt schaal, snelheid en begeleiding.']),derived:false},
       {type:'actions',title:'Volgende acties',items:actions}
     ];
     if(!primaryKnown)blocks.splice(1,0,{type:'empty',title:'Bedrijfsfase nog niet bewezen',copy:'Powerhouse gebruikt geen fase als feit zonder expliciete invoer of voldoende klantdata. Gebeurtenissen, doelen, gezondheid en modellen kunnen wel afzonderlijk zichtbaar zijn zodra daar bewijs voor is.'});
@@ -163,7 +168,7 @@ function specialistContent(pageId,model,navigation){
     const updated=runtime?.sources?.updatedAt||runtime?.observability?.updatedAt||'—';
     const blocks=[
       {type:'metrics',title:'Vertrouwensbasis',items:[['Bronnen gezond',sources.length?healthy+'/'+sources.length:'—'],['Auditbewijzen',audit.length?String(audit.length):'—'],['Geverifieerde outcomes',outcomes.length?verified+'/'+outcomes.length:'—'],['Laatste bronupdate',String(updated)]],derived:Boolean(sources.length||audit.length||outcomes.length)},
-      {type:'worklist',title:'Wat Powerhouse altijd controleerbaar maakt',items:[['Feit ≠ afleiding','Klantfeit, berekening, hypothese en voorspelling krijgen een verschillende bewijsstatus.'],['Geen nepzekerheid','Geen confidence-percentage zonder gekalibreerd modelbewijs.'],['Bron en actualiteit','Materiële AI-output toont herkomst, freshness en evidence-status.'],['Tegenspraak zichtbaar','Conflicterende bronnen en ontbrekend bewijs worden niet weggepoetst.'],['Actie pas bewezen na readback','Een agentactie telt pas als uitgevoerd na provider/runtime-verificatie.'],['Leren van uitkomsten','Werkelijk resultaat en correcties beïnvloeden volgend advies.']],derived:false},
+      {type:'worklist',title:'Wat Powerhouse altijd controleerbaar maakt',items:[['Feit ≠ afleiding','Klantfeit, berekening, hypothese en voorspelling krijgen een verschillende bewijsstatus.'],['Geen nepzekerheid','Geen confidence-percentage zonder gekalibreerd modelbewijs.'],['Bron en actualiteit','Materiële AI-output toont herkomst, freshness en evidence-status.'],['Tegenspraak zichtbaar','Conflicterende bronnen en ontbrekend bewijs worden niet weggepoetst.'],['Actie pas bewezen na readback','Een actie telt pas als uitgevoerd nadat dat is gecontroleerd.'],['Leren van uitkomsten','Werkelijk resultaat en correcties beïnvloeden volgend advies.']],derived:false},
       {type:'actions',title:'Controleer zelf',items:actions}
     ];
     if(!sources.length&&!audit.length&&!outcomes.length)blocks.splice(1,0,{type:'empty',title:'Nog geen runtime-bewijs geladen',copy:'Het Trust Center blijft bewust leeg waar bron-, audit- of outcomebewijs ontbreekt. Powerhouse presenteert dit niet als bewezen.'});

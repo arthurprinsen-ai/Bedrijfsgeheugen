@@ -21,7 +21,7 @@ export const DEFAULT_IMPACT_SNAPSHOT = Object.freeze({
 });
 
 export const UNKNOWN_LIVE_IMPACT_SNAPSHOT = Object.freeze({
-  period:'Actuele tenantcontext', impactScore:'—', impactDelta:'—', readiness:'—', liveUnknown:true,
+  period:'Actuele periode', impactScore:'—', impactDelta:'—', readiness:'—', liveUnknown:true,
   metrics:{
     climate:{label:'CO₂',value:'onbekend',sub:'geen live meting',icon:'☁',tone:'green'},
     water:{label:'Water',value:'onbekend',sub:'geen live meting',icon:'●',tone:'blue'},

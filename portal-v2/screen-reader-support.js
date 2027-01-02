@@ -41,9 +41,10 @@ export function mountScreenReaderSupport({documentRef=globalThis.document,subscr
     const top=box.width?documentRef.elementFromPoint(box.left+box.width/2,box.top+box.height/2):null;
     dock.inert=!dock.contains(top);
   };
+  const name=()=>{documentRef.title=open()?pageTitle(heading()?.textContent):pageTitle('Overzicht');};
   const watch=()=>{
     const root=view();if(!root||root===observed)return;
-    observed=root;new MutationObserver(syncBackground).observe(root,{attributes:true,attributeFilter:['class']});
+    observed=root;new MutationObserver(()=>{syncBackground();name();}).observe(root,{attributes:true,attributeFilter:['class','data-page-id']});
   };
   const announce=({target}={})=>{
     const previous=page,move=shouldMoveFocus({previous,target});
@@ -52,10 +53,11 @@ export function mountScreenReaderSupport({documentRef=globalThis.document,subscr
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       watch();syncBackground();
       const node=heading();
-      documentRef.title=open()?pageTitle(node?.textContent):pageTitle('Overzicht');
+      name();
       if(move)node?.focus({preventScroll:true});
     }));
   };
+  new MutationObserver((_,watcher)=>{watch();if(observed){syncBackground();name();watcher.disconnect();}}).observe(documentRef.body,{childList:true});
   const unsubscribe=subscribeRoute?.(announce);
   announce({target:initialTarget});
   return {announce,destroy(){unsubscribe?.();skip.remove();}};

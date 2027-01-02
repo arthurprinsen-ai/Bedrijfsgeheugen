@@ -33,7 +33,7 @@ test('failure clears previous trust facts instead of retaining a success display
  const f=fixture();let fail=false;
  const controller=await mountSecurityTrustWorkspace(f.root,{...f,pageId:'data-ai-passport',fetchImpl:async(...args)=>fail?{ok:false,status:502,json:async()=>({error:'UNAVAILABLE'})}:f.fetchImpl(...args)});
  assert.match(f.root.innerHTML,/model-a/);fail=true;await controller.refresh({force:true});
- assert.match(f.root.innerHTML,/niet veilig/);assert.doesNotMatch(f.root.innerHTML,/model-a/);controller.dispose();
+ assert.match(f.root.innerHTML,/niet te laden/);assert.doesNotMatch(f.root.innerHTML,/model-a/);controller.dispose();
 });
 test('ready-for-test remains separate from execution and admin preference uses same tenant',async()=>{
  const f=fixture();f.stateClient.currentUser=()=>({id:'tenant-a',roles:['admin']});const calls=[];
