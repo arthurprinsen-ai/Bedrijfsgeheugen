@@ -18,6 +18,5 @@
   "hebben allebei een koppelvlak, dus gegevens kunnen van het ene pakket naar het andere zonder overtikken. Dat is zinvol als beide pakketten een eigen taak houden. Drie situaties waarin dat speelt:": "both have an API, so data can move from one package to the other without retyping. That makes sense when each package keeps its own job. Three situations where this applies:",
   "Ja. AFAS Profit en Exact Online": "Yes. AFAS Profit and Exact Online",
   "Ja. AFAS Profit en": "Yes. AFAS Profit and",
-  "Inhoudelijk bijgewerkt 2027-01-02": "Content updated 2027-01-02",
-  "Vergelijking tussen de huidige situatie en de situatie met afas exact online koppeling: opties, kosten en aanpak": "Comparison between the current situation and the situation with an AFAS and Exact Online integration: options, costs and approach"
+  "Inhoudelijk bijgewerkt 2027-01-02": "Content updated 2027-01-02"
 }
