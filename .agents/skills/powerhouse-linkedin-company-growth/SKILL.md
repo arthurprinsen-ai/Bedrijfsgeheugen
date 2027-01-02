@@ -82,3 +82,10 @@ Persoonlijk: persoonlijk ondernemerschap, thought leadership, kennisdeling, stor
 - Advice with `no_auto_publish: true` is for a person to judge and is never chosen automatically. A replacement skips every topic refused earlier that day.
 - Each company draft stores `company_ledger_topic`. After a refusal all topics refused that day are left out; topics posted in the last week lose their priority.
 - Without a fresh external topic the page uses our own problem library (`company-library-topic.mjs`). It names no source, number or customer example.
+
+## What brings visitors (2 January 2027)
+- Read `powerhouse_social_site_visits_v1`, never raw `bg_interacties`. All 36 sessions since 24 November with a dated company post link were automatic link checks: one page, desktop, no scroll, at most 11 seconds. Visitors proven from a company post: none.
+- Reach comes first. 23 measured company posts in 30 days got 131 impressions together (median 5, highest 13) and 1 provider click. Draw no conclusion on topic, format, hook or call to action from these posts; the differences are noise.
+- Compare two groups only from 30 `not_ruled_out` visits per group. Below that, write "too few" and the number.
+- Personal posts got 131 reactions on 19 measured posts, but carry no measured link. Their effect on visits is unknown, not zero.
+- The rule above puts the link in the first comment. All 24 company posts of these 30 days had it in the text. With this little reach neither placement can be judged.
