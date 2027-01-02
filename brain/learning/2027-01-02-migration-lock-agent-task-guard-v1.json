@@ -1,0 +1,9 @@
+{
+  "fingerprint": "engineering|migration-lock|agent-task-guard|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": { "failure_class": "migration_lock_row_due_after_readback" },
+  "root_cause": "Two reviewed migrations were applied by the normal delivery and need their lock rows after provider readback.",
+  "prevention_rule": "Read production back, then append only the observed rows.",
+  "evaluation": { "historical_replay": ["tests/brain-agent-task-guard-20270102.test.mjs", "tests/brain-unsent-email-handoff-closes-20270102.test.mjs"] },
+  "evidence": { "provider_rows": 978, "observed_at": "2027-01-02T13:39:55.420Z", "versions": ["20270102141500", "20270102142500"] }
+}
