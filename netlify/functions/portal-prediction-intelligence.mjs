@@ -1,5 +1,6 @@
 
 import {getUser} from '@netlify/identity';
+import {isPowerhouseAdmin} from '../../platform/auth/powerhouse-admin.mjs';
 
 const PROJECT_URL='https://adhjwmvyoixzjtmiroln.supabase.co';
 const env=name=>String(Netlify.env.get(name)||'').trim();
@@ -25,16 +26,18 @@ async function readSelfImprovement(key){
 
 export default async ()=>{
   const user=await getUser().catch(()=>null);
-  if(!user)return json({error:'UNAUTHENTICATED'},401);
+  if(!user?.id)return json({error:'UNAUTHENTICATED'},401);
   const key=serviceKey();
   if(!key)return json({error:'SUPABASE_SERVICE_KEY_MISSING'},503);
   try{
     const control=await readControl(key);
     if(!control)return json({error:'PREDICTION_CONTROL_UNAVAILABLE'},404);
-    const selfImprovement=await readSelfImprovement(key);
+    // Customers see how well forecasts do. The state of our own improvement loop is for the owner.
+    const selfImprovement=isPowerhouseAdmin(user)?await readSelfImprovement(key):null;
     return json({...control,self_improvement:selfImprovement});
   }catch(error){
-    return json({error:'PREDICTION_CONTROL_READ_FAILED',message:error?.message||String(error)},502);
+    console.error('portal-prediction-intelligence read failed',error?.message||String(error));
+    return json({error:'PREDICTION_CONTROL_READ_FAILED'},502);
   }
 };
 export const config={path:'/api/portal-prediction-intelligence'};
