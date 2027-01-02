@@ -1,6 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-export function matchesOpenObligation(pages, id, branch) {
+// Explains which open candidate blocks a new one, so a red run names the owner action instead of only a PR number.
+export function describeBlockingCandidates(matches, now = Date.now()) {
+  return matches.map(pr => {
+    const created = Date.parse(pr.created_at || '');
+    const age = Number.isFinite(created) ? Math.max(0, Math.floor((now - created) / 86400000)) : 'unknown';
+    const lease = String(pr.body || '').split(/\r?\n/).find(s => s.startsWith('Writer-Lease-State: '))?.slice(20).trim() || 'none';
+    return '#' + pr.number + ' age_days=' + age + ' lease=' + lease;
+  }).join(', ');
+}
+export function matchesOpenObligation(pages, id, branch, now = Date.now()) {
   if (!Array.isArray(pages) || !id.startsWith('approved-central-blog|') || !branch) throw Error('BLOG_DEDUPE_INVALID');
   const matches = [];
   for (const page of pages) {
@@ -12,7 +21,7 @@ export function matchesOpenObligation(pages, id, branch) {
       if (lines[0] === 'Obligation-ID: ' + id) matches.push(pr);
     }
   }
-  if (matches.length > 1 || matches.some(pr => pr.head.ref !== branch)) throw Error('BLOCKED_DUPLICATE_OBLIGATION:' + matches.map(pr => pr.number).join(','));
+  if (matches.length > 1 || matches.some(pr => pr.head.ref !== branch)) throw Error('BLOCKED_DUPLICATE_OBLIGATION:' + matches.map(pr => pr.number).join(',') + ' existing_candidate ' + describeBlockingCandidates(matches, now) + '; recover that PR through its same owner, do not open another');
   return matches;
 }
 if (process.argv[1]?.endsWith('/approved-blog-obligation-dedupe.mjs')) {
