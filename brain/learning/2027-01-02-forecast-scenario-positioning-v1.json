@@ -1,0 +1,39 @@
+{
+  "fingerprint": "website|positioning|forecast-scenario-value|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "RUNTIME_INVARIANT",
+    "scope": "RUNTIME",
+    "machine_enforceable": true,
+    "repeat_count": 1,
+    "security_sensitive": false
+  },
+  "root_cause": "Existing customer positioning emphasized today's priorities and measured results without foregrounding forecasting, configuration-dependent what-if scenario calculations and uncertainty. Existing marker checks could skip a copy upgrade.",
+  "prevention": [
+    "Reuse original CMS passes with one NL/EN forecast copy source; no new writer or publisher.",
+    "Use specified data, assumptions, ranges and expected-versus-actual comparison; clearly label hypothetical examples and distinguish catalog, registered intelligence, runtime evidence and actual results.",
+    "Upgrade the existing rendered section without duplication; do not repeat the scenario example in combined homepage output. Preserve CTAs, metadata, package authority, consent and original release owner.",
+    "Confirm current main still matches the protected #6824 merge source before original-owner implementation. Require exact native readback and original agent ACK before claiming live change.",
+    "Do not restrict scenarios to money: cover capacity, demand, operations and risks. Treat reordering tasks from changing own inputs as a proposal/prototype until protected #4420 native evidence proves it live."
+  ],
+  "skill_targets": [
+    "powerhouse-cms-editorial"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-forecast-scenario-positioning-20270102.test.mjs"
+    ],
+    "shadow": [
+      "tests/brain-forecast-scenario-positioning-20270102.test.mjs"
+    ],
+    "canary": [
+      "tests/brain-forecast-scenario-positioning-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "source_ref": "6133d5fd543b84ef7b17e2f8b9462372f1f3319f",
+    "local_before": "26 pre-existing tests pass; first 12 new tests fail as expected, then one stale-method test and conditional automatic-calculation assertions fail as expected. On the first private forecast candidate, 12 additional expanded-scope assertions fail correctly.",
+    "local_after": "39 targeted tests pass; all 12 materialized blobs match the protected #6824 merge source. No full repository suite, preview or deployment of the new forecast patch.",
+    "production_readback": "NOT_YET_PROVEN"
+  }
+}
