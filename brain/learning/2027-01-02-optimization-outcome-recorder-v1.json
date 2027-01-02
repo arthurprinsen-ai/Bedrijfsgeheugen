@@ -1,0 +1,27 @@
+{
+  "fingerprint": "powerhouse|optimization-candidate|no-outcome-step|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "intake_without_outcome_step"
+  },
+  "root_cause": "Improvement candidates had a daily intake but no step that writes a result. No database function or workflow writes measured_outcome; daily runs only added text to notes. The dashboard number candidate_measured also needs a person's approval receipt, so it stays 0 however much is measured. New candidates stopped for another reason: intake reads only powerhouse_quality_events, last filled on 2026-11-21. There is no limit on open candidates.",
+  "prevention_rule": "A table that takes in work has one step that records its result with metric, baseline, observation, sample size, source and stated limit. A note is no result. Before blaming a backlog for missing new work, check whether the intake source still receives rows.",
+  "skill_targets": [
+    "powerhouse-innovation-opportunity"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-optimization-outcome-recorder-20270102.test.mjs",
+      "tests/brain-innovation-lifecycle-advanced-20261223.test.mjs"
+    ]
+  },
+  "evidence": {
+    "before": "2027-01-02 15:49 UTC: 15 candidates, 0 with measured_outcome, 2 closed without a recorded result, 13 open",
+    "after": "2027-01-02 15:56 UTC: 15 candidates, 3 with measured_outcome, 5 closed, 10 open",
+    "kept": "sales execution truth: 0 of 1760 execution events since 2026-10-29 13:00Z without a done action and timestamp, before 6761 of 7214",
+    "closed_obsolete": "page and SEO diagnose as release blocker: 0 runs in 14 days, before 453 failures in 1326 runs in 14 days; pull request trigger removed on 2026-10-06",
+    "closed_no_problem_left": "CI queue: 480 jobs on 12 days, p95 19 s, max 23 s",
+    "local_postgres_cases": "14 of 14 as expected, anon cannot execute",
+    "production_migration": "NOT_APPLIED"
+  }
+}
