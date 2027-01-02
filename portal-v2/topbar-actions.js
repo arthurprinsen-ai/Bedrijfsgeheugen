@@ -28,10 +28,12 @@ function togglePanel(triggerId,panelId){
 function mountNotifications(){
  const list=byId('portalNotificationsList');
  if(!list)return;
- const items=[...document.querySelectorAll('.activities .act')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const items=[...document.querySelectorAll('.activities .act')]
+  // Voorbeeldinhoud hoort nooit in de meldingen van een klant.
+  .filter(x=>!x.closest('[data-portal-sample-only]')).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
  list.innerHTML='';
  if(!items.length){
-  const p=document.createElement('p');p.className='portal-popover-empty';p.textContent='Er zijn nu geen activiteiten om als melding te tonen.';list.appendChild(p);return;
+  const p=document.createElement('p');p.className='portal-popover-empty';p.textContent='Nog geen recente activiteit.';list.appendChild(p);return;
  }
  for(const text of items.slice(0,6)){
   const row=document.createElement('div');row.className='portal-notification-item';row.textContent=text;list.appendChild(row);

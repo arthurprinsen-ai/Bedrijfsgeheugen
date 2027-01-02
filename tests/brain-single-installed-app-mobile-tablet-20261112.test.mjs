@@ -49,7 +49,10 @@ test('original public and Portal V2 share install identity without exposing priv
  assert.match(sw,/request\.mode!=='navigate'/);
  assert.match(sw,/fetch\(request\)\.catch/);
  assert.match(sw,/Cache-Control':'no-store'/);
- assert.doesNotMatch(sw,/\bcaches\.|indexedDB|addEventListener\('sync'|addEventListener\('push'/);
+ assert.doesNotMatch(sw,/\bcaches\.|indexedDB|addEventListener\('sync'|addEventListener\('periodicsync'/);
+ // Besluit Arthur 2 jan 2027: één dagelijkse melding mag. De werker haalt daarvoor zelf niets op.
+ assert.match(sw,/addEventListener\('push'/);
+ assert.equal((sw.match(/\bfetch\(/g)||[]).length,1);
  assert.match(sw,/geen vertrouwelijke bedrijfsgegevens/);
 });
 
