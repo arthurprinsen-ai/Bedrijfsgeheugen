@@ -58,6 +58,7 @@ Stop en leg voor bij: kosten of betaalde capaciteit, secrets en rechten, inlogge
 | Connectors en gereedschap | `.agents/skills/powerhouse-toolchain-authority/SKILL.md` |
 | Kosten en modellen | `config/brain-cost-policy.json` |
 | Geaccepteerde site-inhoud | `site/accepted-baseline.json` |
+| Leerlus, bewijs en omzet | `docs/brain/unified-brain-heartbeat-learning-revenue-contract-20261025.md` |
 | Fouten registreren | `brain/policies/powerhouse-incident-register-and-self-fix-v1.json` |
 
 Grote skills lees je niet in hun geheel. Zoek het hoofdstuk op dat bij je taak hoort.
