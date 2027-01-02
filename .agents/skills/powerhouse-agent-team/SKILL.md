@@ -17,9 +17,13 @@ Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an o
 2. At most three open tasks, in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`). The database refuses a fourth. Create with `brain_create_obligation`, move with `brain_transition_obligation` and the version you just read.
 3. States: `OPEN` accepted, `RUNNING` building, `READY` live and waiting for the check, `FULFILLED` checked with an outcome, `CANCELLED` not done with a reason.
 4. `READY` needs `built_by` and `live_proof`. `FULFILLED` needs `verified_by`, different from `built_by`, and `outcome`. An outcome may be "no effect measured"; it may never be invented.
+   `READY` also needs `lesson` (what the next builder does differently, or why nothing changes) and `lesson_ref` (the skill, test or learning file that now holds it). Put the lesson in that file in the same pull request.
+   The checker sends a task back with `RUNNING`, `reason` and `next_action`. The database keeps the reason under `returns`, drops the rejected proof and keeps every field the sender handed over. Returned twice: choose a different approach, do not repeat the same fix.
 5. A handoff is accepted by its receiver. `PRODUCING` in `powerhouse_agent_handoff_status_v1` means supply only.
 6. A writer delivers a complete candidate and starts its own required checks. A receiver must never have to repair an immutable head.
-7. Prefer a task whose result can be seen within two weeks: replies and conversations before site experiments while qualified sessions are below 150 per 30 days.
+7. Before choosing a task, read `powerhouse_agent_lessons_v1` (latest 20) and name in `evidence.applied_lesson` which one you used. A lesson that was needed twice becomes a test or a database rule, not another paragraph.
+8. First find out what a red check is measuring. Measured 2 January: "Social Publication Recovery" was red for 14 runs while both LinkedIn channels were live; it was the Instagram channel without a reel. Name the failing part, never "the workflow is broken".
+9. Prefer a task whose result can be seen within two weeks: replies and conversations before site experiments while qualified sessions are below 150 per 30 days.
 
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
