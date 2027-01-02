@@ -89,6 +89,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.BG_PORTAL_EU_SUPABASE_URL || secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BG_PORTAL_EU_SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/brain/daily-self-evolution.mjs
+      - name: Website UX agent applies the portal UX norm to every page
+        run: |
+          node --test tests/brain-portal-ux-norm-check-20270102.test.mjs
+          node scripts/brain/portal-ux-norm-check.mjs
       - name: Run canonical autonomous improvement probe
         run: node scripts/brain/continuous-improvement/run-autonomous-improvement.mjs
       - name: Run capability inventory

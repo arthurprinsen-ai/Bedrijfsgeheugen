@@ -113,7 +113,7 @@ export function mountOwnerOperatingSystem(root,{state={},compact=false,stateClie
  // Compact portal hydration can rebuild the dashboard for a different tenant.
  // Re-create its handler boundary instead of retaining callbacks to an old state.
  if(host&&compact){host.remove();host=null;}
- if(!host){host=doc.createElement('section');host.dataset.ownerOs='v1';host.className='owner-os';host.setAttribute('aria-label','Powerhouse ondernemersbesturing');if(compact&&root.querySelector('.topbar'))root.querySelector('.topbar').after(host);else root.prepend(host);}
+ if(!host){host=doc.createElement('section');host.dataset.ownerOs='v1';host.className='owner-os';host.setAttribute('aria-label','Powerhouse ondernemersbesturing');const home=compact?root.querySelector('.entrepreneur-home[data-signed-in="true"]'):null;if(home)home.after(host);else if(compact&&root.querySelector('.topbar'))root.querySelector('.topbar').after(host);else root.prepend(host);}
  host.dataset.ownerCompact=String(compact);
  let financial=null,financeStatus='Financiële gegevens nog niet ingelezen',decisionRuntime=null,valueReport=null,decisionStatus='Klik op vernieuwen om actuele besluiten op te halen',decisionLoading=false,financeLoading=false;
  const selected=OWNER_AREAS.some(a=>a.id===pendingOwnerArea)?pendingOwnerArea:'bedrijf';

@@ -28,8 +28,8 @@ export function buildDailyControlCards({authenticated=false,home=null,journey=nu
   card('resultaat','Resultaat',hasOutcome?'Uitkomst met bronbewijs':'Nog geen bewezen effect',
    hasOutcome?'Bekijk bron, meetmoment en onafhankelijk bewijs':'Een advies of actie is nog geen gerealiseerd resultaat',
    'outcomes-evidence',hasOutcome),
-  card('verwerking','Verwerking',pending?'Ontvangst nog open':brainAck?'Brain-invoer bevestigd':'Geen actuele Brain-bevestiging',
-   pending?'De bestaande verwerking reconcilieert; geen resultaat claimen':brainAck?'Ontvangst bevestigd; effect en leren worden apart beoordeeld':'Controleer de oorspronkelijke bron en overdracht',
+  card('verwerking','Verwerking',pending?'Ontvangst nog open':brainAck?'Je invoer is verwerkt':'Nog niets verwerkt',
+   pending?'Je laatste wijziging wordt nog verwerkt':brainAck?'Het effect meten we apart':'Zodra je iets invult, zie je hier of het is verwerkt',
    'brain-verwerking',brainAck,pending)
  ]);
 }
