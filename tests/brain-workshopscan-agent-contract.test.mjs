@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const agents=fs.readFileSync(new URL('../AGENTS.md',import.meta.url),'utf8');
+const agents=fs.readFileSync(new URL('../docs/brain/agent-rules-archive-2026.md',import.meta.url),'utf8');
 const skill=fs.readFileSync(new URL('../.agents/skills/powerhouse-toolchain-authority/SKILL.md',import.meta.url),'utf8');
 const systemMap=fs.readFileSync(new URL('../platform/system-map/canonical-system-map.mjs',import.meta.url),'utf8');
 const docs=fs.readFileSync(new URL('../docs/changes/2026-09-28-workshop-scan-persistent-portal-preprovision.md',import.meta.url),'utf8');

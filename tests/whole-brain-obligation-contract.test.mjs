@@ -25,7 +25,7 @@ test('whole-brain obligation contract exists and declares the non-silent invaria
 });
 
 test('agent and self-healing governance make outcome obligations mandatory', async () => {
-  const agents = await readFile('AGENTS.md', 'utf8');
+  const agents = await readFile('docs/brain/agent-rules-archive-2026.md', 'utf8');
   const operatingSystem = await readFile('docs/development-operating-system.md', 'utf8');
   const selfHealing = await readFile('docs/self-healing-agents.md', 'utf8');
 

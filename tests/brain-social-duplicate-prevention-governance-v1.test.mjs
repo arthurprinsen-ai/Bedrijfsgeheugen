@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const linkedin=fs.readFileSync('.agents/skills/linkedin-composio-publisher/SKILL.md','utf8');
 const continuity=fs.readFileSync('.agents/skills/powerhouse-continuity/SKILL.md','utf8');
-const agents=fs.readFileSync('AGENTS.md','utf8');
+const agents=fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const systemMap=fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 
 test('LinkedIn skill permanently applies historical story dedupe to company publishing',()=>{

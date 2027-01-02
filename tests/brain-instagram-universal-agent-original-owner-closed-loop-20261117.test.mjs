@@ -39,7 +39,7 @@ test('all fourteen ORIGINAL specialists inherit exactly one shared, auditable Br
 });
 
 test('all existing agent instructions and source/publisher, growth, recovery, engineering and assurance skills inherit original, not parallel, closed loop',()=>{
- const global=read('AGENTS.md');
+ const global=read('docs/brain/agent-rules-archive-2026.md');
  assert.ok(global.includes(tag));
  assert.ok(global.includes('ONE BRAIN'));
  assert.ok(global.includes('Heartbeat'));

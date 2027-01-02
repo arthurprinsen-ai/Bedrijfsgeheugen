@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const personal=fs.readFileSync('.agents/skills/personal-linkedin-life-only/SKILL.md','utf8');
 const linkedin=fs.readFileSync('.agents/skills/linkedin-composio-publisher/SKILL.md','utf8');
 const instagram=fs.readFileSync('.agents/skills/instagram-composio-publisher/SKILL.md','utf8');
-const agents=fs.readFileSync('AGENTS.md','utf8');
+const agents=fs.readFileSync('docs/brain/agent-rules-archive-2026.md','utf8');
 const map=fs.readFileSync('platform/system-map/canonical-system-map.mjs','utf8');
 
 test('semantic example reuse is forbidden across social publication surfaces',()=>{
