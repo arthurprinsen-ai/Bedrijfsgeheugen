@@ -21,6 +21,9 @@ Current candidate: docs/changes/2026-11-02-cms-studio-one-brain.md.
 - Evidence: original growth attribution, actual provider IDs, original Heartbeat, one incident register and ONE BRAIN.
 - Portal: exact tenant-scoped measured state; existing CMS operations link; never fabricate funnel progress.
 
+## Independent business steering — 2 January 2027
+Use the customer-facing category independent business decision guidance, not a feature inventory or unverified market-leadership claim. Establish context, priority and rationale, options including existing systems/no change, cost and potential value, then owner and measured outcome. No competitor disparagement, promised autonomy, fabricated savings or trial effect. Preserve public route/SEO/CMS authority and existing consent, CTA, plan and evidence boundaries. Canonical NL/EN home and related pages render the existing daily-steering/business-OS passes; verify actual customer output after protected release. Existing SkillOps exact consumer acknowledgment and outcome are separate.
+
 ## Required routine
 1. Identify the concrete entrepreneur or customer problem and desired business outcome, not internal dashboard jargon.
 2. Inspect versioned CMS source plus previously validated content knowledge, rights, locale and primary-source freshness.
