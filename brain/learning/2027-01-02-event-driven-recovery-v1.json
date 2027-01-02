@@ -1,0 +1,36 @@
+{
+  "fingerprint": "engineering|github-schedule|starts-far-less-than-configured|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "schedule_starvation"
+  },
+  "root_cause": "GitHub started a small part of the configured schedules. The recovery supervisor that updates branches behind main ran 8 times in 48 hours instead of about 570, so green pull requests waited until a person or session updated them. The supervisor also skips regulatory observations.",
+  "prevention_rule": "Work that must happen soon is started by an event, not by a short GitHub schedule. Before repairing a loop, count how often it really started. A writer follows its own candidate until it is merged or names the blocker.",
+  "skill_targets": [
+    "powerhouse-agent-team"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-bot-candidate-follows-main-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "window_hours": 48,
+    "started_versus_configured": {
+      "recovery_supervisor": [
+        8,
+        576
+      ],
+      "daily_blog": [
+        7,
+        144
+      ],
+      "security_proof": [
+        11,
+        192
+      ]
+    },
+    "found_by": "independent checker returned the first attempt",
+    "production_readback": "PENDING"
+  }
+}

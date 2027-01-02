@@ -109,7 +109,31 @@ def normalized(value):
     return re.sub(r'\s+', ' ', value or '').strip().casefold()
 
 
+# Instructions to the writer and unfilled template fields that reached approved
+# snapshots. A reader must never see them.
+TEMPLATE_RESIDUE = (
+    r'(?im)^\s*FAQ:\s*vraag\s*\??\s*\|\|',
+    r'(?im)\|\|\s*antwoord\s*\.?\s*$',
+    r'(?i)\bcall[- ]to[- ]action\b',
+    r'\bCTA\b',
+    r'(?i)\blorem ipsum\b',
+    r'\{\{[^}]*\}\}|\[(?:TODO|INVULLEN|PLACEHOLDER)[^\]]*\]',
+)
+
+
+def template_residue(text):
+    """Return the first unfilled field or writer instruction in the text."""
+    for pattern in TEMPLATE_RESIDUE:
+        match = re.search(pattern, text or '')
+        if match:
+            return match.group(0).strip()
+    return None
+
+
 def source_contract(q):
+    residue = template_residue('\n'.join([q['title'], q['meta'], q['blogtext']]))
+    if residue:
+        base.fail(f'Sjabloontekst of schrijfinstructie in artikel: {residue[:60]}')
     keyword = normalized(q['keyword'])
     if len(q['title']) > 60:
         base.fail('Titel langer dan 60 tekens')

@@ -2,8 +2,14 @@
 name: Powerhouse Delivery Recovery Supervisor
 
 on:
-  # Recovery is scheduled/manual only. A main push must never fan out into
-  # another repository-wide recovery scan.
+  # Recovery is scheduled, manual, or started by a finished Required test. A main
+  # push must never fan out into another repository-wide recovery scan.
+  # GitHub started 8 of about 570 scheduled runs in 48 hours (measured 2 January
+  # 2027), so the schedule alone left every branch that fell behind waiting. This
+  # event reads protected main only; the concurrency group keeps one run pending.
+  workflow_run:
+    workflows: ['Required test']
+    types: [completed]
   workflow_dispatch:
     inputs:
       patch_handoff:
@@ -43,7 +49,7 @@ concurrency:
 
 jobs:
   supervise:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.patch_handoff != true && inputs.release_app_identity != true && inputs.release_app_token != true && inputs.release_app_fence != true)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.patch_handoff != true && inputs.release_app_identity != true && inputs.release_app_token != true && inputs.release_app_fence != true)
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
