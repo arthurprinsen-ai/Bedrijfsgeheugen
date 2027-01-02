@@ -3904,8 +3904,16 @@
     {
       "version": "20270101142000",
       "name": "original_revenue_flywheel_wait_receipt_v1"
+    },
+    {
+      "version": "20270102141500",
+      "name": "unsent_email_handoff_closes_v1"
+    },
+    {
+      "version": "20270102142500",
+      "name": "agent_task_guard_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-02T05:28:43.000000Z"
+  "captured_at": "2027-01-02T13:39:55.420Z"
 }
