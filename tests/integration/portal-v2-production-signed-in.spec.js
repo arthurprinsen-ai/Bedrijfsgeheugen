@@ -130,3 +130,29 @@ test('pages from every group share one experience on a phone', async ({ page }) 
     expect(faults, id).toEqual({ small: [], tap: [], codes: [] });
   }
 });
+
+test('what waits is counted, handled one at a time and never filled with sample activity', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  let saved = structuredClone(STATE);
+  saved.portal.tasks = { items: [{ id: 'een', title: 'Offerte nabellen', due: '2026-12-30', status: 'Open' }, { id: 'twee', title: 'Gesprek plannen', due: '2026-12-31', status: 'Open' }] };
+  await page.route('**/api/portal-state', route => route.fulfill({ json: saved }));
+  await page.goto(`${BASE}/portal-v2/?vandaag=1`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  const today = page.locator('dialog.vd');
+  await expect(today).toBeVisible({ timeout: 30000 });
+  await expect(today.locator('h2')).toHaveText('Offerte nabellen');
+  await expect(today.locator('.vd-progress')).toHaveText('1 van 2');
+
+  // Zonder bevestiging van de server blijft de taak open staan.
+  await today.getByRole('button', { name: 'Is klaar' }).click();
+  await expect(today.getByRole('button', { name: /Niet opgeslagen/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#portalNotifications .ps-badge')).toHaveText('2');
+
+  await today.getByRole('button', { name: 'Volgende' }).click();
+  await expect(today.locator('h2')).toHaveText('Gesprek plannen');
+  await today.getByRole('button', { name: 'Sluiten' }).click();
+  await page.locator('#portalNotifications').click();
+  await expect(page.locator('.ps-summary')).toHaveText('2 dingen vragen aandacht.');
+  await expect(page.locator('#portalNotificationsList')).not.toContainText(/geleden/);
+  expect(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration('/portal-v2/'))?.active))).toBe(true);
+});
