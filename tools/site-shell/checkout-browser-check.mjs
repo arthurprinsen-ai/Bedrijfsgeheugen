@@ -150,8 +150,14 @@ async function verifyRiskScan(browser,base){
     // A4 printable area with 12mm margins: 186×273mm, at 96 CSS dpi.
     // Browser print media geometry is tested before generating real PDF bytes.
     await page.emulateMedia({media:'print'});await page.setViewportSize({width:703,height:1032});await page.evaluate(()=>document.fonts.ready);
+    const printState=await page.evaluate(()=>{
+     const visible=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+     const ancestors=[];let el=document.querySelector('#reportbody .paper.cover');while(el){const cs=getComputedStyle(el);ancestors.push({tag:el.tagName,id:el.id,display:cs.display,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height});el=el.parentElement;}
+     return {styleReady:document.getElementById('bg-risk-report-print-layout')?.media==='print',cover:visible(document.querySelector('#reportbody .paper.cover')),back:visible(document.querySelector('#reportbody .paper.back')),input:visible(document.querySelector('#risk-scan .risk-input')),controls:visible(document.querySelector('#printControls')),chrome:[...document.querySelectorAll('body > header,body > footer')].some(visible),ancestors};
+    });
+    assert.ok(printState.styleReady&&printState.cover&&printState.back&&!printState.input&&!printState.controls&&!printState.chrome,`${key} print layout is hidden or contains non-report UI: ${JSON.stringify(printState)}`);
     const geometry=await page.evaluate(()=>Object.fromEntries(['cover','back'].map(name=>{const el=document.querySelector(`.paper.${name}`);return[name,{height:Math.max(el.offsetHeight,el.scrollHeight),width:Math.max(el.offsetWidth,el.scrollWidth)}]})));
-    for(const [name,g] of Object.entries(geometry)){assert.ok(g.height<=1034&&g.width<=705,`${key} ${name} does not fit one printable A4 page: ${JSON.stringify(g)}`);}
+    for(const [name,g] of Object.entries(geometry)){assert.ok(g.height>0&&g.width>0&&g.height<=1034&&g.width<=705,`${key} ${name} does not fit one printable A4 page: ${JSON.stringify(g)}`);}
     await page.locator('.paper.cover').screenshot({path:join(out,`${key}-cover-print.png`)});await back.screenshot({path:join(out,`${key}-back-print.png`)});
     const pdfPath=join(out,`${key}.pdf`),pdf=await page.pdf({path:pdfPath,format:'A4',printBackground:true,preferCSSPageSize:true});
     assert.equal(pdf.subarray(0,5).toString(),'%PDF-');const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;

@@ -174,3 +174,11 @@ In the original Revenue Flywheel, retain the horizon-ended uncalibrated count an
 ## Portal pages (2 January 2027)
 
 Before you add or change a portal page, read `docs/brain/portaal-ux-norm.md` and the UX norm in `.agents/skills/portal-living-interface/SKILL.md`. One next step, plain language, no internal codes, fits 390px.
+
+## Verdict evidence (2 January 2027)
+
+Fingerprint: `powerhouse|forecast-calibration|verdict-without-admissible-evidence|20270102-v1`.
+
+- Report reliability from `powerhouse_forecast_verdict_report_v1`, always with counts. Public forecasts can only be proven as hits, so "100% hit" there says nothing about quality.
+- `powerhouse_calibration_fault_v1` is the one rule for an admissible verdict; a trigger enforces it for every writer. Change the calibrator rule and this function together, and test the stored rows against the new rule.
+- An ended forecast within 37 days is in its review time. Repair only `overdue`.

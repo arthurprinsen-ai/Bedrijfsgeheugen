@@ -11,13 +11,16 @@ Sales, revenue, customer, content, marketing, analytics/CFO, operations and engi
 
 ## Way of working since 2 January 2027 (binding)
 
-Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an observed outcome, 495 content handoffs were open and 171 of 246 experiments were never carried out. More supply does not help; finishing does.
+Measured that day: 0 of 3,275 decision cycles opened in 30 days had reached an observed outcome, 495 content handoffs were open and most of 246 experiment rows ended without a usable measurement (first reported as 171 never carried out; that label was wrong, see `skills/powerhouse-experiment-calendar-closure.md`). More supply does not help; finishing does.
 
 1. One owner takes a task from idea to measurement. Other agents supply information and do not build on the same task.
 2. All registered agents work at the same time (Arthur, 2 January 2027). Each has one task in progress, in `powerhouse_agent_tasks_v1` (`brain_obligations`, type `AGENT_TASK`); the owner is the `agent_id`. The database refuses a second one. Work that waits for a check or a person does not stop the agent, up to three unfinished tasks. Create with `brain_create_obligation`, move with `brain_transition_obligation` and the version you just read.
    Start with your inbox: `select * from powerhouse_agent_inbox_v1 where agent_id='<you>'`. Use a result by putting its `task_id` in `input_from` of your next task. `READY` needs `handoff` (what a colleague can use now) and `handoff_to` (another registered agent).
    `powerhouse_agent_work_v1` shows who works. `WORKING` means a task moved in 48 hours; only `finished_14d` says something got done.
    Agents run in three rounds a day, each agent as its own subagent: engineering, security, operations, innovation; then seo, content, marketing, cro, data_science_ml; then sales, revenue, customer, cfo. One coordinator per round lands at most three pull requests, one after another, because main accepts only an up-to-date branch. The independent checker runs after the rounds.
+   Measured on 2 January: rounds 2 and 3 did their first run by hand; their daily schedule starts only after Arthur approves it. Check `powerhouse_agent_work_v1`, not this sentence, to see who works.
+   Landing for a coordinator: read every branch, put the branches of one round in one pull request and give each migration its own version in the order it lands. The first round saved four blocked periods that way; two agents had chosen the same version twice. Never use `git stash` in a worktree: all worktrees share one stash, and two agents got each other's files.
+   Call `brain_transition_obligation(id, version, state, owner, evidence)` with `null` as owner unless another agent takes over. The database refuses an owner that is not a registered agent, and it remembers every builder under `builders`; none of them may be `verified_by`.
 3. States: `OPEN` accepted, `RUNNING` building, `READY` live and waiting for the check, `FULFILLED` checked with an outcome, `CANCELLED` not done with a reason.
 4. `READY` needs `built_by` and `live_proof`. `FULFILLED` needs `verified_by`, different from `built_by`, and `outcome`. An outcome may be "no effect measured"; it may never be invented.
    `READY` also needs `lesson` (what the next builder does differently, or why nothing changes) and `lesson_ref` (the skill, test or learning file that now holds it). Put the lesson in that file in the same pull request.

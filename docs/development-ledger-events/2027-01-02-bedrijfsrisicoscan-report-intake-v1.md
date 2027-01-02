@@ -14,3 +14,7 @@ Required #53316265461 job 165114444538 rejected the new root public route (`uncl
 Canonical inventory: generate and reverify on actual shared owner terminal main; preserve mandatory integration and independent provider proof.
 
 2027-01-02: candidate migration sequence corrected after protected main advanced; preserved both SQL blobs; isolated preview reset approved for this candidate only. No production migration history modified.
+
+2027-01-02: actual Chromium print screenshot timeout occurred because scoped body selector hid the containing wrap. Regression now explicitly fails if the report or any layout geometry is hidden, and the print-only runtime stylesheet excludes unrelated UI without touching screen layout. No production or provider changes in this patch.
+
+2027-01-02: final reserved candidate migration pair after original portal terminal; CSS print isolation restored through existing first-party runtime, exact generator regenerated. SQL bytes unchanged. No production migration or form write.

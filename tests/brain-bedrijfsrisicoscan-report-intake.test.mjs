@@ -17,10 +17,10 @@ test('upstream failure and old non-risk response never unlocks report',async()=>
 // grant. Explicitly grant only the three operations used by the original
 // service client; never rely on production's historical default privileges.
 test('risk scan service-role table privilege migration is exact and preserves the original client deny policy',()=>{
- const raw=readFileSync(new URL('../supabase/migrations/20270102173500_risk_scan_service_role_minimum_grants.sql',import.meta.url),'utf8');
+ const raw=readFileSync(new URL('../supabase/migrations/20270102200002_risk_scan_service_role_minimum_grants.sql',import.meta.url),'utf8');
  const sql=raw.replace(/--.*$/gm,'').replace(/\s+/g,' ').trim().toLowerCase();
  assert.equal(sql,'grant select, insert, update on table public.scan_inzendingen to service_role;');
- const prior=readFileSync(new URL('../supabase/migrations/20270102173000_risk_report_scan_private_intake.sql',import.meta.url),'utf8');
+ const prior=readFileSync(new URL('../supabase/migrations/20270102200001_risk_report_scan_private_intake.sql',import.meta.url),'utf8');
  for(const role of ['anon','authenticated'])assert.match(prior,new RegExp(`alter policy scan_toevoegen_${role} on public\\.scan_inzendingen[\\s\\S]*?soort IS DISTINCT FROM 'bedrijfsrisico_scan'`));
  const edge=readFileSync(new URL('../supabase/functions/powerhouse-scan-ingest/index.ts',import.meta.url),'utf8');
  for(const operation of ['upsert','select','update'])assert.match(edge,new RegExp(`from\\('scan_inzendingen'\\)\\.${operation}\\(`));

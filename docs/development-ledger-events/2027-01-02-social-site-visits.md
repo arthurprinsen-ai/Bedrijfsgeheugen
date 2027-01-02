@@ -1,0 +1,1 @@
+- 2027-01-02 | fingerprint marketing|social-site-visits|link-check-counted-as-visitor|20270102-v1 | read-only view separates automatic link checks from possible visitors per social post; owner marketing; parent #4198; production readback pending.

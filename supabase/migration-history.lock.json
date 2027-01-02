@@ -3920,8 +3920,36 @@
     {
       "version": "20270102170000",
       "name": "agent_team_all_work_v1"
+    },
+    {
+      "version": "20270102173000",
+      "name": "social_site_visits_view_v1"
+    },
+    {
+      "version": "20270102180000",
+      "name": "unit_economics_real_source_v1"
+    },
+    {
+      "version": "20270102181000",
+      "name": "handoff_audit_follows_own_maturity_v1"
+    },
+    {
+      "version": "20270102182000",
+      "name": "experiment_closure_truth_v1"
+    },
+    {
+      "version": "20270102183000",
+      "name": "forecast_verdict_evidence_v1"
+    },
+    {
+      "version": "20270102193000",
+      "name": "optimization_outcome_recorder_v1"
+    },
+    {
+      "version": "20270102200000",
+      "name": "agent_task_owner_and_builders_v1"
     }
   ],
   "project_ref": "adhjwmvyoixzjtmiroln",
-  "captured_at": "2027-01-02T15:44:24.467Z"
+  "captured_at": "2027-01-02T17:07:04.440Z"
 }

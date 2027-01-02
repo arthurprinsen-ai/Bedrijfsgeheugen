@@ -1,0 +1,23 @@
+{
+  "fingerprint": "engineering|migration-lock|agent-round|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "migration_lock_row_due_after_readback"
+  },
+  "root_cause": "Five reviewed migrations were applied by the normal delivery and need their lock rows after provider readback.",
+  "prevention_rule": "Read production back, then append only the observed rows. Bundle migrations of parallel agents in one candidate, so main is blocked once instead of once per agent.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-forecast-verdict-evidence-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "versions": [
+      "20270102173000",
+      "20270102180000",
+      "20270102181000",
+      "20270102182000",
+      "20270102183000"
+    ]
+  }
+}

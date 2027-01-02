@@ -1,4 +1,5 @@
 import {runPricingCycle} from '../supabase/functions/bg-experimentcyclus/controlled-pricing.mjs';
+import {loadOriginalCroHandoffIntake} from '../supabase/functions/bg-experimentcyclus/original-cro-handoff-intake.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -43,11 +44,11 @@ test('SQL adds read-only branch with exact source lock and preserves proposal-on
 // Execute the actual stripped Edge handler with an entirely local synthetic provider and DB.
 // Every RPC and HTTP call is captured; no real environment or network is consulted.
 const javascript=stripTypeScriptTypes(edge).replace(/^import .*?;\s*$/gm,'');
-async function runWorker({receipt=proof(4,[],Date.now()),proposal=validProposal,lopend=[],visitors=700,errorReceipt=false}={}){
- const calls=[];let handler;let providerContext;
+async function runWorker({receipt=proof(4,[],Date.now()),proposal=validProposal,lopend=[],visitors=700,errorReceipt=false,handoffRows=[],handoffError=false}={}){
+ const calls=[],intakeReads=[];let handler;let providerContext;let proofDetail;
  const fakeDb={rpc:async(name,args)=>{
   calls.push([name,args.p_actie||args.p_bron||args.p_naam]);
-  if(name==='bg_bewijs')return {data:true};
+  if(name==='bg_bewijs'){proofDetail=args.p_detail;return {data:true};}
   if(name==='bg_geheim')return {data:'SYNTHETIC_OFFLINE_ONLY'};
   if(name!=='bg_experimentcyclus_poort')throw Error('UNEXPECTED_RPC');
   if(args.p_actie==='beoordelen')return {data:[]};
@@ -55,11 +56,19 @@ async function runWorker({receipt=proof(4,[],Date.now()),proposal=validProposal,
   if(args.p_actie==='eligible_pages')return errorReceipt?{error:{message:'unavailable'}}:{data:receipt};
   if(args.p_actie==='voorstellen')return {data:{experiment_id:'SYNTHETIC-PLAN'}};
   throw Error('UNEXPECTED_ACTION');
- },from:()=>{calls.push(['GOVERNANCE']);const chain={select:()=>chain,eq:()=>chain,maybeSingle:async()=>({data:{model_id:'stub',lifecycle_status:'ACTIVE',approved:true,provider:'OpenAI'}})};return chain;}};
+ },from:(table)=>{
+  if(table==='powerhouse_runtime_events'){
+   intakeReads.push(['from',table]);
+   const query={};
+   for(const method of ['select','eq','in','order'])query[method]=(...args)=>{intakeReads.push([method,...args]);return query;};
+   query.limit=async(n)=>{intakeReads.push(['limit',n]);return handoffError?{error:{message:'unavailable'}}:{data:handoffRows};};
+   return query;
+  }
+  calls.push(['GOVERNANCE']);const chain={select:()=>chain,eq:()=>chain,maybeSingle:async()=>({data:{model_id:'stub',lifecycle_status:'ACTIVE',approved:true,provider:'OpenAI'}})};return chain;}};
  const fakeFetch=async(_url,req)=>{calls.push(['OFFLINE_PROVIDER_STUB']);providerContext=JSON.parse(JSON.parse(req.body).messages[1].content);return new Response(JSON.stringify({choices:[{message:{tool_calls:[{type:'function',function:{name:'voorstel',arguments:JSON.stringify(proposal)}}]}}]}));};
  const Deno={env:{get:()=> 'OFFLINE_STUB'},serve:f=>{handler=f;}};
- new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor','runPricingCycle',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor,runPricingCycle);
- const response=await handler(new Request('https://example.invalid/mock',{method:'POST'}));return {status:response.status,body:await response.json(),calls,providerContext};
+ new Function('Deno','createClient','toChatShape','toResponsesRequest','fetch','MIN_RECEIPT_SESSIONS','selectReceiptSessionPages','proposalFitsReceiptFloor','runPricingCycle','loadOriginalCroHandoffIntake',javascript)(Deno,()=>fakeDb,x=>x,x=>x,fakeFetch,MIN_RECEIPT_SESSIONS,selectReceiptSessionPages,proposalFitsReceiptFloor,runPricingCycle,loadOriginalCroHandoffIntake);
+ const response=await handler(new Request('https://example.invalid/mock',{method:'POST'}));return {status:response.status,body:await response.json(),calls,providerContext,intakeReads,proofDetail};
 }
 test('actual scheduled handler stops before model secret/provider for inadequate consented volume',async()=>{
  const r=await runWorker();assert.equal(r.body.cycle_status,'INSUFFICIENT_CONSENTED_PAGE_TRAFFIC');assert.equal(r.body.paid_proposal_called,false);assert.equal(r.body.improvement_verified,false);
@@ -84,4 +93,18 @@ test('controlled proposal stays closed in original server agent without owner re
  const {body}=await runWorker({lopend:[{id:'bgx-review',onderdeel:'site',status:'PLANNED',comparison_scope:{evaluation:'controlled_only'}}]});
  assert.equal(body.activation_allowed,false);
  assert.equal(body.controlled_evidence.status,'INSUFFICIENT_EVIDENCE');
+});
+
+test('original handoff intake executes the real read-only helper without changing the consent gate',async()=>{
+ const r=await runWorker();
+ assert.deepEqual(r.intakeReads,[["from","powerhouse_runtime_events"],["select","dedupe_key,subject_key,source,state,updated_at,evidence"],["eq","event_type","original_content_handoff_ack_audit"],["eq","source","powerhouse-content-closed-loop-tick-v1"],["in","state",["observed","error"]],["eq","evidence->>expected_owner","original CRO/Innovation experiment owner"],["eq","evidence->>next_stage","EXPERIMENT_OUTCOME_NOT_PROVEN"],["order","dedupe_key",{ascending:true}],["limit",32]]);
+ const intake=r.proofDetail.original_cro_handoff_intake;
+ assert.equal(intake.status,'NO_MATCHING_ORIGINAL_HANDOFFS');assert.equal(intake.claims_created,0);assert.equal(intake.outcome_verified,false);assert.equal(intake.learning_verified,false);
+ assert.equal(r.body.cycle_status,'INSUFFICIENT_CONSENTED_PAGE_TRAFFIC');assert.ok(!r.calls.some(c=>c[0]==='OFFLINE_PROVIDER_STUB'));
+});
+test('original intake read failure stays visible without weakening the consent gate',async()=>{
+ const r=await runWorker({handoffError:true});
+ assert.equal(r.proofDetail.original_cro_handoff_intake.status,'SOURCE_UNAVAILABLE');
+ assert.equal(r.proofDetail.original_cro_handoff_intake.outcome_verified,false);
+ assert.equal(r.body.cycle_status,'INSUFFICIENT_CONSENTED_PAGE_TRAFFIC');assert.ok(!r.calls.some(c=>c[0]==='OFFLINE_PROVIDER_STUB'));
 });

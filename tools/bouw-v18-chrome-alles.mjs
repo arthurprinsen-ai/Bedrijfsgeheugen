@@ -108,6 +108,14 @@ for (const bestand of bestanden) {
       const nieuw = await readFile(bestand, 'utf8');
       await writeFile(bestand, nieuw.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robots}">`), 'utf8');
     }
+    // The shell replaces the whole head. Keep the article dates, otherwise an
+    // updated article falls back to its publication date.
+    const articleDates = [...oud.matchAll(/<meta property="article:(?:published|modified)_time" content="\d{4}-\d{2}-\d{2}[^"]*"\s*\/?>/gi)].map(m => m[0]);
+    if (articleDates.length) {
+      const withShell = await readFile(bestand, 'utf8');
+      const missing = articleDates.filter(tag => !withShell.includes(tag));
+      if (missing.length) await writeFile(bestand, withShell.replace('</title>', () => '</title>\n' + missing.join('\n')), 'utf8');
+    }
     goed++;
   } catch (e) {
     fouten.push(`${bestand}: ${e.message}`);

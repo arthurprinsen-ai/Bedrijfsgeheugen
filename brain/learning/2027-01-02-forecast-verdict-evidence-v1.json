@@ -1,0 +1,25 @@
+{
+  "fingerprint": "powerhouse|forecast-calibration|verdict-without-admissible-evidence|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "unproven_outcome_counted_as_fact"
+  },
+  "root_cause": "Evidence rules were tightened in the calibrator after October, but verdicts written before that stayed. 85 misses were silence, 41 hits rested on an event from before the forecast or on fewer than two sources. Nothing in the database refused them. A verdict refused on its evidence was also retried weekly without an end.",
+  "prevention_rule": "When a rule for evidence becomes stricter, test the stored verdicts against it in the same change and enforce it in the database. Silence is never a miss. Show a hit rate only with both hits and misses and their counts.",
+  "skill_targets": [
+    "powerhouse-foresight-prediction-intelligence"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-forecast-verdict-evidence-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "judged_forecasts_before": 186,
+    "verdicts_refused": 126,
+    "admissible_hits": 54,
+    "admissible_misses": 6,
+    "ended_without_verdict": 451,
+    "production_readback": "PENDING"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "fingerprint": "content|approved-blog-supply|prompt-placeholder-copied-into-approved-row|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "prompt_placeholder_copied_into_approved_content"
+  },
+  "root_cause": "The supply prompt gave 'FAQ: vraag? || antwoord.' as the exact format and the model copied it. The producer did not check template text, only the publisher did since #6832, and the supply job stores its own output with the approved state. On 2 January 55 rows were approved and pending; the publisher refused 27 of them every day and 7 more rows (one without autopublish) were unreadable when read.",
+  "prevention_rule": "Show a real example in a prompt, never a placeholder. Every publisher refusal must also exist in the producer. Treat an approved state written by the producer itself as unread.",
+  "skill_targets": [
+    "powerhouse-cms-editorial"
+  ],
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-blog-producer-template-residue-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "publisher_run": 53311830271,
+    "rows_refused_by_publisher": 27,
+    "rows_refused_after_reading": 7,
+    "production_readback": "PENDING"
+  }
+}
