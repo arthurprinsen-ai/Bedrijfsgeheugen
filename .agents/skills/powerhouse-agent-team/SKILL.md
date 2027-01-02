@@ -5,6 +5,10 @@ description: Use when working on any Powerhouse agent (revenue, sales, marketing
 
 # Powerhouse agent team
 
+## 2 January 2027 — COMMERCIAL_ACTION_LEARNING_V1
+
+Sales, revenue, customer, content, marketing, analytics/CFO, operations and engineering consume [the shared commercial memory contract](../powerhouse-social-cro-funnel/references/commercial-action-learning.md) before the next original post, comment, DM, newsletter or email. Capture actual execution, reply, objection, HOLD/SKIP, qualified outcome, cost and application of the next learning with original provider and consumer evidence. No second writer or new scheduler; source policy is not runtime acknowledgement.
+
 ## Shared goal
 Within 12 months (by 2027-12-16): EUR 10M revenue and 100,000 human visitors per month. An ambition, never a forecast or customer claim. Source: `config/growth-north-star-v1.json`.
 

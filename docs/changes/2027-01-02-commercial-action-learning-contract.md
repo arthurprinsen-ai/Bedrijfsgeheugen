@@ -1,0 +1,3 @@
+# Cross-channel commercial memory
+
+Original #4198 and #4900, with reply quality from #4340. Bind the existing social CRO and agent team source skills to one contract for posts, comments, DMs, newsletters, emails and associated commercial stages. Retain the original attribution, outcome and consumer registers; separate draft/hold/expiry, provider delivery, reply, qualified opportunity, realized payment and application of the next lesson. Preserve platform and recipient-specific approval, privacy, suppression and idempotence. No data migration, changed runtime execution, provider dispatch, additional writer or budget. Source tests prove the binding; production receipt join, named consumer acknowledgement and observed application/effect remain open at the original owners.
