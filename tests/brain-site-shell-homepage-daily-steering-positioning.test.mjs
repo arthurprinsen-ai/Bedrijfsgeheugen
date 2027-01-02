@@ -8,10 +8,10 @@ const homepage=readFileSync('index.html','utf8');
 test('actual homepage starts with why daily operating decisions matter, not an AI-feature pitch',()=>{
   const result=applyDailySteeringPositioning(homepage,'nl');
   assert.match(result,/data-bg-daily-steering-title="v2"/);
-  assert.match(result,/Een week vrij/);
-  assert.match(result,/en je bedrijf loopt door/);
-  assert.match(result,/je hoofd, je mailbox en losse Excel-bestanden/);
-  assert.match(result,/weer tijd voor jezelf/);
+  assert.match(result,/Weet wat jouw bedrijf vandaag nodig heeft/);
+  assert.match(result,/onafhankelijke bedrijfsregie/i);
+  assert.match(result,/risico’s en kansen overzien/);
+  assert.match(result,/wat het werkelijk oplevert/);
   assert.match(result,/data-bg-daily-steering-copy="v2"/);
   assert.match(result,/DAGELIJKSE ONDERNEMINGSSTURING/);
   assert.match(result,/Van verandering naar actie en resultaat/);
@@ -24,8 +24,8 @@ test('actual homepage starts with why daily operating decisions matter, not an A
 test('English public homepage has its own natural positioning, without machine translation',()=>{
   const fixture='<html><head></head><body><main><section class="hero"><h1>Peace of mind in your business</h1><p class="hand">Get it done.</p><p class="lead">Knowledge in mailboxes.</p></section><section class="aieco" data-section="ai-ecosysteem"><span class="eyebrow">POWERHOUSE AI</span><h2>Not one AI tool</h2><p class="lead">Many agents.</p></section></main></body></html>';
   const result=applyDailySteeringPositioning(fixture,'en');
-  assert.match(result,/A week off/);
-  assert.match(result,/your head, your inbox and loose spreadsheets/);
+  assert.match(result,/Know what your business needs today/);
+  assert.match(result,/even when your existing systems are enough/);
   assert.match(result,/EVERYDAY BUSINESS STEERING/);
   assert.match(result,/Beyond insights/);
   assert.equal(applyDailySteeringPositioning(result,'en'),result);

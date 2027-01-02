@@ -18,10 +18,14 @@ const STYLE=`<style id="bg-one-roof-style">
 @media(max-width:720px){.bg-one-roof{margin:20px 14px}.bg-one-roof .bgor-steps{grid-template-columns:1fr}.bg-one-roof .bgor-actions a{width:100%}}
 @media(prefers-reduced-motion:reduce){.bg-one-roof *{scroll-behavior:auto}}
 </style>`;
+const DECISION_STAGES=Object.freeze({
+ nl:[['Wat verdient voorrang?','Breng interne en externe veranderingen, risico’s en kansen samen. Controleer bron en onzekerheid.'],['Welke keuze past?','Vergelijk bestaande werkwijze, niets veranderen of gericht verbeteren; kijk naar kosten en mogelijke opbrengst.'],['Wat werkt werkelijk?','Leg eigenaar, actie en meetcriterium vast. Toets het aantoonbaar resultaat voordat je verder stuurt.']],
+ en:[['What takes priority?','Bring internal and external changes, risks and opportunities together. Check sources and uncertainty.'],['Which option makes sense?','Compare the existing approach, no change or a targeted improvement; assess costs and potential value.'],['What actually works?','Assign ownership, an action and a measurement criterion. Verify the outcome before making the next decision.']]
+});
 const COPY={
  nl:{
   home:{eyebrow:'BEDRIJFSGEHEUGEN · ÉÉN BEDRIJF',title:'Je bedrijf onder één dak. Jij houdt de leiding.',
-   intro:'Doelen, mensen, processen, klanten, projecten en cijfers krijgen samenhang. Je systemen blijven waar ze zijn. Vanuit één werkplek kies jij de volgende stap; wat daarna volgt wordt verwerkt en gecontroleerd waar bron en toestemming dat toelaten.',
+   intro:'Doelen, mensen, klanten, risico’s, markt en cijfers krijgen samenhang. Je systemen blijven waar ze zijn. Bedrijfsgeheugen helpt je onafhankelijk keuzes maken en opvolgen, ook als je niets nieuws nodig hebt.',
    stages:[['Begrijp je bedrijf','Koppel kennis, brondata, doelen en een gratis nulmeting aan dezelfde bedrijfscontext.'],['Organiseer het werk','Zie wie verantwoordelijk is, welke stap volgt en wat op bevestiging wacht.'],['Verbeter met bewijs','Een advies is nog geen resultaat. Controleer uitvoering en effect voordat je verder stuurt.']],
    cta:'Start de gratis Bedrijfslek-scan →',second:'Bekijk het portaal',third:'Pakketten en prijzen',note:'Geen vervanging van je bestaande ERP of CRM nodig. Beschikbaarheid van workflows en integraties hangt af van je pakket en geautoriseerde koppelingen.'},
   price:{eyebrow:'ZO WERKT JE ABONNEMENT',title:'Eén werkplek. Begin klein en verbind wat voor jouw bedrijf telt.',
@@ -42,12 +46,12 @@ const COPY={
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function markup(locale,page,planAnchor){
- const x=COPY[locale][page],scan=locale==='en'?'/en/zelfscan':'/zelfscan',pricing=locale==='en'?'/en/prijzen':'/prijzen';
+ const x=COPY[locale][page==='price'?'price':'home'],scan=locale==='en'?'/en/zelfscan':'/zelfscan',pricing=locale==='en'?'/en/prijzen':'/prijzen';
  return `<section class="bg-one-roof" data-bg-business-os-journey="v1" aria-labelledby="bgor-title">
  <span class="bgor-eyebrow">${esc(x.eyebrow)}</span>
  <h2 id="bgor-title">${esc(x.title)}</h2>
  <p>${esc(x.intro)}</p>
- <div class="bgor-steps">${x.stages.map(([title,description])=>`<article class="bgor-step"><strong>${esc(title)}</strong><p>${esc(description)}</p></article>`).join('')}</div>
+ <div class="bgor-steps">${DECISION_STAGES[locale].map(([title,description])=>`<article class="bgor-step"><strong>${esc(title)}</strong><p>${esc(description)}</p></article>`).join('')}</div>
  <div class="bgor-actions">
   <a href="${ORIGIN+scan}" data-bg-conversion="bedrijfslek" data-bg-funnel-stage="discover">${esc(x.cta)}</a>
   <a href="${ORIGIN}/portaal-demo" data-bg-funnel-stage="consider">${esc(x.second)}</a>
@@ -56,11 +60,11 @@ function markup(locale,page,planAnchor){
  </section>`;
 }
 export function applyBusinessOSPositioning(input,{locale='nl',page='home'}={}){
- if(!['nl','en'].includes(locale)||!['home','price'].includes(page))throw new Error('ONE_ROOF_SCOPE_INVALID');
+ if(!['nl','en'].includes(locale)||!['home','price','product','how'].includes(page))throw new Error('ONE_ROOF_SCOPE_INVALID');
  const original=String(input||'');
  if(!original.includes('<main')||!original.includes('</main>'))return original;
- if(original.includes('data-bg-business-os-journey="v1"'))return original;
- let html=original;
+ if(original.includes('data-bg-business-os-journey="v1"') && original.includes(DECISION_STAGES[locale][0][0]))return original;
+ let html=original.replace(/<section\b[^>]*data-bg-business-os-journey=["']v1["'][^>]*>[\s\S]*?<\/section>\s*/i,'');
  if(!html.includes('id="bg-one-roof-style"'))html=html.replace('</head>',STYLE+'\n</head>');
  // The commercial pricing build replaces the source section, so link to what exists.
  const planAnchor=!/id=["']prijzen-pakketten["']/.test(html)&&/id=["']saas["']/.test(html)?'#saas':'#prijzen-pakketten';
@@ -69,7 +73,7 @@ export function applyBusinessOSPositioning(input,{locale='nl',page='home'}={}){
  // The original hero and the original conversion/canonical pricing stay intact.
  const spots=page==='home'
   ?[/<section\b[^>]*data-bg-business-value-first=["']v1["']/i,/<section\b[^>]*class=["'][^"']*\bbgvf\b[^"']*["']/i]
-  :[/<section\b[^>]*id=["']prijzen-pakketten["']/i,/<section\b[^>]*class=["'][^"']*\bsec\b[^"']*["']/i];
+  :page==='price'?[/<section\b[^>]*id=["']prijzen-pakketten["']/i,/<section\b[^>]*class=["'][^"']*\bsec\b[^"']*["']/i]:[];
  let at=-1;
  for(const re of spots){const m=re.exec(html);if(m){at=m.index;break;}}
  if(at<0)at=html.indexOf('</main>');
@@ -77,7 +81,7 @@ export function applyBusinessOSPositioning(input,{locale='nl',page='home'}={}){
 }
 export async function applyBusinessOSPages(){
  const changed=[];
- for(const [file,locale,page] of [['index.html','nl','home'],['en/index.html','en','home'],['prijzen.html','nl','price'],['en/prijzen.html','en','price']]){
+ for(const [file,locale,page] of [['index.html','nl','home'],['en/index.html','en','home'],['prijzen.html','nl','price'],['en/prijzen.html','en','price'],['product.html','nl','product'],['en/product.html','en','product'],['hoe-het-werkt.html','nl','how'],['en/hoe-het-werkt.html','en','how']]){
   let existing;try{existing=await readFile(file,'utf8')}catch{continue}
   const next=applyBusinessOSPositioning(existing,{locale,page});
   if(next!==existing){await writeFile(file,next,'utf8');changed.push(file)}
