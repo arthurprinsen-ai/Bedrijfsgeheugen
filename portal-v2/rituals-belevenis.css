@@ -196,3 +196,111 @@ html body .portal-popover{max-height:calc(100dvh - 90px);overflow:auto}
 /* Tijdens het lezen blijven Pauze en Stop in beeld, boven het menu onderin. */
 html body .ra-bar.is-active{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147482000;margin:0;padding:8px;flex-wrap:nowrap;border:1px solid var(--rb-lijn);border-radius:999px;background:var(--rb-papier);box-shadow:0 8px 28px rgba(20,23,26,.18)}
 @media (min-width:900px){html body .ra-bar.is-active{bottom:28px}}
+
+/* Eén ervaring op alle pagina's (2 jan 2027). Papier, inkt, één gouden accent. Geen blauw systeemblok,
+   geen tekst onder 12 px, elke knop minstens 44 px hoog. Nieuwe pagina's krijgen dit vanzelf. */
+html body .portalview{--blue:#14171A;--blue2:#2b3036;--violet:#14171A;--ink:#14171A;--muted:#56606f;--line:rgba(20,23,26,.12);accent-color:#14171A}
+html body .portalview .pvbody :is(button,input,select,textarea){font-family:var(--rb-sans)!important}
+html body .portalview .pvbody button:not(.topaction-icon){min-height:44px!important}
+html body .portalview .pvbody :is(input:not([type=checkbox],[type=radio],[type=range]),select){min-height:48px!important}
+html body .portalview .pvbody input[type=range]{min-height:44px;accent-color:#14171A!important}
+html body .portalview .pvbody :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){border:1px solid rgba(20,23,26,.42)!important;border-radius:12px!important;background:#fff!important;color:var(--rb-inkt)!important;font-size:16px!important}
+html body .portalview .pvbody summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* Hoofdactie: één vorm, overal */
+html body .portalview .pvbody :is(.v2formactions .pvprimary,.pvactions .primary,.pvactions button.primary,.v2contextconfirm .pvprimary,.exl-save button,.aic-actions .primary,.v2askrow .primary,.kwr-btn,.bg-sourcejourney__button,.model-conclusion .pvprimary,.eihero .pvprimary,.dnavrijrij .primary,.knop:not(.licht),[data-add-roadmap],.v2deliverytoolbar button){display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:48px!important;padding:12px 22px!important;border:1px solid var(--rb-inkt)!important;border-radius:999px!important;background:var(--rb-inkt)!important;color:#fff!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;text-decoration:none!important}
+html body .portalview .pvbody :is(.v2formactions .pvprimary,.pvactions .primary,.v2contextconfirm .pvprimary,.exl-save button,.aic-actions .primary,.v2askrow .primary,.kwr-btn) *{color:inherit!important}
+html body .portalview .pvbody button:disabled{opacity:1!important;background:#ecebe6!important;color:#5b6168!important;border-color:transparent!important}
+/* Tweede actie: rand, geen kleurvlak */
+html body .portalview .pvbody :is(.fsv-actions button,.pfs-scenarios button,.pfs-bottom button,.pfs-decision-receipt button,.pfs-roadmap button:not(:disabled),.v2roadmapcardactions button,.v2roadmapmove button,.v2repeathead button,.owner-link,.owner-tabs button,.csrd-evidence button,.csrd-mobile-domain button,.knop.licht,.ng-inspect,.exl-step button,.exl-role button,.aic-toolbar button,.aic-score button,.pfs-source-toolbar button){border:1px solid var(--rb-lijn)!important;border-radius:999px!important;background:#fff!important;color:var(--rb-inkt)!important;font-size:14px!important;font-weight:600!important;padding:8px 16px!important;box-shadow:none!important}
+html body .portalview .pvbody :is(.pfs-scenarios button[aria-pressed=true],.owner-tabs button[aria-selected=true],.owner-tabs button.active,.exl-role button.active,.aic-toolbar button.active,.aic-score button.active){background:var(--rb-inkt)!important;color:#fff!important;border-color:var(--rb-inkt)!important}
+html body .portalview .pvbody .v2workspacetabs button,html body .portalview .pvbody [data-workspace-tab]{font-size:14px!important;border-radius:999px!important}
+/* Kaarten: papier op papier */
+html body .portalview:not(.impact-mode) .pvbody :is(.pfs-studio,.fsv-context,.owner-os,.v2completion,.v2field,.v2inputgroup,.v2repeat,.v2profilemetrics article,.pvworklist article,.eihero,.exl-intro,.exl-card,.exl-kpis article,.exl-theme,.aic-layer,.aic-summary article,.strategic-model,.canvas-card,.fsv-card,.v2roadmaplane,.v2roadmapcard,.v2feature,.v2deliverylane,.bg-award-nav,.bg-sourcejourney,.bg-afas-live,.pfs-sourcebox,.v2ask,.wzcard,.wzimpact,.pfs-bottom>div,.pfs-chart,.pfs-gap,.v2contextsummary,.v2journey,.lexcard,.lexresearch){background:#fff!important;border-color:var(--rb-lijn)!important;box-shadow:none!important}
+html body .portalview:not(.impact-mode) .pvbody :is(.pfs-head,.fsv-head,.v2completion strong,.pfs-studio h3,.fsv-context h3,.bg-sourcejourney h3){color:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.pfs-eyebrow,.pfs-count,.fsv-kicker,.fsv-live,.v2workspaceeyebrow,.owner-eyebrow,.bg-sourcejourney__tag,.bg-award-nav__eyebrow,.bg-award-nav__number,.eihero>span,.pvmodulehead>span,.lexhead span,.csrd-kicker){background:transparent!important;color:#4a5057!important;border:0!important;font-size:12px!important;letter-spacing:.04em!important;padding-inline:0!important}
+html body .portalview .pvbody :is(.owner-status,.v2contexthealth span){background:transparent!important;color:#4a5057!important;border-color:var(--rb-lijn)!important}
+html body .portalview .pvbody .v2journeynode.current>i,html body .portalview .pvbody .wzsteps i.aan{background:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.kwr-link,.pfs-sources>summary,.bg-award-nav__passport,.bg-li-dataset>summary,.lexsource a,.bg-kw__sovereignty a){color:var(--rb-inkt)!important;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;font-size:14px!important}
+/* Kleinste tekst */
+html body .portalview .pvbody :is(small,label>span,.pvworklist p,.pfs-bottom p,.pfs-legend,.pfs-roadmap small,.aic-badge,.aic-layerquick button,.aic-layerquick b,.canvas-signal,.canvas-signal b,.v2field small,.v2askhead span,.lexdo,.lexkpi span,.lexcompare span,.lexcompare b,.lexsource,.lexsource *,.lexmuted,.dnaveld span,.dnaveld b,.dnakaart span,.exl-meta,.exl-done,.exl-done b,.exl-explain,.exl-gantt-row>*,.exl-month,.exl-block,.v2roadmapcard label,.v2roadmapcard output,.v2roadmapmove span,.v2deliverylane span,.v2deliveryempty,.v2feature span,.v2featuremove span,.v2processportfolio span,.v2deliverytoolbar span,.v2contexthealth *,.v2journeyhead label,.v2strategycard p,.wzstat span,.wzveld span,.wzsub,.wzimpact b,.domain-head small,.csrd-resource-filters label,.csrd-resource-kpis small,.csrd-live small,.csrd-evidence *,.csrd-panelhead span,.csrd-meter-ring span,.csrd-actionbar small,.csrd-mobile-summary small,.csrd-mobile-summary span,.kwr-meta,.kwr-new,.owner-metric span,.owner-footer,.bcg-quadrant strong,.bg-kw__evidence-empty,.bg-kw__activation p){font-size:max(12px,1em)!important}
+html body .portalview .pvbody :is(.exl-gantt-row>*,.exl-month,.exl-block,.aic-badge,.v2feature span,.pvworklist p,.dnaveld span,.dnaveld b,.dnakaart span,.v2roadmapcard label,.v2deliverylane span,.wzstat span,.wzveld span,.lexsource *,.v2strategycard p,.csrd-resource-filters label,.csrd-panelhead span,.csrd-meter-ring span,.csrd-evidence *,.v2contexthealth *,.pfs-bottom p,.pfs-legend,.v2askhead span,.aic-layerquick *,.csrd-mobile-summary :is(small,span),.v2deliveryempty,.v2roadmapmove span,.v2featuremove span){font-size:12.5px!important}
+html body .portalview:not(.impact-mode) .pvbody :is(small,.pvworklist p,.pfs-bottom p,.pfs-legend,.fsv-head p,.pfs-head p,.exl-meta,.exl-done,.exl-explain,.aic-badge,.v2deliveryempty,.wzsub,.lexmuted,.v2field small){color:#4a5057!important}
+html body .main :is(.eh-quick-label,.eh-quick-detail,.eh-quick-arrow,.eh-next-label,.eh-focus-footnote,.eh-quick-heading p,.eh-advanced-summary small,.eh-feedback,.portal-canonical-scans p){font-size:12.5px!important}
+html body .main .eh-quick-arrow{color:var(--rb-inkt)!important}
+html body .main .vs-trigger button{font-size:13px!important;color:var(--rb-inkt)!important;border-color:var(--rb-lijn)!important}
+html body .main .topbar :is(.topaction-icon,.search){min-height:44px!important;min-width:44px!important}
+/* Uitklappen */
+html body .pg-fold>summary,html body .pfs-fold>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;cursor:pointer}
+html body :is(.pg-fold,.pfs-fold)>summary::-webkit-details-marker{display:none}
+html body :is(.pg-fold,.pfs-fold)>summary::after{content:"+";font-size:22px;font-weight:400;line-height:1;color:var(--rb-inkt)}
+html body :is(.pg-fold,.pfs-fold)[open]>summary::after{content:"–"}
+html body .pg-fold-title{flex:1 1 auto;min-width:0;margin:0!important;font:600 16px/1.35 var(--rb-sans)!important;color:var(--rb-inkt)!important;letter-spacing:0!important}
+html body .pg-fold-meta{flex:0 1 auto;max-width:46%;text-align:right;font-size:13px!important;color:#4a5057!important}
+html body .pg-fold-body{padding-bottom:12px}
+html body .portalview [data-folded]{padding-block:0!important;min-height:0!important}
+html body .portalview .pfs-fold{border:1px solid var(--rb-lijn);border-radius:18px;background:#fff;padding:0 16px}
+html body .portalview .pfs-fold .pfs-studio{border:0!important;padding:0 0 16px!important;margin:0!important}
+html body .portalview .fsv-more{border-top:1px solid var(--rb-lijn);margin-top:12px}
+html body .portalview .fsv-why>summary{font-size:14px;color:#4a5057;text-decoration:underline;text-underline-offset:3px}
+html body .portalview .fsv-why ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5}
+html body .portalview .fsv-card header{display:block!important}
+html body .portalview .fsv-card header .fsv-pill{display:inline-block;margin-top:8px}
+html body .portalview .model-catalog,html body .portalview [data-model-catalog]{display:none!important}
+/* Kapotte onderdelen */
+html body .portalview .pvbody :is(.exl,.exl-steps,.exl-step)>*{min-width:0!important;max-width:100%}
+html body .portalview .pvbody .exl{grid-template-columns:minmax(0,1fr)!important}
+html body .portalview .dna .pvnativehero :is(h3,p,span){color:var(--rb-inkt)!important}
+html body .portalview .pvbody .v2visualgrid>*{max-width:100%!important;min-width:0!important}
+html body .portalview .pvbody .v2visualgrid svg{max-width:100%!important;height:auto!important}
+html body .portalview.impact-mode .pvhead{display:flex!important}
+html body .portalview.impact-mode .pvpanel,html body .portalview.impact-mode .pvbody{background:var(--rb-papier)!important}
+html body .portalview:not(.impact-mode) .pvbody :is(h3,h4,h5,strong,b,label,dt,.exl-title,.model-conclusion p,.strategic-model p,.fsv-card p,.v2inputgroup p,.canvas-card p):not(button *){color:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.pvworklist,.pvactions) i{color:var(--rb-inkt)!important}
+html body .portalview .pvbody .v2visualgrid{place-items:stretch!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}
+html body .portalview .pvbody .v2visual{width:100%!important;max-width:100%!important;margin:0!important;border:0!important;box-shadow:none!important}
+html body .portalview .pvbody .v2visual svg[viewBox="0 0 140 140"]{width:220px!important;height:220px!important;margin:0 auto!important}
+html body .portalview .pvbody .aic-score button{min-width:44px!important;padding:8px 0!important;flex:1 1 44px}
+html body .portalview .pvbody .aic-score{display:flex;gap:6px}
+html body .portalview .pvbody :is(.lexdeadline *,.lexrule span,.lexrule p,.lexempty,.pvnativehero span,.eihero span,article.card .tag){font-size:12.5px!important}
+html body .portalview .pvbody :is(.lexdeadline a,article.card>a,.route a,.path a){color:var(--rb-inkt)!important;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}
+html body .portalview .pvbody :is(.tools .primary,.row .primary,button.more){background:var(--rb-inkt)!important;color:#fff!important;border-radius:999px!important;border:1px solid var(--rb-inkt)!important;min-height:48px!important;font-size:16px!important;padding:12px 22px!important}
+html body .portalview .pvbody :is(.bg-award-nav,.bg-afas-live,.bg-kw) :is(p,strong,b,h3,h4,label,span):not(button *,a *,[class*=visual] *,[class*=detail] *){color:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.bg-award-nav__footer button,.bg-award-nav a,.bg-award-nav button:not(.bg-award-nav__stage),.bg-afas-live button:not(:disabled)){background:#fff!important;color:var(--rb-inkt)!important;border:1px solid var(--rb-lijn)!important;border-radius:999px!important;font-size:15px!important}
+html body .portalview .pvbody .bg-award-nav__stage{background:#fff!important;border:1px solid var(--rb-lijn)!important}
+html body .portalview .pvbody .bg-award-nav__stage.is-selected{border:2px solid var(--rb-inkt)!important}
+/* CSRD: dezelfde kop en kleuren als de rest */
+html body .portalview.impact-mode .csrd-close{display:none!important}
+html body .portalview.impact-mode .pvbody{padding:18px!important}
+html body .portalview.impact-mode .csrd-cockpit{padding:0!important;background:transparent!important}
+html body .portalview.impact-mode .pvbody :is(.csrd-top,.csrd-resource-dashboard,.csrd-mobile-summary>*,.csrd-resource-filters label,.csrd-resource-kpis>*,.csrd-controls label,.csrd-tabs button,.csrd-evidence){background:#fff!important;border:1px solid var(--rb-lijn)!important;box-shadow:none!important}
+html body .portalview.impact-mode .pvbody :is(h2,h3,h4,strong,b){color:var(--rb-inkt)!important}
+html body .portalview.impact-mode .pvbody :is(p,small,span,label){color:#4a5057!important}
+html body .portalview.impact-mode .pvbody .csrd-top h2{font-family:var(--rb-serif)!important;font-weight:450!important}
+html body .portalview.impact-mode .csrd-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+html body .portalview.impact-mode .csrd-controls>*{min-width:0!important;width:100%!important}
+html body .portalview.impact-mode .pvbody :is(.csrd-tabs button.active){background:var(--rb-inkt)!important;color:#fff!important}
+html body .portalview.impact-mode .pvbody select{width:100%!important;max-width:100%!important}
+html body .portalview.impact-mode .pvbody .csrd-resource-dashboard button{background:#fff!important;color:var(--rb-inkt)!important;border:1px solid var(--rb-lijn)!important;border-radius:999px!important}
+html body .portalview .pvbody .v2visual{overflow-x:auto!important}
+html body .portalview .pvbody .v2visual svg[viewBox="0 0 140 140"]{min-width:0!important}
+html body .portalview .pvbody :is(.bg-award-nav__motif){display:none!important}
+html body .portalview .pvbody :is(.bg-award-nav__explanation,.bg-kw__journey,.bg-kw__privacy,.csrd-benchmark-strip){background:#fff!important;border:1px solid var(--rb-lijn)!important;color:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.bg-award-nav__explanation,.bg-kw__journey,.bg-kw__privacy,.csrd-benchmark-strip) :not(button,button *){color:var(--rb-inkt)!important}
+html body .portalview .pvbody :is(.aic-layerhead p,.aic-cap p,.wzsub,.kwr-q){color:#4a5057!important}
+html body .portalview .pvbody .wzcard p.wzsub,html body .portalview .pvbody .pvmodule p.wzsub{color:#4a5057!important;opacity:1!important}
+html body .portalview .pvbody .lexsource a{min-height:44px!important;min-width:44px!important}
+html body .portalview .pvbody [hidden]{display:none!important}
+html body .portalview .pvbody .pvmodule article>span:last-child,html body .portalview .pvbody .pvmodule article>i{color:var(--rb-inkt)!important}
+html body .pg-fold-title{overflow-wrap:anywhere}
+html body .portalview .pvbody :is(.pfs-fold p,.pfs-fold .pfs-gap,th,caption,pre,.v2deliverylane label){font-size:13px!important}
+html body .portalview .pvbody button{border-style:solid!important}
+html body .portalview .pvbody .pfs-roadmap button{min-height:44px;border-radius:999px!important;padding:8px 16px!important;font-size:14px!important}
+html body .portalview.impact-mode .pvpanel{width:100%!important;max-width:none!important;height:100%!important;border:0!important;border-radius:0!important}
+html body .portalview.impact-mode .csrd-top{display:block!important}
+html body .portalview.impact-mode .csrd-cockpit{min-width:0!important;max-width:100%!important}
+@media(min-width:900px){html body .portalview.impact-mode .csrd-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:end;margin-top:16px!important}
+ html body .portalview.impact-mode .csrd-resource-head{display:block!important}}
+html body .portalview.impact-mode .pvclose{display:inline-flex!important;align-items:center}
+html body .portalview.impact-mode .pvhead{background:var(--rb-papier)!important;justify-content:space-between!important}
+html body .portalview.impact-mode .pvbody .csrd-resource-head .csrd-kicker{color:#4a5057!important}
+html body .portalview .pvbody :is(.v2repeatcols *,.csrd-trend *,.v2stories p,.v2featuredrop p){font-size:12.5px!important}

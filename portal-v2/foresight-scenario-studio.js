@@ -13,6 +13,7 @@ const paths={
   exit:{domain:'Kennis & organisatie',page:'due-diligence',related:['Documentatie','Afhankelijkheden','Compliance']},
   resilience:{domain:'Risico & compliance',page:'compliance-governance',related:['Continuïteit','Systemen','Beveiliging']}
 };
+const QUALITY_LABELS={INSUFFICIENT_HISTORY:'nog te weinig metingen',EXPLORATORY_TREND:'verkennende trend',HISTORICAL_TREND_WITH_REFS:'trend met bronnen'};
 const arr=x=>Array.isArray(x)?x:[];
 function observations(state,goal,metric){
   const target=state?.portal?.business_context?.goal_targets?.[goal]||{};
@@ -133,7 +134,7 @@ function markup(model,state){
     '<div class="pfs-chart">'+chart(m,s)+'</div><p class="pfs-legend">━ Historische metingen &nbsp; ┄ Statistische trend &nbsp; ▨ Indicatieve bandbreedte &nbsp; ┄ Paars: wat-als-scenario</p>'+
     forecast+'<div class="pfs-bottom"><div><h4>Doorwerking in je bedrijf</h4><p>Relevante afhankelijkheden: '+m.related.map(esc).join(' · ')+'. Niet automatisch als geldelijk effect of causaal resultaat berekend.</p>'+
     '<button type="button" data-pfs-page="'+esc(m.page)+'">Bekijk bron en bijbehorende acties →</button></div>'+
-    '<div><h4>Betrouwbaarheid en herkomst</h4><p>'+m.history.length+' historische meetpunten; '+m.evidenceCount+' bronverwijzingen. Status: '+esc(m.quality)+'.</p><p>'+esc(m.note)+'</p></div></div>'+
+    '<div><h4>Betrouwbaarheid en herkomst</h4><p>'+m.history.length+' historische meetpunten; '+m.evidenceCount+' bronverwijzingen. Status: '+esc(QUALITY_LABELS[m.quality]||'nog niet beoordeeld')+'.</p><p>'+esc(m.note)+'</p></div></div>'+
     '<details class="pfs-sources"><summary>Brein, Powerhouse en Heartbeat: aansluitstatus</summary><p>'+esc(model.intelligence.brain)+' · '+esc(model.intelligence.powerhouse)+' · '+esc(model.intelligence.heartbeat)+'.</p><p>Een platformbrede voorspelling is geen automatisch gevalideerde klantprognose. Eerst authenticatie, tenant-scope, versheid en modelkwaliteit controleren.</p></details>'+
     renderDecisionTwinReceipt(buildDecisionTwinReceipt(state,model))+
     '<div class="pfs-roadmap"><button type="button" data-pfs-add-roadmap'+(proposal?'':' disabled')+'>Bewaar scenario als voorstel op de roadmap</button>'+
@@ -149,7 +150,9 @@ export function mountForesightScenarioStudio(host,{state={},pageId='overzicht',o
   const draw=()=>{
     const model=buildForesightStudioModel(state,selected);
     const evidence=intelligence?buildTenantForesightEvidence(intelligence,{metric:model.active.id,mode:selected.signalMode}):null;
-    section.innerHTML=markup(model,state)+renderTenantForesightEvidence(evidence,{status:sourceStatus});
+    const open=section.querySelector('[data-pfs-fold]')?.open??model.available>0;
+    // Zonder meetreeks valt er niets te voorspellen: dan is dit één regel in plaats van een leeg scherm vol knoppen.
+    section.innerHTML='<details class="pfs-fold" data-pfs-fold'+(open?' open':'')+'><summary><span class="pg-fold-title">Vooruitkijken</span><span class="pg-fold-meta">'+(model.available?model.available+' van '+model.metrics.length+' doelen':'Kan zodra er drie metingen zijn')+'</span></summary>'+markup(model,state)+renderTenantForesightEvidence(evidence,{status:sourceStatus})+'</details>';
     section.querySelector('[data-pfs-metric]')?.addEventListener('change',event=>{selected.metric=event.target.value;selected.sensitivity=0;draw();});
     section.querySelector('[data-pfs-days]')?.addEventListener('change',event=>{selected.days=Number(event.target.value);draw();});
     section.querySelector('[data-pfs-sensitivity]')?.addEventListener('input',event=>{selected.sensitivity=Number(event.target.value);draw();});

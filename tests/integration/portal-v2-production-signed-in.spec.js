@@ -105,3 +105,28 @@ test('a page change is announced to VoiceOver and TalkBack, and the page can be 
   await expect(page.locator('main.main')).toHaveJSProperty('inert', false);
   await expect(page.locator('.welcome h1')).toBeFocused();
 });
+
+test('pages from every group share one experience on a phone', async ({ page }) => {
+  test.setTimeout(240000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  for (const id of ['advies', 'strategiemodellen', 'roadmap', 'taken-werkstromen', 'gegevens-invullen', 'ai-capabilities', 'uitvoeringsladder', 'wijzigingen', 'csrd-impact', 'exit', 'trust-center', 'eu-ai-act-audit']) {
+    await page.goto(`${BASE}/portal-v2/?page=${id}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    // Ook beveiligde pagina's openen via een directe link zodra de klant bekend is.
+    await expect(page.locator('#portalView.open')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('#portalView')).toHaveAttribute('data-page-id', id);
+    await expect(page.locator('#portalView .ra-play')).toBeVisible();
+    await expect(page.locator('#pvNative > *').first()).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(1200);
+    const faults = await page.locator('#portalView').evaluate(root => {
+      const seen = [...root.querySelectorAll('*')].filter(node => node.checkVisibility({ visibilityProperty: true }) && node.getBoundingClientRect().width > 0);
+      const name = node => `${node.tagName}.${node.className?.baseVal ?? node.className} ${node.textContent.trim().slice(0, 24)}`;
+      return {
+        small: seen.filter(node => [...node.childNodes].some(child => child.nodeType === 3 && child.data.trim().length > 1) && parseFloat(getComputedStyle(node).fontSize) < 12).map(name).slice(0, 5),
+        tap: seen.filter(node => node.matches('button,select,summary') && node.getBoundingClientRect().height < 43.5).map(name).slice(0, 5),
+        codes: (root.innerText.match(/PORTAL\.[A-Z.]+|INSUFFICIENT_\w+|tenant-scoped|writeback/gi) || []).slice(0, 5)
+      };
+    });
+    expect(faults, id).toEqual({ small: [], tap: [], codes: [] });
+  }
+});

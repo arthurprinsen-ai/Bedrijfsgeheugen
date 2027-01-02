@@ -116,8 +116,8 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
  const assignmentRows=el('div','amc-assignments');allocation.append(assignmentRows);parent.append(allocation);
  const bar=el('section');bar.append(el('h3',null,'Alle beschikbare catalogusrecords'));
  const toolbar=el('div','tools'),search=el('input');search.type='search';search.placeholder='Zoek model, API-ID of leverancier';
- const provider=el('select');provider.append(option('ALL','Alle leveranciers'));[...new Set(catalog.models.map(x=>x.provider))].sort().forEach(x=>provider.append(option(x,x)));
- const status=el('select');[['ALL','Alle bewijsstatussen'],['VERIFIED','Geregistreerd'],['PARTIAL','Onderzoek (26)'],['CONFLICT','Conflict (1)']].forEach(x=>status.append(option(x[0],x[1])));
+ const provider=el('select');provider.setAttribute('aria-label','Filter op leverancier');provider.append(option('ALL','Alle leveranciers'));[...new Set(catalog.models.map(x=>x.provider))].sort().forEach(x=>provider.append(option(x,x)));
+ const status=el('select');status.setAttribute('aria-label','Filter op bewijsstatus');[['ALL','Alle bewijsstatussen'],['VERIFIED','Geregistreerd'],['PARTIAL','Onderzoek (26)'],['CONFLICT','Conflict (1)']].forEach(x=>status.append(option(x[0],x[1])));
  toolbar.append(search,provider,status);bar.append(toolbar);
  const count=el('p','hint');bar.append(count);const cards=el('div','cards');bar.append(cards);parent.append(bar);
  const footer=el('section');footer.append(el('h3',null,'Wensenlijst opslaan'));const save=el('button','primary','Bewaar mijn modelkeuzes');save.type='button';
@@ -319,11 +319,17 @@ export async function mountAiModelChoice(root,{domainState,stateClient,openPage,
   }));
   assignmentRows.append(el('p','hint','Lege uitzonderingen gebruiken het standaardmodel alleen bij geschikte, daadwerkelijk aangesloten AI-taken. OCR, embeddings, financiële berekeningen en lokale routes worden niet automatisch door een taalmodel overgenomen. Server-side activering vereist goedgekeurde provider-toegang, regio en klantcontract.'));
  }
+ let shown=12;
  function renderCards(){
   const q=filter.toLocaleLowerCase('nl'),results=catalog.models.filter(m=>(statusFilter==='ALL'||(snapshot.records[m.id]||'UNKNOWN')===statusFilter)&&
   (providerFilter==='ALL'||m.provider===providerFilter)&&(!q||(m.id+' '+m.provider+' '+m.provider_api_id+' '+(m.strengths||[]).join(' ')).toLocaleLowerCase('nl').includes(q)));
   count.textContent=results.length+' van '+catalog.models.length+' weergegeven · '+draft.models.length+' geselecteerd · status per model gebaseerd op leveranciersevidence van '+snapshot.as_of;
-  cards.replaceChildren(...results.map(card));
+  // Eerst twaalf modellen; 155 kaarten onder elkaar is op een telefoon niet te overzien.
+  cards.replaceChildren(...results.slice(0,shown).map(card));
+  if(results.length>shown){
+   const more=el('button','more','Toon meer modellen ('+(results.length-shown)+')');more.type='button';
+   more.addEventListener('click',()=>{const from=shown;shown+=12;renderCards();cards.children[from]?.querySelector('button,select,a')?.focus()});cards.append(more);
+  }
  }
  defaultSelect.addEventListener('change',()=>{
   const id=defaultSelect.value;
