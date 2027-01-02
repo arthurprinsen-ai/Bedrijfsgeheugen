@@ -2,15 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+// Exact versions only, same major, never older than the reviewed version. An
+// ordinary update no longer needs an edit of this test; the checks below still run.
+const reviewed = (version, floor) => {
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const [major, minor, patch] = version.split('.').map(Number);
+  const [a, b, c] = floor.split('.').map(Number);
+  assert.ok(major === a && (minor > b || (minor === b && patch >= c)), `${version} is not an accepted update of ${floor}`);
+};
+
 test('static locale routes are built and language switching navigates between them', () => {
   const build = fs.readFileSync('tools/site-shell/build-localized-routes.mjs','utf8');
   const runtime = fs.readFileSync('assets/js/i18n.js','utf8');
   const netlify = fs.readFileSync('netlify.toml','utf8');
   const pkg = JSON.parse(fs.readFileSync('package.json','utf8'));
 
-  assert.equal(pkg.dependencies.parse5,'8.1.1');
-  assert.equal(pkg.dependencies['@netlify/blobs'],'11.1.12');
-  assert.equal(pkg.dependencies['@netlify/identity'],'2.0.1');
+  reviewed(pkg.dependencies.parse5,'8.1.1');
+  reviewed(pkg.dependencies['@netlify/blobs'],'11.1.12');
+  reviewed(pkg.dependencies['@netlify/identity'],'2.0.1');
   assert.match(netlify,/command = "node tools\/ci\/netlify-build-entry\.mjs"/);
   const entry = fs.readFileSync('tools/ci/netlify-build-entry.mjs','utf8');
   assert.match(entry,/\['localized-routes','tools\/site-shell\/build-localized-routes\.mjs'\]/);

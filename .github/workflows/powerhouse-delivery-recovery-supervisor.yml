@@ -738,6 +738,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # Dependabot cannot write metadata or closure files. Complete its ordinary npm
+      # updates here, in the one existing supervisor; required checks still decide.
+      - name: Complete genuine Dependabot npm candidates
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/delivery/dependabot-candidate-closure.mjs
+
       - name: Recover merged obligations missing terminal closure
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

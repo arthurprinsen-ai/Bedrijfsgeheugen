@@ -1,0 +1,24 @@
+{
+  "fingerprint": "delivery|dependabot|no-metadata-or-closure-by-design|20270102-v1",
+  "date": "2027-01-02",
+  "compiler": {
+    "failure_class": "bot_candidate_incomplete_by_design"
+  },
+  "root_cause": "Dependabot only changes a version. It writes no delivery metadata and no closure files, so admission refused every one of its pull requests until a session added both. A second blocker waited behind it: an unrelated locale test pinned the exact old versions. The weekblog writer did write a complete candidate, but GitHub held its checks because the Actions token opened the pull request; that open candidate then stopped every later weekblog run without an error.",
+  "prevention_rule": "A bot that cannot write the closure set gets one completing step in an existing workflow, never an exception in admission. A writer that opens a pull request with the Actions token also starts the required checks. A successful writer run that produces nothing because of an open candidate counts as waiting, not as healthy.",
+  "evaluation": {
+    "historical_replay": [
+      "tests/brain-dependabot-candidate-closure-20270102.test.mjs"
+    ]
+  },
+  "evidence": {
+    "dependabot_pull_requests_read": 24,
+    "dependabot_merged_examples_completed_by_a_session": [6305, 6306],
+    "open_at_measurement": [6470, 6588],
+    "admission_error": "PR_MACHINE_METADATA_INVALID",
+    "weekblog_candidate": 6510,
+    "weekblog_checks_on_candidate": "action_required",
+    "weekblog_runs_after_candidate": 7,
+    "production_readback": "PENDING"
+  }
+}
